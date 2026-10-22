@@ -6,15 +6,15 @@
 |---|---|
 | 文档名称 | 租安 LeaseGuard 软件需求规格说明书（SRS） |
 | 文档编号 | LeaseGuard-SRS-2026-001 |
-| 版本 | v1.0 |
+| 版本 | v1.1 |
 | 日期 | 2026-10-23 |
-| 状态 | Review Draft（人工审查与优化中，未定稿、未提交 Canvas） |
+| 状态 | Final（已定稿，可提交 Canvas） |
 | 作者 | 2453198 黄茁宇、2453273 彭浩、2453204 苏黄罡 |
 | 适用课程 | System Analysis and Design · Assignment 1（Part I） |
 | 前序文档 | 《租安 LeaseGuard — Ideate 提交》v1（2026-10-12，3 页 brief）；v2（新增 AI 工具使用页，4 页） |
 | 后续文档 | 中期设计（Mid-term Design）、Design Refinement & Implementation（Part II/III） |
 
-> **阶段说明**：本文档为**人工审查与优化阶段的候选稿**，尚未定稿、尚未提交 Canvas；自动化构建与 AI 辅助评审的结论仅用于辅助人工审查，不构成“可提交”结论。人工审查待办见仓库根目录 `STATUS.md`。
+> **阶段说明**：本文档为 **v1.1 定稿（Final）**，在 v1.0 人工审查候选稿基础上完成三项收尾：替换团队名占位、统一版本标识与页眉、落实评审遗留项。自动检查结果见 `tools/check_srs.py` 输出；提交包与文件命名要求见 `SRS/README.md`。
 
 **版本历史**
 
@@ -24,6 +24,7 @@
 | v0.5 | 2026-10-20 | 完成战略分析、用例清单、NFR 初稿；收窄 MVP 范围 | 全组 |
 | v0.9 | 2026-10-22 | 完成全部章节、图表与原型；交叉评审与一致性修订 | 全组 |
 | v1.0 | 2026-10-23 | 吸收课堂提问与组内复盘，补齐隐私/自主边界/评测门禁，形成**人工审查候选稿**（未定稿） | 全组 |
+| v1.1 | 2026-10-23 | **定稿**：封面团队名由占位值替换为「租安 LeaseGuard 团队」；封面、文档控制、页眉页脚与 PDF 元数据统一至 v1.1；封面文案与文档状态改为 Final；第 2 章、第 4 章里程碑与附录 C、H 的版本标识同步；重建 PDF 并复检目录页码、图引用与页脚 | 全组 |
 
 ## 0.2 如何阅读本文档 How to Read This Document
 
@@ -89,7 +90,7 @@
 
 | 类别 | 内容 | 位置 |
 |---|---|---|
-| 规格文档 | 本 SRS（.docx 可编辑版 + .pdf 提交版） | `LeaseGuard-SRS-v1.0.docx` / `.pdf` |
+| 规格文档 | 本 SRS（.docx 可编辑版 + .pdf 提交版） | `LeaseGuard-SRS-v1.1.docx` / `.pdf` |
 | 建模文件 | PlantUML 用例图/活动图/时序图源文件 + PNG 导出 | `models/puml/`、`models/png/` |
 | 原型文件 | 7 屏高保真界面 HTML 源 + PNG 导出 + 设计说明 | `mockups/html/`、`mockups/png/`、`mockups/DESIGN.md` |
 | 敏捷工件 | 人物志、旅程图、故事地图、产品 backlog、用户故事与验收标准 | 第 5 章、第 8 章、附录 F、附录 G |

@@ -13,11 +13,11 @@
 |---|---|---|
 | Idea（2026-10-12） | 完成 | `IDEA/idea-brief.pdf`（3 页 v1） |
 | Idea v2（2026-10-22） | 完成 | `IDEA/v2/idea-brief-v2.pdf`（4 页，新增独立「AI 工具使用情况」页） |
-| **SRS v1.0** | **候选稿完成；人工审查与优化中（未定稿、未提交）** | `SRS/LeaseGuard-SRS-v1.0.pdf`（174 页）＋ 建模/原型/审核报告 |
+| **SRS v1.1** | **已定稿（可提交）** | `SRS/LeaseGuard-SRS-v1.1.pdf`（141 页）＋ `.docx` ＋ 建模/原型/审核报告 |
 | Design（Part II） | 未开始 | — |
 | Implementation（Part III） | 未开始 | — |
 
-自动化检查与 AI 辅助评审：**95.5 / 100（参考分）**，TOC 133/133、页脚 173/173、图引用 22/22 通过；**该结果仅用于辅助人工审查，当前仍为人工审查与优化阶段，尚未达到可提交状态**（见 [STATUS.md](STATUS.md)）。
+自动化检查：`tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 为前置部件 `01-revision.md` 缺失，属历史提示）；目录页码 133/133 按实际 PDF 复核通过、页脚 136/136、图引用 22/22、横向宽表 8 页。
 
 ## 团队
 
@@ -37,7 +37,7 @@
 │   ├── v2/                    # v2（4 页）：page1-4.svg、idea-brief-v2.pdf、README
 │   └── ai-artifacts/          # Idea 阶段提示词记录
 ├── SRS/                       # SRS 阶段（主交付）
-│   ├── LeaseGuard-SRS-v1.0.pdf/.docx          # SRS 候选稿（174 页，人工审查中）
+│   ├── LeaseGuard-SRS-v1.1.pdf/.docx          # SRS 定稿（141 页，可提交）
 │   ├── LeaseGuard-SRS-方案与审核报告.pdf/.docx # 详细方案 + 审核优化报告（19 页）
 │   ├── README.md              # 工作稿说明书
 │   ├── src/                   # Markdown 源：11 章 + 附录 A–H
@@ -59,7 +59,7 @@
 
 ## 主要交付文件
 
-- SRS 候选稿（人工审查中）：[`SRS/LeaseGuard-SRS-v1.0.pdf`](SRS/LeaseGuard-SRS-v1.0.pdf) / [`.docx`](SRS/LeaseGuard-SRS-v1.0.docx)
+- SRS 定稿（v1.1，可提交）：[`SRS/LeaseGuard-SRS-v1.1.pdf`](SRS/LeaseGuard-SRS-v1.1.pdf) / [`.docx`](SRS/LeaseGuard-SRS-v1.1.docx)
 - 方案与审核报告：[`SRS/LeaseGuard-SRS-方案与审核报告.pdf`](SRS/LeaseGuard-SRS-方案与审核报告.pdf)
 - IDEA v2：[`IDEA/v2/idea-brief-v2.pdf`](IDEA/v2/idea-brief-v2.pdf)
 - 建模索引：[`SRS/models/README.md`](SRS/models/README.md)

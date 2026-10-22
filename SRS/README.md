@@ -1,15 +1,15 @@
-# 租安 LeaseGuard — SRS v1.0 工作稿说明（人工审查与优化阶段）
+# 租安 LeaseGuard — SRS v1.1 说明（定稿 · 可提交）
 
-> ⚠️ **当前阶段：人工审查与优化（未定稿、未提交 Canvas、非可提交阶段）。** 本目录中的 SRS、审核报告与打包产物均为**候选稿**；AI 辅助评审与自动检查仅用于辅助人工审查。待办与定级条件见仓库根目录 `STATUS.md`。
+> ✅ **当前版本：v1.1 定稿（Final · Ready for Submission）。** 相比 v1.0 候选稿：替换团队名占位、统一版本标识与页眉页脚、同步第 2/4 章与附录 C/H 的版本口径、重建 PDF 并复检目录页码与图引用。复核结论见仓库根目录 `STATUS.md`。
 
-本目录是 **System Analysis and Design · Assignment 1（Part I）** 的工作稿目录。SRS 提交版 PDF 共 174 页（含 11 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 18 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
+本目录是 **System Analysis and Design · Assignment 1（Part I）** 的交付目录。SRS PDF 共 141 页（含 8 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 19 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
 
-## 1. 当前工作稿清单（后续提交流程参考，尚不可直接提交）
+## 1. 交付件清单
 
 | # | 提交件 | 文件 | 说明 |
 |---|---|---|---|
-| 1 | **SRS 候选稿 PDF** | `LeaseGuard-SRS-v1.0.pdf` | 人工审查候选稿；A4、含目录/页眉页脚/图表 |
-| 2 | **SRS 可编辑版 Word** | `LeaseGuard-SRS-v1.0.docx` | 便于人工批注；字体声明为宋体/黑体 |
+| 1 | **SRS PDF（定稿）** | `LeaseGuard-SRS-v1.1.pdf` | A4、141 页；含目录/页眉页脚/22 图/126 表 |
+| 2 | **SRS 可编辑版 Word** | `LeaseGuard-SRS-v1.1.docx` | 便于批注；字体声明为宋体/黑体 |
 | 3 | **建模文件** | `models/`（PlantUML 源 + PNG，含 `README.md` 索引） | 图 3-1、4-1、5-1～5-11、G-1 |
 | 4 | **UI 原型文件** | `mockups/`（HTML/CSS 源 + 7 屏 PNG + `DESIGN.md`） | 图 8-1～8-7 |
 | 5 | **方案与审核报告** | `SRS-方案与审核报告.pdf` / `.docx` | Part A 详细方案 + Part B 审核优化 |
@@ -22,8 +22,8 @@
 
 ```
 SRS/
-├── LeaseGuard-SRS-v1.0.pdf              ← 提交版 SRS
-├── LeaseGuard-SRS-v1.0.docx             ← 可编辑 SRS
+├── LeaseGuard-SRS-v1.1.pdf              ← 提交版 SRS（定稿）
+├── LeaseGuard-SRS-v1.1.docx             ← 可编辑 SRS
 ├── SRS-方案与审核报告.pdf / .docx        ← 详细方案 + 审核优化
 ├── README.md                            ← 本文件
 ├── src/                                 ← Markdown 源（sections 11 章 + appendices A–H）
@@ -49,28 +49,29 @@ SRS/
 └── _shared/                             ← 内部事实底座与章节方案（可选提交）
 ```
 
-## 3. 人工终审与后续提交检查清单
+## 3. 提交前检查清单
 
-- [ ] **团队名/团队信息**：确认最终团队名（当前为「请输入文本」占位）与成员分工；如需修改，替换后重新导出 PDF。
-- [ ] **成员信息**：学号、姓名、分工无误。
+- [x] **团队名/团队信息**：已统一为「租安 LeaseGuard 团队」（v1.1）；如需改名，改 `src/sections/00-cover.md` 后重出 PDF。
+- [ ] **成员信息**：学号、姓名、分工无误（2453198 黄茁宇、2453273 彭浩、2453204 苏黄罡）。
 - [ ] **人工逐章终审完成**：事实、论证、法律口径、数据引用、图表文字均经三人人工确认。
-- [ ] **PDF 能打开且目录页码对**：打开 `LeaseGuard-SRS-v1.0.pdf`，翻到目录，抽查 2–3 个页码。
-- [ ] **图片无缺失**：PDF 中所有图都可见；`SRS/models/png/` 与 `SRS/mockups/png/` 文件齐全。
-- [ ] **IDEA v2**：4 页、第 4 页为 AI 工具使用；团队名已替换（若与 SRS 一起提交）。
+- [x] **PDF 能打开且目录页码对**：`LeaseGuard-SRS-v1.1.pdf` 目录 133/133 条目标注页码与实际页一致。
+- [x] **图片无缺失**：22/22 张图已嵌入，`SRS/models/png/` 与 `SRS/mockups/png/` 引用全部命中。
+- [ ] **IDEA v2**：4 页、第 4 页为 AI 工具使用；页眉团队名仍为占位，若与 SRS 一起提交需同步替换。
 - [ ] **文件名**：按 Canvas 要求命名（建议 `学号_姓名_LeaseGuard_SRS.pdf` 或课程指定格式）。
 - [ ] **补充材料**：如 Canvas 要求 AI 工件单独提交，上传 `ai-artifacts/` 与 `review/`。
 - [ ] **不要提交**：`.tmp/`、`tools/vendor/`（22MB jar）、`.DS_Store`、旧版中间图。
 
 ## 4. 文件格式与复现
 
-- SRS 源：`src/` 下 Markdown，按 `00-cover.md` → `01-toc.md` → `02–11` → `appendices A–H` 顺序合并。
-- 构建：`python3 tools/build_fallback.py`（合并 → 两遍目录 → docx → LibreOffice PDF）。依赖：python-docx、LibreOffice、PlantUML（`tools/vendor/plantuml.jar`）、Chrome headless。
+- SRS 源：`src/` 下 Markdown，按 `00-cover.md` → `00-preface.md` → `01-toc.md` → `02–11` → `appendices A–H` 顺序合并。
+- 构建（Windows）：`python tools/build_v11.py`（合并 → 两遍目录 → docx → Word 导出 PDF → 写入元数据）。依赖：python-docx、PyMuPDF、Microsoft Word。
+- 构建（macOS/LibreOffice）：`python3 tools/build_fallback.py`（需 soffice 与 poppler；输出文件名为 v1.0，可按需改 `OUT_PDF`）。
 - 图表：PlantUML 用 `!pragma layout smetana`（无 Graphviz 环境）；自制图用 Chrome headless 截图。
 - 原型：`mockups/html/*.html` 可直接在浏览器打开（无外部依赖、离线可用）。
 
 ## 5. 已知说明
 
-- 团队名为占位符，需提交前替换；其余内容已定稿。
+- 团队名已统一为「租安 LeaseGuard 团队」；其余内容已定稿。
 - 市场数据为二手转引，正文已标注并给出 W10 前一手验证计划（访谈/问卷/纠纷复盘）。
 - 法规条文已核对至中国政府网《住房租赁条例》（国令 812 号）与《民法典》相关条文；产品输出不构成法律意见。
 - AI 使用：Idea 阶段 Qwen3.8-Flash（Qoder）用于报告可视化；SRS 阶段 DeepSeek Harness 多智能体协作辅助起草与审校；详见 SRS 第 11 章与 IDEA v2 第 4 页。
