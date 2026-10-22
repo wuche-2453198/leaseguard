@@ -2,6 +2,9 @@
 
 > 课程项目仓库 · System Analysis and Design · 2026–2027 学年第一学期 · Assignment 1（Part I: Ideate & Requirements Analysis）
 
+> ## ⚠️ 当前阶段：人工审查与优化（Human Review & Optimization）
+> **未定稿 · 尚未提交 Canvas · 非可提交阶段。** 本仓库中的 SRS、审核报告与打包产物均为**候选稿/中间产物**；自动化检查与 AI 辅助评审（参考分 95.5/100、TOC/页脚/图引用终检）仅用于辅助人工审查，不构成“可提交”结论。待办与定级条件见 [STATUS.md](STATUS.md)。
+
 租安 LeaseGuard 是一个面向个人住宅租客的 agent：把「事后维权」前移为**签约前可执行的风险清单 + 全程证据链 + 退租押金核算**。MVP 覆盖四段：合同审查、入住存证、退租核算、争议材料。
 
 ## 当前进度
@@ -10,11 +13,11 @@
 |---|---|---|
 | Idea（2026-10-12） | 完成 | `IDEA/idea-brief.pdf`（3 页 v1） |
 | Idea v2（2026-10-22） | 完成 | `IDEA/v2/idea-brief-v2.pdf`（4 页，新增独立「AI 工具使用情况」页） |
-| **SRS（2026-10-23 提交）** | **完成** | `SRS/LeaseGuard-SRS-v1.0.pdf`（174 页）＋ 建模/原型/审核报告 |
+| **SRS v1.0** | **候选稿完成；人工审查与优化中（未定稿、未提交）** | `SRS/LeaseGuard-SRS-v1.0.pdf`（174 页）＋ 建模/原型/审核报告 |
 | Design（Part II） | 未开始 | — |
 | Implementation（Part III） | 未开始 | — |
 
-独立评审结果：**SRS 95.5 / 100（A 档）**，TOC 133/133、页脚 173/173、图引用 22/22 终检通过，结论「可定版提交」。
+自动化检查与 AI 辅助评审：**95.5 / 100（参考分）**，TOC 133/133、页脚 173/173、图引用 22/22 通过；**该结果仅用于辅助人工审查，当前仍为人工审查与优化阶段，尚未达到可提交状态**（见 [STATUS.md](STATUS.md)）。
 
 ## 团队
 
@@ -27,15 +30,16 @@
 
 ```
 .
+├── STATUS.md                  # 当前阶段说明（人工审查与优化中）
 ├── IDEA/                      # Idea 阶段材料
 │   ├── idea-brief.md/.pdf     # v1（3 页）
 │   ├── page1-3.svg/png        # v1 页面源文件
 │   ├── v2/                    # v2（4 页）：page1-4.svg、idea-brief-v2.pdf、README
 │   └── ai-artifacts/          # Idea 阶段提示词记录
 ├── SRS/                       # SRS 阶段（主交付）
-│   ├── LeaseGuard-SRS-v1.0.pdf/.docx          # SRS 提交版（174 页）
+│   ├── LeaseGuard-SRS-v1.0.pdf/.docx          # SRS 候选稿（174 页，人工审查中）
 │   ├── LeaseGuard-SRS-方案与审核报告.pdf/.docx # 详细方案 + 审核优化报告（19 页）
-│   ├── README.md              # 提交包说明书
+│   ├── README.md              # 工作稿说明书
 │   ├── src/                   # Markdown 源：11 章 + 附录 A–H
 │   ├── models/                # 12 张 PlantUML 图源 + PNG + 3 张自制图 + 索引
 │   ├── mockups/               # 7 屏高保真原型（HTML/CSS/PNG + 设计系统）
@@ -55,12 +59,13 @@
 
 ## 主要交付文件
 
-- SRS 提交版：[`SRS/LeaseGuard-SRS-v1.0.pdf`](SRS/LeaseGuard-SRS-v1.0.pdf) / [`.docx`](SRS/LeaseGuard-SRS-v1.0.docx)
+- SRS 候选稿（人工审查中）：[`SRS/LeaseGuard-SRS-v1.0.pdf`](SRS/LeaseGuard-SRS-v1.0.pdf) / [`.docx`](SRS/LeaseGuard-SRS-v1.0.docx)
 - 方案与审核报告：[`SRS/LeaseGuard-SRS-方案与审核报告.pdf`](SRS/LeaseGuard-SRS-方案与审核报告.pdf)
 - IDEA v2：[`IDEA/v2/idea-brief-v2.pdf`](IDEA/v2/idea-brief-v2.pdf)
 - 建模索引：[`SRS/models/README.md`](SRS/models/README.md)
 - 原型说明：[`SRS/mockups/DESIGN.md`](SRS/mockups/DESIGN.md)
-- 提交包说明：[`SRS/README.md`](SRS/README.md)
+- 工作稿说明：[`SRS/README.md`](SRS/README.md)
+- 阶段说明与人工审查待办：[`STATUS.md`](STATUS.md)
 
 ## 如何构建 / 复现
 
@@ -91,7 +96,7 @@ bash tools/make_submission_zip.sh
 
 - `lecture/`：课程讲义 PDF（体积大、版权归课程组）
 - `.tmp/`：本地构建缓存
-- `dist/`：由 `tools/make_submission_zip.sh` 生成的提交包
+- `dist/`：由 `tools/make_submission_zip.sh` 生成的审查用打包产物（尚不可直接提交）
 - `tools/vendor/`：PlantUML jar（约 22MB，可重新下载）
 - `IDEA/v2/backup/`：Chrome 备选 PDF（主版本已归档）
 

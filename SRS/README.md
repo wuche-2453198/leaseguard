@@ -1,13 +1,15 @@
-# 租安 LeaseGuard — SRS v1.0 提交包说明
+# 租安 LeaseGuard — SRS v1.0 工作稿说明（人工审查与优化阶段）
 
-本目录是 **System Analysis and Design · Assignment 1（Part I）** 的提交包。SRS 提交版 PDF 共 174 页（含 11 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 18 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
+> ⚠️ **当前阶段：人工审查与优化（未定稿、未提交 Canvas、非可提交阶段）。** 本目录中的 SRS、审核报告与打包产物均为**候选稿**；AI 辅助评审与自动检查仅用于辅助人工审查。待办与定级条件见仓库根目录 `STATUS.md`。
 
-## 1. 提交什么（建议上传顺序）
+本目录是 **System Analysis and Design · Assignment 1（Part I）** 的工作稿目录。SRS 提交版 PDF 共 174 页（含 11 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 18 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
+
+## 1. 当前工作稿清单（后续提交流程参考，尚不可直接提交）
 
 | # | 提交件 | 文件 | 说明 |
 |---|---|---|---|
-| 1 | **SRS 提交版 PDF** | `LeaseGuard-SRS-v1.0.pdf` | 最终评审版；A4、含目录/页眉页脚/图表 |
-| 2 | **SRS 可编辑版 Word** | `LeaseGuard-SRS-v1.0.docx` | 便于评审批注；字体声明为宋体/黑体 |
+| 1 | **SRS 候选稿 PDF** | `LeaseGuard-SRS-v1.0.pdf` | 人工审查候选稿；A4、含目录/页眉页脚/图表 |
+| 2 | **SRS 可编辑版 Word** | `LeaseGuard-SRS-v1.0.docx` | 便于人工批注；字体声明为宋体/黑体 |
 | 3 | **建模文件** | `models/`（PlantUML 源 + PNG，含 `README.md` 索引） | 图 3-1、4-1、5-1～5-11、G-1 |
 | 4 | **UI 原型文件** | `mockups/`（HTML/CSS 源 + 7 屏 PNG + `DESIGN.md`） | 图 8-1～8-7 |
 | 5 | **方案与审核报告** | `SRS-方案与审核报告.pdf` / `.docx` | Part A 详细方案 + Part B 审核优化 |
@@ -47,10 +49,11 @@ SRS/
 └── _shared/                             ← 内部事实底座与章节方案（可选提交）
 ```
 
-## 3. 提交前 10 分钟检查清单
+## 3. 人工终审与后续提交检查清单
 
-- [ ] **团队名**：把 `请输入文本` 替换为真实团队名（SRS 封面、IDEA v2 第 1 页页眉与第 4 页页眉），并重新导出 PDF。
+- [ ] **团队名/团队信息**：确认最终团队名（当前为「请输入文本」占位）与成员分工；如需修改，替换后重新导出 PDF。
 - [ ] **成员信息**：学号、姓名、分工无误。
+- [ ] **人工逐章终审完成**：事实、论证、法律口径、数据引用、图表文字均经三人人工确认。
 - [ ] **PDF 能打开且目录页码对**：打开 `LeaseGuard-SRS-v1.0.pdf`，翻到目录，抽查 2–3 个页码。
 - [ ] **图片无缺失**：PDF 中所有图都可见；`SRS/models/png/` 与 `SRS/mockups/png/` 文件齐全。
 - [ ] **IDEA v2**：4 页、第 4 页为 AI 工具使用；团队名已替换（若与 SRS 一起提交）。
