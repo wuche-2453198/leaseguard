@@ -1,0 +1,38 @@
+# UI 原型说明 UI Mockups
+
+本目录保存 SRS 第 8 章的 7 屏高保真原型，均为本地 HTML/CSS（无外部 CDN、字体、图片），可离线打开与复现。
+
+## 1. 屏幕清单
+
+| 屏 | 文件 | 主阶段 | 主用例 | 导出图 |
+|---|---|---|---|---|
+| 01 | `html/01-upload.html` | 合同审查 | UC-02 | `png/01-upload.png` |
+| 02 | `html/02-risk-list.html` | 合同审查 | UC-03、UC-04 | `png/02-risk-list.png` |
+| 03 | `html/03-risk-card.html` | 合同审查 | UC-03–UC-05 | `png/03-risk-card.png` |
+| 04 | `html/04-evidence.html` | 入住存证 | UC-06、UC-07 | `png/04-evidence.png` |
+| 05 | `html/05-deposit.html` | 退租核算 | UC-08/UC-09 | `png/05-deposit.png` |
+| 06 | `html/06-dispute.html` | 争议材料 | UC-10–UC-12 | `png/06-dispute.png` |
+| 07 | `html/07-autonomy.html` | 全局设置 | UC-13、UC-14 | `png/07-autonomy.png` |
+
+## 2. 设计系统
+
+见 `DESIGN.md`：颜色、字号、间距、圆角、状态与组件；统一样式在 `mockup.css`。主色 `#1D4ED8`，成功 `#047857`，警示 `#B45309`，危险 `#B91C1C`，背景 `#F8FAFC`。
+
+## 3. 复现
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
+  --force-device-scale-factor=2 --window-size=1600,1000 \
+  --user-data-dir="$PWD/.tmp/chrome-mock" \
+  --screenshot="$PWD/SRS/mockups/png/01-upload.png" \
+  "file://$PWD/SRS/mockups/html/01-upload.html"
+```
+
+7 屏统一 1600×1000 视口、@2x 输出（3200×2000）；在 SRS 中按 16cm 宽插入，建议在 PDF 中放大查看细节。
+
+## 4. 说明
+
+- 原型中的合同、押金、日期、手机号、证件号均为合成数据或脱敏展示；不包含任何真实个人信息。
+- 规则库版本 `v0.9` 与案件日期为演示设定，不代表发布计划。
+- 每屏底部固定免责声明，所有对外动作（发送、提交）在界面中均为「需确认 / 不代提交」。

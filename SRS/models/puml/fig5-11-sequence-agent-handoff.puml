@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam maxMessageSize 90
+skinparam sequenceArrowColor #6B7280
+skinparam sequenceLifeLineBorderColor #6B7280
+skinparam sequenceParticipantBorderColor #1D4ED8
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceGroupBorderColor #B45309
+skinparam sequenceGroupBackgroundColor #FFFBEB
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+autonumber "<b>0."
+actor "租客" as T
+participant "前端\nWeb/小程序" as UI
+participant "API 网关\n+ 编排器" as OR
+participant "工具服务\n（8 工具白名单）" as TOOL
+participant "LLM 供应商" as LLM
+participant "规则库" as RL
+participant "人工复核\n/ 法律顾问" as HO
+T -> UI : 上传合同并创建审查案件
+UI -> OR : 创建任务（鉴权/限流/审计）
+OR -> TOOL : ocr_extract（本地 OCR）
+TOOL --> OR : 页文本 + 置信度
+alt OCR 置信度低于阈值
+  OR --> T : 提示重拍（A0 建议，不阻断）
+end
+OR -> LLM : clause_extract（脱敏文本）
+LLM --> OR : 条款要素 JSON
+OR -> TOOL : rule_match（rule_version）
+TOOL -> RL : 读取当前生效规则版本
+RL --> TOOL : 规则集
+TOOL --> OR : 风险命中 + 置信度
+OR -> TOOL : doc_generate（风险卡/修订函草稿）
+OR --> T : 展示风险清单（A1 需确认）
+T -> UI : 确认生成修订函
+UI -> OR : 记录授权与确认
+opt 高风险低置信 / 金额 > ¥5,000 / 诉讼
+  OR -> HO : human_handoff（上下文快照）
+  HO --> OR : 复核意见
+  OR --> T : 展示复核结论
+end
+OR --> T : 提示由用户自行发送/提交
+note over OR, TOOL : 工具白名单 ≤8 步；单任务 token ≤ 60k；\n合同文本仅作为不可信数据处理
+@enduml

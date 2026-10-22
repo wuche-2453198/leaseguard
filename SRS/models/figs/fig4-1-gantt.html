@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>图 4-1 16 周交付计划与里程碑甘特图</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1440px; background: #ffffff; color: #111827;
+    font-family: "PingFang SC", "Hiragino Sans GB", -apple-system, "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .canvas { width: 1440px; padding: 28px 36px 24px; }
+  .head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+  .title { font-size: 21px; font-weight: 700; letter-spacing: .01em; }
+  .subtitle { font-size: 12.8px; color: #6B7280; margin-top: 6px; line-height: 1.5; }
+  .legend { display: flex; gap: 18px; align-items: center; font-size: 12.5px; color: #4B5563; padding-top: 6px; }
+  .legend .it { display: flex; align-items: center; gap: 7px; }
+  .lg-bar { width: 22px; height: 11px; border-radius: 3px; background: #1D4ED8; }
+  .lg-thin { width: 22px; height: 6px; border-radius: 3px; background: #065F46; }
+  .lg-dia { width: 11px; height: 11px; background: #B45309; transform: rotate(45deg); }
+  .lg-pill { width: 24px; height: 11px; border: 1.5px solid #065F46; border-radius: 999px; background: #ECFDF5; }
+  .lg-gray { width: 22px; height: 11px; border-radius: 3px; background: #E5E7EB; }
+
+  .gantt { position: relative; }
+  .hrow, .row { display: flex; align-items: stretch; }
+  .lbl { width: 250px; flex: 0 0 250px; display: flex; flex-direction: column; justify-content: center; padding-right: 16px; }
+  .lbl b { font-size: 13.5px; font-weight: 700; letter-spacing: .01em; }
+  .lbl span { font-size: 11.5px; color: #6B7280; margin-top: 3px; line-height: 1.3; }
+  .trk {
+    width: 1088px; flex: 0 0 1088px; position: relative;
+    background-image: repeating-linear-gradient(to right, #F1F5F9 0 1px, transparent 1px 68px);
+  }
+  .hrow { border-bottom: 1px solid #D1D5DB; }
+  .hrow .trk { display: flex; height: 44px; }
+  .wk { width: 68px; flex: 0 0 68px; text-align: center; padding-top: 4px; }
+  .wk b { display: block; font-size: 12.5px; color: #374151; font-weight: 700; }
+  .wk span { display: block; font-size: 11px; color: #9CA3AF; margin-top: 1px; }
+  .wk.cur b { color: #1D4ED8; }
+
+  .row { height: 42px; border-bottom: 1px solid #F3F4F6; }
+  .row.alt { background: #FCFDFF; }
+  .bar { position: absolute; top: 50%; transform: translateY(-50%); height: 18px; border-radius: 5px;
+         background: #1D4ED8; color: #fff; font-size: 11.5px; font-weight: 600; line-height: 18px;
+         padding: 0 8px; white-space: nowrap; overflow: hidden; }
+  .bar.gray { background: #E5E7EB; color: #6B7280; }
+  .bar.thin { height: 8px; border-radius: 4px; background: #065F46; top: 50%; }
+  .row.ms { height: 74px; }
+  .row.rel { height: 46px; }
+
+  .dia { position: absolute; left: 0; top: 50%; width: 13px; height: 13px; background: #B45309;
+         transform: translate(-50%, -50%) rotate(45deg); border-radius: 2px; }
+  .mlabel { position: absolute; transform: translateX(-50%); text-align: center; width: 74px; z-index: 6; }
+  .mlabel.top { top: 4px; }
+  .mlabel.bot { top: 52px; }
+  .mlabel b { font-size: 11.5px; font-weight: 700; color: #B45309; }
+  .mlabel span { display: inline-block; font-size: 10.8px; color: #6B7280; margin-top: 1px; background: #fff; padding: 0 3px; }
+
+  .pill { position: absolute; top: 50%; transform: translate(-50%, -50%); padding: 4px 11px; border-radius: 999px;
+          border: 1.5px solid #065F46; background: #ECFDF5; color: #065F46; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+  .rlabel { position: absolute; transform: translate(-50%, 16px); text-align: center; width: 120px; font-size: 10.8px; color: #6B7280; }
+
+  .today { position: absolute; top: 44px; bottom: 0; width: 0; border-left: 1.5px dashed #DC2626; z-index: 5; }
+  .today span { position: absolute; bottom: -16px; left: -34px; font-size: 10.8px; font-weight: 700; color: #DC2626; white-space: nowrap; background: #fff; padding: 0 3px; }
+
+  .foot { margin-top: 34px; padding-top: 9px; border-top: 1px solid #E5E7EB; font-size: 11.3px; line-height: 1.65; color: #9CA3AF; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="head">
+    <div>
+      <div class="title">16 周交付计划与里程碑</div>
+      <div class="subtitle">W1 = 2026-09-14；每 Sprint 双周迭代；容量假设 3 人 × 10 h/周 = 30 h/周，12–16 SP / Sprint（首个 Sprint 打七折）</div>
+    </div>
+    <div class="legend">
+      <span class="it"><i class="lg-bar"></i>Sprint 阶段</span>
+      <span class="it"><i class="lg-thin"></i>横切工作</span>
+      <span class="it"><i class="lg-dia"></i>里程碑</span>
+      <span class="it"><i class="lg-pill"></i>发布</span>
+      <span class="it"><i class="lg-gray"></i>前置调研</span>
+    </div>
+  </div>
+
+  <div class="gantt">
+    <div class="hrow">
+      <div class="lbl"></div>
+      <div class="trk">
+        <div class="wk"><b>W1</b><span>09-14</span></div>
+        <div class="wk"><b>W2</b><span>09-21</span></div>
+        <div class="wk"><b>W3</b><span>09-28</span></div>
+        <div class="wk"><b>W4</b><span>10-05</span></div>
+        <div class="wk"><b>W5</b><span>10-12</span></div>
+        <div class="wk cur"><b>W6</b><span>10-19</span></div>
+        <div class="wk"><b>W7</b><span>10-26</span></div>
+        <div class="wk"><b>W8</b><span>11-02</span></div>
+        <div class="wk"><b>W9</b><span>11-09</span></div>
+        <div class="wk"><b>W10</b><span>11-16</span></div>
+        <div class="wk"><b>W11</b><span>11-23</span></div>
+        <div class="wk"><b>W12</b><span>11-30</span></div>
+        <div class="wk"><b>W13</b><span>12-07</span></div>
+        <div class="wk"><b>W14</b><span>12-14</span></div>
+        <div class="wk"><b>W15</b><span>12-21</span></div>
+        <div class="wk"><b>W16</b><span>12-28</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><b>选题与调研</b><span>课程导入，无交付物</span></div>
+      <div class="trk"><div class="bar gray" style="left:0; width:272px;">W1–W4</div></div>
+    </div>
+
+    <div class="row alt">
+      <div class="lbl"><b>Sprint 0</b><span>需求与规格（M1）</span></div>
+      <div class="trk"><div class="bar" style="left:272px; width:136px;">SRS v1.0</div></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><b>Sprint 1</b><span>walking skeleton（M2）</span></div>
+      <div class="trk"><div class="bar" style="left:408px; width:136px;">端到端管线</div></div>
+    </div>
+
+    <div class="row alt">
+      <div class="lbl"><b>Sprint 2</b><span>风险卡与评测门禁（M3）</span></div>
+      <div class="trk"><div class="bar" style="left:544px; width:136px;">风险卡与门禁</div></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><b>Sprint 3</b><span>入住存证 + 押金核算（M4）</span></div>
+      <div class="trk"><div class="bar" style="left:680px; width:136px;">存证与核算</div></div>
+    </div>
+
+    <div class="row alt">
+      <div class="lbl"><b>Sprint 4</b><span>争议材料 + beta（M5）</span></div>
+      <div class="trk"><div class="bar" style="left:816px; width:136px;">争议材料包</div></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><b>Sprint 5</b><span>联调 / 终期 demo（M6）</span></div>
+      <div class="trk"><div class="bar" style="left:952px; width:136px;">联调与终期</div></div>
+    </div>
+
+    <div class="row alt">
+      <div class="lbl"><b>规则库与回归集</b><span>v0.1 → v1.0，横切全程</span></div>
+      <div class="trk"><div class="bar thin" style="left:408px; width:680px;"></div></div>
+    </div>
+
+    <div class="row">
+      <div class="lbl"><b>安全 / 隐私 / 性能</b><span>加固与验证，横切</span></div>
+      <div class="trk"><div class="bar thin" style="left:816px; width:272px;"></div></div>
+    </div>
+
+    <div class="row ms">
+      <div class="lbl"><b>里程碑</b><span>M0–M6，与表 4-3 对应</span></div>
+      <div class="trk">
+        <div class="dia" style="left:272px;"></div>
+        <div class="mlabel top" style="left:272px;"><b>M0</b></div>
+        <div class="mlabel bot" style="left:272px;"><span>10-12</span></div>
+        <div class="dia" style="left:379px;"></div>
+        <div class="mlabel top" style="left:379px;"><b>M1</b></div>
+        <div class="mlabel bot" style="left:379px;"><span>10-23</span></div>
+        <div class="dia" style="left:544px;"></div>
+        <div class="mlabel top" style="left:544px;"><b>M2</b></div>
+        <div class="mlabel bot" style="left:544px;"><span>11-08</span></div>
+        <div class="dia" style="left:680px;"></div>
+        <div class="mlabel top" style="left:680px;"><b>M3</b></div>
+        <div class="mlabel bot" style="left:680px;"><span>11-22</span></div>
+        <div class="dia" style="left:816px;"></div>
+        <div class="mlabel top" style="left:816px;"><b>M4</b></div>
+        <div class="mlabel bot" style="left:816px;"><span>12-06</span></div>
+        <div class="dia" style="left:952px;"></div>
+        <div class="mlabel top" style="left:952px;"><b>M5</b></div>
+        <div class="mlabel bot" style="left:952px;"><span>12-20</span></div>
+        <div class="dia" style="left:1084px;"></div>
+        <div class="mlabel top" style="left:1084px;"><b>M6</b></div>
+        <div class="mlabel bot" style="left:1084px;"><span>12-28</span></div>
+      </div>
+    </div>
+
+    <div class="row rel">
+      <div class="lbl"><b>发布</b><span>R0.1 → R0.5 → R1.0</span></div>
+      <div class="trk">
+        <div class="pill" style="left:544px;">R0.1</div>
+        <div class="pill" style="left:952px;">R0.5</div>
+        <div class="pill" style="left:1088px; transform: translate(-100%, -50%);">R1.0</div>
+      </div>
+    </div>
+
+    <div class="today" style="left:617px;"><span>今天 10-22</span></div>
+  </div>
+
+  <div class="foot">来源：自制。周次按学期日历排布（W1 = 2026-09-14；M0 Ideate 提交 2026-10-12 已完成；M1 SRS v1.0 提交 2026-10-23）。Sprint 容量 30 h/周、12–16 SP；R0.1 / R0.5 / R1.0 分别对齐 M2 / M5 / M6。</div>
+</div>
+</body>
+</html>

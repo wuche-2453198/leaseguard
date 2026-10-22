@@ -1,0 +1,42 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam nodesep 6
+skinparam ranksep 40
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #1D4ED8
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam rectangleBorderColor #065F46
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+left to right direction
+title 合同审查子用例
+actor "租客" as T
+actor "运营标注员" as O
+actor "系统管理员" as A
+rectangle "租安 LeaseGuard 系统边界" {
+usecase "UC-15 发布规则库版本并跑回归" as U15
+usecase "UC-02 创建合同审查案件" as U2
+usecase "UC-03 查看风险清单与风险卡" as U3
+usecase "UC-04 查看条款解释与缺失条款" as U4
+usecase "UC-05 生成并确认修订函" as U5
+}
+T --> U2
+O --> U15
+A --> U15
+U2 ..> U3 : <<include>>
+U3 <.. U4 : <<extend>>
+U3 <.. U5 : <<extend>>
+note right of U2
+  内部步骤：本地 OCR 与版式还原 →
+  条款要素抽取（脱敏文本）→
+  规则匹配（使用 UC-15 发布的规则版本）→
+  风险卡与缺失条款生成
+end note
+@enduml

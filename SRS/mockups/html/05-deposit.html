@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>租安 LeaseGuard · 05 押金核算</title>
+<link rel="stylesheet" href="../mockup.css">
+<style>
+  .claim-cell{padding:14px 16px;border-right:1px solid #F1F5F9;min-width:0}
+  .claim-cell:last-child{border-right:0}
+  .thead{display:grid;grid-template-columns:0.92fr 1.12fr 1.06fr;background:#F8FAFC;border-bottom:1px solid #E5E7EB}
+  .thead>div{padding:10px 16px;font-size:11px;font-weight:600;color:#374151;letter-spacing:.3px;border-right:1px solid #F1F5F9}
+  .thead>div:last-child{border-right:0}
+  .crow{display:grid;grid-template-columns:0.92fr 1.12fr 1.06fr;border-bottom:1px solid #F1F5F9}
+  .judge{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:11px;border-bottom:1px solid #F1F5F9}
+  .judge .ic{width:13px;height:13px}
+  .amt{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .evthumbs{display:flex;gap:5px;margin-top:7px}
+  .evthumbs .t{width:44px;height:32px;border-radius:4px;background:#E8EEF6;border:1px solid #E5E7EB;display:grid;place-items:center;color:#A8B3C2;position:relative}
+  .evthumbs .t .ic{width:14px;height:14px}
+  .evthumbs .t span{position:absolute;left:0;right:0;bottom:0;background:rgba(17,24,39,.45);color:#fff;font-size:7px;text-align:center;font-variant-numeric:tabular-nums}
+  .mini-tl{display:flex;align-items:flex-start;position:relative;margin-top:12px}
+  .mini-tl::before{content:"";position:absolute;left:8px;right:8px;top:5px;height:1px;background:#E5E7EB}
+  .mt-node{flex:1;position:relative;text-align:center;padding-top:14px}
+  .mt-node::before{content:"";position:absolute;top:0;left:50%;margin-left:-4px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid #CBD5E1;box-sizing:content-box}
+  .mt-node.on::before{border-color:#1D4ED8;background:#1D4ED8}
+  .mt-node.done::before{border-color:#047857;background:#047857}
+  .mt-node .d{font-size:9.5px;color:#6B7280;font-variant-numeric:tabular-nums}
+  .mt-node .l{font-size:10px;color:#374151;margin-top:1px;line-height:1.35}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i class="ic i-shield-check"></i></div>
+      <div>
+        <div class="brand-name">租安 <em>LeaseGuard</em></div>
+        <div class="brand-sub">租房合同风险审查与押金维权</div>
+      </div>
+    </div>
+    <nav class="stepper">
+      <div class="step done"><span class="step-dot"><i class="ic i-check ic-12"></i></span><span class="step-label">合同审查</span></div>
+      <div class="step done"><span class="step-dot"><i class="ic i-check ic-12"></i></span><span class="step-label">入住存证</span></div>
+      <div class="step active"><span class="step-dot">3</span><span class="step-label">退租核算</span></div>
+      <div class="step"><span class="step-dot">4</span><span class="step-label">争议材料</span></div>
+    </nav>
+    <div class="top-right">
+      <div class="case-chip"><i class="ic i-home ic-14"></i>上海·徐汇 · 押金 ¥3,000</div>
+      <button class="icon-btn"><i class="ic i-bell ic-16"></i><span class="dot-alert"></span></button>
+      <div class="userbox">
+        <div class="avatar">黄</div>
+        <div><div class="uname">黄**</div><div class="urole">租客 · 已实名</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <div class="page-title">退租押金核算 <span class="chip chip-green" style="height:24px"><i class="ic i-check-circle ic-12"></i>核算完成</span></div>
+        <div class="page-sub">
+          <span>案件 LG-2026-1023</span><span class="sep">|</span>
+          <span>上海·徐汇</span><span class="sep">|</span>
+          <span>退租日 2027-11-01</span><span class="sep">|</span>
+          <span>核算生成 2027-11-02 10:24</span><span class="sep">|</span>
+          <span>依据：合同 + 存证包 v1</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-sec"><i class="ic i-refresh"></i>重新核算</button>
+        <button class="btn btn-sec"><i class="ic i-file"></i>生成核算说明</button>
+        <button class="btn btn-pri"><i class="ic i-arrow-r"></i>转争议材料</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat i">
+        <div class="stat-ico" style="background:#EFF4FF;color:#1D4ED8"><i class="ic i-receipt ic-20"></i></div>
+        <div><div class="stat-num">¥3,000</div><div class="stat-lbl">押金 · 合同约定</div></div>
+        <div class="stat-side"><b>已收到</b>押金转账记录</div>
+      </div>
+      <div class="stat m">
+        <div class="stat-ico" style="background:#FFFBEB;color:#B45309"><i class="ic i-alert ic-20"></i></div>
+        <div><div class="stat-num">¥800</div><div class="stat-lbl">房东主张扣款 · 2 项</div></div>
+        <div class="stat-side"><b>清洁 ¥300</b>墙面 ¥500</div>
+      </div>
+      <div class="stat l">
+        <div class="stat-ico" style="background:#ECFDF5;color:#047857"><i class="ic i-check-circle ic-20"></i></div>
+        <div><div class="stat-num">¥3,000</div><div class="stat-lbl">建议返还 · 系统核算</div></div>
+        <div class="stat-side"><b>2 项均不建议扣减</b>非法律结论</div>
+      </div>
+      <div class="stat h">
+        <div class="stat-ico" style="background:#FEF2F2;color:#B91C1C"><i class="ic i-scale ic-20"></i></div>
+        <div><div class="stat-num">¥800</div><div class="stat-lbl">争议金额 · 可协商</div></div>
+        <div class="stat-side"><b>未达 ¥5,000</b>阈值</div>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 472px;flex:1 1 auto;align-items:stretch">
+
+      <!-- 左：三列对照 + 结论 -->
+      <div class="col">
+        <section class="card" style="flex:1 1 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-scale ic-16"></i>扣款主张对照</div>
+            <div class="hint">主张 / 依据 / 证据 三列逐项核对 · 规则库 v0.9</div>
+          </div>
+          <div class="thead">
+            <div>① 房东主张</div>
+            <div>② 合同与法律依据</div>
+            <div>③ 存证证据</div>
+          </div>
+
+          <div class="crow">
+            <div class="claim-cell">
+              <div class="row-c" style="justify-content:space-between;align-items:baseline">
+                <span style="font-size:12.5px;font-weight:600">深度清洁费</span>
+                <span class="amt" style="color:#111827">¥300</span>
+              </div>
+              <div style="font-size:10.5px;color:#6B7280;line-height:1.55;margin-top:4px">房东主张：「退租后需请保洁做深度清洁」<br>发送时间 2027-11-01 18:42（微信）</div>
+              <div style="margin-top:7px"><span class="badge badge-red">无合同依据</span></div>
+            </div>
+            <div class="claim-cell">
+              <div style="font-size:11.5px;line-height:1.65;color:#374151">合同<b>未约定</b>清洁费、保洁标准或收费标准。</div>
+              <div style="font-size:10.5px;color:#6B7280;line-height:1.6;margin-top:5px">《住房租赁条例》第十条：除住房租赁合同约定的情形以外，出租人无正当理由不得扣减押金（BR-01）。</div>
+              <div style="margin-top:7px"><span class="badge badge-gray">规则匹配置信度 0.92</span></div>
+            </div>
+            <div class="claim-cell">
+              <div style="font-size:11.5px;line-height:1.65;color:#374151">退租日全屋照片 <b>6 张</b>（2027-10-31 14:20 归档，哈希已存）。</div>
+              <div style="font-size:10.5px;color:#6B7280;line-height:1.6;margin-top:4px">入住存证：清洁状态照片 4 张，退租时地面、灶台无明显污渍。</div>
+              <div class="evthumbs">
+                <div class="t"><i class="ic i-image"></i><span>14:20</span></div>
+                <div class="t"><i class="ic i-image"></i><span>14:21</span></div>
+                <div class="t"><i class="ic i-image"></i><span>14:23</span></div>
+                <div class="t"><i class="ic i-home"></i><span>入住</span></div>
+              </div>
+              <div style="margin-top:7px"><span class="badge badge-green">证据可用</span></div>
+            </div>
+          </div>
+          <div class="judge" style="background:#FEF2F2;color:#7F1D1D">
+            <i class="ic i-x"></i>
+            <span><b>系统判断：</b>该项无合同约定，不建议扣减；如房东坚持，可要求其提供合同依据与保洁票据。</span>
+          </div>
+
+          <div class="crow">
+            <div class="claim-cell">
+              <div class="row-c" style="justify-content:space-between;align-items:baseline">
+                <span style="font-size:12.5px;font-weight:600">主卧墙面划痕修复</span>
+                <span class="amt" style="color:#111827">¥500</span>
+              </div>
+              <div style="font-size:10.5px;color:#6B7280;line-height:1.55;margin-top:4px">房东主张：「墙面有明显划痕，需重新粉刷」<br>附施工报价单 1 张（未盖章）</div>
+              <div style="margin-top:7px"><span class="badge badge-amber">依据冲突 · 证据不足</span></div>
+            </div>
+            <div class="claim-cell">
+              <div style="font-size:11.5px;line-height:1.65;color:#374151">合同第七条约定「是否属于自然损耗由甲方认定」，该条本身为高风险条款（关联 RC-01）。</div>
+              <div style="font-size:10.5px;color:#6B7280;line-height:1.6;margin-top:5px">《民法典》第七百一十条：承租人按照约定的方法或者根据租赁物的性质使用租赁物，致使租赁物受到损耗的，不承担赔偿责任（BR-10）。</div>
+              <div style="margin-top:7px"><span class="badge badge-gray">规则匹配置信度 0.86</span></div>
+            </div>
+            <div class="claim-cell">
+              <div style="font-size:11.5px;line-height:1.65;color:#374151">入住存证墙面 <b>2 张</b>（2026-11-01，已有轻微划痕）；退租照片 3 张（范围扩大）。</div>
+              <div style="font-size:10.5px;color:#6B7280;line-height:1.6;margin-top:4px">两张照片无法证明划痕为入住后新增，也缺少修复费用凭证。</div>
+              <div class="evthumbs">
+                <div class="t"><i class="ic i-home"></i><span>入住</span></div>
+                <div class="t"><i class="ic i-image"></i><span>退租</span></div>
+                <div class="t"><i class="ic i-file"></i><span>报价</span></div>
+              </div>
+              <div style="margin-top:7px"><span class="badge badge-amber">无法证明新增损伤</span></div>
+            </div>
+          </div>
+          <div class="judge" style="background:#FFFBEB;color:#78350F">
+            <i class="ic i-alert"></i>
+            <span><b>系统判断：</b>该主张依据与自然损耗规则存在冲突，证据不足，不建议按 ¥500 全额扣减；建议协商（如 ¥0–200）。</span>
+          </div>
+
+          <div style="margin-top:auto;padding:10px 16px;border-top:1px solid #F1F5F9;background:#FCFCFD;display:flex;align-items:center;gap:10px">
+            <span style="font-size:10.5px;font-weight:600;color:#6B7280;letter-spacing:.3px">核算过程</span>
+            <span class="chip chip-gray" style="height:24px">押金 ¥3,000</span>
+            <i class="ic i-chev-r ic-12" style="color:#CBD5E1"></i>
+            <span class="chip chip-gray" style="height:24px">有合同依据扣款 ¥0</span>
+            <i class="ic i-chev-r ic-12" style="color:#CBD5E1"></i>
+            <span class="chip chip-green" style="height:24px">应退 ¥3,000</span>
+            <span style="margin-left:auto;font-size:10.5px;color:#6B7280">未采纳房东主张 ¥800（清洁 ¥300、墙面 ¥500）</span>
+          </div>
+          <div style="padding:9px 16px 2px;display:flex;gap:22px">
+            <div style="font-size:10.5px;color:#6B7280;line-height:1.6"><b style="color:#374151;font-weight:600">扣减认定口径：</b>① 合同有明确约定　② 有存证证据支撑　③ 金额与损失相当，三项同时满足才建议扣减。</div>
+            <div style="font-size:10.5px;color:#6B7280;line-height:1.6;border-left:1px solid #E5E7EB;padding-left:18px"><b style="color:#374151;font-weight:600">本次核算范围：</b>合同 28 类条款 · 存证 24 项 · 业务规则 BR-01/BR-10/BR-17。</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;padding:10px 16px;border-top:1px solid #E5E7EB;background:#FCFCFD">
+            <span style="font-size:11px;color:#6B7280">小计</span>
+            <span style="font-size:11.5px;color:#374151">房东主张 <b class="num">¥800</b> · 有明确合同依据 <b class="num">¥0</b> · 系统建议返还 <b class="num" style="color:#047857">¥3,000</b></span>
+            <span style="margin-left:auto;font-size:10.5px;color:#6B7280">核算置信度 0.88 · 规则库 v0.9</span>
+          </div>
+        </section>
+
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-bd" style="padding:13px 16px 0">
+            <div style="display:flex;align-items:center;gap:18px">
+              <div style="flex:0 0 auto">
+                <div style="font-size:10.5px;color:#6B7280">核算结论（非法律结论）</div>
+                <div class="row-c gap8" style="align-items:baseline;margin-top:1px">
+                  <span class="num" style="font-size:28px;font-weight:700;color:#047857;letter-spacing:-.6px">¥3,000</span>
+                  <span style="font-size:11.5px;color:#047857;font-weight:600">建议返还</span>
+                </div>
+              </div>
+              <div style="flex:1;font-size:11px;line-height:1.65;color:#4B5563;border-left:1px solid #E5E7EB;padding-left:16px">
+                2 项扣款主张均无明确合同依据或证据不足：清洁费 ¥300 无约定；墙面 ¥500 无法证明为新增损伤。建议先协商，协商不成可转争议材料。本结论由系统基于合同与存证整理，不构成法律意见。
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;flex:0 0 auto">
+                <button class="btn btn-pri btn-sm"><i class="ic i-arrow-r"></i>转争议材料</button>
+                <button class="btn btn-sec btn-sm"><i class="ic i-download"></i>导出核算表</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0;margin:11px 16px 12px;border-top:1px solid #F1F5F9;padding-top:10px">
+            <div class="row-c gap7" style="flex:1;font-size:10.5px;color:#4B5563"><span class="badge badge-blue">A1</span>发送核算说明：需你确认，不自动联系房东</div>
+            <i class="ic i-arrow-r ic-12" style="color:#CBD5E1;margin:0 10px"></i>
+            <div class="row-c gap7" style="flex:1;font-size:10.5px;color:#4B5563"><span class="badge badge-blue">UC-10</span>协商不成：生成争议材料包</div>
+            <i class="ic i-arrow-r ic-12" style="color:#CBD5E1;margin:0 10px"></i>
+            <div class="row-c gap7" style="flex:1;font-size:10.5px;color:#4B5563"><span class="badge badge-amber">人工交接</span>诉讼 / 超 ¥5,000：转执业律师</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右：时效 / 沟通 / 人工交接 -->
+      <div class="col">
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-calendar ic-16"></i>返还时效提醒</div>
+            <span class="chip chip-amber" style="height:22px">剩余 14 天</span>
+          </div>
+          <div class="card-bd" style="padding:12px 16px">
+            <div class="row-c" style="justify-content:space-between">
+              <div>
+                <div style="font-size:10.5px;color:#6B7280">合同约定返还日期</div>
+                <div class="num" style="font-size:19px;font-weight:700;letter-spacing:-.3px;margin-top:1px">2027-11-16</div>
+              </div>
+              <div style="text-align:right;font-size:10.5px;color:#6B7280;line-height:1.6">
+                退租验收后 <b style="color:#374151">15 日内</b><br>合同第 7 条补充约定
+              </div>
+            </div>
+            <div class="prog" style="margin-top:10px"><i style="width:7%;background:#D97706"></i></div>
+
+            <div class="mini-tl">
+              <div class="mt-node done"><div class="d">10-31</div><div class="l">退租交接</div></div>
+              <div class="mt-node done"><div class="d">11-01</div><div class="l">房东主张</div></div>
+              <div class="mt-node on"><div class="d">11-02</div><div class="l">本核算</div></div>
+              <div class="mt-node"><div class="d">11-16</div><div class="l">返还期限</div></div>
+              <div class="mt-node"><div class="d">逾期</div><div class="l">转争议</div></div>
+            </div>
+
+            <div class="callout co-gray" style="margin-top:10px;padding:8px 10px">
+              <i class="ic i-info"></i>
+              <div>《住房租赁条例》<b>未统一规定</b>押金返还的具体天数，以合同约定为准（BR-17）。本页日期按合同约定计算，不构成对法定时效的判断。</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-message ic-16"></i>协商建议</div>
+            <span class="hint">需你确认后发送</span>
+          </div>
+          <div class="card-bd" style="padding:9px 16px 6px">
+            <div class="tl" style="--tlpb:7px">
+              <div class="tl-item done" style="padding-bottom:7px"><div class="t">第 1 步</div><div class="h">发送核算说明</div><div class="d">系统生成、你确认后复制或下载；不会自动联系房东（A1）</div></div>
+              <div class="tl-item" style="padding-bottom:7px"><div class="t">第 2 步</div><div class="h">保留沟通与凭证</div><div class="d">聊天记录、转账记录、验收照片，建议同步归档到存证包</div></div>
+              <div class="tl-item" style="padding-bottom:0"><div class="t">第 3 步</div><div class="h">逾期未返还</div><div class="d">可转争议材料（12315 / 调解 / 小额诉讼），或转人工律师</div></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:1 1 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-users ic-16"></i>人工交接与依据</div>
+            <span class="chip chip-green" style="height:22px">未触发强制转人工</span>
+          </div>
+          <div class="card-bd" style="padding:8px 16px 12px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 6px">
+              <span style="font-size:11.5px;color:#6B7280">争议金额 <b class="num" style="color:#111827;font-size:13px">¥800</b> <span class="badge badge-green" style="margin-left:4px">未达 ¥5,000</span></span>
+              <span style="font-size:10.5px;color:#6B7280">规则库 v0.9 · 置信度 0.88</span>
+            </div>
+            <div class="callout co-amber" style="margin-top:0;padding:6px 9px;font-size:10px">
+              <i class="ic i-alert"></i>
+              <div>诉讼 / 仲裁或争议金额 &gt; ¥5,000 时，停止自动流程并<b>转人工</b>，不出具法律结论。</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px">
+              <button class="btn btn-amber btn-sm" style="flex:1"><i class="ic i-users"></i>转人工复核</button>
+              <button class="btn btn-ghost btn-sm"><i class="ic i-flag"></i>反馈</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="fl">
+      <span class="fitem"><i class="ic i-lock ic-12"></i>本地 OCR · 脱敏后出域 · 数据境内存储</span>
+      <span class="fitem"><i class="ic i-database ic-12"></i>规则库 v0.9</span>
+      <span class="fitem">案件 LG-2026-1023</span>
+    </div>
+    <div class="disc"><i class="ic i-scale ic-13"></i>本材料仅供参考，不构成法律意见</div>
+  </footer>
+
+</div>
+</body>
+</html>

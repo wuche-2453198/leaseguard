@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>租安 LeaseGuard · 03 风险卡详情</title>
+<link rel="stylesheet" href="../mockup.css">
+<style>
+  .crumb{font-size:11px;color:#6B7280;display:flex;align-items:center;gap:5px;margin-bottom:5px}
+  .crumb a{color:#6B7280}
+  .crumb .ic{color:#C0C7D2}
+  .page-thumb{width:62px;height:84px;border:1px solid #E5E7EB;border-radius:5px;background:#fff;padding:6px 6px;flex:0 0 62px;display:flex;flex-direction:column;gap:3px;position:relative;overflow:hidden}
+  .page-thumb i{display:block;height:2px;background:#E8EDF3;border-radius:1px}
+  .page-thumb .hl{height:9px;background:#FEF3C7;border-left:2px solid #D97706;margin:2px 0}
+  .page-thumb .cap{position:absolute;left:0;right:0;bottom:0;background:#F8FAFC;border-top:1px solid #E5E7EB;font-size:8px;color:#6B7280;text-align:center;padding:1px 0}
+  .ev{display:flex;align-items:flex-start;gap:9px;padding:7px 0;border-bottom:1px solid #F3F4F6}
+  .ev:last-child{border-bottom:0}
+  .ev-ico{width:24px;height:24px;border-radius:6px;background:#F1F5F9;color:#4B5563;display:grid;place-items:center;flex:0 0 24px}
+  .ev-t{font-size:11.5px;color:#111827;font-weight:500;line-height:1.4}
+  .ev-d{font-size:10.5px;color:#6B7280;line-height:1.45;margin-top:1px}
+  .sug{border:1px solid #A7F3D0;background:#F7FEFB;border-radius:9px;padding:10px 12px;font-size:11.5px;line-height:1.8;color:#065F46}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i class="ic i-shield-check"></i></div>
+      <div>
+        <div class="brand-name">租安 <em>LeaseGuard</em></div>
+        <div class="brand-sub">租房合同风险审查与押金维权</div>
+      </div>
+    </div>
+    <nav class="stepper">
+      <div class="step active"><span class="step-dot">1</span><span class="step-label">合同审查</span></div>
+      <div class="step"><span class="step-dot">2</span><span class="step-label">入住存证</span></div>
+      <div class="step"><span class="step-dot">3</span><span class="step-label">退租核算</span></div>
+      <div class="step"><span class="step-dot">4</span><span class="step-label">争议材料</span></div>
+    </nav>
+    <div class="top-right">
+      <div class="case-chip"><i class="ic i-home ic-14"></i>上海·徐汇 · 押金 ¥3,000</div>
+      <button class="icon-btn"><i class="ic i-bell ic-16"></i><span class="dot-alert"></span></button>
+      <div class="userbox">
+        <div class="avatar">黄</div>
+        <div><div class="uname">黄**</div><div class="urole">租客 · 已实名</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <div class="crumb"><a href="#">合同审查</a><i class="ic i-chev-r ic-10"></i><a href="#">风险清单</a><i class="ic i-chev-r ic-10"></i><span>风险卡 RC-01</span></div>
+        <div class="page-title">押金条款：扣减标准与返还期限均缺失 <span class="lv lv-h" style="height:24px">高风险</span></div>
+        <div class="page-sub">
+          <span>命中位置：第 3 页 · 第 7 条</span><span class="sep">|</span>
+          <span>置信度 0.93</span><span class="sep">|</span>
+          <span>规则库 v0.9</span><span class="sep">|</span>
+          <span>依据《住房租赁条例》第十条</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-ghost"><i class="ic i-x"></i>标记不适用</button>
+        <button class="btn btn-amber"><i class="ic i-users"></i>转人工复核</button>
+        <button class="btn btn-pri"><i class="ic i-pen"></i>加入修订函</button>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 620px;flex:1 1 auto;align-items:stretch">
+
+      <!-- 左：原文与解释 -->
+      <div class="col">
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-file ic-16"></i>条款原文</div>
+            <div class="row-c gap6">
+              <span class="chip chip-gray" style="height:22px">第 3 页 / 共 12 页</span>
+              <span class="chip chip-green" style="height:22px"><i class="ic i-check ic-12"></i>OCR 0.98</span>
+            </div>
+          </div>
+          <div class="card-bd">
+            <div style="display:flex;gap:14px">
+              <div style="flex:1;min-width:0">
+                <div style="display:flex;gap:16px;font-size:11px;color:#6B7280;padding:0 2px 8px;border-bottom:1px solid #F3F4F6;margin-bottom:9px">
+                  <span>甲方（出租人）：张**</span>
+                  <span>身份证号：3101**********1234</span>
+                  <span>手机号：138****8888</span>
+                </div>
+                <div class="clause">
+                  <div class="no">第七条　押金</div>
+                  <div class="para">乙方于签订本合同时向甲方交纳押金人民币 3,000 元（大写：叁仟元整），押金不计利息。</div>
+                  <div class="para">退租时，<mark>甲方有权根据房屋情况自行决定扣除金额</mark>，乙方不得异议。</div>
+                  <div class="para">退租时经甲方验收后办理结算。</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10.5px;color:#6B7280">
+                  <i class="ic i-info ic-12"></i>
+                  <span>命中规则 BR-01（扣减情形须合同约定）、BR-17（返还期限须合同约定）</span>
+                </div>
+              </div>
+              <div class="page-thumb">
+                <i style="width:100%"></i><i style="width:86%"></i><i style="width:94%"></i><i style="width:70%"></i>
+                <div class="hl"></div>
+                <i style="width:100%"></i><i style="width:92%"></i><i style="width:60%"></i><i style="width:98%"></i><i style="width:80%"></i>
+                <div class="cap">第 3 / 12 页</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-list ic-16"></i>上下文条款</div>
+            <a href="#" style="font-size:11px">查看完整合同</a>
+          </div>
+          <div class="card-bd" style="padding:8px 16px">
+            <div class="kv"><span class="k" style="flex:0 0 74px">第六条 租金</span><span class="v" style="text-align:left;font-weight:400;color:#4B5563">月租金 4,200 元，押一付三，租金按季度支付</span></div>
+            <div class="kv"><span class="k" style="flex:0 0 74px">第八条 维修</span><span class="v" style="text-align:left;font-weight:400;color:#4B5563">房屋主体结构由甲方维修，其他设施损坏由乙方承担</span></div>
+            <div class="kv"><span class="k" style="flex:0 0 74px">附件</span><span class="v" style="text-align:left;font-weight:400;color:#B45309">房屋交割清单（空白未填写）· 另有《补充协议》未上传</span></div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:1 1 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-message ic-16"></i>这条在说什么</div>
+            <div class="seg"><span class="on">通俗解释</span><span>法律依据</span></div>
+          </div>
+          <div class="card-bd" style="display:flex;flex-direction:column">
+            <div style="font-size:12.5px;line-height:1.8;color:#374151">
+              这句话的意思是：<b>押金能不能扣、扣多少，由房东单方面说了算</b>，你当场还不能提出异议。合同里既没有写清楚什么情况下可以扣，也没有约定什么时候把押金退给你。
+            </div>
+            <div style="display:flex;gap:9px;margin-top:10px">
+              <div class="callout co-amber" style="flex:1">
+                <i class="ic i-alert"></i>
+                <div><b>可能的风险：</b>退租时以「墙面脏」「有划痕」等理由扣款，且无返还期限，追讨时缺少合同依据。</div>
+              </div>
+              <div class="callout co-green" style="flex:1">
+                <i class="ic i-check-circle"></i>
+                <div><b>建议动作：</b>签约前补全扣减情形与返还时间；退租时按交割清单逐项验收。</div>
+              </div>
+            </div>
+            <div class="callout co-blue" style="margin-top:10px">
+              <i class="ic i-info"></i>
+              <div><b>不确定项：</b>上下文条款提到「另有《补充协议》」但未上传；若补充协议已约定押金返还时间或扣减规则，本卡结论可能变化。建议补充上传后重新分析，或将本卡标记为「待核实」。</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:10px;border-top:1px solid #F3F4F6">
+              <span class="muted" style="font-size:10.5px">依据条号：《住房租赁条例》第十条 · 规则库 v0.9 · 置信度 0.93</span>
+              <a href="#" style="font-size:10.5px;margin-left:auto">阅读完整法律依据</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右：依据 / 改法 / 证据 -->
+      <div class="col">
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-scale ic-16"></i>依据与出处</div>
+            <span class="chip chip-green" style="height:22px"><i class="ic i-check ic-12"></i>高于阈值 0.80</span>
+          </div>
+          <div class="card-bd" style="padding:12px 16px">
+            <div style="font-size:10.5px;color:#6B7280;margin-bottom:5px">《住房租赁条例》第十条（2025-09-15 施行）</div>
+            <div style="font-size:11.5px;line-height:1.75;color:#374151;background:#F8FAFC;border:1px solid #E5E7EB;border-radius:8px;padding:9px 11px">
+              「出租人收取押金的，应当在住房租赁合同中约定押金的数额、返还时间以及扣减押金的情形等事项。除住房租赁合同约定的情形以外，出租人无正当理由不得扣减押金。」
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap">
+              <span class="chip chip-blue" style="height:22px">《住房租赁条例》第十条</span>
+              <span class="chip chip-blue" style="height:22px">BR-01</span>
+              <span class="chip chip-blue" style="height:22px">BR-17</span>
+              <span class="chip chip-gray" style="height:22px">规则库 v0.9</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:10.5px;color:#6B7280">
+              <span>置信度</span><b class="num" style="font-size:12px;color:#111827">0.93</b>
+              <span class="conf-bar" style="width:90px"><i style="width:93%"></i></span>
+              <span style="margin-left:auto">阈值 0.80 · 已达标</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-pen ic-16"></i>建议改法</div>
+            <button class="btn btn-sec btn-xs"><i class="ic i-copy"></i>复制</button>
+          </div>
+          <div class="card-bd" style="padding:12px 16px">
+            <div class="sug">
+              押金人民币 3,000 元。退租验收后 <b>15 日内</b>，甲方应返还押金；如需扣减，应逐项列明项目、金额与依据并经双方确认；除本合同约定的扣减情形外，甲方无正当理由不得扣减。
+            </div>
+            <div style="display:flex;gap:8px;margin-top:9px">
+              <button class="btn btn-sec btn-sm" style="flex:1"><i class="ic i-copy"></i>复制改法</button>
+              <button class="btn btn-soft btn-sm" style="flex:1"><i class="ic i-plus"></i>加入修订函</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-image ic-16"></i>应留证据</div>
+            <span class="hint">3 项</span>
+          </div>
+          <div class="card-bd" style="padding:6px 16px">
+            <div class="ev">
+              <div class="ev-ico"><i class="ic i-receipt ic-13"></i></div>
+              <div style="flex:1"><div class="ev-t">押金转账记录</div><div class="ev-d">银行流水 / 微信 / 支付宝凭证，显示收款方与金额</div></div>
+              <span class="badge badge-amber">建议补充</span>
+            </div>
+            <div class="ev">
+              <div class="ev-ico"><i class="ic i-file ic-13"></i></div>
+              <div style="flex:1"><div class="ev-t">合同原件照片（含签字页）</div><div class="ev-d">已归档 12 页 · 第 7 条可定位</div></div>
+              <span class="badge badge-green">已具备</span>
+            </div>
+            <div class="ev">
+              <div class="ev-ico"><i class="ic i-camera ic-13"></i></div>
+              <div style="flex:1"><div class="ev-t">入住交割清单与照片</div><div class="ev-d">入住日逐项拍摄，带哈希与时间戳</div></div>
+              <span class="badge badge-gray">待入住后生成</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:1 1 auto">
+          <div class="card-bd" style="padding:12px 16px;display:flex;flex-direction:column;gap:9px">
+            <div class="callout co-gray">
+              <i class="ic i-shield"></i>
+              <div>本卡为<b>风险提示与修改建议</b>，不构成法律意见或法律结论。对结果有疑问、或争议金额超过 ¥5,000 / 进入诉讼仲裁时，系统会提示转人工。</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:auto">
+              <button class="btn btn-amber btn-sm"><i class="ic i-users"></i>转人工法律顾问</button>
+              <button class="btn btn-ghost btn-sm"><i class="ic i-flag"></i>反馈误报</button>
+              <span class="muted" style="font-size:10px;margin-left:auto">审核人：法律顾问（可选）</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="fl">
+      <span class="fitem"><i class="ic i-lock ic-12"></i>本地 OCR · 脱敏后出域 · 数据境内存储</span>
+      <span class="fitem"><i class="ic i-database ic-12"></i>规则库 v0.9</span>
+      <span class="fitem">案件 LG-2026-1023</span>
+    </div>
+    <div class="disc"><i class="ic i-scale ic-13"></i>本材料仅供参考，不构成法律意见</div>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>租安 LeaseGuard · 01 上传与解析进度</title>
+<link rel="stylesheet" href="../mockup.css">
+<style>
+  .drop{border:1.5px dashed #C7D2E0;border-radius:10px;background:#F8FAFC;padding:16px 18px;display:flex;align-items:center;gap:18px}
+  .drop-ico{width:46px;height:46px;border-radius:12px;background:#fff;border:1px solid #E5E7EB;display:grid;place-items:center;color:#1D4ED8;box-shadow:0 1px 2px rgba(16,24,40,.05);flex:0 0 46px}
+  .file-row{margin-top:12px;border:1px solid #E5E7EB;border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:12px;background:#fff}
+  .file-ico{width:38px;height:38px;border-radius:9px;background:#EFF4FF;color:#1D4ED8;display:grid;place-items:center;border:1px solid #DBE6FE;flex:0 0 38px}
+  .priv{display:flex;gap:9px;align-items:flex-start}
+  .priv-ico{width:26px;height:26px;border-radius:7px;background:#F1F5F9;color:#4B5563;display:grid;place-items:center;flex:0 0 26px}
+  .priv-t{font-size:11.5px;font-weight:600;color:#111827;line-height:1.35}
+  .priv-d{font-size:10.5px;color:#6B7280;line-height:1.5;margin-top:1px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"><i class="ic i-shield-check"></i></div>
+      <div>
+        <div class="brand-name">租安 <em>LeaseGuard</em></div>
+        <div class="brand-sub">租房合同风险审查与押金维权</div>
+      </div>
+    </div>
+    <nav class="stepper">
+      <div class="step active"><span class="step-dot">1</span><span class="step-label">合同审查</span></div>
+      <div class="step"><span class="step-dot">2</span><span class="step-label">入住存证</span></div>
+      <div class="step"><span class="step-dot">3</span><span class="step-label">退租核算</span></div>
+      <div class="step"><span class="step-dot">4</span><span class="step-label">争议材料</span></div>
+    </nav>
+    <div class="top-right">
+      <div class="case-chip"><i class="ic i-home ic-14"></i>上海·徐汇 · 押金 ¥3,000</div>
+      <button class="icon-btn"><i class="ic i-bell ic-16"></i><span class="dot-alert"></span></button>
+      <div class="userbox">
+        <div class="avatar">黄</div>
+        <div><div class="uname">黄**</div><div class="urole">租客 · 已实名</div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="page-head">
+      <div>
+        <div class="page-title">合同审查 · 上传与解析</div>
+        <div class="page-sub">
+          <span>案件 LG-2026-1023</span><span class="sep">|</span>
+          <span>上海·徐汇</span><span class="sep">|</span>
+          <span>押金 ¥3,000</span><span class="sep">|</span>
+          <span>租期 2026-11-01 至 2027-10-31</span><span class="sep">|</span>
+          <span>草稿已自动保存</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <span class="chip chip-gray"><i class="ic i-lock ic-12"></i>本地 OCR 已开启</span>
+        <button class="btn btn-sec"><i class="ic i-clock"></i>查看解析记录</button>
+        <button class="btn btn-pri"><i class="ic i-upload"></i>上传新合同</button>
+      </div>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 404px;flex:1 1 auto;align-items:stretch">
+
+      <!-- 左列 -->
+      <div class="col">
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-upload ic-16"></i>上传合同</div>
+            <div class="hint">支持 JPG / PNG / PDF · 单份 ≤ 20 页 · 建议 300 dpi</div>
+          </div>
+          <div class="card-bd" style="padding:14px 16px 16px">
+            <div class="drop">
+              <div class="drop-ico"><i class="ic i-upload ic-22"></i></div>
+              <div style="min-width:0">
+                <div style="font-size:15px;font-weight:600;color:#111827">拖拽合同照片或 PDF 到此处</div>
+                <div style="font-size:11.5px;color:#6B7280;margin-top:4px">手机拍照支持自动透视校正；图像预处理与 OCR 均在本机完成，原件不上传</div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="btn btn-pri btn-sm"><i class="ic i-file"></i>选择文件</button>
+                  <button class="btn btn-sec btn-sm"><i class="ic i-camera"></i>拍照上传</button>
+                  <button class="btn btn-ghost btn-sm"><i class="ic i-book"></i>使用示例合同</button>
+                </div>
+              </div>
+            </div>
+            <div class="file-row">
+              <div class="file-ico"><i class="ic i-file ic-18"></i></div>
+              <div style="min-width:0">
+                <div style="font-size:13px;font-weight:600;color:#111827">房屋租赁合同（2026）.pdf</div>
+                <div style="font-size:11px;color:#6B7280;margin-top:3px;display:flex;gap:8px;align-items:center">
+                  <span>12 页 · 8.4 MB</span><span style="color:#D1D5DB">|</span>
+                  <span>SHA-256 <span class="mono">8f3a…c2d1</span></span><span style="color:#D1D5DB">|</span>
+                  <span>已加密存储</span>
+                </div>
+              </div>
+              <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+                <span class="chip chip-green" style="height:23px"><i class="ic i-check-circle ic-12"></i>上传完成</span>
+                <button class="icon-btn" style="width:28px;height:28px;border:0;color:#9CA3AF"><i class="ic i-x ic-14"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:1 1 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-scan ic-16"></i>解析进度</div>
+            <div class="hint"><i class="ic i-clock ic-12"></i>预计剩余 48 秒 · 上传至风险清单 P95 ≤ 180 秒</div>
+          </div>
+          <div class="card-bd" style="display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between">
+              <div>
+                <div style="font-size:11px;color:#6B7280">整体进度</div>
+                <div style="display:flex;align-items:baseline;gap:9px;margin-top:1px">
+                  <span class="num" style="font-size:27px;font-weight:700;letter-spacing:-.6px">42%</span>
+                  <span style="font-size:11.5px;color:#6B7280">第 2 / 5 步 · 本地 OCR 与版式还原进行中</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px">
+                <span class="chip chip-green"><i class="ic i-lock ic-12"></i>图像未出本机</span>
+                <span class="chip chip-gray"><i class="ic i-refresh ic-12"></i>失败自动重试 1 次</span>
+              </div>
+            </div>
+            <div class="prog"><i style="width:42%"></i></div>
+
+            <div style="margin-top:2px">
+              <div class="pstep done">
+                <div class="rail"><span class="dot"><i class="ic i-check ic-12"></i></span><i></i></div>
+                <div class="body">
+                  <div class="name">上传与安全检查</div>
+                  <div class="desc">12 页 · 8.4 MB · 文件哈希已生成 · 本地加密完成</div>
+                </div>
+                <div class="rt">完成</div>
+              </div>
+              <div class="pstep active">
+                <div class="rail"><span class="dot">2</span><i></i></div>
+                <div class="body">
+                  <div class="name">本地 OCR 与版式还原 <span class="badge badge-blue">进行中</span></div>
+                  <div class="desc">第 7 / 12 页 · 汉字准确率目标 ≥ 98% · 图像不离开设备</div>
+                  <div class="prog sm" style="margin-top:6px;width:240px"><i style="width:68%"></i></div>
+                </div>
+                <div class="rt">68%</div>
+              </div>
+              <div class="pstep">
+                <div class="rail"><span class="dot">3</span><i></i></div>
+                <div class="body">
+                  <div class="name">条款要素抽取</div>
+                  <div class="desc">押金 / 租金 / 租期 / 维修 / 转租 / 解约 / 违约金等 9 类要素</div>
+                </div>
+                <div class="rt">排队中 · 约 25 秒</div>
+              </div>
+              <div class="pstep">
+                <div class="rail"><span class="dot">4</span><i></i></div>
+                <div class="body">
+                  <div class="name">规则匹配</div>
+                  <div class="desc">规则库 v0.9 · 28 类条款规则 · 命中即生成风险卡</div>
+                </div>
+                <div class="rt">等待中 · 约 12 秒</div>
+              </div>
+              <div class="pstep">
+                <div class="rail"><span class="dot">5</span></div>
+                <div class="body">
+                  <div class="name">生成风险清单与修订建议</div>
+                  <div class="desc">分级风险卡 + 缺失条款 + 修订函草稿（需你确认，不自动发送）</div>
+                </div>
+                <div class="rt">等待中</div>
+              </div>
+            </div>
+
+            <div class="callout co-blue" style="margin-top:auto">
+              <i class="ic i-lock"></i>
+              <div><b>隐私说明：</b>图像在本机完成 OCR；仅脱敏后的条款文本用于模型抽取（姓名、手机号、证件号、产权证号已掩码）。LLM 供应商承诺零留存，不使用你的数据训练模型。<a href="#">查看出域清单</a></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右列 -->
+      <div class="col">
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-shield ic-16"></i>隐私与数据保护</div>
+            <span class="chip chip-green" style="height:22px"><i class="ic i-check ic-12"></i>本地处理</span>
+          </div>
+          <div class="card-bd" style="display:flex;flex-direction:column;gap:9px">
+            <div class="priv">
+              <div class="priv-ico"><i class="ic i-scan ic-14"></i></div>
+              <div><div class="priv-t">本地 OCR</div><div class="priv-d">合同图像不出设备，只上传识别后的文字</div></div>
+            </div>
+            <div class="priv">
+              <div class="priv-ico"><i class="ic i-eyeoff ic-14"></i></div>
+              <div><div class="priv-t">脱敏后出域</div><div class="priv-d">姓名、手机号、证件号、产权证号自动替换为掩码</div></div>
+            </div>
+            <div class="priv">
+              <div class="priv-ico"><i class="ic i-shield ic-14"></i></div>
+              <div><div class="priv-t">LLM 零留存</div><div class="priv-d">供应商接口隔离，承诺不存储、不用于训练</div></div>
+            </div>
+            <div class="priv">
+              <div class="priv-ico"><i class="ic i-download ic-14"></i></div>
+              <div><div class="priv-t">可导出、可删除</div><div class="priv-d">随时导出全部数据；删除申请 ≤ 15 个工作日</div></div>
+            </div>
+            <div style="background:#F8FAFC;border:1px solid #E5E7EB;border-radius:9px;padding:8px 10px;margin-top:2px">
+              <div style="font-size:10px;color:#6B7280;margin-bottom:4px">出域文本脱敏示例</div>
+              <div class="mono" style="font-size:10.5px;line-height:1.75;color:#374151">
+                <div>手机号　138****8888</div>
+                <div>产权证　沪(2025)徐汇不动产权第****号</div>
+                <div>身份证　3101**********1234</div>
+              </div>
+            </div>
+            <a href="#" style="font-size:11px;display:flex;align-items:center;gap:4px">查看第三方数据出域清单 <i class="ic i-arrow-r ic-12"></i></a>
+          </div>
+        </section>
+
+        <section class="card" style="flex:0 0 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-alert ic-16" style="color:#B45309"></i>解析提示</div>
+            <span class="chip chip-amber" style="height:22px">需关注</span>
+          </div>
+          <div class="card-bd" style="display:flex;flex-direction:column;gap:9px">
+            <div class="callout co-amber">
+              <i class="ic i-alert"></i>
+              <div>第 7 页 OCR 置信度 <b class="num">0.71</b>，低于 OCR 阈值 0.85（页面倾斜 + 反光）。已自动重试 1 次；若仍偏低，该页标注「需人工确认」，不参与高风险判定。</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-sec btn-sm"><i class="ic i-camera"></i>重拍第 7 页</button>
+              <button class="btn btn-ghost btn-sm"><i class="ic i-users"></i>转人工复核</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" style="flex:1 1 auto">
+          <div class="card-hd">
+            <div class="card-ttl"><i class="ic i-folder ic-16"></i>案件上下文</div>
+            <a href="#" style="font-size:11px">案件详情</a>
+          </div>
+          <div class="card-bd" style="padding:8px 16px">
+            <div class="kv"><span class="k">案件编号</span><span class="v mono">LG-2026-1023</span></div>
+            <div class="kv"><span class="k">押金</span><span class="v">¥3,000 <span class="badge badge-gray" style="margin-left:4px">合同约定</span></span></div>
+            <div class="kv"><span class="k">租期</span><span class="v">2026-11-01 至 2027-10-31</span></div>
+            <div class="kv"><span class="k">城市 / 房源</span><span class="v">上海·徐汇 · 整租一居</span></div>
+            <div class="kv"><span class="k">当前阶段</span><span class="v" style="color:#1D4ED8">合同审查 · 解析中</span></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="fl">
+      <span class="fitem"><i class="ic i-lock ic-12"></i>本地 OCR · 脱敏后出域 · 数据境内存储</span>
+      <span class="fitem"><i class="ic i-database ic-12"></i>规则库 v0.9</span>
+      <span class="fitem">案件 LG-2026-1023</span>
+    </div>
+    <div class="disc"><i class="ic i-scale ic-13"></i>本材料仅供参考，不构成法律意见</div>
+  </footer>
+
+</div>
+</body>
+</html>

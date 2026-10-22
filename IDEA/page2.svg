@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123" viewBox="0 0 794 1123">
+<style>
+text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;}
+.h2{font-size:16px;font-weight:bold;fill:#111827;}
+.meta{font-size:8.6px;fill:#6B7280;}
+.bh{font-size:11px;font-weight:bold;fill:#111827;}
+.b{font-size:9px;fill:#374151;}
+.bs{font-size:8.2px;fill:#374151;}
+.bl{font-size:8.2px;font-weight:bold;fill:#1D4ED8;}
+.ax{font-size:8px;fill:#6B7280;}
+.badge{font-size:7.5px;font-weight:bold;fill:#FFFFFF;}
+.ft{font-size:7.8px;fill:#6B7280;}
+</style>
+<rect width="794" height="1123" fill="#FFFFFF"/>
+
+<text class="h2" x="40" y="64">解决方案与市场定位</text>
+<text class="meta" x="40" y="86">项目：租安 LeaseGuard ｜ 团队：请输入文本 ｜ 成员：2453198 黄茁宇 · 2453273 彭浩 · 2453204 苏黄罡</text>
+<line x1="40" y1="98" x2="754" y2="98" stroke="#D1D5DB"/>
+
+<text class="bh" x="40" y="130">问题与动机</text>
+<line x1="40" y1="136" x2="380" y2="136" stroke="#E5E7EB"/>
+<text class="b" x="40" y="154">背景：全国租赁人口近 2.6 亿，一线城市近半数居民依赖租赁住房。</text>
+<text class="b" x="40" y="169">《住房租赁条例》2025-09-15 施行一年后，黑猫住房租赁投诉 12033</text>
+<text class="b" x="40" y="184">条、同比 +11%；“押金”提及近 1.6 万次居首、合同类 1.4 万次第二；</text>
+<text class="b" x="40" y="199">贝壳 1.1 万份租客问卷仅 33.9% 的纠纷获全部或基本解决。</text>
+<text class="b" x="40" y="214">问题：签约前看不懂条款、入住不留证据、退租算不清押金，</text>
+<text class="b" x="40" y="229">纠纷发生后缺乏可执行的证据链，维权成本高、成功率低。</text>
+<text class="b" x="40" y="244">目标：把事后维权前移为签约前风险清单 + 全程证据链 + 押金核算。</text>
+<text class="b" x="40" y="259">范围：个人住宅整租/合租；MVP 含审查、存证、核算、争议四段。</text>
+<text class="b" x="40" y="274">用户：首租青年（25–34 岁占 54%）、异地就业者、合租群体。</text>
+<text class="b" x="40" y="289">可用性目标：3 分钟内出清单；每条风险给“为什么 + 怎么改”。</text>
+
+<text class="bh" x="40" y="322">投诉关键词结构</text>
+<line x1="40" y1="328" x2="380" y2="328" stroke="#E5E7EB"/>
+<text class="bs" x="40" y="348">押金</text>
+<rect x="100" y="338" width="200" height="12" fill="#DC2626"/>
+<text class="bs" x="306" y="348">近 1.6 万次，居首</text>
+<text class="bs" x="40" y="370">合同类</text>
+<rect x="100" y="360" width="175" height="12" fill="#F97316"/>
+<text class="bs" x="281" y="370">1.4 万次，第二</text>
+<text class="bs" x="40" y="392">租金/退款/定金</text>
+<rect x="100" y="382" width="120" height="12" fill="#FBBF24"/>
+<text class="bs" x="226" y="392">紧随其后</text>
+<text class="bs" x="40" y="414">售后无人响应</text>
+<rect x="100" y="404" width="90" height="12" fill="#9CA3AF"/>
+<text class="bs" x="196" y="414">集中吐槽</text>
+<text class="bs" x="40" y="434" fill="#6B7280">金钱纠纷是核心，合同类第二 —— 对应审查与核算两段主流程。</text>
+
+<text class="bh" x="412" y="130">市场定位：立场 × 干预深度</text>
+<line x1="412" y1="136" x2="754" y2="136" stroke="#E5E7EB"/>
+<rect x="412" y="142" width="342" height="298" fill="#FAFAFA" stroke="#E5E7EB"/>
+<line x1="580" y1="150" x2="580" y2="400" stroke="#E5E7EB" stroke-dasharray="3 3"/>
+<line x1="440" y1="270" x2="744" y2="270" stroke="#E5E7EB" stroke-dasharray="3 3"/>
+<line x1="452" y1="420" x2="452" y2="156" stroke="#9CA3AF"/><polygon points="452,150 448,160 456,160" fill="#9CA3AF"/>
+<line x1="440" y1="400" x2="740" y2="400" stroke="#9CA3AF"/><polygon points="748,400 738,396 738,404" fill="#9CA3AF"/>
+<text class="ax" x="460" y="152">干预深度：条款与证据级</text>
+<text class="ax" x="460" y="414">信息展示与撮合</text>
+<text class="ax" x="446" y="432">平台 / 供给方立场</text>
+<text class="ax" x="744" y="432" text-anchor="end">租客立场</text>
+
+<rect x="468" y="318" width="70" height="20" rx="4" fill="#00AE6A"/><text class="badge" x="503" y="331" text-anchor="middle">贝壳 / 链家</text>
+<rect x="468" y="268" width="70" height="20" rx="4" fill="#FF6A00"/><text class="badge" x="503" y="281" text-anchor="middle">自如</text>
+<rect x="556" y="340" width="70" height="20" rx="4" fill="#009DA0"/><text class="badge" x="591" y="353" text-anchor="middle">乐租租(政府)</text>
+<rect x="556" y="286" width="70" height="20" rx="4" fill="#2D6CF6"/><text class="badge" x="591" y="299" text-anchor="middle">法大大/e签宝</text>
+<rect x="596" y="224" width="76" height="20" rx="4" fill="#D93025"/><text class="badge" x="634" y="237" text-anchor="middle">华律网/12348</text>
+<circle cx="684" cy="174" r="20" fill="none" stroke="#1D4ED8" stroke-dasharray="3 3"/>
+<rect x="636" y="162" width="96" height="24" rx="5" fill="#1D4ED8"/><text class="badge" x="684" y="178" text-anchor="middle" style="font-size:8.5px;">租安 LeaseGuard</text>
+<text class="ax" x="636" y="200">条款级审查 + 证据链 + 押金核算</text>
+
+<text class="bh" x="40" y="470">解决方案：四段流程详细</text>
+<line x1="40" y1="476" x2="754" y2="476" stroke="#E5E7EB"/>
+
+<rect x="40" y="488" width="352" height="200" fill="#F5F8FF" stroke="#C9D6F2"/>
+<text x="52" y="508" style="font-size:10px;font-weight:bold;fill:#1D4ED8;">① 合同审查</text>
+<text class="bl" x="52" y="526">输入</text><text class="bs" x="80" y="526">合同照片 / PDF；房源与租金基本信息。</text>
+<text class="bl" x="52" y="542">处理</text><text class="bs" x="80" y="542">1 本地 OCR 与版式还原；2 LLM 抽取条款要素（押金、</text>
+<text class="bs" x="80" y="556">租期、维修、调价、转租、违约）；3 规则引擎逐条比对条</text>
+<text class="bs" x="80" y="570">款库，命中风险模式即生成风险卡：风险条 + 依据 + 改法</text>
+<text class="bs" x="80" y="584">+ 应留证据项；4 标出合同缺失条款（如返还期限）。</text>
+<text class="bl" x="52" y="602">输出</text><text class="bs" x="80" y="602">分级风险清单 + 修订建议稿 + 缺失条款提示。</text>
+<text class="bl" x="52" y="618">交接</text><text class="bs" x="80" y="618">无强制；可一键生成给房东/中介的修改函。</text>
+<text class="bs" x="52" y="640" fill="#6B7280">对应第 1 页合同上的 ①②③ 三处标注。</text>
+
+<rect x="412" y="488" width="342" height="200" fill="#F5F8FF" stroke="#C9D6F2"/>
+<text x="424" y="508" style="font-size:10px;font-weight:bold;fill:#1D4ED8;">② 入住存证</text>
+<text class="bl" x="424" y="526">输入</text><text class="bs" x="452" y="526">交割清单模板；入住当日拍摄内容。</text>
+<text class="bl" x="424" y="542">处理</text><text class="bs" x="452" y="542">1 按房间与设施生成逐项核验清单；2 视频/照片打</text>
+<text class="bs" x="452" y="556">哈希 + 时间戳归档，形成不可篡改存证包；3 与合同</text>
+<text class="bs" x="452" y="570">附件比对，标出空白未填项与口头承诺项。</text>
+<text class="bl" x="424" y="588">输出</text><text class="bs" x="452" y="588">存证包（可导出）+ 证据缺口清单。</text>
+<text class="bl" x="424" y="604">交接</text><text class="bs" x="452" y="604">缺口项提醒补拍；不代用户判断损坏责任。</text>
+<text class="bs" x="424" y="626" fill="#6B7280">针对投诉第 1 位“押金”与空白交割清单问题。</text>
+
+<rect x="40" y="700" width="352" height="200" fill="#F5F8FF" stroke="#C9D6F2"/>
+<text x="52" y="720" style="font-size:10px;font-weight:bold;fill:#1D4ED8;">③ 退租核算</text>
+<text class="bl" x="52" y="738">输入</text><text class="bs" x="80" y="738">合同、存证包、退租交接记录。</text>
+<text class="bl" x="52" y="754">处理</text><text class="bs" x="80" y="754">1 提取押金金额与可扣项约定；2 将房东主张的扣款</text>
+<text class="bs" x="80" y="768">逐条对照存证证据与合同依据；3 计算应退金额，生成</text>
+<text class="bs" x="80" y="782">“主张 / 依据 / 证据”三列对照表。</text>
+<text class="bl" x="52" y="800">输出</text><text class="bs" x="80" y="800">押金核算对照表 + 主张返还金额 + 返还时效提醒。</text>
+<text class="bl" x="52" y="816">交接</text><text class="bs" x="80" y="816">房东提出异议时自动转入争议段。</text>
+<text class="bs" x="52" y="838" fill="#6B7280">对应第 1 页“退租核算预览”卡片。</text>
+
+<rect x="412" y="700" width="342" height="200" fill="#F5F8FF" stroke="#C9D6F2"/>
+<text x="424" y="720" style="font-size:10px;font-weight:bold;fill:#1D4ED8;">④ 争议材料</text>
+<text class="bl" x="424" y="738">输入</text><text class="bs" x="452" y="738">核算对照表、存证包、沟通记录。</text>
+<text class="bl" x="424" y="754">处理</text><text class="bs" x="452" y="754">1 按通道（12315 / 调解 / 小额诉讼）选择模板；</text>
+<text class="bs" x="452" y="768">2 组装证据目录与事实时间线；3 生成文书草稿、提交</text>
+<text class="bs" x="452" y="782">清单与时效日历。</text>
+<text class="bl" x="424" y="800">输出</text><text class="bs" x="452" y="800">材料包 + 提交步骤 + 时效日历。</text>
+<text class="bl" x="424" y="816">交接</text><text class="bs" x="452" y="816">进入诉讼或金额超阈值 → 转人工（律师/调解员）。</text>
+<text class="bs" x="424" y="838" fill="#6B7280">agent 不出具法律结论，只做材料编排。</text>
+
+<text class="bh" x="40" y="922">agent 编排与自主边界</text>
+<line x1="40" y1="928" x2="754" y2="928" stroke="#E5E7EB"/>
+<text class="b" x="40" y="946">编排顺序：本地 OCR → 条款抽取 → 规则比对 → 风险卡 / 文书生成；条文库检索贯穿全程，四段共用同一存证包。</text>
+<text class="b" x="40" y="961">自主边界：只输出“风险条 + 依据 + 改法”，不预测纠纷结果、不出具法律结论；诉讼阶段与超阈值金额一律转人工。</text>
+<text class="b" x="40" y="976">度量：用标注回归集度量漏检率与误报率；规则库版本化，每次更新后跑回归对比。</text>
+<text class="b" x="40" y="991">四段共用同一存证包与规则库版本；任一段可独立使用，不强制走完全流程。</text>
+
+<line x1="40" y1="1092" x2="754" y2="1092" stroke="#E5E7EB"/>
+<text class="ft" x="40" y="1106">市场定位图为自制示意；品牌标识采用品牌色文字标，非官方 logo 文件。技术架构见第 3 页。</text>
+<text class="ft" x="754" y="1106" text-anchor="end">2 / 3</text>
+</svg>

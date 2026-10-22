@@ -1,0 +1,52 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam nodesep 4
+skinparam ranksep 26
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #1D4ED8
+skinparam usecaseBackgroundColor #EFF6FF
+skinparam rectangleBorderColor #065F46
+skinparam rectangleBackgroundColor #FFFFFF
+left to right direction
+title 租客侧主用例
+actor "租客\nTenant" as T
+rectangle "租安 LeaseGuard 系统边界" {
+usecase "UC-01 注册与登录" as U1
+usecase "UC-02 创建合同审查案件" as U2
+usecase "UC-03 查看风险清单与风险卡" as U3
+usecase "UC-04 查看条款解释与缺失条款" as U4
+usecase "UC-05 生成并确认修订函" as U5
+usecase "UC-06 创建入住存证" as U6
+usecase "UC-07 检查证据缺口与补拍提醒" as U7
+usecase "UC-08 发起退租押金核算" as U8
+usecase "UC-09 查看押金核算对照表" as U9
+usecase "UC-10 生成争议材料包" as U10
+usecase "UC-11 转人工法律顾问复核" as U11
+usecase "UC-12 管理时效日历与提醒" as U12
+usecase "UC-13 导出与删除个人数据" as U13
+usecase "UC-14 查看自主边界与授权设置" as U14
+note bottom of U4
+  「include」必需包含；「extend」可选扩展
+end note
+}
+T --> U1
+T --> U2
+T --> U6
+T --> U8
+T --> U10
+T --> U11
+T --> U13
+T --> U14
+U2 ..> U3 : <<include>>
+U3 <.. U4 : <<extend>>
+U3 <.. U5 : <<extend>>
+U6 <.. U7 : <<extend>>
+U8 ..> U9 : <<include>>
+U10 ..> U12 : <<include>>
+@enduml

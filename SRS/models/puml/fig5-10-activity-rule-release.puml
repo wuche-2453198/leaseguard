@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam swimlaneBorderColor #6B7280
+skinparam ArrowColor #6B7280
+skinparam ActivityBorderColor #1D4ED8
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam ActivityDiamondBorderColor #B45309
+|#FFF7ED|运营标注员|
+start
+:标注样本与规则变更提案（UC-15）;
+repeat
+  |#F9FAFB|规则与评测服务|
+  :修改规则 YAML 并执行静态自检;
+  :跑标注回归集，计算 recall / precision / F1;
+  |#FFF7ED|运营标注员|
+  :未达门禁则修订规则或补充样本;
+repeat while (未达发布门禁？) is (是)
+|#EFF6FF|系统管理员|
+:审批发布申请;
+|#F9FAFB|规则与评测服务|
+:灰度发布至 10% 会话并监控命中率;
+if (监控出现异常？) then
+  |#EFF6FF|系统管理员|
+  :回滚至上一规则版本并记录事件;
+else
+  |#EFF6FF|系统管理员|
+  :全量发布并登记规则版本与回归报告;
+endif
+stop
+@enduml

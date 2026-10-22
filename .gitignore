@@ -1,0 +1,32 @@
+# 仓库范围与忽略规则
+# 说明：本仓库只保留可复现的源文件与最终交付物；
+# 本地临时构建、外部大文件与讲义材料不进版本库。
+
+# ---- 系统 / 编辑器 ----
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- 本地构建与临时文件 ----
+.tmp/
+dist/
+build/
+*.log
+*.pid
+
+# ---- 外部大文件 / 可下载依赖 ----
+# PlantUML jar 约 22MB，执行 tools/README.md 中的命令可重新下载
+tools/vendor/
+# Chrome 备选产物（主版本已归档）
+IDEA/v2/backup/
+# 课程讲义（大文件、版权归课程组，仅本地保留）
+lecture/

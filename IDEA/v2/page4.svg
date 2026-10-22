@@ -1,0 +1,190 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123" viewBox="0 0 794 1123">
+<style>
+text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;letter-spacing:0;text-rendering:geometricPrecision;}
+.h1{font-size:27px;font-weight:bold;fill:#111827;}
+.sub{font-size:12.5px;fill:#374151;}
+.meta{font-size:8.6px;fill:#6B7280;}
+.lbl{font-size:10px;font-weight:bold;fill:#6B7280;}
+.bh{font-size:11px;font-weight:bold;fill:#111827;}
+.b{font-size:9px;fill:#374151;}
+.bs{font-size:8.2px;fill:#374151;}
+.cell{font-size:8.2px;fill:#374151;}
+.cellb{font-size:8.2px;font-weight:bold;fill:#111827;}
+.cellm{font-size:8.2px;fill:#6B7280;}
+.th{font-size:8px;font-weight:bold;fill:#6B7280;}
+.hint{font-size:7.8px;fill:#9CA3AF;}
+.bl{font-size:8.2px;font-weight:bold;fill:#1D4ED8;}
+.leadb{font-size:8.2px;font-weight:bold;fill:#1D4ED8;}
+.leadg{font-size:8.2px;font-weight:bold;fill:#065F46;}
+.leada{font-size:8.2px;font-weight:bold;fill:#B45309;}
+.path{font-size:8.2px;font-weight:bold;fill:#1E40AF;}
+.desc{font-size:7.8px;fill:#6B7280;}
+.val{font-size:8.4px;font-weight:bold;fill:#111827;}
+.gval{font-size:8.4px;font-weight:bold;fill:#065F46;}
+.num{font-size:9.5px;font-weight:bold;fill:#1E40AF;}
+.ft{font-size:7.8px;fill:#6B7280;}
+.tiny{font-size:7.4px;fill:#9CA3AF;}
+</style>
+<rect width="794" height="1123" fill="#FFFFFF"/>
+
+<!-- 页头 -->
+<text class="h1" x="40" y="64" style="font-size:16px;">AI 工具使用情况</text>
+<text x="176" y="64" style="font-size:10px;fill:#6B7280;">AI Tools Usage · Idea 阶段 · 按课程 AI Tools Policy 六行披露</text>
+<text class="meta" x="754" y="64" text-anchor="end">IDEA v2 · 2026-10-22</text>
+<text class="meta" x="40" y="86">项目：租安 LeaseGuard ｜ 团队：请输入文本 ｜ 成员：2453198 黄茁宇 · 2453273 彭浩 · 2453204 苏黄罡 ｜ Ideate · Assignment 1</text>
+<line x1="40" y1="98" x2="754" y2="98" stroke="#D1D5DB"/>
+
+<!-- 披露范围 -->
+<rect x="40" y="112" width="714" height="82" rx="6" fill="#F5F8FF" stroke="#C9D6F2"/>
+<text class="bl" x="56" y="132">披露范围 Disclosure scope</text>
+<text class="bs" x="56" y="150">本页记录 idea 阶段（2026-10-12 提交的三页 brief）的 AI 工具使用，符合课程 AI Tools Policy 的六行披露要求：全阶段仅使用 1 个 AI 工具。</text>
+<text class="bs" x="56" y="166">工具为 Qwen3.8-Flash（在 Qoder 中调用），用途限于报告的视觉化制作 —— 版面、图表 / 图形资产、排版参数；</text>
+<text class="bs" x="56" y="182">选题、结构、正文、事实核对与评审由团队 3 人人工完成；SRS 阶段的 AI 使用见 SRS 第 11 章 AI 反思。</text>
+
+<!-- ① 工具链 -->
+<rect x="40" y="208" width="18" height="18" rx="4" fill="#DBEAFE"/><text class="num" x="49" y="221" text-anchor="middle">1</text>
+<text class="bh" x="66" y="222">工具链 Tool chain</text>
+<text class="hint" x="754" y="222" text-anchor="end">阶段 → 工具 / 入口 → 具体任务 → 产出</text>
+<line x1="40" y1="231" x2="754" y2="231" stroke="#E5E7EB"/>
+
+<rect x="40" y="236" width="714" height="182" fill="#FFFFFF" stroke="#D1D5DB"/>
+<rect x="40" y="236" width="714" height="26" fill="#F3F4F6"/>
+<text class="th" x="52" y="253">阶段 Stage</text>
+<text class="th" x="140" y="253">工具 / 入口 Tool &amp; entry</text>
+<text class="th" x="306" y="253">具体任务 What it did</text>
+<text class="th" x="592" y="253">产出 Artifacts</text>
+<line x1="128" y1="236" x2="128" y2="418" stroke="#E5E7EB"/>
+<line x1="294" y1="236" x2="294" y2="418" stroke="#E5E7EB"/>
+<line x1="580" y1="236" x2="580" y2="418" stroke="#E5E7EB"/>
+<line x1="40" y1="262" x2="754" y2="262" stroke="#E5E7EB"/>
+<line x1="40" y1="348" x2="754" y2="348" stroke="#E5E7EB"/>
+
+<text class="cellb" x="52" y="288">Idea 阶段</text>
+<text class="desc" x="52" y="302">（三页 brief）</text>
+<text x="140" y="288" style="font-size:9.2px;font-weight:bold;fill:#1E40AF;">Qwen3.8-Flash</text>
+<text class="desc" x="140" y="302">（在 Qoder 内调用）</text>
+<text class="desc" x="140" y="316">免费额度 · 未单独订阅</text>
+<text class="cell" x="306" y="283">报告的可视化制作：</text>
+<text class="cell" x="306" y="296.5">① 三页 A4 的版面栅格与视觉层级；</text>
+<text class="cell" x="306" y="310">② 图表 / 图形资产：投诉条形、市场定位象限、架构容器；</text>
+<text class="cell" x="306" y="323.5">③ 排版参数：字号分级、配色、留白与页脚。</text>
+<text class="cell" x="592" y="283">page1–3.svg 的版面与图形</text>
+<text class="cell" x="592" y="296.5">资产；经人工调整后合成</text>
+<text class="cell" x="592" y="310">idea-brief.pdf（v1 三页）。</text>
+
+<text class="cellb" x="52" y="374">Idea 阶段</text>
+<text class="desc" x="52" y="388">（人工）</text>
+<text class="cellb" x="140" y="374">团队 3 人（人工）</text>
+<text class="desc" x="140" y="388">黄茁宇 · 彭浩 · 苏黄罡</text>
+<text class="cell" x="306" y="366">选题与范围、四段方案结构、正文内容、</text>
+<text class="cell" x="306" y="379.5">法规条文与数据核对、评审判定、页脚来源。</text>
+<text class="cell" x="592" y="366">idea-brief.md 正文、数据来源</text>
+<text class="cell" x="592" y="379.5">页脚；最终 3 页 idea-brief.pdf。</text>
+
+<!-- ② 成本 -->
+<rect x="40" y="438" width="18" height="18" rx="4" fill="#DBEAFE"/><text class="num" x="49" y="451" text-anchor="middle">2</text>
+<text class="bh" x="66" y="452">成本与人工工时 Cost</text>
+<text class="hint" x="392" y="452" text-anchor="end">免费额度 / 无账单 / 工时待核实</text>
+<line x1="40" y1="461" x2="392" y2="461" stroke="#E5E7EB"/>
+<rect x="40" y="468" width="352" height="188" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+
+<text class="cellm" x="54" y="494">订阅 / API 费用</text>
+<text class="gval" x="378" y="494" text-anchor="end">¥0（免费额度）</text>
+<line x1="54" y1="504" x2="378" y2="504" stroke="#E5E7EB" stroke-dasharray="2 3"/>
+<text class="cellm" x="54" y="522">token 消耗</text>
+<text x="378" y="522" text-anchor="end" style="font-size:8.2px;fill:#B45309;">未单独统计 [待核实]</text>
+<line x1="54" y1="532" x2="378" y2="532" stroke="#E5E7EB" stroke-dasharray="2 3"/>
+<text class="cellm" x="54" y="550">人工工时（3 人合计）</text>
+<text class="val" x="378" y="550" text-anchor="end">≈ 12–16 人时 <tspan fill="#B45309">[待核实]</tspan></text>
+<line x1="54" y1="560" x2="378" y2="560" stroke="#E5E7EB" stroke-dasharray="2 3"/>
+<text class="cellm" x="54" y="578">其中：可视化制作</text>
+<text class="val" x="378" y="578" text-anchor="end">≈ 4–6 人时 <tspan fill="#B45309">[待核实]</tspan></text>
+<line x1="54" y1="592" x2="378" y2="592" stroke="#D1D5DB"/>
+<text class="cellb" x="54" y="610">现金支出合计</text>
+<text class="gval" x="378" y="610" text-anchor="end">¥0</text>
+<text class="desc" x="54" y="632">Qwen3.8-Flash 在 Qoder 内以免费额度调用，未单独订阅、未开通</text>
+<text class="desc" x="54" y="645">按 token 计费的 API；如后续超出免费额度，费用另计 [待核实]。主要成本是人工工时。</text>
+
+<!-- ③ 优缺点 -->
+<rect x="412" y="438" width="18" height="18" rx="4" fill="#DBEAFE"/><text class="num" x="421" y="451" text-anchor="middle">3</text>
+<text class="bh" x="438" y="452">优缺点 Pros / Cons</text>
+<text class="hint" x="754" y="452" text-anchor="end">3 优 / 3 限</text>
+<line x1="412" y1="461" x2="754" y2="461" stroke="#E5E7EB"/>
+<rect x="412" y="468" width="342" height="188" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+
+<text class="leadg" x="426" y="492">优点 Pros</text>
+<text class="cell" x="426" y="512"><tspan class="leadg">＋ </tspan>可视化迭代快：版面与图形资产可多轮快速试错，省去手绘时间</text>
+<text class="cell" x="426" y="529"><tspan class="leadg">＋ </tspan>版式统一：三页共用一套字号、配色与栅格，视觉体系一致</text>
+<text class="cell" x="426" y="546"><tspan class="leadg">＋ </tspan>直接产出 SVG：条形、卡片、流程条可复用为矢量源文件</text>
+<line x1="426" y1="560" x2="740" y2="560" stroke="#E5E7EB"/>
+<text class="leada" x="426" y="580">局限 Cons</text>
+<text class="cell" x="426" y="600"><tspan class="leada">－ </tspan>中文断行与页数控制需人工调整：换行、字距、溢出、分页</text>
+<text class="cell" x="426" y="617"><tspan class="leada">－ </tspan>事实性数字须逐条核对：AI 可能改数、错配来源或量级</text>
+<text class="cell" x="426" y="634"><tspan class="leada">－ </tspan>法律措辞需人工重写：避免近似法律结论、过度承诺</text>
+
+<!-- ④ 验证 -->
+<rect x="40" y="676" width="18" height="18" rx="4" fill="#DBEAFE"/><text class="num" x="49" y="689" text-anchor="middle">4</text>
+<text class="bh" x="66" y="690">验证方式 Verification</text>
+<text class="hint" x="392" y="690" text-anchor="end">数字 · 图表 · PDF · 评审</text>
+<line x1="40" y1="699" x2="392" y2="699" stroke="#E5E7EB"/>
+<rect x="40" y="706" width="352" height="210" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+
+<text class="cell" x="56" y="732"><tspan class="leadb">数字回源</tspan>｜本稿 6 个核心数字（2.6 亿、12033 条、+11%、</text>
+<text class="cell" x="56" y="745.4">1.6 万次、1.4 万次、33.9%）逐条回到第 3 页页脚所列二手</text>
+<text class="cell" x="56" y="758.8">来源核对，统一标注「二手转引」。</text>
+<text class="cell" x="56" y="785.4"><tspan class="leadb">图表复查</tspan>｜投诉关键词条形按 1.6 万 / 1.4 万次量级换算，</text>
+<text class="cell" x="56" y="798.8">相对比例与标签一致，不使用无来源的精确值。</text>
+<text class="cell" x="56" y="825.4"><tspan class="leadb">PDF 校对</tspan>｜4 页 A4 逐页渲染，检查文字、页码（1/4–4/4）、</text>
+<text class="cell" x="56" y="838.8">无裁切与溢出。</text>
+<text class="cell" x="56" y="865.4"><tspan class="leadb">交叉评审</tspan>｜3 人交叉读稿，法规引用与免责口径统一；</text>
+<text class="cell" x="56" y="878.8">AI 不产出事实与法律判断，可疑处一律回退人工核对。</text>
+<line x1="56" y1="892" x2="376" y2="892" stroke="#E5E7EB"/>
+<text class="desc" x="56" y="905">核对原则：AI 只参与可视化，任何数字、来源、法律表述以人工核对为准。</text>
+
+<!-- ⑤ 增强与修正 -->
+<rect x="412" y="676" width="18" height="18" rx="4" fill="#DBEAFE"/><text class="num" x="421" y="689" text-anchor="middle">5</text>
+<text class="bh" x="438" y="690">增强与修正 Enhancement</text>
+<text class="hint" x="754" y="690" text-anchor="end">人工改了 4 类</text>
+<line x1="412" y1="699" x2="754" y2="699" stroke="#E5E7EB"/>
+<rect x="412" y="706" width="342" height="210" rx="6" fill="#FFFFFF" stroke="#E5E7EB"/>
+
+<text class="cell" x="428" y="732"><tspan class="leada">重写边界</tspan>｜把 AI 偏「结论化」的句子改为「风险条 + 依据 +</text>
+<text class="cell" x="428" y="745.4">改法」，删去胜诉 / 赔付类表述。</text>
+<text class="cell" x="428" y="772"><tspan class="leada">替换数据</tspan>｜图表数字按核对结果替换或校正，量级不对的</text>
+<text class="cell" x="428" y="785.4">条形重画，保留相对比例，不虚构精确值。</text>
+<text class="cell" x="428" y="812"><tspan class="leada">重排版面</tspan>｜初版信息过密、断行生硬 → 调整栅格与留白，</text>
+<text class="cell" x="428" y="825.4">控制在 3 页以内并统一页脚与页码。</text>
+<text class="cell" x="428" y="852"><tspan class="leada">补齐来源</tspan>｜第 3 页补数据来源与「二手转引」标注；</text>
+<text class="cell" x="428" y="865.4">团队名保持占位「请输入文本」，不代填。</text>
+<line x1="428" y1="892" x2="740" y2="892" stroke="#E5E7EB"/>
+<text class="desc" x="428" y="905">所有人工改动可在 IDEA/v2/ 的版本差异与 README 中复核。</text>
+
+<!-- ⑥ 工件 -->
+<rect x="40" y="936" width="18" height="18" rx="4" fill="#DBEAFE"/><text class="num" x="49" y="949" text-anchor="middle">6</text>
+<text class="bh" x="66" y="950">工件 Artifacts</text>
+<text class="hint" x="754" y="950" text-anchor="end">AI 产物 + 人工定稿 + 提示词披露</text>
+<line x1="40" y1="959" x2="754" y2="959" stroke="#E5E7EB"/>
+<rect x="40" y="966" width="714" height="92" rx="6" fill="#FAFAFA" stroke="#E5E7EB"/>
+
+<rect x="54" y="988" width="5" height="5" fill="#1D4ED8"/>
+<text class="path" x="66" y="994">IDEA/page1.svg · page2.svg · page3.svg</text>
+<text class="desc" x="66" y="1007">idea 阶段三页报告的可视化源文件（v2 修订副本见 IDEA/v2/）</text>
+<rect x="54" y="1028" width="5" height="5" fill="#1D4ED8"/>
+<text class="path" x="66" y="1034">IDEA/v2/page4.svg</text>
+<text class="desc" x="66" y="1047">本页源文件（AI 工具使用情况），与前三页同一视觉体系</text>
+
+<rect x="412" y="988" width="5" height="5" fill="#1D4ED8"/>
+<text class="path" x="424" y="994">IDEA/ai-artifacts/prompts-idea.md</text>
+<text class="desc" x="424" y="1007">重建的提示词模板（报告可视化 / 图表生成 / 版式调整），用于披露</text>
+<rect x="412" y="1028" width="5" height="5" fill="#1D4ED8"/>
+<text class="path" x="424" y="1034">IDEA/idea-brief.pdf ｜ IDEA/v2/idea-brief-v2.pdf</text>
+<text class="desc" x="424" y="1047">v1 三页 / v2 四页最终 PDF（本页为第 4 页）</text>
+
+<!-- v2 说明 -->
+<text class="tiny" x="40" y="1080">v2 说明：第 1–3 页为 v1 原貌修订版；法律口径以 SRS 附录 D 的 BR-12/BR-16/BR-19 为准。</text>
+
+<!-- 页脚 -->
+<line x1="40" y1="1092" x2="754" y2="1092" stroke="#E5E7EB"/>
+<text class="ft" x="40" y="1106">AI 工具使用情况 · 租安 LeaseGuard · 2026-10-22</text>
+<text class="ft" x="754" y="1106" text-anchor="end">4 / 4</text>
+</svg>
