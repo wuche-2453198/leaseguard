@@ -4,7 +4,7 @@
 
 本目录是 **System Analysis and Design · Assignment 1（Part I）** 的交付目录。SRS PDF 共 141 页（含 8 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 19 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
 
-> ℹ️ **UI V2 设计更新（2026-10-23）**：`mockups/` 已替换为锁定 shadcn/ui monochrome 参考的 7 屏新原型（见 `mockups/DESIGN.md` v2），SRS 第 8 章源文件同步更新；但 **v1.1 定稿 PDF 内的第 8 章配图仍为旧版**。如需将 UI V2 写入最终 PDF，请在 Windows 环境运行 `python tools/build_v11.py` 重建（本机用 LibreOffice 重排会把 141 页变为约 179 页，不建议替换定稿）。
+> ℹ️ **UI V2 设计更新（2026-10-23，已落版）**：`mockups/` 已替换为锁定 shadcn/ui monochrome 参考的 7 屏新原型（见 `mockups/DESIGN.md` v2），SRS 第 8 章源文件同步更新；**v1.1 PDF 已在 Windows 用 `python tools/build_v11.py` 重建，图 8-1～8-7 已与 UI V2 源文件逐张比对通过**。本次重建保持 141 页。
 
 ## 1. 交付件清单
 
@@ -57,7 +57,8 @@ SRS/
 - [ ] **成员信息**：学号、姓名、分工无误（2453198 黄茁宇、2453273 彭浩、2453204 苏黄罡）。
 - [ ] **人工逐章终审完成**：事实、论证、法律口径、数据引用、图表文字均经三人人工确认。
 - [x] **PDF 能打开且目录页码对**：`LeaseGuard-SRS-v1.1.pdf` 目录 133/133 条目标注页码与实际页一致。
-- [x] **图片无缺失**：22/22 张图已嵌入，`SRS/models/png/` 与 `SRS/mockups/png/` 引用全部命中。
+- [x] **页脚**：p2–p141 均含「第 X 页 / 共 141 页」，封面不编号。
+- [x] **图片无缺失**：22/22 张图已嵌入，`SRS/models/png/` 与 `SRS/mockups/png/` 引用全部命中；UI V2 七屏 7/7 比对通过。
 - [ ] **IDEA v2**：4 页、第 4 页为 AI 工具使用；页眉团队名仍为占位，若与 SRS 一起提交需同步替换。
 - [ ] **文件名**：按 Canvas 要求命名（建议 `学号_姓名_LeaseGuard_SRS.pdf` 或课程指定格式）。
 - [ ] **补充材料**：如 Canvas 要求 AI 工件单独提交，上传 `ai-artifacts/` 与 `review/`。

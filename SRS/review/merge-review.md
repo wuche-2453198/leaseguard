@@ -46,13 +46,17 @@
 
 ## 5. 已知差异与风险
 
-### P1（提交前需决策）：v1.1 PDF 第 8 章仍是旧设计
+### P1（已解决）：v1.1 PDF 第 8 章仍是旧设计
 
-- **证据**：v1.1 PDF 文本中「四张统计卡」出现 2 次、「monochrome」0 次；PDF 内嵌第 8 章配图为旧版 7 屏（22 图总数与旧版一致）。
-- **原因**：v1.1 定稿由 Windows Word 构建（141 页）；本机 macOS 无法复现 Word 分页（LibreOffice 重排约 179 页），不能在本地安全重建。
-- **收尾路径（二选一）**：
-  1. **推荐**：在 Windows 上运行 `python tools/build_v11.py`（两遍 TOC + Word 导出），让 v1.1 PDF 拾取 UI V2 的图与第 8 章文字，再复跑 `python tools/check_srs.py`；预计页数 141–143。
-  2. 若今天直接提交：以 v1.1 PDF 为准，`mockups/` 作为独立「UI 原型」提交件；需在提交说明中接受 SRS 第 8 章配图与 mockups 的版本差（不建议，评审可能注意到）。
+- **合并时证据**：v1.1 PDF 文本中「四张统计卡」出现 2 次、「monochrome」0 次；PDF 内嵌第 8 章配图为旧版 7 屏（22 图总数与旧版一致）。
+- **原因**：v1.1 定稿由 Windows Word 构建（141 页）；合并审核时所在 macOS 无法复现 Word 分页（LibreOffice 重排约 179 页），不能在本地安全重建。
+- **2026-10-23 17:30 解决**：已在 Windows 运行 `python tools/build_v11.py`（两遍 TOC + Word 导出），随后运行 `bash tools/make_submission_zip.sh`。
+  - 页数 **141**（在预计 141–143 内）；
+  - 目录 **133/133** 条目页码与标题实际页一致；
+  - 页脚 p2–p141 全部为「第 X 页 / 共 141 页」，封面不编号；
+  - 图 **22/22**，其中 UI V2 **7/7** 与 `SRS/mockups/png` 逐张感知比对一致（图 8-1～8-7 分别在 p70–p76）；
+  - 第 8 章文本含 `shadcn/ui`、`monochrome`、`#F5F5F5`、`Geist/Inter` 等 V2 口径；
+  - `tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 仍为历史 `01-revision.md` 缺失提示）。
 
 ### P2（记录）：审核报告/评审材料为历史版本
 
@@ -61,13 +65,13 @@
 ## 6. 审核结论
 
 - **合并操作：通过**。v1.1 定稿 PDF/DOCX 完整保留，UI V2 源文件与第 8 章已并入，冲突全部有据解决。
-- **可直接提交状态：未完全达成**，唯一阻断为 **P1 图文版本差**（PDF 第 8 章旧版 vs mockups V2）。
-- **建议**：在 Windows 重建 v1.1 PDF（`python tools/build_v11.py`）后，再执行 `bash tools/make_submission_zip.sh` 并复核 TOC/页脚/图片；随后即可提交。
+- **重建后状态：SRS 主文档可提交**。P1 图文版本差已解决，TOC/页脚/图片复核通过，提交包已重新生成。
+- **唯一剩余团队项**：IDEA v2 四页页眉仍保留「请输入文本」团队名占位；若与 SRS 一并提交，需团队确认名称后同步重出 4 页 PDF。
 
 ## 7. 复现验证命令
 
 ```bash
-md5 -q SRS/LeaseGuard-SRS-v1.1.pdf        # c04bc262da084313bf8305f3e029daef
+md5 -q SRS/LeaseGuard-SRS-v1.1.pdf        # 6a26400cf0cb832cef867e4507cff999（2026-10-23 重建）
 pdfinfo SRS/LeaseGuard-SRS-v1.1.pdf | grep Pages   # 141
 python3 - <<'PY'  # 可选：PyMuPDF 复核 TOC/页脚
 import fitz,re

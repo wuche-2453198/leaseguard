@@ -2,8 +2,8 @@
 
 > 课程项目仓库 · System Analysis and Design · 2026–2027 学年第一学期 · Assignment 1（Part I: Ideate & Requirements Analysis）
 
-> ## ⚠️ 当前阶段：人工审查与优化（Human Review & Optimization）
-> **未定稿 · 尚未提交 Canvas · 非可提交阶段。** 本仓库中的 SRS、审核报告与打包产物均为**候选稿/中间产物**；自动化检查与 AI 辅助评审（参考分 95.5/100、TOC/页脚/图引用终检）仅用于辅助人工审查，不构成“可提交”结论。待办与定级条件见 [STATUS.md](STATUS.md)。
+> ## ✅ 当前阶段：SRS v1.1 定稿（Final · Ready for Submission）
+> **SRS PDF/DOCX 已在 Windows 重建，UI V2 的 7 屏图文已进入第 8 章；提交包已重新生成于 `dist/`。** 机器复核：141 页、目录 133/133、页脚 141/141、图片 22/22（其中 UI V2 7/7）。提交操作与仓库推送由团队执行；IDEA v2 的团队名占位仍需团队确认（见 [STATUS.md](STATUS.md)）。
 
 租安 LeaseGuard 是一个面向个人住宅租客的 agent：把「事后维权」前移为**签约前可执行的风险清单 + 全程证据链 + 退租押金核算**。MVP 覆盖四段：合同审查、入住存证、退租核算、争议材料。
 
@@ -13,11 +13,11 @@
 |---|---|---|
 | Idea（2026-10-12） | 完成 | `IDEA/idea-brief.pdf`（3 页 v1） |
 | Idea v2（2026-10-22） | 完成 | `IDEA/v2/idea-brief-v2.pdf`（4 页，新增独立「AI 工具使用情况」页） |
-| **SRS v1.1** | **已定稿（可提交）** | `SRS/LeaseGuard-SRS-v1.1.pdf`（141 页）＋ `.docx` ＋ 建模/原型/审核报告；**mockups/ 已更新 UI V2（PDF 配图待 Windows 重建）** |
+| **SRS v1.1** | **已定稿（可提交）** | `SRS/LeaseGuard-SRS-v1.1.pdf`（141 页）＋ `.docx` ＋ 建模/原型/审核报告；**第 8 章已同步 UI V2 的 7 屏图文（PDF 已重建）** |
 | Design（Part II） | 未开始 | — |
 | Implementation（Part III） | 未开始 | — |
 
-自动化检查：`tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 为前置部件 `01-revision.md` 缺失，属历史提示）；目录页码 133/133 按实际 PDF 复核通过、页脚 136/136、图引用 22/22、横向宽表 8 页。
+自动化检查：`tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 为前置部件 `01-revision.md` 缺失，属历史提示）；目录页码 133/133 按实际 PDF 复核通过、页脚 141/141、图引用 22/22（UI V2 7/7 逐张比对）、横向宽表 8 页。
 
 ## 团队
 
