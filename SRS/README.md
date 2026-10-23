@@ -4,6 +4,8 @@
 
 本目录是 **System Analysis and Design · Assignment 1（Part I）** 的交付目录。SRS PDF 共 141 页（含 8 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 19 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
 
+> ℹ️ **UI V2 设计更新（2026-10-23）**：`mockups/` 已替换为锁定 shadcn/ui monochrome 参考的 7 屏新原型（见 `mockups/DESIGN.md` v2），SRS 第 8 章源文件同步更新；但 **v1.1 定稿 PDF 内的第 8 章配图仍为旧版**。如需将 UI V2 写入最终 PDF，请在 Windows 环境运行 `python tools/build_v11.py` 重建（本机用 LibreOffice 重排会把 141 页变为约 179 页，不建议替换定稿）。
+
 ## 1. 交付件清单
 
 | # | 提交件 | 文件 | 说明 |
@@ -11,7 +13,7 @@
 | 1 | **SRS PDF（定稿）** | `LeaseGuard-SRS-v1.1.pdf` | A4、141 页；含目录/页眉页脚/22 图/126 表 |
 | 2 | **SRS 可编辑版 Word** | `LeaseGuard-SRS-v1.1.docx` | 便于批注；字体声明为宋体/黑体 |
 | 3 | **建模文件** | `models/`（PlantUML 源 + PNG，含 `README.md` 索引） | 图 3-1、4-1、5-1～5-11、G-1 |
-| 4 | **UI 原型文件** | `mockups/`（HTML/CSS 源 + 7 屏 PNG + `DESIGN.md`） | 图 8-1～8-7 |
+| 4 | **UI 原型文件** | `mockups/`（HTML/CSS 源 + 7 屏 PNG + `DESIGN.md`） | 图 8-1～8-7；**2026-10-23 已更新为 UI V2 设计** |
 | 5 | **方案与审核报告** | `SRS-方案与审核报告.pdf` / `.docx` | Part A 详细方案 + Part B 审核优化 |
 | 6 | **IDEA v2（更新版）** | `../IDEA/v2/idea-brief-v2.pdf` | 4 页：原 3 页 + 独立「AI 工具使用情况」页；第 1–3 页三处法律表述已按 SRS 附录 D 口径修订 |
 | 7 | 补充材料（可选） | `ai-artifacts/`、`review/` | 提示词记录、合规清单、评分 rubric、独立评审报告 |

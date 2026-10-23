@@ -6,8 +6,9 @@ OUT="dist"
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 # 1) 主提交：SRS + 审核报告 + IDEA v2
-cp SRS/LeaseGuard-SRS-v1.0.pdf "$OUT/"
-cp SRS/LeaseGuard-SRS-v1.0.docx "$OUT/"
+V="v1.1"
+cp "SRS/LeaseGuard-SRS-${V}.pdf" "$OUT/"
+cp "SRS/LeaseGuard-SRS-${V}.docx" "$OUT/"
 [ -f SRS/LeaseGuard-SRS-方案与审核报告.pdf ] && cp SRS/LeaseGuard-SRS-方案与审核报告.pdf "$OUT/"
 [ -f SRS/LeaseGuard-SRS-方案与审核报告.docx ] && cp SRS/LeaseGuard-SRS-方案与审核报告.docx "$OUT/"
 cp IDEA/v2/idea-brief-v2.pdf "$OUT/"
@@ -24,7 +25,7 @@ zip -qr "$OUT/LeaseGuard-supplementary.zip" \
 
 # 4) 源文件与构建脚本（可选，便于复现）
 zip -qr "$OUT/LeaseGuard-sources.zip" \
-  SRS/src SRS/_shared tools \
+  SRS/src SRS/_shared tools brand \
   -x "tools/vendor/*" "tools/__pycache__/*" "*/.*" "*.DS_Store"
 
 echo "== dist =="

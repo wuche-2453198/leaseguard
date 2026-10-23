@@ -13,7 +13,7 @@
 |---|---|---|
 | Idea（2026-10-12） | 完成 | `IDEA/idea-brief.pdf`（3 页 v1） |
 | Idea v2（2026-10-22） | 完成 | `IDEA/v2/idea-brief-v2.pdf`（4 页，新增独立「AI 工具使用情况」页） |
-| **SRS v1.1** | **已定稿（可提交）** | `SRS/LeaseGuard-SRS-v1.1.pdf`（141 页）＋ `.docx` ＋ 建模/原型/审核报告 |
+| **SRS v1.1** | **已定稿（可提交）** | `SRS/LeaseGuard-SRS-v1.1.pdf`（141 页）＋ `.docx` ＋ 建模/原型/审核报告；**mockups/ 已更新 UI V2（PDF 配图待 Windows 重建）** |
 | Design（Part II） | 未开始 | — |
 | Implementation（Part III） | 未开始 | — |
 

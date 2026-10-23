@@ -2,265 +2,167 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>租安 LeaseGuard · 06 争议材料包</title>
+<title>租安 LeaseGuard · 06 争议材料</title>
 <link rel="stylesheet" href="../mockup.css">
 <style>
-  .chan{border:1px solid #E5E7EB;border-radius:10px;padding:10px 11px;display:flex;gap:10px;background:#fff}
-  .chan+.chan{margin-top:8px}
-  .chan.on{border-color:#1D4ED8;background:#FBFDFF;box-shadow:0 0 0 1px #DBE6FE}
-  .radio{width:16px;height:16px;border-radius:50%;border:1.5px solid #CBD5E1;flex:0 0 16px;margin-top:1px;position:relative;background:#fff}
-  .chan.on .radio{border-color:#1D4ED8}
-  .chan.on .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#1D4ED8}
-  .chan-t{font-size:12px;font-weight:600;color:#111827;display:flex;align-items:center;gap:6px}
-  .chan-d{font-size:10px;color:#6B7280;line-height:1.5;margin-top:3px}
-  .mlist{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:7px}
-  .mi{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#374151;line-height:1.7}
-  .mi .ic{width:11px;height:11px;flex:0 0 11px}
-  .mi.no{color:#B45309}
-  .tstep{display:flex;gap:8px;flex:1;min-width:0}
-  .tstep .n{width:18px;height:18px;border-radius:50%;background:#EFF4FF;color:#1D4ED8;font-size:9.5px;font-weight:700;display:grid;place-items:center;flex:0 0 18px}
-  .tstep .tx{font-size:10px;color:#4B5563;line-height:1.45}
+  .mat-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--color-hairline)}
+  .mat-item:first-child{border-top:0;padding-top:0}
+  .mat-name{font-size:13px;font-weight:500;color:var(--color-ink-soft);line-height:1.45}
+  .mat-meta{font-size:11px;color:var(--color-mid-gray);margin-top:1px}
+  .tl{display:flex;flex-direction:column}
+  .tl-item{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:13px 0;border-top:1px solid var(--color-hairline)}
+  .tl-item:first-child{border-top:0;padding-top:0}
+  .tl-date{font-size:11px;color:var(--color-mid-gray);letter-spacing:.3px;padding-top:2px;font-variant-numeric:tabular-nums}
+  .tl-t{font-size:14px;font-weight:500;color:var(--color-ink-soft);line-height:1.45}
+  .tl-d{font-size:12px;color:var(--color-mid-gray);line-height:1.5;margin-top:3px}
+  .doc-preview .doc-hd{padding:14px 18px}
+  .doc-preview .doc-bd{padding:18px 20px;font-size:13px;line-height:1.7}
+  .doc-preview .doc-bd h4{font-size:14px;font-weight:600;color:var(--color-ink);margin:0 0 8px;letter-spacing:-.2px}
+  .doc-preview .doc-bd p{margin:0 0 8px}
+  .doc-preview .doc-ft{padding:10px 18px}
+  .channel{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--color-hairline);font-size:13px}
+  .channel:first-child{border-top:0;padding-top:0}
+  .channel .n{font-weight:500;color:var(--color-ink-soft)}
+  .channel .d{font-size:11px;color:var(--color-mid-gray);margin-top:1px}
 </style>
 </head>
 <body>
 <div class="app">
-
-  <header class="topbar">
+  <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark"><i class="ic i-shield-check"></i></div>
+      <div class="brand-logo">租</div>
       <div>
-        <div class="brand-name">租安 <em>LeaseGuard</em></div>
-        <div class="brand-sub">租房合同风险审查与押金维权</div>
+        <div class="brand-name">租安 LeaseGuard</div>
+        <div class="brand-sub">案卷工作台</div>
       </div>
     </div>
-    <nav class="stepper">
-      <div class="step done"><span class="step-dot"><i class="ic i-check ic-12"></i></span><span class="step-label">合同审查</span></div>
-      <div class="step done"><span class="step-dot"><i class="ic i-check ic-12"></i></span><span class="step-label">入住存证</span></div>
-      <div class="step done"><span class="step-dot"><i class="ic i-check ic-12"></i></span><span class="step-label">退租核算</span></div>
-      <div class="step active"><span class="step-dot">4</span><span class="step-label">争议材料</span></div>
+    <div class="case-box">
+      <div class="case-label">当前案件</div>
+      <div class="case-name mono">LG-2026-1023</div>
+      <div class="case-meta">上海·徐汇 · 整租一居<br>争议金额 ¥2,150 · 第 14 天</div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item"><i class="ic i-scan ic-16"></i>合同审查<span class="nav-meta">8</span></a>
+      <a class="nav-item"><i class="ic i-camera ic-16"></i>入住存证<span class="nav-meta">9/14</span></a>
+      <a class="nav-item"><i class="ic i-receipt ic-16"></i>退租核算</a>
+      <a class="nav-item active"><i class="ic i-folder ic-16"></i>争议材料<span class="nav-meta">8</span></a>
     </nav>
-    <div class="top-right">
-      <div class="case-chip"><i class="ic i-home ic-14"></i>上海·徐汇 · 押金 ¥3,000</div>
-      <button class="icon-btn"><i class="ic i-bell ic-16"></i><span class="dot-alert"></span></button>
-      <div class="userbox">
-        <div class="avatar">黄</div>
-        <div><div class="uname">黄**</div><div class="urole">租客 · 已实名</div></div>
+    <div class="nav-divider"></div>
+    <div class="sb-label">材料进度</div>
+    <div class="sb-step done"><span class="n">01</span>材料归集<span class="st"><span class="sb-dot soft"></span></span></div>
+    <div class="sb-step active"><span class="n">02</span>事实与主张<span class="st"><span class="sb-dot"></span></span></div>
+    <div class="sb-step"><span class="n">03</span>生成文书</div>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="user-av">黄</div>
+        <div>
+          <div class="user-name">黄**</div>
+          <div class="user-role">租客 · 已实名</div>
+        </div>
+        <i class="ic i-settings ic-16" style="margin-left:auto;color:var(--color-mid-gray)"></i>
       </div>
     </div>
-  </header>
+  </aside>
 
   <main class="main">
-    <div class="page-head">
-      <div>
-        <div class="page-title">争议材料包 <span class="chip chip-blue" style="height:24px"><i class="ic i-file ic-12"></i>草稿 · 未提交</span></div>
-        <div class="page-sub">
-          <span>案件 LG-2026-1023</span><span class="sep">|</span>
-          <span>通道：12315</span><span class="sep">|</span>
-          <span>生成 2027-11-03 14:32</span><span class="sep">|</span>
-          <span>材料完成度 8 / 10</span><span class="sep">|</span>
-          <span>本系统不代提交</span>
-        </div>
-      </div>
-      <div class="head-actions">
-        <button class="btn btn-sec"><i class="ic i-search"></i>预览完整文书</button>
-        <button class="btn btn-amber"><i class="ic i-users"></i>转人工律师</button>
-        <button class="btn btn-pri"><i class="ic i-download"></i>导出材料包</button>
+    <div class="topline">
+      <div class="crumbs"><span>争议材料</span><span class="sep">/</span><b>卷宗预览</b></div>
+      <div class="topline-actions">
+        <span class="badge badge-outline">草稿 · 未提交</span>
+        <button class="btn btn-quiet"><i class="ic i-clock"></i>版本记录</button>
       </div>
     </div>
 
-    <div class="grid" style="grid-template-columns:500px 488px 1fr;flex:1 1 auto;align-items:stretch">
-
-      <!-- A：通道 + 完成度 -->
-      <div class="col">
-        <section class="card" style="flex:0 0 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-flag ic-16"></i>选择争议通道</div>
-            <span class="hint">按目标生成模板</span>
-          </div>
-          <div class="card-bd" style="padding:11px 14px">
-            <div class="chan on">
-              <span class="radio"></span>
-              <div style="flex:1;min-width:0">
-                <div class="chan-t">12315 全国平台 <span class="badge badge-blue">推荐</span></div>
-                <div class="chan-d">适用押金、租金等消费争议；在线提交，受理后由属地市场监管部门调解。</div>
-                <div class="row-c gap6" style="margin-top:4px"><span class="badge badge-gray">受理约 7 个工作日</span><span class="badge badge-gray">不收费</span></div>
-              </div>
-            </div>
-            <div class="chan">
-              <span class="radio"></span>
-              <div style="flex:1;min-width:0">
-                <div class="chan-t">调解机构</div>
-                <div class="chan-d">双方同意后由人民调解 / 行业调解组织介入，周期约 15–30 日。</div>
-              </div>
-            </div>
-            <div class="chan">
-              <span class="radio"></span>
-              <div style="flex:1;min-width:0">
-                <div class="chan-t">小额诉讼程序</div>
-                <div class="chan-d">标的额较小的金钱给付案件，一审终审；是否适用由法院决定。</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card" style="flex:1 1 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-check-circle ic-16"></i>材料完成度</div>
-            <span class="chip chip-amber" style="height:22px">8 / 10 已具备</span>
-          </div>
-          <div class="card-bd" style="padding:11px 14px;display:flex;flex-direction:column;gap:8px">
-            <div class="row-c gap10">
-              <div style="flex:1"><div class="prog"><i style="width:80%"></i></div></div>
-              <span class="num" style="font-size:14px;font-weight:700">80%</span>
-            </div>
-            <div style="border:1px solid #FDE68A;background:#FFFDF7;border-radius:8px;padding:7px 9px">
-              <div class="row-c gap6" style="font-size:10.5px;font-weight:600;color:#B45309"><i class="ic i-alert ic-12"></i>缺 2 项 · 可先提交后补充</div>
-              <div class="mi no" style="margin-top:3px"><i class="ic i-x"></i>房东身份信息（姓名 / 联系方式）<a href="#" style="margin-left:auto;font-size:9.5px">去补充</a></div>
-              <div class="mi no" style="margin-top:1px"><i class="ic i-x"></i>押金返还催告记录（发送截图）<a href="#" style="margin-left:auto;font-size:9.5px">去补充</a></div>
-            </div>
-            <div>
-              <div class="mini-hd" style="margin-bottom:4px">材料清单（10 项）</div>
-              <div class="mlist">
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>租赁合同原件扫描</div>
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>押金支付凭证</div>
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>入住存证包 v1</div>
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>退租验收照片</div>
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>房东扣款主张截图</div>
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>押金核算表</div>
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>事实时间线</div>
-                <div class="mi"><i class="ic i-check" style="color:#047857"></i>与房东沟通记录</div>
-                <div class="mi no"><i class="ic i-x"></i>房东身份信息</div>
-                <div class="mi no"><i class="ic i-x"></i>催告记录</div>
-              </div>
-            </div>
-            <div style="margin-top:auto">
-              <div class="mini-hd" style="margin-bottom:4px">提交前检查</div>
-              <div class="mi" style="line-height:1.9"><i class="ic i-check" style="color:#047857"></i>押金金额与转账记录一致（¥3,000）</div>
-              <div class="mi" style="line-height:1.9"><i class="ic i-check" style="color:#047857"></i>时间线日期与证据时间戳可对应</div>
-              <div class="mi" style="line-height:1.9"><i class="ic i-check" style="color:#047857"></i>已阅读受理平台的隐私与授权说明</div>
-              <div class="mi no" style="line-height:1.9"><i class="ic i-alert"></i>催告记录缺失：提交后 15 日内补交</div>
-            </div>
-            <div class="callout co-gray" style="padding:7px 9px;font-size:10px">
-              <i class="ic i-shield"></i>
-              <div>材料只按所选通道整理，金额与责任认定由受理机构判断；本系统不预测结果、不代提交。</div>
-            </div>
-          </div>
-        </section>
+    <div class="pagehead">
+      <div>
+        <h1 class="page-title">争议材料</h1>
+        <p class="page-desc">示例卷宗 · 8 件材料、1 项缺口 · 生成于 2026-11-03 · 合计主张 ¥2,150 · 仅生成材料，不代提交。</p>
       </div>
+      <div class="pagehead-actions">
+        <button class="btn btn-outline"><i class="ic i-eyeoff"></i>预览全文</button>
+        <button class="btn btn-primary"><i class="ic i-download"></i>导出材料包</button>
+      </div>
+    </div>
 
-      <!-- B：时间线 + 时效日历 -->
-      <div class="col">
-        <section class="card" style="flex:1 1 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-clock ic-16"></i>事实时间线</div>
-            <span class="hint">8 个节点 · 可勾选入材料</span>
+    <div class="content">
+      <div class="grow" style="display:grid;grid-template-columns:300px 1fr 420px;gap:24px;min-height:0">
+
+        <div class="card">
+          <div class="card-hd bordered">
+            <div class="card-title"><i class="ic i-folder"></i>材料清单</div>
+            <span class="badge badge-outline">8 件</span>
           </div>
-          <div class="card-bd" style="padding:12px 14px">
+          <div class="card-bd">
+            <div class="mat-item"><div><div class="mat-name">房屋租赁合同</div><div class="mat-meta">PDF · 12 页</div></div><span class="badge badge-soft">已归档</span></div>
+            <div class="mat-item"><div><div class="mat-name">押金支付凭证</div><div class="mat-meta">转账记录 · 2026-11-01</div></div><span class="badge badge-soft">已归档</span></div>
+            <div class="mat-item"><div><div class="mat-name">入住存证包</div><div class="mat-meta">9 张照片 · SHA-256</div></div><span class="badge badge-soft">已归档</span></div>
+            <div class="mat-item"><div><div class="mat-name">退租现场照片</div><div class="mat-meta">6 张 · 2027-10-15</div></div><span class="badge badge-soft">已归档</span></div>
+            <div class="mat-item"><div><div class="mat-name">押金对账说明</div><div class="mat-meta">核算页导出 · 2 页</div></div><span class="badge badge-soft">已归档</span></div>
+            <div class="mat-item"><div><div class="mat-name">聊天记录摘要</div><div class="mat-meta">与房东 · 14 条</div></div><span class="badge badge-soft">已归档</span></div>
+            <div class="mat-item"><div><div class="mat-name">催告记录</div><div class="mat-meta">短信 / 平台消息 · 3 次</div></div><span class="badge badge-soft">已归档</span></div>
+            <div class="mat-item"><div><div class="mat-name">补充协议</div><div class="mat-meta">未上传 · 建议补齐</div></div><span class="badge badge-muted">缺失</span></div>
+            <div style="padding-top:18px">
+              <div class="label">材料完整度</div>
+              <div class="progress mt8"><i style="width:89%"></i></div>
+              <div class="row f12 muted mt6" style="justify-content:space-between"><span>8 / 9 件</span><span>缺补充协议</span></div>
+            </div>
+          </div>
+          <div class="card-ft">
+            <span class="f12 muted">材料来源与哈希可在导出包中校验</span>
+            <button class="btn btn-quiet btn-sm">校验<i class="ic i-chev-r"></i></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd bordered">
+            <div class="card-title"><i class="ic i-clock"></i>事实时间线</div>
+            <span class="badge badge-soft">6 个节点</span>
+          </div>
+          <div class="card-bd">
             <div class="tl">
-              <div class="tl-item done"><div class="t">2026-10-28</div><div class="h">签订租赁合同</div><div class="d">押金 ¥3,000；审查发现 8 条风险，已修订 6 条</div></div>
-              <div class="tl-item done"><div class="t">2026-11-01</div><div class="h">入住存证</div><div class="d">24 项核验，2 项缺口；墙面已拍记录</div></div>
-              <div class="tl-item done"><div class="t">2027-10-31</div><div class="h">退租交接</div><div class="d">双方现场验收；房东口头提出需清洁</div></div>
-              <div class="tl-item done"><div class="t">2027-11-01</div><div class="h">房东主张扣款 <span class="badge badge-red">¥800</span></div><div class="d">微信通知：清洁费 ¥300、墙面修复 ¥500</div></div>
-              <div class="tl-item done"><div class="t">2027-11-02</div><div class="h">押金核算</div><div class="d">系统建议返还 ¥3,000；2 项主张无依据</div></div>
-              <div class="tl-item done"><div class="t">2027-11-03</div><div class="h">催告与材料整理</div><div class="d">催告由用户确认后发送；材料包生成</div></div>
-              <div class="tl-item"><div class="t">2027-11-16</div><div class="h">合同约定返还期限</div><div class="d">按合同第 7 条：验收后 15 日内</div></div>
-              <div class="tl-item"><div class="t">逾期后</div><div class="h">可提交 12315 / 调解</div><div class="d">提交后回填受理编号，跟踪时效</div></div>
+              <div class="tl-item"><div class="tl-date mono">2026-11-01</div><div><div class="tl-t">签约并支付押金 ¥3,000</div><div class="tl-d">合同第 7 条约定押金；押一付三，已取得转账凭证。</div></div></div>
+              <div class="tl-item"><div class="tl-date mono">2026-11-01</div><div><div class="tl-t">入住交割核验</div><div class="tl-d">14 项中 9 项完成存证；墙面与厨房水槽未拍。</div></div></div>
+              <div class="tl-item"><div class="tl-date mono">2027-10-15</div><div><div class="tl-t">退租验收</div><div class="tl-d">房东提出墙面修补、保洁、家具磨损、违约金四项扣款。</div></div></div>
+              <div class="tl-item"><div class="tl-date mono">2027-10-18</div><div><div class="tl-t">发送对账说明</div><div class="tl-d">已附合同条款与证据编号，要求 7 日内答复。</div></div></div>
+              <div class="tl-item"><div class="tl-date mono">2027-10-26</div><div><div class="tl-t">第一次催告</div><div class="tl-d">房东未回复；短信与平台消息已留痕。</div></div></div>
+              <div class="tl-item"><div class="tl-date mono">2027-11-03</div><div><div class="tl-t">生成争议材料包</div><div class="tl-d">8 件材料 + 1 项缺口；尚未提交任何机构。</div></div></div>
             </div>
           </div>
-        </section>
+          <div class="card-ft">
+            <span class="f12 muted">时间线仅使用已归档材料可证明的事实</span>
+            <button class="btn btn-quiet btn-sm">补充节点<i class="ic i-plus"></i></button>
+          </div>
+        </div>
 
-        <section class="card" style="flex:0 0 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-calendar ic-16"></i>时效日历</div>
-            <button class="btn btn-sec btn-xs"><i class="ic i-bell"></i>添加提醒</button>
+        <div class="card doc-preview" style="min-height:0">
+          <div class="card-hd bordered">
+            <div class="card-title"><i class="ic i-file"></i>文书预览</div>
+            <span class="badge badge-solid" style="height:22px">草稿</span>
           </div>
-          <div class="card-bd" style="padding:8px 14px">
-            <div class="kv"><span class="k">合同约定返还期限</span><span class="v" style="color:#B45309">2027-11-16 · 剩余 13 天</span></div>
-            <div class="kv"><span class="k">12315 受理</span><span class="v">约 7 个工作日</span></div>
-            <div class="kv"><span class="k">协商 / 调解窗口</span><span class="v">建议 30 日内</span></div>
-            <div class="kv"><span class="k">诉讼时效</span><span class="v">3 年（《民法典》第 188 条）</span></div>
-            <div class="callout co-gray" style="margin-top:7px;padding:6px 9px;font-size:9.5px">
-              <i class="ic i-info"></i>
-              <div>时效仅供提醒，具体以合同约定与受理机构规则为准，不构成时效判断。</div>
-            </div>
+          <div class="doc-hd">
+            <span>押金返还协商函</span>
+            <span class="mono">1 / 2 页</span>
           </div>
-        </section>
-      </div>
-
-      <!-- C：文书预览 + 提交步骤 + 人工交接 -->
-      <div class="col">
-        <section class="card" style="flex:1 1 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-file ic-16"></i>文书预览（节选）</div>
-            <span class="chip chip-gray" style="height:22px">共 8 页 · 已脱敏</span>
+          <div class="doc-bd">
+            <h4>关于返还租赁押金的协商函</h4>
+            <p class="muted" style="font-size:12px">致：张**（出租人）<br>发件人：黄**（承租人）　日期：2027-11-03</p>
+            <p>本人于 2026-11-01 与您签订《房屋租赁合同》，支付押金人民币 3,000 元，租期已于 2027-10-31 届满。</p>
+            <p>退租时您主张扣除 1,850 元。经对照合同第 7、13、15 条与入住存证材料，其中保洁 350 元可支持，墙面修补可参考支持 300 元，家具磨损与提前解约违约金缺少依据。</p>
+            <p>现协商返还押金 <b style="font-weight:500">2,150 元</b>。请于收到本函后 7 日内答复，并请提供扣款项目的票据或验收记录。</p>
+            <p style="color:var(--color-mid-gray);font-size:12px">附件：合同、押金凭证、入住存证包、对账说明（共 8 件）</p>
           </div>
-          <div class="card-bd" style="padding:11px 14px;display:flex;flex-direction:column;gap:8px">
-            <div class="preview" style="flex:1">
-              <div class="pttl">关于要求返还租房押金的投诉材料（节选）</div>
-              <p>投诉人：黄**，联系电话 <span class="mask">138****8888</span>，住上海市徐汇区 <span class="mask">**路 ** 弄 ** 号 ** 室</span>。</p>
-              <p>被投诉人：张**，联系电话 <span class="mask">139****0000</span>。</p>
-              <p><b>投诉请求：</b>一、责令被投诉人返还押金人民币 3,000 元；二、依法查处被投诉人无合同依据扣减押金的行为。</p>
-              <p><b>事实与理由：</b>2026 年 10 月 28 日，双方签订《房屋租赁合同》，约定押金 3,000 元、租期自 2026 年 11 月 1 日至 2027 年 10 月 31 日。2027 年 10 月 31 日退租交接时，房屋状态与入住存证一致。被投诉人于 11 月 1 日以「深度清洁费」「墙面修复费」为由扣减押金 800 元，但合同未约定该两项扣减情形，亦未提供费用凭证。</p>
-              <p>依据《住房租赁条例》第十条，除合同约定的情形以外，出租人无正当理由不得扣减押金。故请求依法调解，责令返还押金。</p>
-              <div style="border-top:1px dashed #E5E7EB;margin:8px 0 6px"></div>
-              <p style="font-size:10px;color:#6B7280;margin-bottom:3px">第 2 页 · 证据目录（节选）</p>
-              <p style="font-size:10px;line-height:1.7;margin-bottom:2px">证据一　《房屋租赁合同》扫描件 12 页（第 7 条押金条款）</p>
-              <p style="font-size:10px;line-height:1.7;margin-bottom:2px">证据二　押金转账记录（2026-10-28，¥3,000）</p>
-              <p style="font-size:10px;line-height:1.7;margin-bottom:2px">证据三　入住存证包 24 项（含 SHA-256 与时间戳）</p>
-              <p style="font-size:10px;line-height:1.7;margin-bottom:2px">证据四　退租验收照片 6 张、房东扣款微信记录</p>
-              <p style="color:#9CA3AF;font-size:10px">……（附件清单、落款等 4 页略）</p>
-            </div>
-            <div class="row-c" style="justify-content:space-between">
-              <div class="row-c gap6" style="font-size:9.5px;color:#6B7280">
-                <span class="chip chip-gray" style="height:20px">证据目录 24 项</span>
-                <span class="chip chip-gray" style="height:20px">A4 · 8 页</span>
-                <span class="chip chip-gray" style="height:20px">信息来源可追溯</span>
-              </div>
-              <a href="#" style="font-size:10.5px">预览完整文书 <i class="ic i-arrow-r ic-10"></i></a>
-            </div>
+          <div class="doc-ft">
+            <span>草稿 · 需你确认后导出</span>
+            <span class="mono">第 1 / 2 页</span>
           </div>
-        </section>
-
-        <section class="card" style="flex:0 0 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-list ic-16"></i>提交步骤</div>
-            <span class="hint">系统不代提交</span>
+          <div class="card-ft">
+            <button class="btn btn-quiet btn-sm">编辑</button>
+            <button class="btn btn-outline btn-sm"><i class="ic i-eyeoff"></i>全文预览</button>
           </div>
-          <div class="card-bd" style="padding:10px 14px">
-            <div class="row-c" style="align-items:flex-start;gap:4px">
-              <div class="tstep"><span class="n">1</span><div class="tx">导出材料包<br><span style="color:#9CA3AF">PDF + 附件</span></div></div>
-              <i class="ic i-chev-r ic-12" style="color:#CBD5E1;margin-top:4px"></i>
-              <div class="tstep"><span class="n">2</span><div class="tx">核对信息<br><span style="color:#9CA3AF">姓名 / 金额</span></div></div>
-              <i class="ic i-chev-r ic-12" style="color:#CBD5E1;margin-top:4px"></i>
-              <div class="tstep"><span class="n">3</span><div class="tx">登录 12315<br><span style="color:#9CA3AF">自行提交</span></div></div>
-              <i class="ic i-chev-r ic-12" style="color:#CBD5E1;margin-top:4px"></i>
-              <div class="tstep"><span class="n">4</span><div class="tx">回填受理号<br><span style="color:#9CA3AF">跟踪时效</span></div></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card" style="flex:0 0 auto;border-color:#FDE68A;background:#FFFDF7">
-          <div class="card-bd" style="padding:10px 14px;display:flex;align-items:center;gap:10px">
-            <i class="ic i-users ic-16" style="color:#B45309"></i>
-            <div style="flex:1;font-size:10.5px;line-height:1.55;color:#78350F">
-              <b>人工交接：</b>进入诉讼 / 仲裁、争议金额 &gt; ¥5,000 或你主动要求时，转执业律师复核；本材料不构成法律意见。
-            </div>
-            <button class="btn btn-amber btn-sm"><i class="ic i-users"></i>转人工律师</button>
-          </div>
-        </section>
+        </div>
       </div>
     </div>
   </main>
-
-  <footer class="footer">
-    <div class="fl">
-      <span class="fitem"><i class="ic i-lock ic-12"></i>本地 OCR · 脱敏后出域 · 数据境内存储</span>
-      <span class="fitem"><i class="ic i-database ic-12"></i>规则库 v0.9</span>
-      <span class="fitem">案件 LG-2026-1023</span>
-    </div>
-    <div class="disc"><i class="ic i-scale ic-13"></i>本材料仅供参考，不构成法律意见</div>
-  </footer>
-
 </div>
 </body>
 </html>

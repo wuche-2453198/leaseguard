@@ -5,288 +5,204 @@
 <title>租安 LeaseGuard · 04 入住存证</title>
 <link rel="stylesheet" href="../mockup.css">
 <style>
-  .room{transition:none}
-  .rrow{padding:9.5px 11px}
-  .rrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tile{border:1px solid #DBE6FE;background:#FBFDFF;border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between}
-  .hash-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#6B7280;line-height:1.5}
-  .hash-row .k{flex:0 0 74px;color:#6B7280}
-  .hash-row .v{color:#374151}
-  .gap-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #F3F4F6}
-  .gap-item:last-child{border-bottom:0}
+  .checklist .table th{padding:0 16px 9px}
+  .checklist .table td{padding:7px 16px;height:auto;font-size:13px}
+  .checklist .table th:first-child,.checklist .table td:first-child{padding-left:20px}
+  .checklist .table th:last-child,.checklist .table td:last-child{padding-right:20px}
+  .ev-cell{display:flex;align-items:center;gap:8px}
+  .pkg-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--color-hairline);font-size:13px}
+  .pkg-row:first-child{border-top:0;padding-top:0}
+  .pkg-row .k{color:var(--color-mid-gray)}
+  .pkg-row .v{font-weight:500;color:var(--color-ink-soft);font-variant-numeric:tabular-nums}
+  .gap-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--color-hairline)}
+  .gap-item:first-child{border-top:0;padding-top:0}
+  .gap-t{font-size:13px;font-weight:500;color:var(--color-ink-soft)}
+  .gap-d{font-size:11px;color:var(--color-mid-gray);margin-top:1px;line-height:1.45}
 </style>
 </head>
 <body>
 <div class="app">
-
-  <header class="topbar">
+  <aside class="sidebar">
     <div class="brand">
-      <div class="brand-mark"><i class="ic i-shield-check"></i></div>
+      <div class="brand-logo">租</div>
       <div>
-        <div class="brand-name">租安 <em>LeaseGuard</em></div>
-        <div class="brand-sub">租房合同风险审查与押金维权</div>
+        <div class="brand-name">租安 LeaseGuard</div>
+        <div class="brand-sub">案卷工作台</div>
       </div>
     </div>
-    <nav class="stepper">
-      <div class="step done"><span class="step-dot"><i class="ic i-check ic-12"></i></span><span class="step-label">合同审查</span></div>
-      <div class="step active"><span class="step-dot">2</span><span class="step-label">入住存证</span></div>
-      <div class="step"><span class="step-dot">3</span><span class="step-label">退租核算</span></div>
-      <div class="step"><span class="step-dot">4</span><span class="step-label">争议材料</span></div>
+    <div class="case-box">
+      <div class="case-label">当前案件</div>
+      <div class="case-name mono">LG-2026-1023</div>
+      <div class="case-meta">上海·徐汇 · 整租一居<br>入住 2026-11-01 · 押金 ¥3,000</div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item"><i class="ic i-scan ic-16"></i>合同审查<span class="nav-meta">8</span></a>
+      <a class="nav-item active"><i class="ic i-camera ic-16"></i>入住存证<span class="nav-meta">9/14</span></a>
+      <a class="nav-item"><i class="ic i-receipt ic-16"></i>退租核算</a>
+      <a class="nav-item"><i class="ic i-folder ic-16"></i>争议材料<span class="nav-meta">8</span></a>
     </nav>
-    <div class="top-right">
-      <div class="case-chip"><i class="ic i-home ic-14"></i>上海·徐汇 · 押金 ¥3,000</div>
-      <button class="icon-btn"><i class="ic i-bell ic-16"></i><span class="dot-alert"></span></button>
-      <div class="userbox">
-        <div class="avatar">黄</div>
-        <div><div class="uname">黄**</div><div class="urole">租客 · 已实名</div></div>
+    <div class="nav-divider"></div>
+    <div class="sb-label">存证进度</div>
+    <div class="sb-step done"><span class="n">01</span>拍摄清单<span class="st"><span class="sb-dot soft"></span></span></div>
+    <div class="sb-step active"><span class="n">02</span>逐项核验<span class="st"><span class="sb-dot"></span></span></div>
+    <div class="sb-step"><span class="n">03</span>生成存证包</div>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="user-av">黄</div>
+        <div>
+          <div class="user-name">黄**</div>
+          <div class="user-role">租客 · 已实名</div>
+        </div>
+        <i class="ic i-settings ic-16" style="margin-left:auto;color:var(--color-mid-gray)"></i>
       </div>
     </div>
-  </header>
+  </aside>
 
   <main class="main">
-    <div class="page-head">
-      <div>
-        <div class="page-title">入住存证 <span class="chip chip-amber" style="height:24px"><i class="ic i-clock ic-12"></i>存证进行中</span></div>
-        <div class="page-sub">
-          <span>案件 LG-2026-1023</span><span class="sep">|</span>
-          <span>上海·徐汇</span><span class="sep">|</span>
-          <span>入住日 2026-11-01</span><span class="sep">|</span>
-          <span>押金 ¥3,000</span><span class="sep">|</span>
-          <span>存证包 v1 · 24 项核验</span>
-        </div>
-      </div>
-      <div class="head-actions">
-        <button class="btn btn-sec"><i class="ic i-bell"></i>补拍提醒</button>
-        <button class="btn btn-pri"><i class="ic i-download"></i>导出存证包</button>
+    <div class="topline">
+      <div class="crumbs"><span>入住存证</span><span class="sep">/</span><b>交割核验单</b></div>
+      <div class="topline-actions">
+        <span class="badge badge-soft"><i class="ic i-shield-check"></i>哈希归档已开启</span>
+        <button class="btn btn-quiet"><i class="ic i-clock"></i>拍摄时间线</button>
       </div>
     </div>
 
-    <div class="grid" style="grid-template-columns:1fr 486px;flex:1 1 auto;align-items:stretch">
+    <div class="pagehead">
+      <div>
+        <h1 class="page-title">入住存证</h1>
+        <p class="page-desc">2026-11-01 入住 · 交割核验单覆盖 6 个区域、14 个项目；已存证 9 项，待补拍 5 项。</p>
+      </div>
+      <div class="pagehead-actions">
+        <button class="btn btn-outline"><i class="ic i-list"></i>补拍清单</button>
+        <button class="btn btn-primary"><i class="ic i-download"></i>导出存证包</button>
+      </div>
+    </div>
 
-      <!-- 左：房间核验清单 -->
-      <div class="col">
-        <section class="card" style="flex:1 1 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-grid ic-16"></i>逐项核验清单</div>
-            <div class="row-c gap8">
-              <span class="chip chip-green" style="height:22px"><i class="ic i-check ic-12"></i>已核验 18 / 24</span>
-              <span class="chip chip-amber" style="height:22px"><i class="ic i-alert ic-12"></i>缺口 2</span>
-            </div>
-          </div>
-          <div class="card-bd" style="display:flex;flex-direction:column;gap:10px">
-            <div class="row-c" style="justify-content:space-between">
-              <div class="pill-tabs">
-                <span class="pill on">全部 <span class="n">24</span></span>
-                <span class="pill">客厅 <span class="n">5</span></span>
-                <span class="pill">卧室 <span class="n">5</span></span>
-                <span class="pill">厨房 <span class="n">5</span></span>
-                <span class="pill">卫生间 <span class="n">5</span></span>
-                <span class="pill">家电 <span class="n">4</span></span>
-              </div>
-              <div class="row-c gap12" style="font-size:10.5px;color:#6B7280">
-                <span class="row-c gap4"><span style="width:6px;height:6px;border-radius:50%;background:#047857"></span>已拍</span>
-                <span class="row-c gap4"><span style="width:6px;height:6px;border-radius:50%;background:#B45309"></span>缺口</span>
-                <span class="row-c gap4"><span style="width:6px;height:6px;border-radius:50%;background:#CBD5E1"></span>未拍</span>
-              </div>
-            </div>
-
-            <div class="rooms" style="grid-template-columns:repeat(3,1fr);gap:10px">
-              <div class="room">
-                <div class="room-hd"><span class="row-c gap6"><i class="ic i-home"></i>客厅</span><span class="cnt">4 / 5</span></div>
-                <div class="rrow"><span class="nm">沙发</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">茶几</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">电视</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">墙面</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">地面</span><span class="st st-gap"><i class="ic i-alert"></i>缺口</span></div>
-              </div>
-              <div class="room">
-                <div class="room-hd"><span class="row-c gap6"><i class="ic i-home"></i>卧室</span><span class="cnt">4 / 5</span></div>
-                <div class="rrow"><span class="nm">床与床垫</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">衣柜</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">墙面</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">地板</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">窗帘</span><span class="st st-no"><i class="ic i-clock"></i>未拍</span></div>
-              </div>
-              <div class="room">
-                <div class="room-hd"><span class="row-c gap6"><i class="ic i-home"></i>厨房</span><span class="cnt">4 / 5</span></div>
-                <div class="rrow"><span class="nm">灶台</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">抽油烟机</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">冰箱</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">橱柜内部</span><span class="st st-gap"><i class="ic i-alert"></i>缺口</span></div>
-                <div class="rrow"><span class="nm">水槽</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-              </div>
-              <div class="room">
-                <div class="room-hd"><span class="row-c gap6"><i class="ic i-home"></i>卫生间</span><span class="cnt">3 / 5</span></div>
-                <div class="rrow"><span class="nm">马桶</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">花洒</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">洗手台</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">镜柜</span><span class="st st-no"><i class="ic i-clock"></i>未拍</span></div>
-                <div class="rrow"><span class="nm">地漏</span><span class="st st-no"><i class="ic i-clock"></i>未拍</span></div>
-              </div>
-              <div class="room">
-                <div class="room-hd"><span class="row-c gap6"><i class="ic i-home"></i>家电</span><span class="cnt">3 / 4</span></div>
-                <div class="rrow"><span class="nm">空调</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">洗衣机</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">热水器</span><span class="st st-ok"><i class="ic i-check"></i>已拍</span></div>
-                <div class="rrow"><span class="nm">门锁与钥匙</span><span class="st st-no"><i class="ic i-clock"></i>未拍</span></div>
-                <div class="rrow" style="color:#1D4ED8"><span class="nm" style="display:flex;align-items:center;gap:4px"><i class="ic i-plus ic-10"></i>添加设施</span><span class="st" style="color:#9CA3AF">可选</span></div>
-              </div>
-              <div class="tile">
-                <div>
-                  <div class="row-c gap6" style="font-size:12px;font-weight:600;color:#1D4ED8"><i class="ic i-camera ic-14"></i>继续补拍</div>
-                  <div style="font-size:10.5px;color:#6B7280;line-height:1.6;margin-top:5px">先全景后细节，光线充足；系统自动记录拍摄时间、设备与文件哈希，原件不离开本机。</div>
-                </div>
-                <button class="btn btn-soft btn-sm btn-block" style="margin-top:6px"><i class="ic i-camera"></i>打开相机核验</button>
-              </div>
-            </div>
-
-            <div class="row-c gap8" style="background:#F8FAFC;border:1px solid #E5E7EB;border-radius:8px;padding:7px 11px;font-size:10.5px;color:#6B7280">
-              <i class="ic i-info ic-12" style="color:#9CA3AF"></i>
-              <span><b style="color:#374151;font-weight:600">拍摄要求：</b>每间房先全景后细节，细节照包含参照物与尺度；存证包自动生成校验清单。</span>
-              <span style="margin-left:auto;color:#374151">24 项来自合同附件与示范文本</span>
-            </div>
-            <div style="margin-top:auto;border-top:1px solid #F1F5F9;padding-top:10px">
-              <div class="row-c" style="justify-content:space-between;margin-bottom:8px">
-                <div class="row-c gap6" style="font-size:11.5px;font-weight:600;color:#374151"><i class="ic i-image ic-14" style="color:#6B7280"></i>最近归档证据</div>
-                <div class="row-c gap8" style="font-size:10px;color:#6B7280">
-                  <span><i class="ic i-hash ic-10"></i> SHA-256 已生成</span>
-                  <span>·</span>
-                  <span>时间戳 2026-11-01 14:32:08（UTC+8）</span>
-                </div>
-              </div>
-              <div class="thumbs">
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#E8EEF6;color:#94A3B8"><i class="ic i-home"></i><span class="ok"><i class="ic i-check"></i></span><span class="ts">14:28:11</span></div>
-                  <div class="thumb-t">客厅 · 沙发</div>
-                </div>
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#E8EEF6;color:#94A3B8"><i class="ic i-home"></i><span class="ok"><i class="ic i-check"></i></span><span class="ts">14:29:02</span></div>
-                  <div class="thumb-t">卧室 · 床</div>
-                </div>
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#E8EEF6;color:#94A3B8"><i class="ic i-home"></i><span class="ok"><i class="ic i-check"></i></span><span class="ts">14:30:47</span></div>
-                  <div class="thumb-t">厨房 · 灶台</div>
-                </div>
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#E8EEF6;color:#94A3B8"><i class="ic i-home"></i><span class="ok"><i class="ic i-check"></i></span><span class="ts">14:31:20</span></div>
-                  <div class="thumb-t">卫生间 · 马桶</div>
-                </div>
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#E8EEF6;color:#94A3B8"><i class="ic i-home"></i><span class="ok"><i class="ic i-check"></i></span><span class="ts">14:32:08</span></div>
-                  <div class="thumb-t">家电 · 空调</div>
-                </div>
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#E8EEF6;color:#94A3B8"><i class="ic i-home"></i><span class="ok"><i class="ic i-check"></i></span><span class="ts">14:32:08</span></div>
-                  <div class="thumb-t">卧室 · 衣柜</div>
-                </div>
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#F1F5F9;color:#CBD5E1"><i class="ic i-alert"></i><span class="ts">待补</span></div>
-                  <div class="thumb-t">客厅 · 地面</div>
-                </div>
-                <div class="thumb">
-                  <div class="thumb-img" style="background:#F1F5F9;color:#CBD5E1"><i class="ic i-alert"></i><span class="ts">待补</span></div>
-                  <div class="thumb-t">厨房 · 橱柜</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="callout co-amber">
-              <i class="ic i-bell"></i>
-              <div><b>补拍提醒：</b>卫生间地漏 / 镜柜、卧室窗帘、家电门锁与钥匙共 4 项未拍；客厅地面与厨房橱柜内部已拍但存在「缺口」（疑似污渍、内部未拍摄）。已为你生成 <b>2026-11-02 20:00</b> 的提醒，也可立即补拍。</div>
-            </div>
-          </div>
-        </section>
+    <div class="content">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">核验项</div>
+          <div class="stat-value">14</div>
+          <div class="stat-sub">6 个区域 · 逐项对照</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">已存证</div>
+          <div class="stat-value">9</div>
+          <div class="stat-sub">含照片、时间戳与哈希</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">待补拍</div>
+          <div class="stat-value">5</div>
+          <div class="stat-sub">建议入住 48 小时内完成</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">存证包</div>
+          <div class="stat-value">24.6<span class="unit">MB</span></div>
+          <div class="stat-sub">可导出 · 可校验</div>
+        </div>
       </div>
 
-      <!-- 右：完整度 / 哈希 / 比对 -->
-      <div class="col">
-        <section class="card" style="flex:0 0 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-scan ic-16"></i>证据完整度</div>
-            <span class="chip chip-amber" style="height:22px">缺口 2 项</span>
-          </div>
-          <div class="card-bd" style="padding:12px 16px">
-            <div style="display:flex;align-items:center;gap:18px">
-              <div class="ring-wrap" style="width:104px;height:104px">
-                <svg width="104" height="104" viewBox="0 0 104 104">
-                  <circle cx="52" cy="52" r="46" fill="none" stroke="#EEF2F7" stroke-width="9"></circle>
-                  <circle cx="52" cy="52" r="46" fill="none" stroke="#047857" stroke-width="9" stroke-linecap="round"
-                          stroke-dasharray="289.0" stroke-dashoffset="72.3" transform="rotate(-90 52 52)"></circle>
-                </svg>
-                <div class="ring-txt"><b>75%</b><span>完整度</span></div>
-              </div>
-              <div style="flex:1">
-                <div class="row-c" style="justify-content:space-between;font-size:11.5px;padding:4px 0"><span class="row-c gap6"><span style="width:7px;height:7px;border-radius:50%;background:#047857"></span>已拍并归档</span><b class="num" style="font-size:13px">18</b></div>
-                <div class="row-c" style="justify-content:space-between;font-size:11.5px;padding:4px 0"><span class="row-c gap6"><span style="width:7px;height:7px;border-radius:50%;background:#CBD5E1"></span>未拍摄</span><b class="num" style="font-size:13px">4</b></div>
-                <div class="row-c" style="justify-content:space-between;font-size:11.5px;padding:4px 0"><span class="row-c gap6"><span style="width:7px;height:7px;border-radius:50%;background:#B45309"></span>已拍有缺口</span><b class="num" style="font-size:13px">2</b></div>
-                <div class="prog sm" style="margin-top:6px"><i style="width:75%;background:#047857"></i></div>
-              </div>
-            </div>
-            <div style="margin-top:9px;border-top:1px solid #F3F4F6;padding-top:6px">
-              <div class="gap-item">
-                <i class="ic i-alert ic-13" style="color:#B45309"></i>
-                <div style="flex:1"><div style="font-size:11.5px;font-weight:500">客厅 · 地面</div><div style="font-size:10px;color:#6B7280">已拍，疑似有污渍未拍特写</div></div>
-                <button class="btn btn-sec btn-xs"><i class="ic i-camera"></i>补拍</button>
-              </div>
-              <div class="gap-item">
-                <i class="ic i-alert ic-13" style="color:#B45309"></i>
-                <div style="flex:1"><div style="font-size:11.5px;font-weight:500">厨房 · 橱柜内部</div><div style="font-size:10px;color:#6B7280">已拍外观，未拍摄柜内</div></div>
-                <button class="btn btn-sec btn-xs"><i class="ic i-camera"></i>补拍</button>
-              </div>
+      <div class="grow" style="display:grid;grid-template-columns:1fr 380px;gap:24px;min-height:0">
+        <div class="card checklist">
+          <div class="card-hd bordered">
+            <div class="card-title"><i class="ic i-camera"></i>交割核验单</div>
+            <div class="row gap8">
+              <span class="badge badge-soft">已存证 9</span>
+              <span class="badge badge-outline">待补拍 5</span>
             </div>
           </div>
-        </section>
+          <div class="card-bd flush">
+            <table class="table">
+              <thead>
+                <tr><th style="width:88px">区域</th><th style="width:104px">项目</th><th>要求 / 现状</th><th style="width:104px">状态</th><th style="width:150px">证据</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>玄关</td><td>门锁</td><td>钥匙 2 把，门锁完好</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-01</span><i class="ic i-image ic-14"></i></div><div class="exhibit-sm"><span class="ex-no">EX-02</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>玄关</td><td>墙面</td><td>无破损、无污渍</td><td><span class="badge badge-outline">待补拍</span></td><td><span class="row-meta">—</span></td></tr>
+                <tr><td>客厅</td><td>沙发</td><td>无明显磨损，坐垫回弹正常</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-03</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>客厅</td><td>墙面</td><td>无钉眼、无开裂</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-04</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>厨房</td><td>灶台</td><td>可正常点火，无油污堆积</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-05</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>厨房</td><td>水槽</td><td>无渗漏、无异味</td><td><span class="badge badge-outline">待补拍</span></td><td><span class="row-meta">—</span></td></tr>
+                <tr><td>卧室</td><td>衣柜</td><td>门轨顺滑，柜体无变形</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-06</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>卫生间</td><td>花洒</td><td>水压正常，无滴漏</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-07</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>卫生间</td><td>地漏</td><td>无堵塞、无异味</td><td><span class="badge badge-outline">待补拍</span></td><td><span class="row-meta">—</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-ft">
+            <span class="f12 muted">第 4–9 项已含时间戳与 SHA-256；补拍后自动归档，不覆盖原图。</span>
+            <button class="btn btn-quiet btn-sm">查看全部 14 项<i class="ic i-chev-r"></i></button>
+          </div>
+        </div>
 
-        <section class="card" style="flex:0 0 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-hash ic-16"></i>哈希与时间戳</div>
-            <span class="chip chip-green" style="height:22px">存证不可篡改</span>
-          </div>
-          <div class="card-bd" style="padding:10px 16px">
-            <div class="hash-row"><span class="k">证据包哈希</span><span class="v mono">8f3a…c2d1（SHA-256）</span></div>
-            <div class="hash-row"><span class="k">归档时间</span><span class="v num">2026-11-01 14:32:08（UTC+8）</span></div>
-            <div class="hash-row"><span class="k">可信时间戳</span><span class="v">本地哈希 + 模拟时间戳 <span class="badge badge-gray">试点</span></span></div>
-            <div class="hash-row"><span class="k">拍摄设备</span><span class="v">本机相机 · 已去除 GPS 信息</span></div>
-            <div class="callout co-gray" style="margin-top:8px;padding:8px 10px">
-              <i class="ic i-lock"></i>
-              <div>存证原件仅本人可见；归档后文件不可修改，删除需二次确认并留痕。导出包含 28 个文件与校验清单。</div>
+        <div class="col gap24" style="min-height:0">
+          <div class="card">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-folder"></i>存证包</div>
+              <span class="badge badge-soft">9 / 14</span>
+            </div>
+            <div class="card-bd">
+              <div class="progress"><i style="width:64%"></i></div>
+              <div class="mt12">
+                <div class="pkg-row"><span class="k">照片</span><span class="v">9 张 · 已哈希</span></div>
+                <div class="pkg-row"><span class="k">时间戳</span><span class="v mono">2026-11-01 14:22</span></div>
+                <div class="pkg-row"><span class="k">文件包</span><span class="v mono">24.6 MB · zip</span></div>
+                <div class="pkg-row"><span class="k">校验</span><span class="v mono">SHA-256 已生成</span></div>
+              </div>
+            </div>
+            <div class="card-ft">
+              <span class="f12 muted">导出后可在争议材料中引用</span>
+              <button class="btn btn-outline btn-sm"><i class="ic i-download"></i>导出</button>
             </div>
           </div>
-        </section>
 
-        <section class="card" style="flex:1 1 auto">
-          <div class="card-hd">
-            <div class="card-ttl"><i class="ic i-file ic-16"></i>与交割清单比对</div>
-            <span class="chip chip-gray" style="height:22px">合同附件 12 项</span>
-          </div>
-          <div class="card-bd" style="padding:10px 16px">
-            <div class="kv"><span class="k">附件《房屋交割清单》</span><span class="v">12 项（合同内）</span></div>
-            <div class="kv"><span class="k">已完成比对</span><span class="v" style="color:#047857">10 项一致或已补充</span></div>
-            <div class="kv"><span class="k">合同未填写</span><span class="v" style="color:#B45309">2 项（客厅地面 / 厨房橱柜）</span></div>
-            <div class="kv"><span class="k">存证覆盖</span><span class="v">24 项（含合同外设施）</span></div>
-            <div class="callout co-amber" style="margin-top:8px;padding:8px 10px">
-              <i class="ic i-info"></i>
-              <div>合同清单空白项已在存证包中标注「合同未约定」，退租核算时作为「无约定」证据使用，避免被按「实际情况」扣款。</div>
+          <div class="card grow">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-alert"></i>证据缺口</div>
+              <span class="badge badge-outline">5 项</span>
             </div>
-            <div style="display:flex;gap:8px;margin-top:auto;padding-top:10px">
-              <button class="btn btn-sec btn-sm" style="flex:1"><i class="ic i-file"></i>查看比对明细</button>
-              <button class="btn btn-ghost btn-sm"><i class="ic i-users"></i>转人工</button>
+            <div class="card-bd">
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">玄关墙面</div>
+                  <div class="gap-d">未拍摄；退租时易被主张污渍扣款。</div>
+                </div>
+                <span class="badge badge-muted">待补拍</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">厨房水槽</div>
+                  <div class="gap-d">未拍摄；建议拍排水与接口。</div>
+                </div>
+                <span class="badge badge-muted">待补拍</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">卫生间地漏</div>
+                  <div class="gap-d">未拍摄；建议拍水封与排水速度。</div>
+                </div>
+                <span class="badge badge-muted">待补拍</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">房屋交割清单签字</div>
+                  <div class="gap-d">清单仍为空白，需与房东共同确认。</div>
+                </div>
+                <span class="badge badge-outline">待确认</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">水电气读数</div>
+                  <div class="gap-d">未记录入住当日读数，建议补拍表盘。</div>
+                </div>
+                <span class="badge badge-outline">待确认</span>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   </main>
-
-  <footer class="footer">
-    <div class="fl">
-      <span class="fitem"><i class="ic i-lock ic-12"></i>本地 OCR · 脱敏后出域 · 数据境内存储</span>
-      <span class="fitem"><i class="ic i-database ic-12"></i>规则库 v0.9</span>
-      <span class="fitem">案件 LG-2026-1023</span>
-    </div>
-    <div class="disc"><i class="ic i-scale ic-13"></i>本材料仅供参考，不构成法律意见</div>
-  </footer>
-
 </div>
 </body>
 </html>
