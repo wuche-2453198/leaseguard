@@ -2,7 +2,7 @@
 
 > ⚠️ **当前阶段：人工审查与优化（未定稿、未提交 Canvas、非可提交阶段）。** 本目录中的 SRS、审核报告与打包产物均为**候选稿**；AI 辅助评审与自动检查仅用于辅助人工审查。待办与定级条件见仓库根目录 `STATUS.md`。
 
-本目录是 **System Analysis and Design · Assignment 1（Part I）** 的工作稿目录。SRS 提交版 PDF 共 174 页（含 11 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 18 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
+本目录是 **System Analysis and Design · Assignment 1（Part I）** 的工作稿目录。SRS 提交版 PDF 共 174 页（含 11 页横排宽表），Word 可编辑版含 127 张表与 22 张图；方案与审核报告 19 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
 
 ## 1. 当前工作稿清单（后续提交流程参考，尚不可直接提交）
 

@@ -2,7 +2,7 @@
 
 > **当前阶段：人工审查与优化（未定稿、未提交 Canvas）。** 本清单中的页数、md5、检查结果均为候选稿的技术记录，不代表可提交状态。
 
-- **构建时间**：2026-10-22 15:42（Asia/Shanghai）· PDF md5 `2778085ef8f2ce7692c0d9f9f0721923`
+- **构建时间**：2026-10-23 15:40（Asia/Shanghai）· UI V2（锁定 shadcn/ui monochrome 参考）重建 · PDF md5 `4c94817290b336bc70cf4303bdb0673e`
 - **构建脚本**：`tools/build_fallback.py`（Lead 兜底构建器；两遍 TOC → `tools/md2docx.py` → LibreOffice 26.2 PDF）
 - **产物**：
   - `SRS/LeaseGuard-SRS-v1.0.docx`（A4，宋体/黑体声明）
