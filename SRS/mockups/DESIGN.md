@@ -79,7 +79,7 @@
 ```
 .app
 ├── aside.sidebar (240px, #fafafa)
-│   ├── brand（logo + 租安 LeaseGuard / 案卷工作台）
+│   ├── brand（Page Shield logo + 租安 LeaseGuard / 案卷工作台）
 │   ├── case-box（当前案件：编号/房源/押金/租期）
 │   ├── nav（合同审查 / 入住存证 / 退租核算 / 争议材料 / 授权与边界）
 │   ├── 流程步骤（done / active）

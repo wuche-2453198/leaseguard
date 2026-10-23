@@ -3,7 +3,7 @@
 """build_v11.py — 生成 SRS v1.1（docx + PDF）。
 
 与 tools/build_fallback.py 的差别：
-  * 输出文件名带 v1.1，页眉与 PDF 元数据同步为 v1.1；
+  * 输出文件名与 PDF 元数据带 v1.1；页眉只保留品牌与文档类型，不标版本号；
   * docx→PDF 改用本机 Microsoft Word（COM），不依赖 LibreOffice；
   * 目录页码定位改用 PyMuPDF 提取文本，不依赖 poppler 的 pdftotext/pdfinfo。
 
@@ -31,7 +31,7 @@ OUT_PDF = ROOT / "SRS" / "LeaseGuard-SRS-v1.1.pdf"
 TOC_MARK = "<!-- toc -->"
 VERSION = "v1.1"
 TITLE = "\u79df\u5b89 LeaseGuard SRS v1.1"
-HEADER = "\u79df\u5b89 LeaseGuard \u00b7 SRS v1.1"
+HEADER = "\u79df\u5b89 LeaseGuard \u00b7 SRS"
 AUTHOR = "\u79df\u5b89 LeaseGuard \u56e2\u961f"
 
 SECTION_ORDER = [

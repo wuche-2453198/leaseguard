@@ -1,10 +1,10 @@
 # 租安 LeaseGuard — SRS v1.1 说明（定稿 · 可提交）
 
-> ✅ **当前版本：v1.1 定稿（Final · Ready for Submission）。** 相比 v1.0 候选稿：替换团队名占位、统一版本标识与页眉页脚、同步第 2/4 章与附录 C/H 的版本口径、重建 PDF 并复检目录页码与图引用。复核结论见仓库根目录 `STATUS.md`。
+> ✅ **当前版本：v1.1 定稿（Final · Ready for Submission）。** 相比 v1.0 候选稿：替换团队名占位、页眉去除版本号、统一页脚与版本标识、同步第 2/4 章与附录 C/H 的版本口径、重建 PDF 并复检目录页码与图引用。复核结论见仓库根目录 `STATUS.md`。
 
 本目录是 **System Analysis and Design · Assignment 1（Part I）** 的交付目录。SRS PDF 共 141 页（含 8 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 19 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
 
-> ℹ️ **UI V2 设计更新（2026-10-23，已落版）**：`mockups/` 已替换为锁定 shadcn/ui monochrome 参考的 7 屏新原型（见 `mockups/DESIGN.md` v2），SRS 第 8 章源文件同步更新；**v1.1 PDF 已在 Windows 用 `python tools/build_v11.py` 重建，图 8-1～8-7 已与 UI V2 源文件逐张比对通过**。本次重建保持 141 页。
+> ℹ️ **UI V2 设计更新（2026-10-23，已落版）**：`mockups/` 已替换为锁定 shadcn/ui monochrome 参考的 7 屏新原型（见 `mockups/DESIGN.md` v2），SRS 第 8 章源文件同步更新；**v1.1 PDF 已在 Windows 用 `python tools/build_v11.py` 重建，图 8-1～8-7 已与 UI V2 源文件逐张比对通过**。7 屏侧栏品牌位均换用 Page Shield 标（`mockups/assets/leaseguard-app-icon-128.png`）；文档页眉去除版本号。本次重建保持 141 页。
 
 ## 1. 交付件清单
 
@@ -36,6 +36,7 @@ SRS/
 │   └── figs/                            ← HTML/CSS 自制图源（定位图/甘特图/旅程图）
 ├── mockups/
 │   ├── DESIGN.md                        ← 设计 token 与组件说明
+│   ├── assets/                          ← Page Shield 概念标（7 屏侧栏使用）
 │   ├── html/                            ← 7 屏原型源（离线可打开）
 │   ├── mockup.css
 │   └── png/                             ← 7 屏导出图（3200×2000）
@@ -58,6 +59,7 @@ SRS/
 - [ ] **人工逐章终审完成**：事实、论证、法律口径、数据引用、图表文字均经三人人工确认。
 - [x] **PDF 能打开且目录页码对**：`LeaseGuard-SRS-v1.1.pdf` 目录 133/133 条目标注页码与实际页一致。
 - [x] **页脚**：p2–p141 均含「第 X 页 / 共 141 页」，封面不编号。
+- [x] **页眉**：p2–p141 统一为「租安 LeaseGuard · SRS」，不标版本号。
 - [x] **图片无缺失**：22/22 张图已嵌入，`SRS/models/png/` 与 `SRS/mockups/png/` 引用全部命中；UI V2 七屏 7/7 比对通过。
 - [ ] **IDEA v2**：4 页、第 4 页为 AI 工具使用；页眉团队名仍为占位，若与 SRS 一起提交需同步替换。
 - [ ] **文件名**：按 Canvas 要求命名（建议 `学号_姓名_LeaseGuard_SRS.pdf` 或课程指定格式）。

@@ -3,7 +3,7 @@
 **当前阶段：SRS v1.1 定稿（Final · Ready for Submission）**
 **状态：已定稿 · 可提交 Canvas（提交操作与文件命名由团队执行）**
 
-本仓库的 SRS 主交付件为 `SRS/LeaseGuard-SRS-v1.1.pdf`（141 页）与其可编辑版 `.docx`。v1.1 在 v1.0 人工审查候选稿基础上完成收尾：替换团队名占位、统一版本标识与页眉页脚、同步第 2/4 章与附录 C/H 的版本口径、重建 PDF 并复检目录页码与图引用。旧的 v1.0 产物已从仓库移除，构建可复现（见下）。
+本仓库的 SRS 主交付件为 `SRS/LeaseGuard-SRS-v1.1.pdf`（141 页）与其可编辑版 `.docx`。v1.1 在 v1.0 人工审查候选稿基础上完成收尾：替换团队名占位、统一版本标识与页脚、页眉只保留品牌与文档类型（不标版本号）、同步第 2/4 章与附录 C/H 的版本口径、重建 PDF 并复检目录页码与图引用。旧的 v1.0 产物已从仓库移除，构建可复现（见下）。
 
 > ℹ️ **2026-10-23 UI V2 设计更新（已落版）**：`SRS/mockups/` 与第 8 章源文件已替换为锁定 shadcn/ui monochrome 参考的 7 屏新原型（见 `SRS/mockups/DESIGN.md` v2）。已在 Windows 运行 `python tools/build_v11.py` 重建 v1.1 PDF；第 8 章图 8-1～8-7 已与 UI V2 源文件逐张比对通过。
 
@@ -15,6 +15,7 @@
 - **PDF 复核**（对最终 141 页文件）：
   - 目录页码 **133/133 命中**（逐条比对目录条目标注页与标题实际所在页）；
   - 页脚 **141/141**（封面不编号）；
+  - 页眉统一为「租安 LeaseGuard · SRS」，不标版本号；
   - 图 **22/22** 全部嵌入，`models/png` 与 `mockups/png` 引用全部命中；
   - UI V2 **7/7**：图 8-1～8-7 与 `mockups/png` 逐张感知比对一致，第 8 章文字含 `shadcn/ui`、`monochrome` 等 V2 设计口径；
   - 横向宽表 **8 页**，竖排表格无溢出；
@@ -29,7 +30,7 @@ python tools/build_v11.py      # 合并 → 两遍目录 → docx → Word 导�
 python tools/check_srs.py      # 结构自检
 ```
 
-> 说明：原 `tools/build_fallback.py` 依赖 LibreOffice（`soffice`）与 poppler（`pdftotext`/`pdfinfo`），本机不具备；`tools/build_v11.py` 为其等价替代（Word COM + PyMuPDF），输出文件名与页眉同步为 v1.1。
+> 说明：原 `tools/build_fallback.py` 依赖 LibreOffice（`soffice`）与 poppler（`pdftotext`/`pdfinfo`），本机不具备；`tools/build_v11.py` 为其等价替代（Word COM + PyMuPDF），输出文件名与 PDF 元数据带 v1.1，页眉只保留品牌与文档类型。
 
 ## 仍需团队人工确认（不阻塞提交，但建议核对）
 

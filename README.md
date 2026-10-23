@@ -17,7 +17,7 @@
 | Design（Part II） | 未开始 | — |
 | Implementation（Part III） | 未开始 | — |
 
-自动化检查：`tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 为前置部件 `01-revision.md` 缺失，属历史提示）；目录页码 133/133 按实际 PDF 复核通过、页脚 141/141、图引用 22/22（UI V2 7/7 逐张比对）、横向宽表 8 页。
+自动化检查：`tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 为前置部件 `01-revision.md` 缺失，属历史提示）；目录页码 133/133 按实际 PDF 复核通过、页脚 141/141、图引用 22/22（UI V2 7/7 逐张比对）、横向宽表 8 页、页眉无版本号。
 
 ## 团队
 

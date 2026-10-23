@@ -24,7 +24,7 @@
 
 | 项 | 结果 |
 |---|---|
-| SRS 定稿 PDF | `SRS/LeaseGuard-SRS-v1.1.pdf`，**141 页**，md5 `c04bc262da084313bf8305f3e029daef`（与合并前一致） |
+| SRS 定稿 PDF | `SRS/LeaseGuard-SRS-v1.1.pdf`，**141 页**；合并时 md5 `c04bc262da084313bf8305f3e029daef`，后续重建为 `6d195841ca47310dce253ce14074a58d`（见 §5） |
 | SRS 定稿 DOCX | `SRS/LeaseGuard-SRS-v1.1.docx`，保留 HEAD 版本 |
 | UI 原型 | `SRS/mockups/`：7 屏 HTML/CSS + 7 张 PNG（3200×2000）+ `DESIGN.md` v2 + `README.md` |
 | 第 8 章源文件 | 已更新为 UI V2 描述（monochrome / 14 项 / ¥1,850 / 9/14 等） |
@@ -51,10 +51,10 @@
 - **合并时证据**：v1.1 PDF 文本中「四张统计卡」出现 2 次、「monochrome」0 次；PDF 内嵌第 8 章配图为旧版 7 屏（22 图总数与旧版一致）。
 - **原因**：v1.1 定稿由 Windows Word 构建（141 页）；合并审核时所在 macOS 无法复现 Word 分页（LibreOffice 重排约 179 页），不能在本地安全重建。
 - **2026-10-23 17:30 解决**：已在 Windows 运行 `python tools/build_v11.py`（两遍 TOC + Word 导出），随后运行 `bash tools/make_submission_zip.sh`。
-  - 页数 **141**（在预计 141–143 内）；
+  - 页数 **141**（在预计 141–143 内）；页眉统一为「租安 LeaseGuard · SRS」，不再标版本号；
   - 目录 **133/133** 条目页码与标题实际页一致；
   - 页脚 p2–p141 全部为「第 X 页 / 共 141 页」，封面不编号；
-  - 图 **22/22**，其中 UI V2 **7/7** 与 `SRS/mockups/png` 逐张感知比对一致（图 8-1～8-7 分别在 p70–p76）；
+  - 图 **22/22**，其中 UI V2 **7/7** 与 `SRS/mockups/png` 逐张感知比对一致（图 8-1～8-7 分别在 p70–p76）；7 屏侧栏品牌位均使用 Page Shield 标；
   - 第 8 章文本含 `shadcn/ui`、`monochrome`、`#F5F5F5`、`Geist/Inter` 等 V2 口径；
   - `tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 仍为历史 `01-revision.md` 缺失提示）。
 
@@ -71,7 +71,7 @@
 ## 7. 复现验证命令
 
 ```bash
-md5 -q SRS/LeaseGuard-SRS-v1.1.pdf        # 6a26400cf0cb832cef867e4507cff999（2026-10-23 重建）
+md5 -q SRS/LeaseGuard-SRS-v1.1.pdf        # 6d195841ca47310dce253ce14074a58d（2026-10-23 重建，含 logo 与无版本页眉）
 pdfinfo SRS/LeaseGuard-SRS-v1.1.pdf | grep Pages   # 141
 python3 - <<'PY'  # 可选：PyMuPDF 复核 TOC/页脚
 import fitz,re
