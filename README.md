@@ -3,7 +3,7 @@
 > 课程项目仓库 · System Analysis and Design · 2026–2027 学年第一学期 · Assignment 1（Part I: Ideate & Requirements Analysis）
 
 > ## ✅ 当前阶段：SRS v1.1 定稿（Final · Ready for Submission）
-> **SRS PDF/DOCX 已在 Windows 重建，UI V2 的 7 屏图文已进入第 8 章；提交包已重新生成于 `dist/`。** 机器复核：141 页、目录 133/133、页脚 141/141、图片 22/22（其中 UI V2 7/7）。提交操作与仓库推送由团队执行；IDEA v2 的团队名占位仍需团队确认（见 [STATUS.md](STATUS.md)）。
+> **SRS PDF/DOCX 已在 Windows 重建，UI V2 的 7 屏图文已进入第 8 章；提交包已重新生成于 `dist/`。** 机器复核：141 页、目录 133/133、页脚 p2–p141 共 140 页（封面不编号）、图片 22/22（其中 UI V2 7/7）。提交操作与仓库推送由团队执行；IDEA v2 的团队名占位仍需团队确认（见 [STATUS.md](STATUS.md)）。
 
 租安 LeaseGuard 是一个面向个人住宅租客的 agent：把「事后维权」前移为**签约前可执行的风险清单 + 全程证据链 + 退租押金核算**。MVP 覆盖四段：合同审查、入住存证、退租核算、争议材料。
 
@@ -17,7 +17,7 @@
 | Design（Part II） | 未开始 | — |
 | Implementation（Part III） | 未开始 | — |
 
-自动化检查：`tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 为前置部件 `01-revision.md` 缺失，属历史提示）；目录页码 133/133 按实际 PDF 复核通过、页脚 141/141、图引用 22/22（UI V2 7/7 逐张比对）、横向宽表 8 页、页眉无版本号。
+自动化检查：`tools/check_srs.py` → PASS 13 / WARN 1 / FAIL 0（WARN 为前置部件 `01-revision.md` 缺失，属历史提示）；目录页码 133/133 按实际 PDF 复核通过、页脚 p2–p141 共 140 页（封面不编号）、图引用 22/22（UI V2 7/7 逐张比对）、横向宽表 8 页、页眉无版本号。
 
 ## 团队
 
