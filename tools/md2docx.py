@@ -31,7 +31,7 @@ PDF 字体说明（macOS 版 LibreOffice 的坑）：
       --src-root SRS/src \
       --pdf-out SRS/build/.pdfsrc.docx --pdf-font-map auto \
       --report-json SRS/build/md2docx-report.json \
-      --title "租安 LeaseGuard SRS v1.0" --author "租安 LeaseGuard 团队" \
+      --title "租安 LeaseGuard SRS v2.0" --author "租安 LeaseGuard 团队" \
       --subject "System Analysis and Design · Assignment 1"
 """
 
@@ -1948,10 +1948,10 @@ def build_arg_parser():
                     help="索引的标题层级上限（默认 2 = H1+H2）")
     ap.add_argument("--pages-json", default=None,
                     help="索引模式：标题/章节页码 JSON 输出路径")
-    ap.add_argument("--title", default="租安 LeaseGuard SRS v1.0")
+    ap.add_argument("--title", default="租安 LeaseGuard SRS v2.0")
     ap.add_argument("--author", default="租安 LeaseGuard 团队")
     ap.add_argument("--subject", default="System Analysis and Design · Assignment 1")
-    ap.add_argument("--header-left", default="租安 LeaseGuard · SRS v1.0")
+    ap.add_argument("--header-left", default="租安 LeaseGuard · SRS v2.0")
     ap.add_argument("--header-right",
                     default="System Analysis and Design · Assignment 1")
     ap.add_argument("--strict-images", action="store_true",

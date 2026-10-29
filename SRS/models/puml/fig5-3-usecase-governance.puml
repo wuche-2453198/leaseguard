@@ -12,6 +12,7 @@ skinparam actorBackgroundColor #EFF6FF
 skinparam usecaseBorderColor #065F46
 skinparam usecaseBackgroundColor #F0FDF4
 left to right direction
+title 治理与人工侧用例图
 actor "法律顾问\nLegal Counsel" as L
 actor "运营标注员\nAnnotation Operator" as O
 actor "系统管理员\nAdministrator" as A

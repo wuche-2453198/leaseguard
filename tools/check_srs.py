@@ -281,18 +281,17 @@ class Checker:
                           "每个章节文件应以 `# N 中文 English` 开头")
 
         # 前置部件（非 11 章硬性，但影响成稿）
-        expected_prefix = ["00-cover.md", "00-preface.md", "01-toc.md",
-                           "01-revision.md"]
+        expected_prefix = ["00-cover.md", "00-preface.md", "01-toc.md"]
         sections_dir = self.srs_root / "src" / "sections"
         if not self.args.merged and sections_dir.is_dir():
             present = {p.name for p in sections_dir.glob("*.md")}
             miss = [n for n in expected_prefix if n not in present]
             if miss:
-                self.warn("前置部件 00-cover/00-preface/01-toc/01-revision",
+                self.warn("前置部件 00-cover/00-preface/01-toc",
                           "缺少：%s" % "、".join(miss))
             else:
-                self.ok("前置部件 00-cover/00-preface/01-toc/01-revision",
-                        "4 个前置文件齐全")
+                self.ok("前置部件 00-cover/00-preface/01-toc",
+                        "3 个前置文件齐全")
         return found
 
     def check_use_case_summary(self):
@@ -329,7 +328,7 @@ class Checker:
                 nums.append(int(m.group(2)))
         n = len(set(nums))
         if n >= 5:
-            self.ok("详细用例规格 ≥5", "5.4 节下共 %d 条（要求 6–7 个）" % n)
+            self.ok("详细用例规格 ≥5", "5.4 节下共 %d 条（要求 ≥5 个）" % n)
         else:
             self.fail("详细用例规格 ≥5", "5.4 节下仅 %d 条" % n,
                       "以 `### 5.4.x UC-xx 用例名` 开头，至少 5 条")

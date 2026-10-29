@@ -14,7 +14,7 @@ skinparam usecaseBackgroundColor #EFF6FF
 skinparam rectangleBorderColor #065F46
 skinparam rectangleBackgroundColor #FFFFFF
 left to right direction
-title 租客侧主用例
+title 租客侧用例图（UC-01–UC-14）
 actor "租客\nTenant" as T
 rectangle "租安 LeaseGuard 系统边界" {
 usecase "UC-01 注册与登录" as U1

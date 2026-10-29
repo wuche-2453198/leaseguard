@@ -1,0 +1,13 @@
+租安 LeaseGuard — SRS v2.0 提交包（2026-10-29）
+
+必交：
+1. LeaseGuard-SRS-v2.0.pdf / .docx          —— 规格文档（11 章 + 附录 A/B）
+2. LeaseGuard-建模文件-v2.0.pdf             —— 建模文件（22 张图 + 索引 + 说明）
+3. LeaseGuard-建模文件源文件-v2.0.zip       —— PlantUML/PNG/HTML/CSS 源文件
+
+随附：
+4. idea-brief-v2.pdf                        —— 前序 IDEA v2（4 页）
+5. LeaseGuard-supplementary-v2.0.zip        —— AI 工件与一致性审计记录（可选）
+6. LeaseGuard-sources-v2.0.zip              —— Markdown 源、规范与构建脚本（可选）
+
+说明：本材料为信息整理与风险提示，不构成法律意见；示例合同、金额与个人信息均为合成或脱敏数据。

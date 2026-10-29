@@ -21,12 +21,12 @@
 - 2453273 彭浩（Agent 管线 · OCR 与评测）
 - 2453204 苏黄罡（前端 · 存证与文书生成）
 
-**文档版本 Version**：v1.1（Final — Ready for Submission）
+**文档版本 Version**：v2.0（精简修订版，回应 SRS 作业反馈）
 
-**日期 Date**：2026-10-23
+**日期 Date**：2026-10-29
 
-**提交物 Deliverables**：SRS 文档（.docx / .pdf）+ 建模文件（UML/BPMN 源文件与导出图、UI 原型源文件与导出图、敏捷工件）
+**提交物 Deliverables**：① SRS 文档（.pdf / .docx）；② **建模文件**（建模文件 PDF + PlantUML/PNG/HTML 源文件包）；③ UI 原型源文件与导出图
 
-**文档状态 Status**：已定稿（Final — Ready for Submission）
+**文档状态 Status**：可提交（Ready for Submission）
 
 <!-- coverend -->

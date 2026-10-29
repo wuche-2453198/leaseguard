@@ -23,7 +23,7 @@
   .right-row:first-child{border-top:0;padding-top:0}
   .right-row .k{color:var(--color-ink-soft);font-weight:500}
   .right-row .d{font-size:11px;color:var(--color-mid-gray);margin-top:2px;line-height:1.5}
-  .audit-row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--color-hairline);font-size:12px}
+  .audit-row{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--color-hairline);font-size:12px}
   .audit-row:first-child{border-top:0;padding-top:0}
   .audit-row .t{color:var(--color-mid-gray);font-variant-numeric:tabular-nums;font-size:11px;padding-top:1px}
   .audit-row .e{color:var(--color-ink-soft)}
@@ -104,7 +104,7 @@
                 <tbody>
                   <tr><td><span class="badge badge-outline">A0</span></td><td class="lv-name">仅建议<div class="lv-desc">只在本机展示，不改变任何数据</div></td><td>生成风险清单与解释</td><td><span class="badge badge-soft">已启用</span></td></tr>
                   <tr><td><span class="badge badge-outline">A1</span></td><td class="lv-name">需确认<div class="lv-desc">必须由你确认后才执行</div></td><td>生成修订函、导出材料包</td><td><span class="badge badge-soft">已启用</span></td></tr>
-                  <tr><td><span class="badge badge-outline">A2</span></td><td class="lv-name">自动可逆<div class="lv-desc">自动执行、可撤销、留痕</div></td><td>哈希归档、缺口补拍提醒</td><td><span class="badge badge-soft">已启用</span></td></tr>
+                  <tr><td><span class="badge badge-outline">A2</span></td><td class="lv-name">自动可逆<div class="lv-desc">自动执行、可撤销、留痕</div></td><td>哈希归档、自动创建交接任务</td><td><span class="badge badge-soft">已启用</span></td></tr>
                   <tr><td><span class="badge badge-destructive">A3</span></td><td class="lv-name">禁用<div class="lv-desc">高影响动作，本系统永不提供</div></td><td>对外发送、代提交、法律结论</td><td><span class="badge badge-destructive">禁用</span></td></tr>
                 </tbody>
               </table>
@@ -138,9 +138,9 @@
                 <span class="switch on"></span>
               </div>
               <div class="act-row">
-                <div><div class="act-t">向房东发送催告</div><div class="act-d">默认关闭，需单独授权</div></div>
-                <span class="badge badge-outline">A1 需确认</span>
-                <span class="switch"></span>
+                <div><div class="act-t">创建人工交接任务</div><div class="act-d">命中阈值自动创建（A2），可撤回</div></div>
+                <span class="badge badge-outline">A2 自动可逆</span>
+                <span class="switch on"></span>
               </div>
               <div class="act-row">
                 <div><div class="act-t">代提交 12315 / 法院材料</div><div class="act-d">仅生成材料，不代提交</div></div>
@@ -159,13 +159,16 @@
           <div class="card">
             <div class="card-hd bordered">
               <div class="card-title"><i class="ic i-user"></i>人工交接</div>
-              <span class="badge badge-outline">触发即停止</span>
+              <span class="badge badge-outline">系统自动创建（A2）</span>
             </div>
             <div class="card-bd">
-              <div class="hand-item"><div class="hand-t">争议金额 &gt; ¥5,000</div><div class="hand-d">停止自动流程，转执业律师或调解员复核。</div></div>
-              <div class="hand-item"><div class="hand-t">进入诉讼 / 仲裁</div><div class="hand-d">仅生成材料包，不提供诉讼代理。</div></div>
-              <div class="hand-item"><div class="hand-t">高风险且置信度 &lt; 0.80</div><div class="hand-d">风险卡标记「需人工确认」，不自动给出结论。</div></div>
-              <div class="hand-item"><div class="hand-t">你主动要求</div><div class="hand-d">可在任意环节转人工。</div></div>
+              <div class="hand-item"><div class="hand-t">争议金额 &gt; ¥5,000</div><div class="hand-d">系统自动创建交接任务（A2），接单前可撤回。</div></div>
+              <div class="hand-item"><div class="hand-t">进入诉讼 / 仲裁</div><div class="hand-d">仅生成材料包，不提供诉讼代理；命中即自动创建（A2）。</div></div>
+              <div class="hand-item"><div class="hand-t">高风险且置信度低于阈值</div><div class="hand-d">风险卡标注「建议人工复核」，并自动创建任务（A2）。</div></div>
+              <div class="hand-item"><div class="hand-t">你主动要求</div><div class="hand-d">任意环节可要求；任务由系统自动创建（A2）。</div></div>
+            </div>
+            <div class="card-ft">
+              <span class="f12 muted">顾问处理与意见采纳为人工（A1）；对外发送/提交需你确认，A3 禁用。</span>
             </div>
           </div>
 

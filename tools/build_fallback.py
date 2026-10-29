@@ -26,8 +26,8 @@ SRC = ROOT / "SRS" / "src"
 SECTIONS = SRC / "sections"
 APPENDICES = SRC / "appendices"
 BUILD = ROOT / ".tmp" / "build"
-OUT_DOCX = ROOT / "SRS" / "LeaseGuard-SRS-v1.0.docx"
-OUT_PDF = ROOT / "SRS" / "LeaseGuard-SRS-v1.0.pdf"
+OUT_DOCX = ROOT / "SRS" / "LeaseGuard-SRS-v2.0.docx"
+OUT_PDF = ROOT / "SRS" / "LeaseGuard-SRS-v2.0.pdf"
 TOC_MARK = "<!-- toc -->"
 
 SECTION_ORDER = [
@@ -115,7 +115,8 @@ def build_once(md_text: str, tag: str) -> tuple[Path, Path]:
     r = run([sys.executable, str(ROOT / "tools" / "md2docx.py"), str(md_path),
              "-o", str(docx_path), "--src-root", str(SRC),
              "--pdf-out", str(pdfsrc), "--pdf-font-map", "auto",
-             "--report-json", str(rep), "--title", "租安 LeaseGuard SRS v1.0",
+             "--report-json", str(rep), "--title", "租安 LeaseGuard SRS v2.0",
+             "--header-left", "租安 LeaseGuard · SRS v2.0",
              "--author", "租安 LeaseGuard 团队",
              "--subject", "System Analysis and Design · Assignment 1"])
     if r.returncode != 0:
@@ -125,6 +126,7 @@ def build_once(md_text: str, tag: str) -> tuple[Path, Path]:
     for line in (r.stdout + r.stderr).splitlines():
         if "图片" in line or "WARN" in line:
             log(line)
+    (ROOT / ".tmp" / "home").mkdir(parents=True, exist_ok=True)
     env = {"HOME": str(ROOT / ".tmp" / "home")}
     import os
     full_env = {**os.environ, **env}

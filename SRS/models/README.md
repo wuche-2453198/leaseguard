@@ -1,54 +1,60 @@
-# 建模文件说明 Modelling Files Index
+# 建模文件索引 Modelling Files Index（v2.0）
 
-本目录是 SRS v1.0 的建模文件（Canvas 提交件之二）。每张图都有可编辑源文件与导出 PNG，文件名与 SRS 正文图号一一对应。
+本目录是 SRS v2.0 的建模文件源文件与导出图，共 **22 张图（M-01–M-22）**，图号与 `SRS/_shared/v2-canon.md` §3/§10、SRS 正文完全一致。
 
-## 1. 图表索引 Figure Index
+- 交付件：`SRS/LeaseGuard-建模文件-v2.0.pdf`（22 张图 + 图目录 + 说明）；本目录 `MODELLING.md` 为可编辑源稿。
+- 22 张中 **17 张**进入 SRS 正文（图 3-1、4-1、5-1～5-8、8-1～8-7）；**5 张**为补充建模证据，不进正文：M-04、M-07、M-11、M-12、M-15。
 
-| 图号 | 图名 | 导出图（PNG） | 源文件 | 正文位置 |
-|---|---|---|---|---|
-| 图 3-1 | 市场定位图：立场 × 干预深度 | `png/fig3-1-positioning.png` | `figs/fig3-1-positioning.html` | 3.4 节 |
-| 图 4-1 | 16 周交付计划与里程碑（甘特图） | `png/fig4-1-gantt.png` | `figs/fig4-1-gantt.html` | 4.4 节 |
-| 图 5-1 | 系统上下文图 | `png/fig5-1-context.png` | `puml/fig5-1-context.puml` | 5.1 节 |
-| 图 5-2a | 租客侧主用例图（UC-01–UC-14） | `png/fig5-2a-usecase-tenant.png` | `puml/fig5-2a-usecase-tenant.puml` | 5.2 节 |
-| 图 5-2b | 治理与人工侧用例图（UC-11/15/16） | `png/fig5-2b-usecase-governance.png` | `puml/fig5-2b-usecase-governance.puml` | 5.2 节 |
-| 图 5-3 | 合同审查子用例图（UC-02–05、UC-15） | `png/fig5-3-usecase-contract-review.png` | `puml/fig5-3-usecase-contract-review.puml` | 5.2 节 |
-| 图 5-4 | agent 工具调用与人机交接泳道图 | `png/fig5-4-handoff.png` | `puml/fig5-4-handoff.puml` | 5.6 节 |
-| 图 5-5 | 合同审查主流程活动图 | `png/fig5-5-activity-contract-review.png` | `puml/fig5-5-activity-contract-review.puml` | 5.5 节 |
-| 图 5-6 | 合同审查异常与重试子流程活动图 | `png/fig5-6-activity-review-exception.png` | `puml/fig5-6-activity-review-exception.puml` | 5.5 节 |
-| 图 5-7 | 入住存证流程活动图 | `png/fig5-7-activity-evidence.png` | `puml/fig5-7-activity-evidence.puml` | 5.5 节 |
-| 图 5-8 | 退租押金核算流程活动图 | `png/fig5-8-activity-deposit.png` | `puml/fig5-8-activity-deposit.puml` | 5.5 节 |
-| 图 5-9 | 争议材料与人工交接流程活动图 | `png/fig5-9-activity-dispute.png` | `puml/fig5-9-activity-dispute.puml` | 5.5 节 |
-| 图 5-10 | 规则库版本发布与回归活动图 | `png/fig5-10-activity-rule-release.png` | `puml/fig5-10-activity-rule-release.puml` | 5.5 节 |
-| 图 5-11 | agent 编排与人机交接时序图 | `png/fig5-11-sequence-agent-handoff.png` | `puml/fig5-11-sequence-agent-handoff.puml` | 5.6 节 |
-| 图 8-1 | 上传与解析进度 | `../mockups/png/01-upload.png` | `../mockups/html/01-upload.html` | 8.2 节 |
-| 图 8-2 | 风险清单 | `../mockups/png/02-risk-list.png` | `../mockups/html/02-risk-list.html` | 8.3 节 |
-| 图 8-3 | 风险卡详情 | `../mockups/png/03-risk-card.png` | `../mockups/html/03-risk-card.html` | 8.4 节 |
-| 图 8-4 | 入住存证 | `../mockups/png/04-evidence.png` | `../mockups/html/04-evidence.html` | 8.5 节 |
-| 图 8-5 | 押金核算 | `../mockups/png/05-deposit.png` | `../mockups/html/05-deposit.html` | 8.6 节 |
-| 图 8-6 | 争议材料包 | `../mockups/png/06-dispute.png` | `../mockups/html/06-dispute.html` | 8.7 节 |
-| 图 8-7 | 自主边界与数据设置 | `../mockups/png/07-autonomy.png` | `../mockups/html/07-autonomy.html` | 8.8 节 |
-| 图 G-1 | 租客旅程图（7 阶段） | `png/figG-1-journey.png` | `figs/figG-1-journey.html` | 附录 G.5 |
+## 1. 图表索引
 
-合计 22 张图：PlantUML 12 张（第 5 章）+ HTML/CSS 自制 3 张（3-1、4-1、G-1）+ UI 原型 7 张（第 8 章）。
+| M | SRS 图号 | 图名 | 类型 | 源文件 | 正文位置 |
+|---|---|---|---|---|---|
+| M-01 | 图 5-1 | 系统上下文图 | 上下文图 | `puml/fig5-1-context.puml` | §5.1 |
+| M-02 | 图 5-2 | 租客侧用例图 | 用例图 | `puml/fig5-2-usecase-tenant.puml` | §5.2 |
+| M-03 | 图 5-3 | 治理与人工侧用例图 | 用例图 | `puml/fig5-3-usecase-governance.puml` | §5.2 |
+| M-04 | —（不进 SRS） | 合同审查子用例图 | 用例图 | `puml/fig5-3-usecase-contract-review.puml` | — |
+| M-05 | 图 5-4 | agent 工具调用与人工交接泳道图 | 泳道活动图 | `puml/fig5-4-handoff.puml` | §5.5 |
+| M-06 | 图 5-5 | 合同审查主流程 | 活动图 | `puml/fig5-5-activity-contract-review.puml` | §5.5 |
+| M-07 | —（不进 SRS） | 合同审查异常与重试子流程 | 活动图 | `puml/fig5-6-activity-review-exception.puml` | — |
+| M-08 | 图 5-6 | 入住存证流程 | 活动图 | `puml/fig5-6-activity-evidence.puml` | §5.5 |
+| M-09 | 图 5-7 | 退租押金核算流程 | 活动图 | `puml/fig5-7-activity-deposit.puml` | §5.5 |
+| M-10 | 图 5-8 | 争议材料与人工交接流程 | 活动图 | `puml/fig5-8-activity-dispute.puml` | §5.5 |
+| M-11 | —（不进 SRS） | 规则库版本发布与回归 | 活动图 | `puml/fig5-10-activity-rule-release.puml` | — |
+| M-12 | —（不进 SRS） | agent 编排与人机交接时序图 | 时序图 | `puml/fig5-11-sequence-agent-handoff.puml` | — |
+| M-13 | 图 3-1 | 市场定位：立场 × 干预深度 | 定位图（HTML） | `figs/fig3-1-positioning.html` | §3.4 |
+| M-14 | 图 4-1 | 16 周交付计划与里程碑（甘特图） | 甘特图（HTML） | `figs/fig4-1-gantt.html` | §4.4 |
+| M-15 | —（不进 SRS） | 租客旅程图（7 阶段） | 旅程图（HTML） | `figs/figG-1-journey.html` | — |
+| M-16 | 图 8-1 | 上传与解析进度 | UI 原型 | `../mockups/html/01-upload.html` | §8.2 |
+| M-17 | 图 8-2 | 风险清单 | UI 原型 | `../mockups/html/02-risk-list.html` | §8.3 |
+| M-18 | 图 8-3 | 风险卡详情 | UI 原型 | `../mockups/html/03-risk-card.html` | §8.4 |
+| M-19 | 图 8-4 | 入住存证 | UI 原型 | `../mockups/html/04-evidence.html` | §8.5 |
+| M-20 | 图 8-5 | 押金核算 | UI 原型 | `../mockups/html/05-deposit.html` | §8.6 |
+| M-21 | 图 8-6 | 争议材料包 | UI 原型 | `../mockups/html/06-dispute.html` | §8.7 |
+| M-22 | 图 8-7 | 自主边界与数据设置 | UI 原型 | `../mockups/html/07-autonomy.html` | §8.8 |
 
-## 2. 渲染与复现 Rendering
+导出 PNG 与源文件同名、放在 `png/`（PlantUML 与前 3 张 HTML 自制图，共 15 张）；UI 原型 PNG 在 `../mockups/png/`（7 张）。22 张合计 12 张 PlantUML + 3 张 HTML 自制 + 7 张 UI 原型。
 
-- **PlantUML（12 张）**：使用 `tools/vendor/plantuml.jar`；每个 `.puml` 含 `!pragma layout smetana`（本机无 Graphviz，Smetana 纯 Java 布局），字体 `PingFang SC`、`dpi 200`。
-  ```bash
-  java -jar tools/vendor/plantuml.jar -tpng -o "$PWD/SRS/models/png" SRS/models/puml/*.puml
-  ```
-- **HTML/CSS 自制图（3 张）**：源在 `figs/`，Chrome headless 截图（1600×900、2x）；详见 `tools/render_html.sh`。
-- **UI 原型（7 张）**：`../mockups/html/*.html` + `../mockups/mockup.css`，Chrome headless 截图（1600×1000 @2x）；详见 `../mockups/DESIGN.md`。
-- 所有图片均为自制（数据来源见正文与第 9 章），未使用网络素材或第三方 logo。
+## 2. 渲染与复现
 
-## 3. 质量检查 Quality Checks
+```bash
+# PlantUML 12 张 → png/
+java -jar tools/vendor/plantuml.jar -tpng -o "$PWD/SRS/models/png" SRS/models/puml/*.puml
+
+# HTML/CSS 自制 3 张（M-13/14/15，源在 figs/）→ png/
+bash tools/render_html.sh SRS/models/figs/fig3-1-positioning.html \
+  SRS/models/png/fig3-1-positioning.png 1600 1000 2
+# fig4-1-gantt.html、figG-1-journey.html 同理；截图后按内容裁去多余白边
+
+# UI 原型 7 张（M-16–M-22）→ ../mockups/png/
+# 1600×1000 视口、@2x，命令见 ../mockups/README.md 第 3 节
+```
+
+- PlantUML 使用 `tools/vendor/plantuml.jar`；每个 `.puml` 含 `!pragma layout smetana`（无 Graphviz 环境，纯 Java 布局）、字体 `PingFang SC`、`dpi 200`。
+- 修改 `.puml` 或截图后，需重渲染对应 PNG，并同步 `MODELLING.md`；重新生成 `SRS/LeaseGuard-建模文件-v2.0.pdf`（命令见 `MODELLING.md` 第四节）。
+
+## 3. 质量检查
 
 - 每张 PNG 渲染后逐张目检：中文可读、无 tofu、无重叠/裁切、连线不穿越用例椭圆。
-- `.puml` 静态检查：必须包含 `!pragma layout smetana`；缺失时会渲染为 Graphviz 错误图（绿字），构建脚本对绿色像素占比 > 1% 的图报警。
-- 图号、文件名、正文引用三者一致；未引用的中间稿已清理。
-
-## 4. 与正文的对应关系
-
-- 第 5 章：图 5-1–5-11 支撑作业要求「use case diagrams for all major interactions」「activity/BPMN diagrams for primary business processes」「agent inputs/tools and human handoff」。
-- 第 3、4 章与附录 G：图 3-1、4-1、G-1 为战略、路线图与用户研究的支撑材料。
-- 第 8 章：7 屏原型为 UI mockups 要求，源文件可直接在浏览器离线打开。
+- `.puml` 静态检查：必须包含 `!pragma layout smetana`；缺失时会渲染成 Graphviz 错误图（绿字），绿色像素占比 > 1% 即视为失败图，需修复后重渲染。
+- 图号、文件名、正文引用三者一致：正文引用路径为 `models/png/<文件名>.png`（第 8 章为 `mockups/png/<文件名>.png`）。
+- 人工交接口径（Canon §6）：图中一律写「系统自动创建交接任务（A2）」，不得写成「用户点按钮才转人工」或「转人工为 A1」；顾问处理与意见采纳为 A1，对外动作由用户确认，A3 禁用。

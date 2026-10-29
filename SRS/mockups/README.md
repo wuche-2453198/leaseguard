@@ -12,7 +12,7 @@
 | 04 | `html/04-evidence.html` | 入住存证 | UC-06、UC-07 | `png/04-evidence.png` |
 | 05 | `html/05-deposit.html` | 退租核算 | UC-08/UC-09 | `png/05-deposit.png` |
 | 06 | `html/06-dispute.html` | 争议材料 | UC-10–UC-12 | `png/06-dispute.png` |
-| 07 | `html/07-autonomy.html` | 全局设置 | UC-13、UC-14 | `png/07-autonomy.png` |
+| 07 | `html/07-autonomy.html` | 全局设置 | UC-11、UC-13、UC-14 | `png/07-autonomy.png` |
 
 ## 2. 设计系统
 
@@ -37,3 +37,4 @@
 - 侧栏品牌位统一使用 Page Shield 概念标 `assets/leaseguard-app-icon-128.png`，不再使用文字占位方块。
 - 规则库版本 `v0.9` 与案件日期为演示设定，不代表发布计划。
 - 每屏底部固定免责声明，所有对外动作（发送、提交）在界面中均为「需确认 / 不代提交」。
+- 07 屏人工交接按 SRS v2.0 统一口径：四类阈值任一命中或租客主动要求时，由系统**自动创建**交接任务（A2，内部可逆、接单前可撤回）；法律顾问处理与租客采纳意见为人工（A1）；对外发送/提交需租客逐项确认，代提交属 A3 永久禁用。

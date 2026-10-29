@@ -1,82 +1,104 @@
-# 租安 LeaseGuard — SRS v1.1 说明（定稿 · 可提交）
+# 租安 LeaseGuard — SRS v2.0 说明（精简修订版 · 可提交）
 
-> ✅ **当前版本：v1.1 定稿（Final · Ready for Submission）。** 相比 v1.0 候选稿：替换团队名占位、页眉去除版本号、统一页脚与版本标识、同步第 2/4 章与附录 C/H 的版本口径、重建 PDF 并复检目录页码与图引用。复核结论见仓库根目录 `STATUS.md`。
+> **当前版本：v2.0（2026-10-29），回应 SRS 作业反馈的精简修订版。**
+> 反馈三点及处置：① 补齐独立**建模文件**（PDF + 源文件包）；② 正文由约 6.3 万汉字压到约 2.5 万汉字、11 章保留而附录只留 A/B；③ 统一**人工交接**口径（转人工任务=系统自动创建 A2；顾问处理/用户采纳/对外动作=A1；A3 永久禁用）。
+> 机器复核：`python3 tools/check_srs.py` → **PASS 14 / WARN 0 / FAIL 0**。
 
-本目录是 **System Analysis and Design · Assignment 1（Part I）** 的交付目录。SRS PDF 共 141 页（含 8 页横排宽表），Word 可编辑版含 126 张表与 22 张图；方案与审核报告 19 页。Canvas 需要两件套：**规格文档（specification document）** 与 **建模文件（modelling files）**；另附方案审核报告与更新后的 IDEA v2。
-
-> ℹ️ **UI V2 设计更新（2026-10-23，已落版）**：`mockups/` 已替换为锁定 shadcn/ui monochrome 参考的 7 屏新原型（见 `mockups/DESIGN.md` v2），SRS 第 8 章源文件同步更新；**v1.1 PDF 已在 Windows 用 `python tools/build_v11.py` 重建，图 8-1～8-7 已与 UI V2 源文件逐张比对通过**。7 屏侧栏品牌位均换用 Page Shield 标（`mockups/assets/leaseguard-app-icon-128.png`）；文档页眉去除版本号。本次重建保持 141 页。
+本目录是 **System Analysis and Design · Assignment 1（Part I）** 的交付目录。Canvas 要求两件套：**规格文档（specification document）+ 建模文件（modelling files）**，本版均已独立成件。
 
 ## 1. 交付件清单
 
 | # | 提交件 | 文件 | 说明 |
 |---|---|---|---|
-| 1 | **SRS PDF（定稿）** | `LeaseGuard-SRS-v1.1.pdf` | A4、141 页；含目录/页眉页脚/22 图/126 表 |
-| 2 | **SRS 可编辑版 Word** | `LeaseGuard-SRS-v1.1.docx` | 便于批注；字体声明为宋体/黑体 |
-| 3 | **建模文件** | `models/`（PlantUML 源 + PNG，含 `README.md` 索引） | 图 3-1、4-1、5-1～5-11、G-1 |
-| 4 | **UI 原型文件** | `mockups/`（HTML/CSS 源 + 7 屏 PNG + `DESIGN.md`） | 图 8-1～8-7；**2026-10-23 已更新为 UI V2 设计** |
-| 5 | **方案与审核报告** | `SRS-方案与审核报告.pdf` / `.docx` | Part A 详细方案 + Part B 审核优化 |
-| 6 | **IDEA v2（更新版）** | `../IDEA/v2/idea-brief-v2.pdf` | 4 页：原 3 页 + 独立「AI 工具使用情况」页；第 1–3 页三处法律表述已按 SRS 附录 D 口径修订 |
-| 7 | 补充材料（可选） | `ai-artifacts/`、`review/` | 提示词记录、合规清单、评分 rubric、独立评审报告 |
+| 1 | **SRS（规格文档）** | `LeaseGuard-SRS-v2.0.pdf` / `.docx` | A4；11 章 + 附录 A/B；17 张图、48 张表 |
+| 2 | **建模文件（PDF）** | `LeaseGuard-建模文件-v2.0.pdf` | 22 张图、M 编号索引、源文件与 SRS 对应关系 |
+| 3 | **建模文件源文件包** | `dist/LeaseGuard-建模文件源文件-v2.0.zip` | PlantUML 源 + PNG + HTML/CSS + 索引说明，可复现 |
+| 4 | UI 原型 | `mockups/` | 7 屏 HTML/CSS 源 + PNG + 设计说明（已嵌入第 8 章） |
+| 5 | 前序材料 | `../IDEA/v2/idea-brief-v2.pdf` | IDEA v2（4 页，团队名已统一） |
+| 6 | 内部材料 | `review/`、`ai-artifacts/`、`_shared/` | 一致性审计、AI 工件、事实底座；按需作为补充材料 |
 
-> 建议：1–6 作为「主提交」，7 作为「补充材料」单独上传或打包为 zip。Canvas 若限制文件数，可把 3–7 打包为 `LeaseGuard-modelling-and-supplementary.zip`。
+> v1.0/v1.1 旧稿、旧附录 C–H 与旧评审材料已归档至 `archive/previous/`，不再提交、不被正文引用。
 
 ## 2. 目录导航
 
 ```
 SRS/
-├── LeaseGuard-SRS-v1.1.pdf              ← 提交版 SRS（定稿）
-├── LeaseGuard-SRS-v1.1.docx             ← 可编辑 SRS
-├── SRS-方案与审核报告.pdf / .docx        ← 详细方案 + 审核优化
-├── README.md                            ← 本文件
-├── src/                                 ← Markdown 源（sections 11 章 + appendices A–H）
+├── LeaseGuard-SRS-v2.0.pdf / .docx        ← SRS 提交版（可编辑版同源）
+├── LeaseGuard-建模文件-v2.0.pdf           ← 建模文件（22 图 + 索引）
+├── README.md                              ← 本文件
+├── src/
+│   ├── sections/ 00-cover, 00-preface, 01-toc, 02–11
+│   └── appendices/ A-ears-fr（48 条 FR）、B-agency-record（13 条）
 ├── models/
-│   ├── README.md                        ← 图号—文件—章节索引
-│   ├── puml/                            ← PlantUML 源（12 张）
-│   ├── png/                             ← 导出图（200 dpi）
-│   └── figs/                            ← HTML/CSS 自制图源（定位图/甘特图/旅程图）
-├── mockups/
-│   ├── DESIGN.md                        ← 设计 token 与组件说明
-│   ├── assets/                          ← Page Shield 概念标（7 屏侧栏使用）
-│   ├── html/                            ← 7 屏原型源（离线可打开）
-│   ├── mockup.css
-│   └── png/                             ← 7 屏导出图（3200×2000）
-├── ai-artifacts/                        ← AI 提示词与工件（第 11 章佐证）
-│   ├── README.md
-│   └── prompts/                         ← 7 个工作流任务书
-├── review/                              ← 独立评审与合规材料
-│   ├── compliance-checklist.md
-│   ├── rubric.md
-│   ├── independent-review.md
-│   ├── pending-confirmations.md         ← 提交前需确认项（团队名等）
-│   └── SRS-方案与审核报告.md
-└── _shared/                             ← 内部事实底座与章节方案（可选提交）
+│   ├── MODELLING.md                       ← 建模文件文字源
+│   ├── README.md                          ← M 编号—图号—文件索引
+│   ├── puml/（12 张 PlantUML 源）
+│   ├── png/（导出图）
+│   └── figs/（定位图/甘特图/旅程图 HTML 源）
+├── mockups/（7 屏原型与设计系统）
+├── ai-artifacts/（AI 提示词与工件）
+├── review/（v1.1 不一致清单、v2.0 一致性审计）
+├── _shared/（canon、旧 outline、brief）
+└── archive/v1.1/（旧稿归档）
 ```
 
-## 3. 提交前检查清单
+## 3. 章节与内容
 
-- [x] **团队名/团队信息**：已统一为「租安 LeaseGuard 团队」（v1.1）；如需改名，改 `src/sections/00-cover.md` 后重出 PDF。
-- [ ] **成员信息**：学号、姓名、分工无误（2453198 黄茁宇、2453273 彭浩、2453204 苏黄罡）。
-- [ ] **人工逐章终审完成**：事实、论证、法律口径、数据引用、图表文字均经三人人工确认。
-- [x] **PDF 能打开且目录页码对**：`LeaseGuard-SRS-v1.1.pdf` 目录 133/133 条目标注页码与实际页一致。
-- [x] **页脚**：p2–p141 均含「第 X 页 / 共 141 页」，封面不编号。
-- [x] **页眉**：p2–p141 统一为「租安 LeaseGuard · SRS」，不标版本号。
-- [x] **图片无缺失**：22/22 张图已嵌入，`SRS/models/png/` 与 `SRS/mockups/png/` 引用全部命中；UI V2 七屏 7/7 比对通过。
-- [ ] **IDEA v2**：4 页、第 4 页为 AI 工具使用；页眉团队名仍为占位，若与 SRS 一起提交需同步替换。
-- [ ] **文件名**：按 Canvas 要求命名（建议 `学号_姓名_LeaseGuard_SRS.pdf` 或课程指定格式）。
-- [ ] **补充材料**：如 Canvas 要求 AI 工件单独提交，上传 `ai-artifacts/` 与 `review/`。
-- [ ] **不要提交**：`.tmp/`、`tools/vendor/`（22MB jar）、`.DS_Store`、旧版中间图。
+| 章 | 内容 | 对应作业要求 |
+|---|---|---|
+| 1 | 目录 | §1 |
+| 2 | 引言：问题与证据、范围、用户、成功判据、约束、自 idea 以来的变化 | §2（400–800 words） |
+| 3 | 战略分析：SMART 目标、SWOT、TOWS、竞品与定位、价值主张与商业模式假设、战略→需求 | §3 |
+| 4 | 路线图：16 周交付策略、R0.1/R0.5/R1.0、S0–S5、甘特图、DoR/DoD、范围变更 | §4 |
+| 5 | 用例与流程：16 个用例简述、5 个详细规格、5 张活动/交接图、agent 工具与人工交接、追溯 | §5 |
+| 6 | 术语表（18 条） | §6（≥10） |
+| 7 | 补充规约：6 类常规 NFR + AI 准确性/延迟成本/自主性/隐私 + 验证计划 | §7 |
+| 8 | UI 原型：7 屏与设计原则、可用性验证 | §8（≥4） |
+| 9 | 参考文献（2 部书 + 2 篇论文 + 2 部法规，均带注释） | §9 |
+| 10 | 团队分工与贡献 | §10 |
+| 11 | AI 工具反思（六项） | §11 |
+| A | 48 条 EARS 功能需求 | 支撑第 5、7 章可测试性 |
+| B | 13 条授权记录（Agency Justification Record） | 支撑 7.3.3 自主性 |
 
-## 4. 文件格式与复现
+## 4. 构建与复现（macOS / LibreOffice）
 
-- SRS 源：`src/` 下 Markdown，按 `00-cover.md` → `00-preface.md` → `01-toc.md` → `02–11` → `appendices A–H` 顺序合并。
-- 构建（Windows）：`python tools/build_v11.py`（合并 → 两遍目录 → docx → Word 导出 PDF → 写入元数据）。依赖：python-docx、PyMuPDF、Microsoft Word。
-- 构建（macOS/LibreOffice）：`python3 tools/build_fallback.py`（需 soffice 与 poppler；输出文件名为 v1.0，可按需改 `OUT_PDF`）。
-- 图表：PlantUML 用 `!pragma layout smetana`（无 Graphviz 环境）；自制图用 Chrome headless 截图。
-- 原型：`mockups/html/*.html` 可直接在浏览器打开（无外部依赖、离线可用）。
+```bash
+# 1) SRS：Markdown 合并 → 两遍目录 → docx → PDF（输出 SRS/LeaseGuard-SRS-v2.0.*）
+python3 tools/build_fallback.py
 
-## 5. 已知说明
+# 2) 结构自检（11 章、16 UC、≥5 详规、≥4 活动图、术语、原型、文献、AI 六项、图片存在）
+python3 tools/check_srs.py
 
-- 团队名已统一为「租安 LeaseGuard 团队」；其余内容已定稿。
-- 市场数据为二手转引，正文已标注并给出 W10 前一手验证计划（访谈/问卷/纠纷复盘）。
-- 法规条文已核对至中国政府网《住房租赁条例》（国令 812 号）与《民法典》相关条文；产品输出不构成法律意见。
-- AI 使用：Idea 阶段 Qwen3.8-Flash（Qoder）用于报告可视化；SRS 阶段 DeepSeek Harness 多智能体协作辅助起草与审校；详见 SRS 第 11 章与 IDEA v2 第 4 页。
+# 3) 建模文件 PDF（MODELLING.md → docx → PDF）
+python3 tools/md2docx.py SRS/models/MODELLING.md \
+  -o SRS/models/modelling.docx --src-root SRS/models \
+  --pdf-out .tmp/modelling.pdfsrc.docx --pdf-font-map auto \
+  --title "租安 LeaseGuard 建模文件 v2.0" --author "租安 LeaseGuard 团队" \
+  --header-left "租安 LeaseGuard · 建模文件 v2.0"
+HOME=$PWD/.tmp/home soffice --headless --convert-to pdf --outdir .tmp .tmp/modelling.pdfsrc.docx
+cp .tmp/modelling.pdfsrc.pdf "SRS/LeaseGuard-建模文件-v2.0.pdf"
+
+# 4) 图表与原型
+bash tools/render_puml.sh       # PlantUML 12 张
+bash tools/render_html.sh       # 定位图/甘特图/旅程图
+# 原型截图命令见 mockups/README.md 第 3 节
+
+# 5) 提交包（dist/）
+bash tools/make_submission_zip.sh
+```
+
+依赖：Python 3（`python-docx`）、LibreOffice（`soffice`）、poppler（`pdftotext`/`pdfinfo`）、Java + PlantUML jar、Chrome。字体：正文宋体/黑体声明；本机 PDF 用思源宋体/黑体映射。
+
+## 5. 一致性口径（v2.0 关键）
+
+- **人工交接**：四类阈值（争议金额 >¥5,000、进入诉讼/仲裁、用户主动要求、低置信且高风险）任一命中 → 系统**自动创建**交接任务（A2，可撤回）并通知租客；法律顾问处理与租客采纳意见为 A1；对外发送/提交由租客确认；代提交属 A3，永久禁用。
+- **自主等级**：A0 仅建议、A1 确认后执行、A2 授权内自动可逆动作、A3 永久禁用。
+- **关键指标**：P95 ≤180 s；高风险 recall ≥95%、全量 ≥90%、precision ≥85%；单次审查 ≤¥0.60、完整案件 ≤¥1.50、月预算 ≤¥300；SUS ≥75；存证 SHA-256 校验 100%；评测集 300+30、κ ≥0.75。
+- 术语与编号以 `_shared/v2-canon.md` 为准；正文不得出现附录 C–H、BR-xx、v1.1 页数等旧口径。
+
+## 6. 提交前人工确认（不阻塞构建）
+
+- 团队成员、学号与贡献比例（第 10 章，36%/33%/31%）按实际核对。
+- IDEA v2 已统一团队名；如课程要求不同团队名，替换 `../IDEA/v2/page1-4.svg` 与 SRS 封面后重出 PDF。
+- 文件名按 Canvas 要求命名（如 `学号_姓名_LeaseGuard_SRS.pdf`）。
+- 声明：本材料为信息整理与风险提示，不构成法律意见；示例合同、金额与个人信息均为合成或脱敏数据。
