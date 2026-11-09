@@ -39,3 +39,7 @@ tools/vendor/
 IDEA/v2/backup/
 # 课程讲义（大文件、版权归课程组，仅本地保留）
 lecture/
+
+# 渲染临时目录（Chrome profile 等）
+.tmp-*/
+DESIGN/ui-redesign/samples/.tmp-*/

@@ -21,7 +21,7 @@
 | D2 | 架构方向 | 模块化单体 + 六边形 + 异步队列；确定性状态机；规则裁决 + LLM 抽取/解释；不做 RAG/多 agent/微服务/k8s | ✅ 已确认 |
 | D3 | UI 重新设计 | 现有七屏 demo 不满意；重设计工作流（方向待定），Part II 以新设计为准 | ⚠️ 方向待确认 |
 | D4 | 技术默认 | LiteLLM+**DeepSeek V4.1 Flash**；PP-StructureV3+Docling；PostgreSQL 16+MinIO；REST+OpenAPI+SSE；自研受限 YAML DSL；pytest+自研 runner | ✅ 已确认（LLM 偏好 DeepSeek） |
-| D5 | 交付形态 | 主文档 ≤40 页 + 独立设计模型 PDF + 源文件 + slides | 默认 |
+| D5 | 交付形态 | 主文档 ≤40 页（目标 38–42）+ 独立设计模型 PDF（≤30 页）+ 源文件 + slides；全量底稿存 `src/detail/` 不提交 | 修订（124 页全量版超标） |
 | D6 | 语言/字数 | 中文正文 + 英文术语；Design Summary ≈900 中文字 | 默认 |
 | D7 | 需求变更 | 13 条 CHG；不改 SRS 原文/编号 | 默认 |
 | D8 | 分工 | 成员1=展示/Summary/需求/贡献；成员2=Agent/架构/ADR/开放问题；成员3=前段模型/UI/参考统筹 | 默认 |
