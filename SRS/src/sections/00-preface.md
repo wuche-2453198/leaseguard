@@ -9,7 +9,7 @@
 | 版本 | v2.0（精简修订版） |
 | 日期 | 2026-10-29 |
 | 状态 | 可提交（Ready for Submission） |
-| 作者 | 2453198 黄茁宇、2453273 彭浩、2453204 苏黄罡 |
+| 作者 |  成员1、成员2、成员3 |
 | 适用课程 | System Analysis and Design · Assignment 1（Part I） |
 | 前序文档 | Idea brief（2026-10-12）、IDEA v2（4 页）、SRS 前版（2026-10-23） |
 | 后续文档 | Part II Design、Part III Design Refinement & Implementation |

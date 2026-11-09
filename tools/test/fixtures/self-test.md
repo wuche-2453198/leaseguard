@@ -2,7 +2,7 @@
 ## 软件需求规格说明书 Software Requirements Specification
 
 课程：System Analysis and Design · Assignment 1
-团队：2453198 黄茁宇 · 2453273 彭浩 · 2453204 苏黄罡
+团队：成员1 · 成员2 · 成员3
 版本：SRS v1.0　日期：2026-10-23
 
 <!-- coverend -->

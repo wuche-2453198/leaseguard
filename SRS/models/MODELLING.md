@@ -6,7 +6,7 @@
 
 团队：租安 LeaseGuard 团队
 
-2453198 黄茁宇（Product Owner，规则库与后端） · 2453273 彭浩（Agent 管线与评测） · 2453204 苏黄罡（前端与证据链）
+ 成员1（Product Owner，规则库与后端） · 成员2（Agent 管线与评测） · 成员3（前端与证据链）
 
 版本 v2.0 · 2026-10-29 · 对应 SRS：LeaseGuard-SRS-v2.0.pdf
 

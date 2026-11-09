@@ -25,7 +25,7 @@ text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;}
 
 <text class="h1" x="40" y="74">租安 LeaseGuard</text>
 <text class="sub" x="40" y="100">租房合同风险审查与押金维权 agent：把事后维权，前移成签约前可执行的风险清单</text>
-<text class="meta" x="40" y="120">团队：请输入文本 ｜ 成员：2453198 黄茁宇 · 2453273 彭浩 · 2453204 苏黄罡 ｜ System Analysis &amp; Design · Assignment 1 · Ideate · 2026-10-12</text>
+<text class="meta" x="40" y="120">团队：请输入文本 ｜ 成员： 成员1 ·  成员2 ·  成员3 ｜ System Analysis &amp; Design · Assignment 1 · Ideate · 2026-10-12</text>
 <line x1="40" y1="132" x2="754" y2="132" stroke="#D1D5DB"/>
 
 <text class="lbl" x="40" y="154">租客手里的合同</text>

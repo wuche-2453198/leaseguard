@@ -63,7 +63,7 @@ AI Tools Policy：每份报告须含 AI Tools Reflection，覆盖 6 行：Tool c
 
 ### 3.1 项目身份
 - 项目名：**租安 LeaseGuard**；一句话：租房合同风险审查与押金维权 agent，把事后维权前移为「签约前可执行的风险清单 + 全程证据链 + 退租押金核算」。
-- 团队成员（3 人）：2453198 黄茁宇、2453273 彭浩、2453204 苏黄罡。
+- 团队成员（3 人）： 成员1、 成员2、 成员3。
 - 课程：System Analysis and Design，2026–2027 学年第一学期，Assignment 1（Part I: Ideate & Requirements Analysis，占比 30%）。
 - 版本：SRS v1.0，日期 2026-10-23，对应 IDEA v1（2026-10-12）。
 - 协作：GitHub + 飞书文档 + 腾讯会议；方法：Scrum，双周迭代；工具链见 §3.8。

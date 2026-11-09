@@ -15,7 +15,7 @@ text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;}
 <rect width="794" height="1123" fill="#FFFFFF"/>
 
 <text class="h2" x="40" y="64">技术架构与实施要点</text>
-<text class="meta" x="40" y="86">项目：租安 LeaseGuard ｜ 团队：租安 LeaseGuard 团队 ｜ 成员：2453198 黄茁宇 · 2453273 彭浩 · 2453204 苏黄罡</text>
+<text class="meta" x="40" y="86">项目：租安 LeaseGuard ｜ 团队：租安 LeaseGuard 团队 ｜ 成员： 成员1 ·  成员2 ·  成员3</text>
 <text class="meta" x="754" y="64" text-anchor="end">IDEA v2 · 2026-10-22</text>
 <line x1="40" y1="98" x2="754" y2="98" stroke="#D1D5DB"/>
 
@@ -123,8 +123,8 @@ text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;}
 <text class="bh" x="40" y="660">计划</text>
 <line x1="40" y1="666" x2="392" y2="666" stroke="#E5E7EB"/>
 <text class="b" x="40" y="684">方法：Scrum 双周迭代；工具：GitHub + 飞书文档 + 腾讯会议。</text>
-<text class="b" x="40" y="699">分工（建议，待组内确认）：黄茁宇 PO + 规则引擎/后端；</text>
-<text class="b" x="40" y="714">彭浩 agent 管线与 OCR；苏黄罡 前端、存证与文书生成。</text>
+<text class="b" x="40" y="699">分工（建议，待组内确认）：成员1 PO + 规则引擎/后端；</text>
+<text class="b" x="40" y="714">成员2 agent 管线与 OCR；成员3 前端、存证与文书生成。</text>
 <text class="b" x="40" y="729">排期：W5 idea → W6 SRS → W7–8 审查 MVP 与准确率回归集 →</text>
 <text class="b" x="40" y="744">W9–10 中期设计 → W11–13 存证/核算/文书 → W14 联调测试</text>
 <text class="b" x="40" y="759">→ W15–16 终期 demo。</text>
@@ -140,9 +140,9 @@ text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;}
 
 <text class="bh" x="40" y="804">职业成长</text>
 <line x1="40" y1="810" x2="392" y2="810" stroke="#E5E7EB"/>
-<text class="b" x="40" y="828">黄茁宇：把行政法规变成可执行、可测试的规则库，练领域建模。</text>
-<text class="b" x="40" y="843">彭浩：为 agent 建评测集与回归流程，练 AI 工程化。</text>
-<text class="b" x="40" y="858">苏黄罡：把法律文本转成普通人能用的界面，练可用性设计。</text>
+<text class="b" x="40" y="828">成员1：把行政法规变成可执行、可测试的规则库，练领域建模。</text>
+<text class="b" x="40" y="843">成员2：为 agent 建评测集与回归流程，练 AI 工程化。</text>
+<text class="b" x="40" y="858">成员3：把法律文本转成普通人能用的界面，练可用性设计。</text>
 <text class="b" x="40" y="873">共同：走完 ideate → SRS → design → implementation 全流程。</text>
 
 <text class="bh" x="412" y="804">参考</text>

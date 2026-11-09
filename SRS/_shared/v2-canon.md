@@ -101,7 +101,7 @@
 
 ### 4.1 身份
 - 项目：**租安 LeaseGuard** —「租房合同风险审查与押金维权 agent」。
-- 团队：**租安 LeaseGuard 团队**；2453198 黄茁宇（Product Owner，规则库与后端）、2453273 彭浩（Agent 管线与评测，兼 Scrum Master）、2453204 苏黄罡（前端与证据链）。
+- 团队：**租安 LeaseGuard 团队**； 成员1（Product Owner，规则库与后端）、成员2（Agent 管线与评测，兼 Scrum Master）、成员3（前端与证据链）。
 - 课程：System Analysis and Design，2026–2027 学年第一学期，Assignment 1（Part I，30%）。
 - SRS 版本 **v2.0**，日期 **2026-10-29**（v1.0 2026-10-23 提交；v1.1 2026-10-23 定稿；v2.0 为回应反馈的精简修订版）。
 - 方法：Scrum 双周迭代；Git + 飞书 + 腾讯会议。

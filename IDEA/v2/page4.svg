@@ -31,7 +31,7 @@ text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;letter-spaci
 <text class="h1" x="40" y="64" style="font-size:16px;">AI 工具使用情况</text>
 <text x="176" y="64" style="font-size:10px;fill:#6B7280;">AI Tools Usage · Idea 阶段 · 按课程 AI Tools Policy 六行披露</text>
 <text class="meta" x="754" y="64" text-anchor="end">IDEA v2 · 2026-10-22</text>
-<text class="meta" x="40" y="86">项目：租安 LeaseGuard ｜ 团队：租安 LeaseGuard 团队 ｜ 成员：2453198 黄茁宇 · 2453273 彭浩 · 2453204 苏黄罡 ｜ Ideate · Assignment 1</text>
+<text class="meta" x="40" y="86">项目：租安 LeaseGuard ｜ 团队：租安 LeaseGuard 团队 ｜ 成员： 成员1 ·  成员2 ·  成员3 ｜ Ideate · Assignment 1</text>
 <line x1="40" y1="98" x2="754" y2="98" stroke="#D1D5DB"/>
 
 <!-- 披露范围 -->
@@ -75,7 +75,7 @@ text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;letter-spaci
 <text class="cellb" x="52" y="374">Idea 阶段</text>
 <text class="desc" x="52" y="388">（人工）</text>
 <text class="cellb" x="140" y="374">团队 3 人（人工）</text>
-<text class="desc" x="140" y="388">黄茁宇 · 彭浩 · 苏黄罡</text>
+<text class="desc" x="140" y="388">成员1 · 成员2 · 成员3</text>
 <text class="cell" x="306" y="366">选题与范围、四段方案结构、正文内容、</text>
 <text class="cell" x="306" y="379.5">法规条文与数据核对、评审判定、页脚来源。</text>
 <text class="cell" x="592" y="366">idea-brief.md 正文、数据来源</text>

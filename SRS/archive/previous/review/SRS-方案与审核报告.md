@@ -3,7 +3,7 @@
 **课程**：System Analysis and Design · Assignment 1（Part I: Ideate & Requirements Analysis）
 **对象**：租安 LeaseGuard — 租房合同风险审查与押金维权 agent
 **版本 / 日期**：v1.0 / 2026-10-23
-**编制**：Team Lead（统稿与审核）；参与：黄茁宇、彭浩、苏黄罡
+**编制**：Team Lead（统稿与审核）；参与：成员1、成员2、成员3
 **配套文件**：`SRS/LeaseGuard-SRS-v1.0.docx` / `.pdf`、`SRS/models/`、`SRS/mockups/`、`IDEA/v2/idea-brief-v2.pdf`
 
 > ⚠️ **当前阶段：人工审查与优化（Human Review & Optimization）· 未定稿 · 尚未提交 Canvas · 非可提交阶段。**
