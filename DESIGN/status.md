@@ -33,9 +33,9 @@
 | # | 工作项 | 文件 | 负责人 | 状态 | 说明 |
 |---|---|---|---|---|---|
 | U1 | 设计 brief 与约束 | `ui-redesign/README.md` | 成员1 | ✅ | 已建 |
-| U2 | 参考调研 + 3 个候选方向 | `ui-redesign/research.md` | requirements-digest | 🟩 | A 4.55 / C 4.35 / B 3.85；推荐 A |
-| U3 | 2 屏样张（风险清单 + 风险卡，含移动端） | `ui-redesign/samples/` | assets-inventory(复用) | 🟨 | 3 方向 × 2 屏 ×（375+1440）+ 状态带 |
-| U4 | 全量 7+ 屏重设计 | `ui-redesign/` | ui-builder | ⬜ | 方向确认后 |
+| U2 | 参考调研 + 3 个候选方向 | v1 已归档 `.local/archive/ui-redesign-v1/` | requirements-digest | ❌ | 3 方向均被团队否决，清空 |
+| U3 | 2 屏样张（风险清单 + 风险卡，含移动端） | v1 已归档 `.local/archive/ui-redesign-v1/` | assets-inventory(复用) | ❌ | 3×2 屏 + 状态带已出，团队不满意，清空 |
+| U4 | 全量 7+ 屏重设计 | `ui-redesign/` | ui-builder | ⬜ | 等新方向（v1 已清空） |
 | U5 | 回写 `05-uiux.md` 与新设计系统 | `src/sections/05-uiux.md` | 成员3 + Lead | ⬜ | 等 U4 |
 
 ## 其他必做（不交会扣分）

@@ -1,6 +1,7 @@
 # UI 重设计 · 设计 Brief（D3）
 
 > 2026-11-09 · 负责人：Lead（成员1）· 执行：ui-researcher → ui-builder
+> **状态（2026-11-09 17:15）：v1 的三个方向（A/B/C）与样张全部未通过团队评审，已清空并归档到 `.local/archive/ui-redesign-v1/`；本目录只保留 brief 与约束，等待新方向。**
 > 触发：团队对 Part I 七屏 demo 不满意（D3）。本目录是独立工作流；Part II 交付物 5（UI/UX）以新设计为准。
 
 ## 1. 设计 Brief（Refero 格式）
