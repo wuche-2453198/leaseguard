@@ -1,0 +1,71 @@
+@startuml c4-02-container
+' 图 C4-02 容器图（C4 L2）——租安 LeaseGuard Part II
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 30
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam rectangleBorderColor #0A0A0A
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam databaseBorderColor #6B7280
+skinparam databaseBackgroundColor #F9FAFB
+skinparam queueBorderColor #6B7280
+skinparam queueBackgroundColor #F9FAFB
+skinparam cloudBorderColor #B45309
+skinparam cloudBackgroundColor #FFFBEB
+top to bottom direction
+
+title 图 C4-02 容器图（C4 L2）\n隐私边界 · 异步重活 · 可测试 · 可替换
+
+actor "租客" as T
+actor "顾问 / 运营" as L
+
+rectangle "单节点部署边界（Docker Compose）" as BOUND {
+  rectangle "Web SPA\nReact 18 + TypeScript + Vite\n设计系统重建中" as WEB
+  rectangle "管理端\n规则发布 / 交接工作台" as ADMIN
+  rectangle "API 服务\nFastAPI · REST + OpenAPI · SSE" as API
+  rectangle "编排 Worker\n确定性状态机 + 护栏链" as WRK
+  rectangle "本地 OCR\nPP-StructureV3 + Docling" as OCR
+  rectangle "规则引擎\n只读 YAML 快照" as RULE
+  rectangle "交接与通知\nHandoverTask 状态机" as HANDOFF
+  rectangle "评测与发布\n条款级 eval + 门禁" as EVAL
+  database "PostgreSQL 16\n业务 / 审计 / 成本" as PG
+  database "MinIO\n原件 / 存证 / 导出件" as MINIO
+  queue "Redis 7\n分段队列 / 进度" as REDIS
+  rectangle "出域网关\n唯一外联 + 反向白名单" as EGRESS
+}
+
+cloud "LLM 供应商\nDeepSeek V4.1 Flash（境内）" as LLM
+rectangle "可信时间戳服务\nMVP 模拟 / RFC 3161" as TSA
+queue "短信 / 邮件网关" as SMS
+
+T --> WEB
+L --> ADMIN
+WEB --> API
+ADMIN --> API
+API --> PG
+API --> REDIS
+API --> WRK
+WRK --> OCR
+WRK --> RULE
+WRK --> PG
+WRK --> MINIO
+WRK --> HANDOFF
+HANDOFF --> EGRESS
+ADMIN --> EVAL
+WRK --> EGRESS
+EGRESS --> LLM
+EGRESS --> TSA
+EGRESS --> SMS
+
+note right of EGRESS
+  仅本容器允许出网；
+  「原件不出域」由网络策略 + tcpdump 证明。
+end note
+
+@enduml

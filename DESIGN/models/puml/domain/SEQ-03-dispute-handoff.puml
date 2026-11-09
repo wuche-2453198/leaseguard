@@ -1,0 +1,54 @@
+@startuml
+' SEQ-03 争议材料与人工交接用例实现（UC-10/11）· Part II Design Models
+' 五步法说明见正文 3.3.3；A2 自动建单/接单前可撤回/对外动作 A1/无提交路径
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam maxMessageSize 70
+skinparam sequenceArrowColor #6B7280
+skinparam sequenceLifeLineBorderColor #6B7280
+skinparam sequenceParticipantBorderColor #1D4ED8
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceGroupBorderColor #B45309
+skinparam sequenceGroupBackgroundColor #FFFBEB
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+autonumber "<b>0."
+actor "租客" as T
+participant "DisputeApp" as DISAPP
+participant "编排器" as ORCH
+participant "工具注册表" as TOOLS
+participant "出域网关" as EGRESS
+participant "LLM 网关" as LLM
+participant "材料包" as PACKET
+participant "交接服务" as HANDOFF
+participant "通知服务" as NOTICE
+participant "仓储" as REPO
+actor "法律顾问" as COUNSEL
+
+T -> DISAPP : 选择通道(12315/调解/诉讼)
+DISAPP -> ORCH : assemblePacket(caseId, channel)
+ORCH -> TOOLS : doc_generate
+TOOLS -> EGRESS : 事实/金额/证据摘要
+EGRESS -> LLM : doc_generate(模板)
+LLM --> EGRESS : 文书草稿+版本水印
+EGRESS --> ORCH : DocumentDraft
+ORCH -> PACKET : assemble(时间线/目录/草稿/时效)
+PACKET --> ORCH : 完整性检查（缺件附缺口清单）
+ORCH -> HANDOFF : evaluate(trigger)
+alt 诉讼或仲裁 / >¥5,000 / 主动要求 / 低置信+高风险
+  HANDOFF -> REPO : create HandoverTask(A2)+脱敏快照
+  HANDOFF -> NOTICE : 立即通知
+  NOTICE --> T : 任务与预计反馈（接单前可撤回）
+end
+T -> DISAPP : 逐项确认事实/金额/诉求（A1）
+DISAPP -> PACKET : confirm(version)
+COUNSEL -> HANDOFF : 接单并回填意见（A1）
+HANDOFF --> T : 意见+免责声明，租客决定采纳（A1）
+T -> DISAPP : export（A1）
+DISAPP -> PACKET : export
+PACKET --> T : 下载材料包（自行提交）
+note over PACKET, T : 状态机无 Submitted、无 Submit API（A3=0）；\n系统只生成，提交/发送由租客自行完成
+@enduml

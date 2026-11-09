@@ -1,0 +1,70 @@
+@startuml dep-01-deployment
+' 图 DEP-01 部署图：dev → CI → pilot（单节点）
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 30
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam nodeBorderColor #0A0A0A
+skinparam nodeBackgroundColor #FAFAFA
+skinparam artifactBorderColor #0A0A0A
+skinparam artifactBackgroundColor #FFFFFF
+skinparam databaseBorderColor #6B7280
+skinparam databaseBackgroundColor #F9FAFB
+skinparam cloudBorderColor #B45309
+skinparam cloudBackgroundColor #FFFBEB
+top to bottom direction
+
+title 图 DEP-01 部署图\n试点：单节点 Docker Compose（2C4G 起，推荐 u2a 档）
+
+actor "租客 / 顾问" as T
+node "云主机：单节点" as HOST {
+  node "Docker Compose" as COMPOSE {
+    artifact "caddy 反向代理\nTLS 1.3" as PROXY
+    artifact "web（SPA 构建产物）" as WEB
+    artifact "api（FastAPI）" as API
+    artifact "worker（Celery 分段队列）" as WRK
+    artifact "ocr（独立进程，并发限 1）" as OCR
+    artifact "egress-gateway\n唯一外联" as EG
+    database "postgres 16\nWAL 归档 15 min" as PG
+    queue "redis 7" as REDIS
+    database "minio + 对象锁" as MINIO
+    artifact "backup\nWAL + 每小时对象增量" as BK
+  }
+}
+
+cloud "LLM 供应商\n境内 · 零留存" as LLM
+rectangle "可信时间戳服务\nMVP 模拟" as TSA
+queue "短信 / 邮件网关" as SMS
+cloud "CI：pytest + 条款级回归 + 门禁" as CI
+
+T --> PROXY
+PROXY --> WEB
+PROXY --> API
+API --> PG
+API --> REDIS
+API --> MINIO
+API --> WRK
+WRK --> OCR
+WRK --> PG
+WRK --> MINIO
+WRK --> EG
+EG --> LLM
+EG --> TSA
+EG --> SMS
+BK --> PG
+BK --> MINIO
+CI ..> COMPOSE : 交付镜像
+
+note right of EG
+  仅本容器允许出网。
+  试点可靠性（CHG-13 / ADR-11）：
+  RPO 1 h · 可用性尽力而为 · RTO ≤4 h。
+end note
+
+@enduml

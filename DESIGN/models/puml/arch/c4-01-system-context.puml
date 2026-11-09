@@ -1,0 +1,51 @@
+@startuml c4-01-system-context
+' 图 C4-01 系统上下文图（C4 L1）——租安 LeaseGuard Part II
+' 渲染：java -jar tools/vendor/plantuml.jar -tpng -Sdpi=200 -Playout=smetana
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 12
+skinparam ranksep 36
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam rectangleBorderColor #0A0A0A
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam cloudBorderColor #B45309
+skinparam cloudBackgroundColor #FFFBEB
+skinparam queueBorderColor #6B7280
+skinparam queueBackgroundColor #F9FAFB
+left to right direction
+
+title 图 C4-01 系统上下文图（C4 L1）\n租安 LeaseGuard
+
+actor "租客\nTenant（主参与者）" as T
+actor "法律顾问\n（次，UC-11 / UC-16）" as L
+actor "运营标注员 / 管理员\n（次，UC-15）" as O
+actor "房东 / 中介\n（线下接收，非系统参与者）" as LL
+
+rectangle "租安 LeaseGuard\n四段闭环：审查 · 存证 · 核算 · 材料\n确定性编排器 + 8 个白名单工具\n只做风险提示与材料整理，不提供法律意见" as SYS
+
+cloud "LLM 供应商\n仅脱敏字段 · 零留存 · 不训练 · 境内" as LLM
+queue "短信 / 邮件网关\n仅已授权渠道" as NT
+rectangle "可信时间戳服务\nMVP 模拟 / RFC 3161 接口" as TSA
+rectangle "12315 / 调解 / 法院\n只接收租客自行导出的材料" as GOV
+
+T --> SYS : 上传 / 存证 / 核算
+L --> SYS : 复核回填（A1）
+O --> SYS : 规则发布（A1 / A2）
+SYS --> LLM : 反向白名单后的最小 payload
+SYS --> NT : 提醒（A2）
+SYS --> TSA : 仅哈希值
+SYS ..> GOV : 材料由租客自行提交
+SYS ..> LL : 修订函由租客自行发送
+LL ..> T : 线下交接与协商
+
+note bottom of SYS
+  边界口径：原件与证件出域为 0；对外动作 100% 由租客确认；
+  转人工 = 系统自动创建任务（A2），顾问处理与租客采纳为 A1，A3 永久禁用。
+end note
+
+@enduml

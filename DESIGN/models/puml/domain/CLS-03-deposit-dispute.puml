@@ -1,0 +1,135 @@
+@startuml
+' CLS-03 核算与争议材料类图切片 · Part II Design Models
+' 约定：类名与属性英文；虚线下方为中文职责注释；不画 getter/setter
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty methods
+hide circle
+left to right direction
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam classFontSize 11
+skinparam defaultFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #475569
+  ArrowColor #475569
+}
+
+class DepositReconciliation <<AR>> #EFF6FF {
+  + reconId : UUID
+  + state : ReconState
+  + depositAmount : Money
+  + moveOutDate : LocalDate
+  --
+  核算三列对照的载体
+}
+class LandlordClaim <<Entity>> {
+  + itemName : String
+  + amount : Money
+  + supportLevel : SupportLevel
+  --
+  房东主张与支持程度
+}
+class DeductionItem <<Entity>> {
+  + type : DeductionType
+  + amount : Money
+  + condition : String
+  --
+  合同约定的可扣项
+}
+class RefundEstimate <<VO>> #F5F3FF {
+  + low : Money
+  + high : Money
+  + roundingRule : RoundingRule
+  --
+  应退区间与计算口径
+}
+class DisputePacket <<AR>> #EFF6FF {
+  + packetId : UUID
+  + state : PacketState
+  + channel : DisputeChannel
+  --
+  只生成不代提交的材料包
+}
+class FactTimelineEntry <<Entity>> {
+  + occurredAt : Instant
+  + factType : FactType
+  + version : int
+  --
+  事实时间线条目
+}
+class EvidenceCatalogEntry <<Entity>> {
+  + exhibitNo : String
+  + gapFlag : boolean
+  + version : int
+  --
+  证据目录条目
+}
+class DocumentDraft <<Entity>> {
+  + channelTemplateId : String
+  + modelId : String
+  + promptVersion : String
+  --
+  文书草稿与版本水印
+}
+class SubmissionChecklist <<Entity>> {
+  + state : ChecklistState
+  + itemCount : int
+  --
+  提交清单（不代提交）
+}
+class DeadlineCalendar <<Entity>> {
+  + calendarId : UUID
+  + state : CalendarState
+  --
+  案件内时效日历
+}
+class DeadlineItem <<Entity>> {
+  + type : DeadlineType
+  + dueDate : LocalDate
+  + source : DeadlineSource
+  --
+  期限与可追溯依据
+}
+class DepositCalculator <<Service>> #ECFDF5 {
+  + reconcile(claim, items, evidence) : Comparison
+  --
+  逐条核对与区间计算
+}
+class DocumentComposer <<Service>> #ECFDF5 {
+  + draft(channel, facts) : DocumentDraft
+  --
+  模板/水印/免责声明
+}
+class DeadlineCalculator <<Service>> #ECFDF5 {
+  + derive(contract, facts) : DeadlineItem[]
+  --
+  期限计算与依据标注
+}
+
+DepositReconciliation *-- "0..*" LandlordClaim
+DepositReconciliation *-- "0..*" DeductionItem
+DepositReconciliation *-- "0..1" RefundEstimate
+LandlordClaim ..> DeductionItem : 逐条对位
+DisputePacket *-- "1..*" FactTimelineEntry
+DisputePacket *-- "1..*" EvidenceCatalogEntry
+DisputePacket *-- "0..*" DocumentDraft
+DisputePacket *-- "1" SubmissionChecklist
+DisputePacket ..> "1" DeadlineCalendar : 生成
+DeadlineCalendar *-- "0..*" DeadlineItem
+DepositCalculator ..> DepositReconciliation : 计算
+DocumentComposer ..> DocumentDraft : 生成
+DeadlineCalculator ..> DeadlineItem : 计算
+
+note bottom of DisputePacket
+  A3 证明：状态集合无 Submitted（见 3.4.4）
+end note
+note bottom of DepositReconciliation
+  结果 A0 仅建议：金额未确认前
+  不输出、不写入材料（见 SEQ-02）
+end note
+@enduml

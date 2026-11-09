@@ -1,0 +1,139 @@
+@startuml
+' CLS-01 案件与存证链类图切片 · Part II Design Models
+' 约定：类名与属性英文；虚线分隔线下方为中文职责注释；不画 getter/setter
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty methods
+hide circle
+left to right direction
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam classFontSize 11
+skinparam defaultFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #475569
+  ArrowColor #475569
+}
+
+class Case <<AR>> #EFF6FF {
+  + caseId : UUID
+  + stage : CaseStage
+  + ruleVersionId : RuleVersionId
+  --
+  生命周期与版本冻结
+}
+class Contract <<AR>> #EFF6FF {
+  + contractId : UUID
+  + pageCount : int
+  + depositAmount : Money
+  --
+  页与条款归属
+}
+class ContractPage <<Entity>> {
+  + pageNo : int
+  + ocrConfidence : Confidence
+  + lowConfidence : boolean
+  --
+  逐页文本与置信度
+}
+class Clause <<Entity>> {
+  + clauseId : UUID
+  + category : ClauseCategory
+  + locator : ClauseLocator
+  --
+  可回链条款
+}
+class StructuredField <<Entity>> {
+  + name : FieldName
+  + value : String
+  + status : FieldStatus
+  --
+  要素抽取与出处
+}
+class ClauseLocator <<VO>> #F5F3FF {
+  + pageNo : int
+  + span : TextSpan
+  + quote : String
+  --
+  页+片段定位契约
+}
+class Money <<VO>> #F5F3FF {
+  + amountCents : int
+  + roundingRule : RoundingRule
+  --
+  金额口径
+}
+class EvidencePack <<AR>> #EFF6FF {
+  + packId : UUID
+  + state : EvidencePackState
+  + sealedAt : Instant
+  --
+  只追加证据容器
+}
+class EvidenceItem <<Entity>> {
+  + itemId : UUID
+  + mediaRef : ObjectRef
+  + capturedAt : Instant
+  --
+  单项媒资与时间戳
+}
+class EvidenceGap <<Entity>> {
+  + gapType : GapType
+  + severity : Severity
+  + resolvedAt : Instant
+  --
+  缺失/模糊/未覆盖
+}
+class HandoverChecklist <<AR>> #EFF6FF {
+  + checklistId : UUID
+  + state : ChecklistState
+  --
+  交割清单模板实例
+}
+class ChecklistItem <<Entity>> {
+  + area : String
+  + mandatory : boolean
+  --
+  区域/物品/必拍
+}
+class Hash256 <<VO>> #F5F3FF {
+  + algorithm : String
+  + digest : String
+  --
+  原始字节摘要
+}
+class TimestampAttestation <<VO>> #F5F3FF {
+  + kind : TimestampKind
+  + verified : boolean
+  --
+  本地/可信时间戳
+}
+
+Case o-- Contract : 引用
+Contract *-- ContractPage
+Contract *-- Clause
+Contract *-- StructuredField
+Clause *-- ClauseLocator
+Contract --> Money : 金额口径
+Case o-- EvidencePack : 引用
+EvidencePack *-- EvidenceItem
+EvidencePack *-- EvidenceGap
+EvidencePack o-- HandoverChecklist : 按清单核验
+HandoverChecklist *-- ChecklistItem
+EvidenceGap ..> ChecklistItem : 指向必拍项
+EvidenceItem *-- Hash256 : 100% 哈希
+EvidenceItem *-- TimestampAttestation : 时间戳
+
+note bottom of Case
+  INV-01：进入 Reviewing 时冻结
+  ruleVersionId，规则更新不改写历史结果
+end note
+note bottom of EvidencePack
+  INV-05：只追加、不重复算哈希；
+  完整性校验失败置 Blocked 并阻断导出
+end note
+@enduml

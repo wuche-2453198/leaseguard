@@ -1,0 +1,44 @@
+@startuml
+' STM-01 案件 Case 状态机 · Part II Design Models
+' 状态名英文、迁移与守卫中文；HandoverTask 可在任一段触发（见 STM-02）
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam state {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  ArrowColor #475569
+  FontSize 11
+}
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+hide empty description
+[*] --> Draft : 创建案件（UC-02）
+Draft --> Reviewing : 上传合同并确认审查\n[文件校验通过]
+Reviewing --> ReviewDone : 风险清单生成\n[冻结 ruleVersionId]
+ReviewDone --> Evidence : 创建入住存证（UC-06）
+Evidence --> DepositReview : 发起退租核算（UC-08）
+DepositReview --> Dispute : 生成争议材料（UC-10）
+DepositReview --> HandedOff : 四阈值命中（A2 自动建单）
+Dispute --> HandedOff : 阈值命中/进入诉讼或仲裁
+HandedOff --> Closed : 意见采纳或租客关闭
+Dispute --> Closed : 租客关闭
+Closed --> Deleting : 租客发起删除（UC-13）
+Deleting --> Deleted : ≤15 个工作日完成
+Deleted --> [*]
+
+note right of Reviewing
+  INV-01：进入 Reviewing 时冻结
+  ruleVersionId；规则更新不改写历史结果
+end note
+note right of HandedOff
+  交接任务由 STM-02 管理；
+  创建前不得要求用户确认（INV-07）
+end note
+note bottom of Closed
+  默认保留至关闭后 3 年；Closed 只进 Deleting，
+  不回到进行态，避免历史风险结果被改写
+end note
+@enduml

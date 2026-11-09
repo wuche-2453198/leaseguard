@@ -1,0 +1,29 @@
+%%{init: {"theme":"base","themeVariables":{
+  "primaryColor":"#FFFFFF","primaryTextColor":"#171717","primaryBorderColor":"#0A0A0A",
+  "lineColor":"#0A0A0A","secondaryColor":"#FAFAFA","tertiaryColor":"#FFFFFF",
+  "fontFamily":"Inter, PingFang SC, Microsoft YaHei, sans-serif","fontSize":"19px",
+  "actorBkg":"#FFFFFF","actorBorder":"#0A0A0A",
+  "noteBkgColor":"#FAFAFA","noteBorderColor":"#E5E5E5"
+}}}%%
+%% 一次合同审查（UC-02/03）用例实现：8 条生命线、11 条消息
+sequenceDiagram
+    autonumber
+    actor T as 租客
+    participant A as API
+    participant O as 编排器
+    participant X as 工具
+    participant R as 规则引擎
+    participant E as 出域网关
+    participant D as 存储
+    T->>A: 提交审查（幂等键）
+    A->>D: 建案 · 冻结规则版本
+    A->>O: 入队（异步管线）
+    O->>X: ocr_extract（本地）
+    X-->>O: 文本 + bbox + 置信度
+    O->>E: clause_extract（脱敏文本）
+    E-->>O: 字段 + 置信度
+    O->>R: rule_match（规则快照）
+    R-->>O: 命中 + 法条依据
+    O->>D: 风险卡 / 审计 / 成本台账
+    O-->>T: 清单可看（P95 ≤180 s）
+    Note over O,E: 低置信或预算耗尽 → 降级为仅规则结果，或自动交接（A2）

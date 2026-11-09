@@ -1,0 +1,21 @@
+%%{init: {"theme":"base","themeVariables":{
+  "primaryColor":"#FFFFFF","primaryTextColor":"#171717","primaryBorderColor":"#0A0A0A",
+  "lineColor":"#0A0A0A","secondaryColor":"#FAFAFA","tertiaryColor":"#FFFFFF",
+  "fontFamily":"Inter, PingFang SC, Microsoft YaHei, sans-serif","fontSize":"22px",
+  "edgeLabelBackground":"#FFFFFF"
+}}}%%
+%% 租安 LeaseGuard · C4 L2 容器图（幻灯片精简版，9 个节点）
+%% 未画出的容器：通知网关、人工交接服务、法律顾问、TSA —— 由页脚一行文字补充
+flowchart LR
+    T["租客"] --> W["Web SPA"]
+    W --> A["API 服务"]
+    A --> O["编排 Worker"]
+    O --> OCR["本地 OCR"]
+    O --> R["规则引擎"]
+    O --> D[("数据层")]
+    O --> E["Egress Gateway"]
+    E --> LLM["LLM 供应商"]
+    classDef core fill:#0A0A0A,color:#FFFFFF,stroke:#0A0A0A,stroke-width:2px;
+    classDef store fill:#FAFAFA,color:#171717,stroke:#E5E5E5;
+    class E core;
+    class D store;

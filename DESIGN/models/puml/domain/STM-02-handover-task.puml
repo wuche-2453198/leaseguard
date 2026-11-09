@@ -1,0 +1,47 @@
+@startuml
+' STM-02 人工交接任务 HandoverTask 状态机 · Part II Design Models
+' 四阈值任一命中自动创建（A2）；接单前可撤回；48 h 未接单升级
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam state {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  ArrowColor #475569
+  FontSize 11
+}
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+hide empty description
+[*] --> Created : 四阈值命中，自动创建（A2）
+Created --> Notified : 立即通知租客（创建即通知）
+Created --> Withdrawn : 租客撤回（接单前）
+Notified --> Accepted : 顾问接单（≤48 h）
+Notified --> Escalated : 超 48 h 未接单，升级运营
+Notified --> Withdrawn : 租客撤回（接单前）
+Escalated --> Accepted : 改派后接单
+Escalated --> Expired : 仍无人接单且租客选择\n等待或自行咨询
+Accepted --> InReview : 顾问开始处理
+InReview --> Returned : 意见越界（出结论/承诺结果）
+Returned --> InReview : 按免责口径重写
+InReview --> AwaitingAdoption : 结构化回填完成（A1）
+AwaitingAdoption --> Adopted : 租客采纳（A1）
+AwaitingAdoption --> Rejected : 租客不采纳（A1）
+Created --> Failed : 交接队列不可用
+Failed --> Notified : 队列恢复后重试成功
+Adopted --> [*]
+Rejected --> [*]
+Withdrawn --> [*]
+Expired --> [*]
+
+note right of Created
+  INV-07：创建即通知，创建前不得
+  要求用户确认；撤回仅限接单前
+end note
+note bottom of Failed
+  Failed 不静默丢失：保留请求，
+  并向租客给「等待 / 自行咨询」两个选项
+end note
+@enduml

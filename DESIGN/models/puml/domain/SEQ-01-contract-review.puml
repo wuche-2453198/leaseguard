@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam maxMessageSize 70
+skinparam sequenceArrowColor #6B7280
+skinparam sequenceLifeLineBorderColor #6B7280
+skinparam sequenceParticipantBorderColor #1D4ED8
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceGroupBorderColor #B45309
+skinparam sequenceGroupBackgroundColor #FFFBEB
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+autonumber "<b>0."
+actor "租客" as T
+participant "CaseApp" as CASEAPP
+participant "Guardrail" as GUARD
+participant "编排器" as ORCH
+participant "工具注册表" as TOOLS
+participant "本地 OCR" as OCR
+participant "出域网关" as EGRESS
+participant "LLM 网关" as LLM
+participant "规则匹配" as RULE
+participant "风险卡组装" as COMPOSER
+participant "仓储" as REPO
+T -> CASEAPP : 提交审查(file, consentId)
+CASEAPP -> GUARD : check(授权/格式/注入)
+GUARD --> CASEAPP : ALLOW
+CASEAPP -> REPO : save(Case, Contract)
+CASEAPP -> ORCH : startReview
+ORCH -> TOOLS : ocr_extract
+TOOLS -> OCR : 本机 OCR/版式
+OCR --> TOOLS : pages+置信度
+TOOLS --> ORCH : pages（低置信标记）
+opt 单页低置信
+  TOOLS --> ORCH : 标「需人工确认」
+end
+ORCH -> EGRESS : 脱敏文本
+EGRESS -> LLM : clause_extract
+LLM --> EGRESS : Clause/Field
+EGRESS --> ORCH : 抽取结果
+ORCH -> RULE : rule_match
+RULE --> ORCH : MatchResult
+ORCH -> COMPOSER : compose
+COMPOSER -> COMPOSER : 条号校验/降级
+COMPOSER --> ORCH : RiskCard/MissingTerm
+ORCH -> REPO : save(结果/冻结版本)
+ORCH --> CASEAPP : SSE 进度
+CASEAPP --> T : 风险清单（A0）
+note over ORCH, REPO : 逐次工具调用写审计与 TaskRun；≤8 步/≤60k token
+@enduml

@@ -1,0 +1,55 @@
+@startuml
+' SEQ-02 退租押金核算用例实现（UC-08/09）· Part II Design Models
+' 五步法说明见正文 3.3.2；结果 A0、确认 A1、超阈值自动交接 A2
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam maxMessageSize 70
+skinparam sequenceArrowColor #6B7280
+skinparam sequenceLifeLineBorderColor #6B7280
+skinparam sequenceParticipantBorderColor #1D4ED8
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceGroupBorderColor #B45309
+skinparam sequenceGroupBackgroundColor #FFFBEB
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+autonumber "<b>0."
+actor "租客" as T
+participant "DepositApp" as DEPAPP
+participant "编排器" as ORCH
+participant "出域网关" as EGRESS
+participant "LLM 网关" as LLM
+participant "规则匹配" as RULE
+participant "押金核算" as CALC
+participant "交接评估" as HANDOFF
+participant "仓储" as REPO
+
+T -> DEPAPP : startRecon(caseId, 退租日)
+DEPAPP -> ORCH : run(核算计划)
+ORCH -> EGRESS : clause_extract(脱敏条款)
+EGRESS -> LLM : clause_extract
+LLM --> EGRESS : 押金/返还/可扣项
+EGRESS --> ORCH : 抽取结果
+ORCH -> RULE : rule_match(版本冻结)
+RULE --> ORCH : 可扣项依据/支持候选
+T -> DEPAPP : 录入房东主张（可分批）
+DEPAPP -> ORCH : continue(claimItems)
+ORCH -> CALC : deposit_calc(...)
+CALC -> REPO : queryEvidence（只读）
+REPO --> CALC : 证据状态
+CALC --> ORCH : 三列对照+区间+口径（A0）
+alt 缺依据或缺证据
+  CALC --> DEPAPP : 标「依据不足」
+end
+ORCH -> HANDOFF : evaluate(四阈值)
+alt 任一阈值命中（如 ¥6,200）
+  HANDOFF -> REPO : create HandoverTask（A2）
+  HANDOFF --> T : 通知（无需先确认）
+end
+ORCH -> REPO : save(核算记录)
+T -> DEPAPP : 确认采用（A1）
+DEPAPP -> REPO : confirm+审计
+note over ORCH, REPO : 应退金额 A0，未确认不写入材料
+@enduml
