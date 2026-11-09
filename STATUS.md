@@ -1,8 +1,8 @@
 # 项目阶段说明 Project Status
 
-**当前阶段：Part II Design 进行中（2026-11-09 起）**
+**当前阶段：Part II Design 初稿完成、收口中（2026-11-09）**
 
-> 说明：Part I SRS v2.0 已定稿并提交；Part II 设计内容见 `DESIGN/`（方案、决策、架构、模型、需求变更、UI 重设计、展示材料）。
+> 说明：Part I SRS v2.0 已定稿并提交；Part II 已出主文档 72 页 + 设计模型文件 27 页（`.local/deliverables/DESIGN/`），机检 PASS=30/WARN=3/FAIL=0；UI 视觉方案 v1 被否、暂停，待重启。
 > 团队身份在仓库内统一为成员1/2/3；PDF/DOCX/ZIP 等提交件在本地 `.local/`，不随仓库。
 
 ## 已完成并复核（机器可验证）

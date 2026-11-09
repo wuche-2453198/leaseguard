@@ -13,7 +13,7 @@
 | Idea（2026-10-12） | 完成 | `IDEA/`（含 v2 四页报告与源文件） |
 | SRS v1.0/v1.1（2026-10-23） | 已提交 → 收到反馈 | 归档于 `SRS/archive/previous/` |
 | SRS v2.0（2026-10-29） | 已定稿（提交件在本地 `.local/`） | `SRS/`（源文件、图、模型、评审） |
-| **Design（Part II，2026-11-09 起）** | **进行中** | `DESIGN/`：方案、决策、架构、模型、需求变更、UI 重设计、幻灯片材料 |
+| **Design（Part II，2026-11-09 起）** | **初稿完成，收口中** | `DESIGN/`：主文档 72 页 + 设计模型文件 27 页；UI 视觉方案暂停待重启 |
 | Implementation（Part III） | 未开始 | — |
 
 ## Part II 设计入口
@@ -74,7 +74,11 @@ python3 tools/check_srs.py
 # 建模文件 PDF：见 SRS/README.md 第 4 节
 # 图渲染：bash tools/render_puml.sh / tools/render_html.sh
 
-# Part II 构建与检查（制作中）：tools/build_design.py、tools/check_design.py
+# Part II：主文档 + 设计模型文件 + 机检 + 打包
+python3 tools/build_design.py        # 主文档（.local/deliverables/DESIGN/）
+python3 tools/build_models_pack.py   # 设计模型文件
+python3 tools/check_design.py        # 结构机检（PASS/WARN/FAIL）
+bash tools/make_design_submission_zip.sh  # 提交包（.local/dist-design/）
 ```
 
 ## AI 工具使用披露

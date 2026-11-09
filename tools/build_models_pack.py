@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""构建 Part II 独立《设计模型文件》PDF（D5 第二件）。
+
+来源：DESIGN/src/detail/03-models.md（全量模型章，含 11 张图与叙述）
+输出：.local/deliverables/DESIGN/LeaseGuard-Design-Models-v1.0.docx/.pdf
+报告：DESIGN/review/models-pack-report.md
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "DESIGN/src/detail/03-models.md"
+OUT_DIR = ROOT / ".local/deliverables/DESIGN"
+BUILD = ROOT / ".local/build"
+REPORT = ROOT / "DESIGN/review/models-pack-report.md"
+TITLE = "租安 LeaseGuard · 设计模型文件（Part II）"
+AUTHOR = "成员1 · 成员2 · 成员3"
+
+COVER = f"""# {TITLE}
+
+> 课程：System Analysis and Design · 2026–2027 学年第一学期
+> 阶段：Part II Design · 2026-11-09
+> 范围：{AUTHOR}
+
+本文件是主设计文档《LeaseGuard-Design-v1.0》的配套件，收录 **11 张设计模型图**（4 类图切片 + 4 顺序图 + 3 状态机）及其叙述、12 个聚合根、INV-01～16 不变量、TOOL-01 工具映射与 CLAUSE-01 条款定位契约。主文档只保留 7 张图；本件给全量图与逐图五步说明，供实现与评审使用。
+
+> 免责声明：本材料由租安 LeaseGuard 根据合同与证据自动整理，仅供参考，不构成法律意见；重大权益事项请咨询执业律师。
+
+<!-- coverend -->
+
+"""
+
+FIG_INDEX = """
+## 附：图索引 Figure Index
+
+| 图号 | 名称 | 源文件 | PNG |
+|---|---|---|---|
+| CLS-01 | 案件与存证链类图 | `models/puml/domain/CLS-01-case-evidence.puml` | `models/png/domain/CLS-01-case-evidence.png` |
+| CLS-02 | 审查与规则类图 | `models/puml/domain/CLS-02-review-rule.puml` | `models/png/domain/CLS-02-review-rule.png` |
+| CLS-03 | 核算与争议材料类图 | `models/puml/domain/CLS-03-deposit-dispute.puml` | `models/png/domain/CLS-03-deposit-dispute.png` |
+| CLS-04 | 自治、交接与平台类图 | `models/puml/domain/CLS-04-autonomy-platform.puml` | `models/png/domain/CLS-04-autonomy-platform.png` |
+| SEQ-01 | 合同审查顺序图 | `models/puml/domain/SEQ-01-contract-review.puml` | `models/png/domain/SEQ-01-contract-review.png` |
+| SEQ-02 | 退租核算顺序图 | `models/puml/domain/SEQ-02-deposit-reconciliation.puml` | `models/png/domain/SEQ-02-deposit-reconciliation.png` |
+| SEQ-03 | 争议材料与交接顺序图 | `models/puml/domain/SEQ-03-dispute-handoff.puml` | `models/png/domain/SEQ-03-dispute-handoff.png` |
+| SEQ-04 | 规则发布回归顺序图 | `models/puml/domain/SEQ-04-rule-release.puml` | `models/png/domain/SEQ-04-rule-release.png` |
+| STM-01 | Case 状态机 | `models/puml/domain/STM-01-case.puml` | `models/png/domain/STM-01-case.png` |
+| STM-02 | HandoverTask 状态机 | `models/puml/domain/STM-02-handover-task.puml` | `models/png/domain/STM-02-handover-task.png` |
+| STM-03 | RuleVersion 状态机 | `models/puml/domain/STM-03-rule-version.puml` | `models/png/domain/STM-03-rule-version.png` |
+"""
+
+
+def run(cmd: list[str]) -> None:
+    print("[models-pack]", " ".join(str(c) for c in cmd))
+    subprocess.run(cmd, check=True)
+
+
+def main() -> int:
+    if not SRC.exists():
+        print(f"[models-pack] 缺少源文件：{SRC}", file=sys.stderr)
+        return 1
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+
+    body = SRC.read_text(encoding="utf-8")
+    merged = COVER + body.rstrip() + "\n" + FIG_INDEX
+    merged_path = BUILD / "models-pack.md"
+    merged_path.write_text(merged, encoding="utf-8")
+
+    docx = OUT_DIR / "LeaseGuard-Design-Models-v1.0.docx"
+    run([
+        sys.executable, str(ROOT / "tools/md2docx.py"), str(merged_path),
+        "-o", str(docx),
+        "--src-root", str(ROOT / "DESIGN"),
+        "--title", TITLE,
+        "--author", AUTHOR,
+        "--subject", "Part II Design · 设计模型文件",
+        "--quiet",
+    ])
+
+    pdf = docx.with_suffix(".pdf")
+    lo_home = BUILD / "lo-home"
+    lo_home.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "HOME": str(lo_home)}
+    print("[models-pack] soffice convert")
+    subprocess.run([
+        "soffice", "--headless", "--convert-to", "pdf",
+        "--outdir", str(OUT_DIR), str(docx),
+    ], check=True, env=env)
+    if not pdf.exists():
+        print(f"[models-pack] PDF 未生成：{pdf}", file=sys.stderr)
+        return 1
+    pages = 0
+    try:
+        info = subprocess.check_output(["pdfinfo", str(pdf)]).decode("utf-8", "ignore")
+        for line in info.splitlines():
+            if line.startswith("Pages:"):
+                pages = int(line.split()[1])
+    except Exception:
+        pass
+    imgs = len(re.findall(r"!\[[^\]]*\]\([^)]*\)", body))
+    report = f"""# 设计模型文件构建报告
+
+> 自动生成，请勿手改。复现：`python3 tools/build_models_pack.py`
+
+| 项 | 值 |
+|---|---|
+| 生成时间 | {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} |
+| 源文件 | `DESIGN/src/detail/03-models.md` |
+| 输出 DOCX | `{docx.relative_to(ROOT)}` |
+| 输出 PDF | `{pdf.relative_to(ROOT)}` |
+| PDF 页数 | {pages} |
+| 图片 | {imgs} |
+| 图索引 | 11 行 |
+"""
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(report, encoding="utf-8")
+    print(f"[models-pack] 输出：{pdf}（{pages} 页，{imgs} 图）")
+    print(f"[models-pack] 报告：{REPORT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
