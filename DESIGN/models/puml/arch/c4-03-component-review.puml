@@ -51,9 +51,5 @@ ORCH --> BUDGET
 ORCH --> CTX
 ORCH --> CKPT
 
-note bottom of TOOLS
-  A3 动作（代提交 / 代发送 / 代签署 / 自动付款 / 法律结论）
-  在注册表中不存在条目：无 API、无 UI、无状态。
-end note
 
 @enduml

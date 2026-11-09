@@ -6,8 +6,8 @@
 | # | 交付物（Assignment 2） | 文件 | 负责人 | 状态 | 预算 | 验收要点 |
 |---|---|---|---|---|---|---|
 | 1 | Design Summary（~500 words） | `src/sections/00-summary.md` | 成员1 | 🟩 | 1 页 / ≈900 中文字 | 变化有 why；当前状态；Part III 3 件事 |
-| 2 | Architecture & Key Decisions | `src/sections/01-architecture.md` + `02-adrs.md` | 成员2（成员1审口径） | 🟨 | 8–10 页 + ADR 8–10 页 | 三视角 + 8 必答项 + 14 ADR + QAS + 风险 + agentic 9 项 |
-| 3 | Design Models | `src/sections/03-models.md` + `models/**` | 成员3（成员2复核时序/状态） | 🟨 | 8–10 页 / 11 图 | 4 类图 + 4 顺序图 + 3 状态机 + 用具实现五步 + 工具契约 |
+| 2 | Architecture & Key Decisions | `src/sections/01-architecture.md` + `02-adrs.md` | 成员2（成员1审口径） | 🟩 | 8–10 页 + ADR 8–10 页 | 三视角 + 8 必答项 + 14 ADR + QAS + 风险 + agentic 9 项 |
+| 3 | Design Models | `src/sections/03-models.md` + `models/**` | 成员3（成员2复核时序/状态） | 🟩 | 8–10 页 / 11 图 | 4 类图 + 4 顺序图 + 3 状态机 + 用具实现五步 + 工具契约 |
 | 4 | Updated Requirements | `src/sections/04-requirements.md` | 成员1（成员2复核） | 🟩 | 4–5 页 | 13 条 CHG，每条「改了什么/为什么/影响/追溯」 |
 | 5 | UI and UX Design | `src/sections/05-uiux.md` | 成员3 | 🟩（视觉待 D3 回填） | 4–5 页 | 7+3 屏 + 4 条流程 + 移动线框 + A1 确认点 |
 | 6 | Open Issues and Risks | `src/sections/06-open-issues.md` | 成员2 | 🟩 | 3–4 页 | 15 条，每条 PoC 验证方法 + 成功判据 |
