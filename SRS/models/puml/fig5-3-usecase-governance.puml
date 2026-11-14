@@ -23,5 +23,8 @@ L --> U16
 L --> U11
 O --> U15
 A --> U15
-U11 ..> U16 : <<include>>
+note bottom of U11
+  自动建单后进入待接单状态；
+  UC-16 为后续人工处理，可撤回或超时。
+end note
 @enduml

@@ -23,10 +23,10 @@ participant "规则库" as RL
 participant "人工复核\n/ 法律顾问" as HO
 T -> UI : 上传合同并创建审查案件
 UI -> OR : 创建任务（鉴权/限流/审计）
-OR -> TOOL : ocr_extract（本地 OCR）
+OR -> TOOL : ocr_extract（受控环境 OCR）
 TOOL --> OR : 页文本 + 置信度
 alt OCR 置信度低于阈值
-  OR --> T : 提示重拍（A0 建议，不阻断）
+  OR --> T : 提示补录；标明未审查范围，不冒充完整结果
 end
 OR -> LLM : clause_extract（脱敏文本）
 LLM --> OR : 条款要素 JSON
@@ -36,14 +36,14 @@ RL --> TOOL : 规则集
 TOOL --> OR : 风险命中 + 置信度
 OR -> TOOL : doc_generate（风险卡/修订函草稿）
 OR --> T : 展示风险清单（A0 仅建议）
-T -> UI : 确认生成修订函（A1）
+T -> UI : 确认当前修订函并请求导出（A1）
 UI -> OR : 记录授权与确认
 opt 争议金额 > ¥5,000 / 诉讼或仲裁 / 用户主动要求 / 高风险低置信
   OR -> HO : human_handoff：系统自动创建交接任务（A2）
   OR --> T : 告知租客预计反馈时间（接单前可撤回）
-  HO --> OR : 48 h 内接单复核并回填意见（A1，UC-16）
+  HO --> OR : 48 h 内接单目标；复核后回填意见（A1，UC-16）
   OR --> T : 展示复核结论，由租客决定是否采纳（A1）
 end
 OR --> T : 提示由用户自行发送/提交
-note over OR, TOOL : 工具白名单 ≤8 步；单任务 token ≤ 60k；\n合同文本仅作为不可信数据处理
+note over OR, TOOL : 工具调用含重试与交接 ≤8 次；单任务 token ≤ 60k；\n合同文本仅作为不可信数据处理
 @enduml

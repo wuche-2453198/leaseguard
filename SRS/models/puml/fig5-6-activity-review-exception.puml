@@ -20,7 +20,7 @@ repeat
   :按提示重拍或拆分上传;
   |#F0FDF4|Agent|
   :重新 OCR 与校验;
-repeat while (重试 < 3 次？) is (是)
+repeat while (仍不达标且预算允许重试？) is (是)
 |#F0FDF4|Agent|
 :判定是否仍不达标;
 if (仍不达标？) then
@@ -30,7 +30,7 @@ if (仍不达标？) then
   :接单处理后回填意见（A1，UC-11）;
 else
   |#F0FDF4|Agent|
-  :已达标：返回主流程步骤 4（图 5-5）;
+  :已达标：返回主流程条款抽取（图 5-5）;
 endif
 stop
 @enduml
