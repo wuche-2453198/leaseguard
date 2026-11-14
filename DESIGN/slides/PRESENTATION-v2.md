@@ -1,3 +1,5 @@
+> 2026-11-14 补充：用户已将 v2.0 调整为 11 页。本次在该修改版上另存 [v2.0 PPTX（11 页）](../../.local/dist-design-slides/LeaseGuard-Design-Slides-v2.0.pptx)，并按当前页序编写 [约六分钟简短演讲稿](../../.local/dist-design-slides/LeaseGuard-Design-v2.0-简短演讲稿.md)。以下 13 页节奏属于初次制作记录；当前排练请使用新演讲稿的 11 页顺序。
+
 # Design 展示 v2.0：节奏与制作说明
 
 制作日期：2026-11-14。使用本机 [ppt-master](/Users/huangsirsmacbookairm5/.codex/skills/ppt-master/SKILL.md) 的 Generate PPTX Default 路线，自由设计；两阶段确认均由用户在确认页提交。完整规则与锁定值在源包的 `design_spec.md`、`spec_lock.md`。
