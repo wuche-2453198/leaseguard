@@ -56,10 +56,14 @@ class StructuredField <<Entity>> {
 }
 class ClauseLocator <<VO>> #F5F3FF {
   + pageNo : int
-  + span : TextSpan
-  + quote : String
+  + text : String
+  + bbox : BoundingBox
+  + reading_order : int
+  + engine : String
+  + engine_version : String
+  + ocr_conf : Confidence
   --
-  页+片段定位契约
+  CLAUSE-01定位字段；clause_id取Clause
 }
 class Money <<VO>> #F5F3FF {
   + amountCents : int
@@ -129,7 +133,7 @@ EvidenceItem *-- Hash256 : 100% 哈希
 EvidenceItem *-- TimestampAttestation : 时间戳
 
 note bottom of Case
-  INV-01：进入 Reviewing 时冻结
+  INV-01：创建TaskRun事务冻结
   ruleVersionId，规则更新不改写历史结果
 end note
 note bottom of EvidencePack

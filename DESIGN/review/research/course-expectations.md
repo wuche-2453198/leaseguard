@@ -1,7 +1,7 @@
 # 课程到底要什么：Part II（Design）期望提炼
 
 > 对象课程：System Analysis and Design（同济大学，Yan Liu，2026–2027 秋）
-> 调研范围：`lecture/1,3,4,5,A`、`System Analysis & Design Assignment_1.pdf`、`System Analysis & Design Assignment_2.pdf`（**仓库根目录已存在**）、仓库内 rubric/compliance 文件。
+> 调研范围：`course/lectures/1,3,4,5,A`、`System Analysis & Design Assignment_1.pdf`、`System Analysis & Design Assignment_2.pdf`（**仓库根目录已存在**）、仓库内 rubric/compliance 文件。
 > 输出定位：供 Lead 做 Part II 架构决策与排期；只看结论与依据，不复述讲义全文。
 
 ---
@@ -38,7 +38,7 @@
 
 ### 2.1 权重与总评结构（关键事实）
 
-【OCR】`lecture/1. Course Introduction & System Design in the Agentic Era.pdf` p7（Assessment 页）：
+【OCR】`course/lectures/1. Course Introduction & System Design in the Agentic Era.pdf` p7（Assessment 页）：
 
 ```
 One Project, Delivered in Three Assignments
@@ -123,7 +123,7 @@ Total = 3 × 30% + 10% = 100%   每队 ≤ 4 人
 | 4 | Use Case Realization | p40–p49 |
 | 5 | On Design Principles | p50–p59 |
 
-> 注：`lecture/` 文件名是「5. Moving into Design」，但 L1 p5 的课程大纲把它列为第 6 讲「Moving into Design: Design Principles & Architecture Styles（SRS Due //Week 7）」。**第 7 讲「Designing AI Agent Architecture」不在仓库里**——agentic 设计的正式讲义缺口，需以 L1 第 2 节 + L5 p57–59 + L A 替代。
+> 注：`course/lectures/` 文件名是「5. Moving into Design」，但 L1 p5 的课程大纲把它列为第 6 讲「Moving into Design: Design Principles & Architecture Styles（SRS Due //Week 7）」。**第 7 讲「Designing AI Agent Architecture」不在仓库里**——agentic 设计的正式讲义缺口，需以 L1 第 2 节 + L5 p57–59 + L A 替代。
 
 ### 3.2 Design Thinking（L5 p4–p7）
 
@@ -429,7 +429,7 @@ Top Level → 定义系统分层；Block Level → 定义子系统；Mid Level �
 | 11 | 展示 **6 分钟、全员在场、幻灯上课前上传** | A2 p2 | 截止日被记住，展示细节被忘 |
 | 12 | Updated Requirements 要 **change log（改了什么、为什么）** | A2 p2 No.4 | 直接复用 Part I 需求原文说"未变" |
 
-补充（【推断】但风险很实）：`lecture/A Glimpse of Bulding an Agent.pdf` 的 9 组挑战问题，极可能变成答辩追问或 Part III 的评分项；Part II 若对"spec 可测性 / harness 边界 / context 预算 / 失败恢复 / token 成本 / 权限影响半径"有半页纸的回答，性价比极高。
+补充（【推断】但风险很实）：`course/lectures/A Glimpse of Bulding an Agent.pdf` 的 9 组挑战问题，极可能变成答辩追问或 Part III 的评分项；Part II 若对"spec 可测性 / harness 边界 / context 预算 / 失败恢复 / token 成本 / 权限影响半径"有半页纸的回答，性价比极高。
 
 ---
 
@@ -463,7 +463,7 @@ Top Level → 定义系统分层；Block Level → 定义子系统；Mid Level �
 | C4 Deployment 视图可用 | **【推断】** 标准 C4 补充视图，L5 只展示 Landscape/Dynamic | L5 p26–p28 |
 | MVC 三部分在本课=boundary/control/entity 的映射 | **【推断】** L5 只在标题提 MVC | L5 p40；L4 p67–p70 |
 | Clean Architecture 是本课重点 | **【推断·存疑】** 仅出现在 L5 p50 节标题，正文未展开 | L5 p50 |
-| 第 7 讲「Designing AI Agent Architecture」讲义存在但不在仓库 | **【待核实】** L1 p5 列出，`lecture/` 目录无此文件 | L1 p5 vs `ls lecture/` |
+| 第 7 讲「Designing AI Agent Architecture」讲义存在但不在仓库 | **【待核实】** L1 p5 列出，`course/lectures/` 目录无此文件 | L1 p5 vs `ls course/lectures/` |
 | `rubric.md` / `compliance-checklist.md` 是官方 rubric | **否——【团队自制】** | 两文件头部自述 |
 | 本课程 Part II 是否会重罚"AI 生成痕迹" | **【待核实】** 原文只说 AI 使用鼓励 + 要求反思 | A1 p2；A2 No.7 |
 

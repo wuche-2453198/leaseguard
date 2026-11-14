@@ -52,4 +52,7 @@ ORCH -> REPO : save(核算记录)
 T -> DEPAPP : 确认采用（A1）
 DEPAPP -> REPO : confirm+审计
 note over ORCH, REPO : 应退金额 A0，未确认不写入材料
+note over ORCH
+ 工具消息共用ToolRegistry授权/预算/审计包装，图中省略包装消息。
+end note
 @enduml

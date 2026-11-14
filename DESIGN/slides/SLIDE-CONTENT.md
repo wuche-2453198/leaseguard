@@ -1,3 +1,5 @@
+> 历史材料（2026-11-14 起）：本文件已由 [当前展示说明](PRESENTATION-v2.md) 取代，仅供追溯。旧页数、页脚、Notes、UI 来源及数字口径不再适用。
+
 # LeaseGuard · Part II（Design）课堂展示 · 逐页文字材料
 
 > **用途**：直接交给 PPT 制作 Agent / 同学。本文是**内容与讲稿的唯一来源**；视觉规则见 [PPT-SPEC.md](PPT-SPEC.md)，事实与口径见 [FACTS-QA.md](FACTS-QA.md)。

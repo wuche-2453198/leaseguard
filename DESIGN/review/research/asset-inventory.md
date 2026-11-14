@@ -21,7 +21,7 @@
 9. **无演示幻灯片资产**：仓库无 `.pptx`/`.key`/slides 源文件；Assignment 2 要求 Week 9 或 Week 10 课堂 6 分钟展示、上课前上传 Canvas（作业原文见 `.tmp/design-analysis/assign2.txt:38-44`）。若本周即 Week 9，这是当前第一排期风险。
 10. **文档数字口径有偏差，Part II 不要盲抄**：SRS 自述"48 表"（`README.md:6`、`交付说明.md:9`、`SRS/README.md:13`），实测 SRS 源文件 **44 个 Markdown 内容表**（43 个带题注 + 0.1 节 1 个无题注）；PDF 唯一题注 43 个；DOCX 表格对象 47 个（含引用框转 1×1 表）。"17 图、74 页、建模 26 页、22 图"均实测成立。
 11. **评审资产的最终版结论要重新核对**：`SRS/review/audit-v2-report.md` 主体写于 2026-10-29，其 §11 的"75 页"是旧构建；当前交付是 2026-11-09 重建的 **74 页**（`pdfinfo` 实测、commit `96b8f21`）。审计残留 R-01~R-08 中已有若干被 11-09 重建修掉（如 2.4 重复段、UC-11 触发语重复），不要继续当作现存问题。
-12. **可复用面比看上去大**：归档附录 C–H（数据字典/业务规则/风险登记册/敏捷工件/画像旅程/变更日志，共 1,027 行）、`_shared/v2-canon.md`（含未进 SRS 的技术栈）、讲义 `lecture/5` 与 `lecture/A`、Lead 已提取的文本与关键页截图（`.tmp/design-analysis/`）都能直接降低 Part II 的前期成本。
+12. **可复用面比看上去大**：归档附录 C–H（数据字典/业务规则/风险登记册/敏捷工件/画像旅程/变更日志，共 1,027 行）、`_shared/v2-canon.md`（含未进 SRS 的技术栈）、讲义 `course/lectures/5` 与 `course/lectures/A`、Lead 已提取的文本与关键页截图（`.tmp/design-analysis/`）都能直接降低 Part II 的前期成本。
 
 ### 0.1 体量基线（实测）
 
@@ -296,7 +296,7 @@
 |---|---|---|
 | 品牌资产 | `brand/`（14 文件：12 PNG + preview.html + README） | 幻灯片/文档封面/原型品牌位（现七屏已用 Page Shield 图标） |
 | 提交包脚本 | `tools/make_submission_zip.sh` + `dist/` 8 文件 | Part II 提交包模板（需改文件名/版本号/文件清单） |
-| 课程讲义 | `lecture/` 6 个 PDF（未入库）：1 课程导论、2 项目与敏捷、3 敏捷需求、4 OOAD/UP/UML、**5 Moving into Design**、**A Glimpse of Building an Agent** | Part II 方法指导；Lead 已提取文本 `.tmp/design-analysis/l5-design.txt`（446 行）、`lA-agent.txt`，并把 lecture 5 的 p10/11/17/18/20/21/24 截图到 `.tmp/design-analysis/ocr/`（架构定义、架构实践、架构决策要素、ADR 示例、Agile Architect、Architecture 0 视图） |
+| 课程讲义 | `course/lectures/` 6 个 PDF（未入库）：1 课程导论、2 项目与敏捷、3 敏捷需求、4 OOAD/UP/UML、**5 Moving into Design**、**A Glimpse of Building an Agent** | Part II 方法指导；Lead 已提取文本 `.tmp/design-analysis/l5-design.txt`（446 行）、`lA-agent.txt`，并把 lecture 5 的 p10/11/17/18/20/21/24 截图到 `.tmp/design-analysis/ocr/`（架构定义、架构实践、架构决策要素、ADR 示例、Agile Architect、Architecture 0 视图） |
 | 作业原文 | `System Analysis & Design Assignment_2.pdf`（3 页） | 9 项交付物与 A/B 说明；Lead 已提取 `.tmp/design-analysis/assign2.txt`（130 行） |
 | 提取工作区 | `.tmp/design-analysis/`（assign1/assign2/l1/l3/l4/l5/lecture A 文本 + ocr 截图） | 非交付物、已 gitignore；供队友快速查阅 |
 
@@ -544,7 +544,7 @@
 | `SRS/_shared/v2-canon.md`（314 行）、`brief.md`（327 行）、`outline.md`（291 行） | 事实底座与写作规范 |
 | `IDEA/v2/idea-brief-v2.md`、`page3.svg`、`page4.svg` | 唯一架构线索与 AI 披露 |
 | `brand/`（14 文件）、`dist/`（8 文件） | 品牌与提交包 |
-| `lecture/`（6 PDF，未入库）与 `.tmp/design-analysis/{assign2.txt,l5-design.txt,lA-agent.txt,l5-pages.txt,ocr/*.png}` | 课程要求与设计方法 |
+| `course/lectures/`（6 PDF，未入库）与 `.tmp/design-analysis/{assign2.txt,l5-design.txt,lA-agent.txt,l5-pages.txt,ocr/*.png}` | 课程要求与设计方法 |
 | `System Analysis & Design Assignment_2.pdf`（3 页） | 9 项交付物原文 |
 
 ### 12.2 实测核查记录（2026-11-09）

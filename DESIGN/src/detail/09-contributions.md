@@ -47,7 +47,7 @@
 | 2 | Architecture and Key Decisions | `src/sections/01-architecture.md`、`02-adrs.md` | 成员2 | 成员1（口径/合规）、成员3（图与叙述） |
 | 3 | Design Models | `src/sections/03-models.md`、`models/puml/`、`models/png/` | 成员3 | 成员2（时序/状态语义）、成员1（领域/法律） |
 | 4 | Updated Requirements | `src/sections/04-requirements.md` | 成员1 | 成员2（追溯/可测试） |
-| 5 | UI and UX Design | `src/sections/05-uiux.md` + `ui-redesign/` | 成员3 | 成员1（文案/免责）、成员2（状态/流程） |
+| 5 | UI and UX Design | `src/sections/05-uiux.md` + `ui/` | 成员3 | 成员1（文案/免责）、成员2（状态/流程） |
 | 6 | Open Issues and Risks | `src/sections/06-open-issues.md` | 成员2 | 成员1（风险完整性）、成员3（用户可见问题） |
 | 7 | Annotated References | `src/sections/07-references.md` | 成员3（REF-01/02/03/10）、成员1（REF-04/05/06）、成员2（REF-07/08/09）；成员3统稿 | 全员互核来源与字数 |
 | 8 | AI Tools Reflection | `src/sections/08-ai-reflection.md` | 成员3统稿，成员1终审 | 全员补充素材并对事实签字 |

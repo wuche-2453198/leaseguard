@@ -44,11 +44,16 @@ alt 诉讼或仲裁 / >¥5,000 / 主动要求 / 低置信+高风险
   NOTICE --> T : 任务与预计反馈（接单前可撤回）
 end
 T -> DISAPP : 逐项确认事实/金额/诉求（A1）
-DISAPP -> PACKET : confirm(version)
+DISAPP -> PACKET : confirm(内容版本/核算版本/通道/指纹)
+opt 已创建交接任务（独立于材料流程）
 COUNSEL -> HANDOFF : 接单并回填意见（A1）
 HANDOFF --> T : 意见+免责声明，租客决定采纳（A1）
+end
 T -> DISAPP : export（A1）
-DISAPP -> PACKET : export
+DISAPP -> PACKET : export（校验当前确认版本）
 PACKET --> T : 下载材料包（自行提交）
 note over PACKET, T : 状态机无 Submitted、无 Submit API（A3=0）；\n系统只生成，提交/发送由租客自行完成
+note over ORCH
+ 工具消息共用ToolRegistry授权/预算/审计包装，图中省略包装消息。
+end note
 @enduml

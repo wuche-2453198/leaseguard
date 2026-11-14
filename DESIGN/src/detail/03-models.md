@@ -107,7 +107,7 @@
 2. **职责分配**：CaseApp 负责事务、幂等与权限；Orchestrator 只持引用与预算，不复制领域状态；GuardrailChain 负责授权与输入校验；工具经 ToolRegistry 统一调用。
 3. **消息**：`createReviewCase`→`check`→`startReview`→`ocr_extract`→`clause_extract`→`rule_match`→`compose`→`save`；消息编号与图一致。
 4. **处理**：OCR 低置信 → 页级标记；抽取/规则失败 → 降级规则结果并记审计；超步数/超 token → 降级或自动交接（第 1 章降级阶梯）。
-5. **类关系**：Case ◆— Contract、RiskCard ◆— LegalBasisRef、RuleVersion 被只读引用；保存时冻结 `ruleVersionId`（INV-01）。
+5. **类关系**：Case ◇— Contract（独立聚合引用）、RiskCard ◆— LegalBasisRef、RuleVersion 被只读引用；使用建任务时已冻结的 `ruleVersionId`，保存结果不重新冻结（INV-01）。
 
 ### 3.3.2 SEQ-02 退租押金核算用例实现（UC-08/09）
 
@@ -153,17 +153,17 @@
 
 ![图 STM-01 Case 状态机](models/png/domain/STM-01-case.png)
 
-图 STM-01 把 Case 固定为十态：创建后进入 Reviewing 时冻结规则版本，ReviewDone→Evidence→DepositReview→Dispute 对应四段 MVP；任一阶段都可关闭，争议或诉讼阶段命中阈值进入 HandedOff。Closed 只允许进入 Deleting→Deleted，不再回到进行态，避免历史风险结果被改写；默认保留至关闭后 3 年，删除 ≤15 个工作日完成。交接任务本身的生命周期不在本图，由 STM-02 独立管理，因此交接可在任一段触发，而 Case 只在争议段进入 HandedOff；这也是状态机拆分而非合并的理由；EvidencePack 的状态集合见 3.2.1，不在此图展开。
+图 STM-01 将案件业务阶段与人工交接解耦。Active内含Draft、Reviewing、ReviewDone、Evidence、DepositReview和Dispute；任一活动阶段可由租客关闭或A1发起删除，删除先停止任务与撤销访问，再清理副本，完成后才Deleted。HandoverTask在任一活动阶段独立创建，撤回或拒绝意见不强制关闭案件，采纳也不自动代提交。规则版本在文件与授权校验通过、创建TaskRun的同一事务冻结，历史结果不因规则更新而重写。默认关闭后保留3年，删除请求按§1.7覆盖备份与历史版本，并在15个工作日内核对完成。
 
-**关键守卫**：进入 Reviewing 需文件校验通过并已同意隐私规则；冻结 ruleVersionId 是进入 ReviewDone 的前置；Closed→Deleting 需租客确认（A1）；Deleting→Deleted 需主库/对象存储/缓存/索引全部完成（INV-13）。
+关键守卫：Reviewing只能读取已持久化的冻结版本；关闭/删除取消进行中任务，恢复checkpoint前检查案件状态与授权；Deleting中不得再导出，清理失败保持该状态并重试告警。
 
 ### 3.4.2 STM-02 HandoverTask 状态机
 
 ![图 STM-02 HandoverTask 状态机](models/png/domain/STM-02-handover-task.png)
 
-图 STM-02 是人工交接的执行状态机：四阈值任一命中即 Created 并立即 Notified（A2，创建前不得要求确认）；接单前可 Withdrawn，超 48 h 未接单 Escalated，队列不可用时 Failed 但请求保留、恢复后可重试。顾问接单后 InReview，越界意见退回重写（Returned），结构化回填完成进入 AwaitingAdoption，租客采纳或拒绝均为 A1。Adopted 只代表采纳意见，对外动作仍由租客完成；Withdrawn 与采纳、拒绝均写审计（INV-07、INV-12）。这份状态机同时是「不静默丢失」与「可撤回窗口」两条产品承诺的落点；48 h 与撤回窗口是两个独立守卫。
+图 STM-02 是人工交接的执行状态机：四阈值任一命中即持久化Created并立即尝试通知（A2，创建前不得要求确认）；成功Notified，投递失败Failed且任务保留；接单前可 Withdrawn，超 48 h 未接单 Escalated，队列不可用时 Failed 但请求保留、恢复后可重试。顾问接单后 InReview，越界意见退回重写（Returned），结构化回填完成进入 AwaitingAdoption，租客采纳或拒绝均为 A1。Adopted 只代表采纳意见，对外动作仍由租客完成；Withdrawn 与采纳、拒绝均写审计（INV-07、INV-12）。这份状态机同时是「不静默丢失」与「可撤回窗口」两条产品承诺的落点；48 h 与撤回窗口是两个独立守卫。
 
-**关键守卫**：Withdrawn 只在 Created/Notified 允许；Escalated 只由「48 h 未接单」触发；Returned→InReview 必须重写而非删除；Failed 不得静默丢失请求。
+**关键守卫**：Created/Notified/Failed/Escalated均允许接单前撤回；Escalated 只由「48 h 未接单」触发；Returned→InReview 必须重写而非删除；Failed 不得静默丢失请求。
 
 ### 3.4.3 STM-03 RuleVersion 状态机
 
@@ -218,7 +218,7 @@
 
 ### 3.6.1 8 工具与领域对象
 
-8 个工具的输入/输出 schema、副作用类、失败降级与确认等级见 **第 1 章表 1-13（TOOL-01）**，本章不重复。模型侧只补充「工具作用于哪个领域对象」的映射（表 3-5），保证 TOOL-01 的每个工具在类图上都有落点，也保证类图里没有「只能靠模型直接改库」的对象。
+8 个工具的输入/输出、授权与失败处理见 **主文档第 1 章表 1-2（TOOL-01）**，本章不重复。模型侧只补充「工具作用于哪个领域对象」的映射（表 3-5），保证 TOOL-01 的每个工具在类图上都有落点，也保证类图里没有「只能靠模型直接改库」的对象。
 
 表 3-5 8 工具与领域对象映射
 
@@ -235,7 +235,7 @@
 
 ### 3.6.2 条款定位契约（CLAUSE-01）
 
-`CLS-01` 中 `ClauseLocator` 的字段口径即条款定位契约：上层 8 步只认这 8 个字段，换 OCR 引擎不改业务；`engine_version` 与 `ocr_conf` 同时是定位错误归因与低置信升人工的依据（表 3-6）。
+CLAUSE-01是Clause与ClauseLocator的接口投影：clause_id取Clause.clauseId，page映射pageNo，其余定位/引擎字段取ClauseLocator：上层 8 步只认这 8 个字段，换 OCR 引擎不改业务；`engine_version` 与 `ocr_conf` 同时是定位错误归因与低置信升人工的依据（表 3-6）。
 
 表 3-6 条款定位契约 CLAUSE-01
 
@@ -276,6 +276,6 @@
 
 - **不重复 SRS 活动图**：SRS 图 5-5～5-8 是业务流程与泳道，本章顺序图只表达对象消息与守卫插入点；两者不互相替代。
 - **不画 UI 与交互稿**：屏幕、375 px 规则与确认组件见第 5 章；本章只保证 A1 确认点与 A3 无入口在模型上成立。
-- **不写数据库 DDL 与接口 schema**：类图属性是设计建议，不是建表脚本；工具契约见第 1 章表 1-13（TOOL-01），条款定位契约见 `CLAUSE-01`。可选 ER 图（`DATA-01`）不在本章展开；若补充，须以本章聚合关系与 `CLAUSE-01` 为准，避免同一事实两处维护。
+- **不写数据库 DDL 与接口 schema**：类图属性是设计建议，不是建表脚本；工具边界见主文档第 1 章表 1-2（TOOL-01），条款定位契约见 `CLAUSE-01`。可选 ER 图（`DATA-01`）不在本章展开；若补充，须以本章聚合关系与 `CLAUSE-01` 为准，避免同一事实两处维护。
 
 图源已全部用 `tools/vendor/plantuml.jar` 渲染入库（dpi=200、`!pragma layout smetana`，不依赖 Graphviz）；构建前可用 `tools/render_puml.sh --src DESIGN/models/puml/domain --out DESIGN/models/png/domain` 重渲染，正文图片路径与 `models/png/domain/*.png` 一一对应。

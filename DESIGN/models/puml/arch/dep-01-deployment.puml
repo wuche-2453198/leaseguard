@@ -38,7 +38,10 @@ node "云主机：单节点" as HOST {
   }
 }
 
-cloud "LLM 供应商\n境内 · 零留存" as LLM
+cloud "LLM供应商（外部域）\n境内/零留存须合同核验" as LLM
+node "团队控制的境内私有备份域\n与运行主机独立故障域" as BACKUP {
+ database "基础备份 + 连续WAL + 对象版本\n删除台账 / 清单 / 密钥恢复权限" as VAULT
+}
 rectangle "可信时间戳服务\nMVP 模拟" as TSA
 queue "短信 / 邮件网关" as SMS
 cloud "CI：pytest + 条款级回归 + 门禁" as CI
@@ -59,12 +62,15 @@ EG --> TSA
 EG --> SMS
 BK --> PG
 BK --> MINIO
+BK --> EG : 加密备份/清单
+EG --> VAULT : 专用目的地策略
 CI ..> COMPOSE : 交付镜像
 
 note right of EG
-  仅本容器允许出网。
+  仅网关负责跨域连接；通知/LLM/备份分别校验。
   试点可靠性（CHG-13 / ADR-11）：
-  RPO 1 h · 可用性尽力而为 · RTO ≤4 h。
+  目标RPO 1 h / RTO ≤4 h；整机空环境恢复待验。
+  恢复共同水位与删除台账先行，费用纳入月预算。
 end note
 
 @enduml

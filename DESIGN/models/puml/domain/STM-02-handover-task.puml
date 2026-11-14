@@ -22,22 +22,25 @@ Notified --> Accepted : 顾问接单（≤48 h）
 Notified --> Escalated : 超 48 h 未接单，升级运营
 Notified --> Withdrawn : 租客撤回（接单前）
 Escalated --> Accepted : 改派后接单
-Escalated --> Expired : 仍无人接单且租客选择\n等待或自行咨询
+Escalated --> Escalated : 租客选择继续等待
+Escalated --> Expired : 租客选择自行咨询
+Escalated --> Withdrawn : 改派接单前撤回
 Accepted --> InReview : 顾问开始处理
 InReview --> Returned : 意见越界（出结论/承诺结果）
 Returned --> InReview : 按免责口径重写
 InReview --> AwaitingAdoption : 结构化回填完成（A1）
 AwaitingAdoption --> Adopted : 租客采纳（A1）
 AwaitingAdoption --> Rejected : 租客不采纳（A1）
-Created --> Failed : 交接队列不可用
-Failed --> Notified : 队列恢复后重试成功
+Created --> Failed : 通知/指派投递失败（任务已持久化）
+Failed --> Notified : outbox恢复投递成功
+Failed --> Withdrawn : 接单前撤回
 Adopted --> [*]
 Rejected --> [*]
 Withdrawn --> [*]
 Expired --> [*]
 
 note right of Created
-  INV-07：创建即通知，创建前不得
+  INV-07：创建后立即尝试通知，失败回退站内信；创建前不得
   要求用户确认；撤回仅限接单前
 end note
 note bottom of Failed

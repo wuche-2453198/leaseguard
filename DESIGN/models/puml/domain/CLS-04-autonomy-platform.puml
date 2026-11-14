@@ -35,8 +35,11 @@ class RoleAssignment <<Entity>> {
 class Consent <<Entity>> {
   + type : ConsentType
   + version : String
+  + contentFingerprint : Hash256
+  + destination : String
+  + subjectVersion : String
   --
-  只追加的同意记录
+  内容/去向变化后失效的确认记录
 }
 class AutonomyPolicy <<Entity>> {
   + policyId : UUID
@@ -63,6 +66,10 @@ class TaskRun <<Entity>> {
   + runId : UUID
   + goal : String
   + stepCount : int
+  + ruleVersionId : RuleVersionId
+  + inputVersion : String
+  + reservedTokens : int
+  + state : RunState
   --
   ≤8 步/≤60k 的计量
 }

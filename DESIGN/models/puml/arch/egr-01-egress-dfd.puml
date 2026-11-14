@@ -21,12 +21,12 @@ title 图 EGR-01 出域数据流图（DFD）\n唯一收口 + 反向字段白名�
 rectangle "原件\n合同照片 / PDF（≤20 页）· 存证照片" as SRC
 rectangle "本地 OCR 与版式还原\nPP-StructureV3（私有服务器进程，无网络）" as OCR
 rectangle "PII 代名化\nPresidio + 自建中文 recognizer + 正则兜底\nper-case salt；映射表仅存本地加密库" as RED
-rectangle "判定：反向字段白名单\n不在白名单的字段一律丢弃\n不依赖「识别到才删」" as WL
+rectangle "字段 + 值类型 + 文本内容 + 目的地校验\n未知键默认拒绝；text白名单不豁免PII检查\n识别失败/不确定即阻断" as WL
 rectangle "允许：Egress Builder\n组装最小出域 payload" as ALLOW
 rectangle "阻断：写审计 + 自动创建\nHandoverTask（A2）+ 告知租客" as BLK
-cloud "LiteLLM → 境内供应商\n默认 DeepSeek V4.1 Flash；备选 qwen-plus\n零留存 / 不用于训练" as LLM
-rectangle "结构化结果回填\n占位符在本地还原，供应商侧不可回推" as BACK
-database "案件库 / 对象存储\n原件、映射表、哈希清单永不出域" as DB
+cloud "LiteLLM → 境内供应商\n默认 DeepSeek V4.1 Flash；备选 qwen-plus\n零留存/不训练/境内须合同核验\n未核验只用合成样例/mock" as LLM
+rectangle "结构化结果回填\n占位映射仅在本地还原\n代名化不宣称完全匿名" as BACK
+database "案件库 / 对象存储\n原件/映射仅在私有处理域\n独立备份见DEP-01" as DB
 rectangle "出域台账 OutboundDataRecord\n字段名 + 计数 + token（不记值）· 租客可见" as LEDGER
 
 SRC --> OCR : 原件

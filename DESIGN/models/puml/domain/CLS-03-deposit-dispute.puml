@@ -83,6 +83,7 @@ class SubmissionChecklist <<Entity>> {
   提交清单（不代提交）
 }
 class DeadlineCalendar <<Entity>> {
+  + caseId : UUID
   + calendarId : UUID
   + state : CalendarState
   --

@@ -38,7 +38,7 @@
 - `SRS/_shared/v2-canon.md`：**唯一事实底座**（身份、数据、范围、术语、人工交接口径、图号表号分配、AI 使用披露）。
 - `SRS/review/`：audit-v1-findings.md、audit-v2-report.md；`SRS/ai-artifacts/`：AI 提示词与工件说明。
 - `tools/`：`md2docx.py`（Markdown→DOCX→PDF，含图片/目录/横排表）、`build_fallback.py`、`check_srs.py`（结构自检）、`render_puml.sh`、`render_html.sh`、`make_submission_zip.sh`。
-- `lecture/`：1 课程导论、2 项目管理与敏捷、3 敏捷需求、4 OOAD/UP/UML、5 Moving into Design、A Glimpse of Building an Agent。
+- `course/lectures/`：1 课程导论、2 项目管理与敏捷、3 敏捷需求、4 OOAD/UP/UML、5 Moving into Design、A Glimpse of Building an Agent。
 - 老师对 SRS 的 3 点反馈：缺独立建模文件；内容太多难读；前后不一致（转人工口径）。v2.0 已处置。
 
 ## 5. 输出规范（所有队友）

@@ -1,3 +1,5 @@
+> 历史材料（2026-11-14 起）：本文件已由 [当前展示说明](PRESENTATION-v2.md) 取代，仅供追溯。旧页数、页脚、Notes、UI 来源及数字口径不再适用。
+
 # PPT 制作规格（交给制作 Agent 的视觉与技术要求）
 
 > 配套文件：[SLIDE-CONTENT.md](SLIDE-CONTENT.md)（内容与讲稿）、[FACTS-QA.md](FACTS-QA.md)（事实口径）。
