@@ -99,6 +99,12 @@ echo "[render_html]   URL=$SRC_URL"
     "$SRC_URL" >"$LOG" 2>&1
 CHROME_RC=$?
 
+if [[ "$CHROME_RC" -ne 0 ]]; then
+    echo "[render_html] ERROR: 浏览器退出失败（Chrome exit=${CHROME_RC}）；已有 PNG 不能证明本次截图成功" >&2
+    tail -20 "$LOG" >&2
+    exit 3
+fi
+
 if [[ ! -s "$OUT_ABS" ]]; then
     echo "[render_html] ERROR: 截图失败（Chrome exit=${CHROME_RC}）" >&2
     tail -20 "$LOG" >&2

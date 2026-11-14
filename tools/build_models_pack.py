@@ -25,10 +25,10 @@ AUTHOR = "成员1 · 成员2 · 成员3"
 COVER = f"""# {TITLE}
 
 > 课程：System Analysis and Design · 2026–2027 学年第一学期
-> 阶段：Part II Design · 2026-11-09
+> 阶段：Part II Design · 2026-11-13 修订
 > 范围：{AUTHOR}
 
-本文件是主设计文档《LeaseGuard-Design-v1.0》的配套件，收录 **11 张设计模型图**（4 类图切片 + 4 顺序图 + 3 状态机）及其叙述、12 个聚合根、INV-01～16 不变量、TOOL-01 工具映射与 CLAUSE-01 条款定位契约。主文档只保留 7 张图；本件给全量图与逐图五步说明，供实现与评审使用。
+本文件是主设计文档《LeaseGuard-Design-v1.0》的配套件，收录 **11 张设计模型图**（4 类图切片 + 4 顺序图 + 3 状态机）及其叙述、12 个聚合根、INV-01～16 不变量、TOOL-01 工具映射与 CLAUSE-01 条款定位契约。主文档展示核心模型；本件保留全量图与逐图说明，供实现与评审使用。
 
 > 免责声明：本材料由租安 LeaseGuard 根据合同与证据自动整理，仅供参考，不构成法律意见；重大权益事项请咨询执业律师。
 
@@ -80,18 +80,27 @@ def main() -> int:
         "--title", TITLE,
         "--author", AUTHOR,
         "--subject", "Part II Design · 设计模型文件",
+        "--header-left", "租安 LeaseGuard · Part II Design Models v1.0",
+        "--header-right", "System Analysis and Design · Assignment 2",
         "--quiet",
     ])
 
     pdf = docx.with_suffix(".pdf")
     lo_home = BUILD / "lo-home"
     lo_home.mkdir(parents=True, exist_ok=True)
-    env = {**os.environ, "HOME": str(lo_home)}
+    from docx import Document
+    document = Document(docx)
+    document.core_properties.keywords = "LeaseGuard; Part II Design; Design Models; Assignment 2"
+    document.core_properties.category = "Part II Design"
+    document.save(docx)
     print("[models-pack] soffice convert")
+    render_env = dict(os.environ)
+    if sys.platform == "darwin":
+        render_env.setdefault("FONTCONFIG_FILE", str(ROOT / "tools/design-fontconfig.conf"))
     subprocess.run([
-        "soffice", "--headless", "--convert-to", "pdf",
+        "soffice", "-env:UserInstallation=" + lo_home.resolve().as_uri(), "--headless", "--convert-to", "pdf",
         "--outdir", str(OUT_DIR), str(docx),
-    ], check=True, env=env)
+    ], check=True, env=render_env)
     if not pdf.exists():
         print(f"[models-pack] PDF 未生成：{pdf}", file=sys.stderr)
         return 1

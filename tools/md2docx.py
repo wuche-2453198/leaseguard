@@ -1823,6 +1823,15 @@ def map_heading_pages(pdf_path, headings):
     last = 0
     for title in titles:
         found = None
+        # The TOC heading is itself extracted from merged Markdown.  It must
+        # not match a later prose reference to "目录" and move the search
+        # cursor past the real Summary, forcing a false match in the TOC.
+        if title == "目录":
+            found = next((i for i, text in enumerate(page_texts)
+                          if any(_norm_text(line) == title
+                                 for line in text.splitlines())), None)
+            pages.append(found + 1 if found is not None else None)
+            continue
         if title:
             for i in range(last, len(page_norm)):
                 if i in toc_pages:

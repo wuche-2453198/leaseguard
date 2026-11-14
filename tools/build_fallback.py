@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""build_fallback.py —— Lead 的兜底构建器（toolsmith 的 build_srs.sh 就绪后可改用官方版）
+"""build_fallback.py —— SRS 构建器
 
 功能：
   1. 按固定顺序合并 SRS/src 下的章节与附录为单个 Markdown；
   2. 重写图片相对路径（models/ → ../models/，mockups/ → ../mockups/）；
-  3. 两遍生成静态目录（H1+H2，点线页码），页码取提交版 PDF 的物理页；
+  3. 生成章级静态目录，迭代至提交版 PDF 物理页码一致；
   4. 调用 tools/md2docx.py 生成 docx，再用 LibreOffice 转 PDF；
-  5. 输出 SRS/LeaseGuard-SRS-v1.0.docx 与 .pdf，并打印校验摘要。
+  5. 输出 SRS/LeaseGuard-SRS-v2.0.docx 与 .pdf，并打印校验摘要。
 
 用法：python3 tools/build_fallback.py [--skip-copy]
 """
@@ -81,7 +81,7 @@ def merge(files: list[Path]) -> tuple[str, list[tuple[int, str]]]:
             chunks.append(text)
             continue
         for line in text.splitlines():
-            m = re.match(r"^(#{1,2})\s+(.+?)\s*$", line)
+            m = re.match(r"^(#)\s+(.+?)\s*$", line)
             if m:
                 headings.append((len(m.group(1)), m.group(2).strip()))
         chunks.append(text)
@@ -126,11 +126,63 @@ def build_once(md_text: str, tag: str) -> tuple[Path, Path]:
     for line in (r.stdout + r.stderr).splitlines():
         if "图片" in line or "WARN" in line:
             log(line)
+    # Preserve body typography; use a plain black Title and heading hierarchy.
+    from docx import Document
+    from docx.shared import RGBColor
+    from docx.oxml.ns import qn
+    for generated in (docx_path, pdfsrc):
+        doc = Document(generated)
+        for style_name in ('Title', 'Subtitle', 'Heading 1', 'Heading 2', 'Heading 3', 'Heading 4'):
+            style = doc.styles[style_name]
+            style.font.color.rgb = RGBColor(0, 0, 0)
+            for border in list(style.element.findall('.//' + qn('w:pBdr'))):
+                border.getparent().remove(border)
+        first = True
+        for p in doc.paragraphs:
+            if re.match(r'^表\s+\S+', p.text):
+                p.paragraph_format.keep_with_next = True
+            if first and p.text.strip():
+                p.style = doc.styles['Title']
+                first = False
+            if p.style.name in ('Title', 'Subtitle') or p.style.name.startswith('Heading'):
+                for border in list(p._p.findall('.//' + qn('w:pBdr'))):
+                    border.getparent().remove(border)
+                for run_ in p.runs:
+                    run_.font.color.rgb = RGBColor(0, 0, 0)
+        # Give domain names enough width to avoid wrapping each Chinese term
+        # onto two lines and leaving one glossary row on a separate page.
+        from docx.shared import Cm
+        for table in doc.tables:
+            if [c.text.strip() for c in table.rows[0].cells] == ['中文', 'English', '定义']:
+                table.autofit = False
+                available = doc.sections[-1].page_width - doc.sections[-1].left_margin - doc.sections[-1].right_margin
+                for col, ratio in zip(table.columns, (0.18, 0.24, 0.58)):
+                    col.width = int(available * ratio)
+                for row in table.rows:
+                    for cell, ratio in zip(row.cells, (0.18, 0.24, 0.58)):
+                        cell.width = int(available * ratio)
+        # Keep each core screen's heading, short description, image and caption
+        # together, so readers do not have to turn a page to see the UI.
+        screen_block = []
+        for p in doc.paragraphs:
+            if p.style.name.startswith('Heading'):
+                if screen_block:
+                    for part in screen_block[:-1]:
+                        part.paragraph_format.keep_with_next = True
+                    screen_block[-1].paragraph_format.keep_with_next = False
+                    screen_block = []
+                if re.match(r'^8\.[4567]\s', p.text):
+                    screen_block = [p]
+            elif screen_block:
+                screen_block.append(p)
+        doc.save(generated)
     (ROOT / ".tmp" / "home").mkdir(parents=True, exist_ok=True)
-    env = {"HOME": str(ROOT / ".tmp" / "home")}
     import os
-    full_env = {**os.environ, **env}
-    subprocess.run(["soffice", "--headless", "--convert-to", "pdf",
+    full_env = dict(os.environ)
+    fontconfig = ROOT / 'tools' / 'design-fontconfig.conf'
+    if fontconfig.is_file():
+        full_env.setdefault('FONTCONFIG_FILE', str(fontconfig))
+    subprocess.run(["soffice", "-env:UserInstallation=" + (ROOT / '.tmp' / 'home').resolve().as_uri(), "--headless", "--convert-to", "pdf",
                     "--outdir", str(BUILD), str(pdfsrc)],
                    check=True, capture_output=True, env=full_env)
     pdf_path = BUILD / f"LeaseGuard-SRS-{tag}.pdfsrc.pdf"
@@ -141,7 +193,10 @@ def build_once(md_text: str, tag: str) -> tuple[Path, Path]:
 
 def pdf_pages_text(pdf: Path) -> list[str]:
     r = run(["pdftotext", "-layout", str(pdf), "-"])
-    return r.stdout.split("\f")
+    if r.returncode:
+        raise SystemExit('pdftotext 失败：'+r.stderr)
+    pages = r.stdout.split("\f")
+    return pages[:-1] if pages and not pages[-1].strip() else pages
 
 
 def norm(s: str) -> str:
@@ -177,22 +232,29 @@ def main() -> None:
     files = collect_files()
     log(f"合并 {len(files)} 个文件")
     merged, headings = merge(files)
-    log(f"标题（H1+H2）：{len(headings)}")
+    log(f"章级目录标题：{len(headings)}")
 
     toc_placeholder = make_toc(headings, {})
     md1 = merged.replace(TOC_MARK, toc_placeholder)
     docx1, pdf1 = build_once(md1, "pass1")
     pages = pdf_pages_text(pdf1)
+    if len(re.findall(r'[\u4e00-\u9fff]', '\n'.join(pages))) < 1000:
+        raise SystemExit('PDF 中文文本缺失；检查 LibreOffice 字体配置，不交付此文件')
     log(f"pass1 页数：{len(pages)}")
     pages_map = locate(headings, pages)
     log(f"定位到 {len(pages_map)}/{len(headings)} 个标题")
 
-    md2 = merged.replace(TOC_MARK, make_toc(headings, pages_map))
-    docx2, pdf2 = build_once(md2, "pass2")
-    pages2 = pdf_pages_text(pdf2)
-    log(f"pass2 页数：{len(pages2)}")
-    if len(pages2) != len(pages):
-        log("WARN pass2 页数与 pass1 不同，目录页码可能偏移")
+    for n in range(2, 6):
+        md2 = merged.replace(TOC_MARK, make_toc(headings, pages_map))
+        docx2, pdf2 = build_once(md2, f"pass{n}")
+        pages2 = pdf_pages_text(pdf2)
+        actual = locate(headings, pages2)
+        log(f"pass{n} 页数：{len(pages2)}；目录定位 {len(actual)}/{len(headings)}")
+        if actual == pages_map and len(actual) == len(headings):
+            break
+        pages_map = actual
+    else:
+        raise SystemExit('目录页码未收敛，不复制最终文件')
 
     if not args.skip_copy:
         OUT_DOCX.write_bytes(docx2.read_bytes())

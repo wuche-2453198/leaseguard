@@ -30,16 +30,20 @@ dist/
 
 # ---- 外部工具工作区（PPT/图片生成等本地过程产物） ----
 projects/
-vibe_images/
 
 # ---- 外部大文件 / 可下载依赖 ----
 # PlantUML jar 约 22MB，执行 tools/README.md 中的命令可重新下载
 tools/vendor/
 # Chrome 备选产物（主版本已归档）
 IDEA/v2/backup/
-# 课程讲义（大文件、版权归课程组，仅本地保留）
-lecture/
+# 课程材料（大文件、版权归课程组，仅本地保留；只入库 course/README.md）
+course/*
+!course/README.md
 
 # 渲染临时目录（Chrome profile 等）
 .tmp-*/
 DESIGN/ui-redesign/samples/.tmp-*/
+
+# 本地浏览器验证产物
+.playwright-cli/
+output/playwright/

@@ -52,7 +52,6 @@ KEYWORDS = ("租安 LeaseGuard; Part II Design; System Analysis and Design; "
             "Architecture; ADR; Design Models")
 
 OUT_BASENAME = "LeaseGuard-Design-v1.0"
-PAGE_BUDGET = 40          # canon D5：主文档 ≤40 页（超出时构建报告给体检结论）
 SRS_PDF_HINT = ROOT / "SRS" / "LeaseGuard-SRS-v2.0.pdf"
 
 # 图片宽度：canon/Lead 要求 14–15 cm，默认取中值；受页高约束
@@ -132,14 +131,14 @@ def strip_inline(text: str) -> str:
 
 
 def collect_headings(files: list[Path]) -> list[tuple[int, str]]:
-    """从参与目录的章节里取 H1/H2（封面不进目录）。"""
+    """从参与目录的章节里取 H1（章级目录；封面不进目录）。"""
     out: list[tuple[int, str]] = []
     for p in files:
         if p.name not in TOC_SOURCES:
             continue
         for line in p.read_text(encoding="utf-8").split("\n"):
             m = H_RE.match(line.strip())
-            if m:
+            if m and len(m.group(1)) == 1:
                 title = strip_inline(m.group(2))
                 if title:
                     out.append((len(m.group(1)), title))
@@ -207,6 +206,24 @@ def normalize_images(docx_path: Path, target_cm: float = IMG_WIDTH_CM,
         die("缺少 python-docx：%s（pip install python-docx）" % exc)
 
     doc = Document(str(docx_path))
+    # 主文档只列章级目录；标题使用黑色和留白，去掉模板自带的标题横线。
+    from docx.shared import RGBColor
+    from docx.oxml.ns import qn
+    for style_name in ("Title", "Subtitle", "Heading 1", "Heading 2", "Heading 3", "Heading 4"):
+        style = doc.styles[style_name]
+        style.font.color.rgb = RGBColor(0, 0, 0)
+        for border in list(style.element.findall(".//" + qn("w:pBdr"))):
+            border.getparent().remove(border)
+    title_seen = False
+    for paragraph in doc.paragraphs:
+        if not title_seen and paragraph.text.strip():
+            paragraph.style = doc.styles["Title"]
+            title_seen = True
+        if paragraph.style.name in ("Title", "Subtitle") or paragraph.style.name.startswith("Heading"):
+            for border in list(paragraph._p.findall(".//" + qn("w:pBdr"))):
+                border.getparent().remove(border)
+            for run in paragraph.runs:
+                run.font.color.rgb = RGBColor(0, 0, 0)
     widths, heights, clamped = [], [], []
     for shape in doc.inline_shapes:
         try:
@@ -230,6 +247,7 @@ def normalize_images(docx_path: Path, target_cm: float = IMG_WIDTH_CM,
     try:
         cp = doc.core_properties
         cp.keywords = KEYWORDS
+        cp.category = "Part II Design"
         cp.subject = SUBJECT
         cp.comments = "Part II: Design · 由 tools/build_design.py 构建"
     except Exception:                                  # noqa: BLE001
@@ -283,9 +301,11 @@ def build_once(md: str, tag: str, want_pdf: bool) -> dict:
     if want_pdf:
         lo_home = BUILD / "lo-home"
         lo_home.mkdir(parents=True, exist_ok=True)
-        env = {**os.environ, "HOME": str(lo_home)}
+        env = dict(os.environ)
+        if sys.platform == "darwin":
+            env.setdefault("FONTCONFIG_FILE", str(ROOT / "tools/design-fontconfig.conf"))
         t1 = time.time()
-        p = run(["soffice", "--headless", "--convert-to", "pdf",
+        p = run(["soffice", "-env:UserInstallation=" + lo_home.resolve().as_uri(), "--headless", "--convert-to", "pdf",
                  "--outdir", BUILD, pdfsrc], env=env, timeout=900)
         if p.returncode != 0 or not pdf_path.exists():
             log(p.stdout[-1500:])
@@ -326,8 +346,8 @@ def pdf_chars(pdf: Path) -> int:
 
 
 def page_diagnosis(pdf: Path | None, pages: int | None) -> dict:
-    """对照 canon D5 的 ≤40 页预算，给出可执行的体检结论。"""
-    out = {"budget": PAGE_BUDGET, "pages": pages, "chars": 0,
+    """记录实际页数与内容密度，不设内部页数上限。"""
+    out = {"pages": pages, "chars": 0,
            "density": None, "over": None, "srs_pages": None,
            "srs_density": None, "ratio": None, "implied_pages": None}
     if not pdf or not pages:
@@ -335,7 +355,6 @@ def page_diagnosis(pdf: Path | None, pages: int | None) -> dict:
     chars = pdf_chars(pdf)
     out["chars"] = chars
     out["density"] = round(chars / pages) if pages else None
-    out["over"] = pages - PAGE_BUDGET
     if SRS_PDF_HINT.is_file():
         srs_pages = pdf_pages(SRS_PDF_HINT)
         srs_chars = pdf_chars(SRS_PDF_HINT)
@@ -412,8 +431,7 @@ def write_report(paths: dict, args, t0: float) -> None:
     diag = paths.get("diag") or {}
     if diag.get("pages"):
         lines += ["## 页数体检", "", "| 指标 | 值 |", "|---|---|",
-                  "| 本稿页数 / canon D5 预算 | %d / ≤%d 页 |"
-                  % (diag["pages"], diag["budget"]),
+                  "| 本稿页数 | %d 页 |" % diag["pages"],
                   "| 非空白字符 / 每页密度 | %s / %s 字 |"
                   % (f"{diag['chars']:,}", diag["density"]),
                   "| 对照 SRS v2.0 | %s 页 / %s 字/页（体积 %.2f×） |"
@@ -421,8 +439,7 @@ def write_report(paths: dict, args, t0: float) -> None:
                      diag.get("ratio") or 0),
                   "| 按 SRS 密度折算页数 | %s 页 |" % (diag.get("implied_pages") or "—"),
                   "",
-                  "> 结论：页数主要取决于内容体积，不是版式；"
-                  "若要满足 ≤%d 页，需要砍正文或调整 D5 预算。" % PAGE_BUDGET, ""]
+                  "> 页数仅作规模记录；验收以交付覆盖、内容正确、一致性与可读性为准。", ""]
 
     if img.get("clamped"):
         lines += ["> ⚠️ 竖长图按页高上限收缩（宽度低于 %g cm 的图）：%s"
@@ -506,7 +523,7 @@ def main(argv=None) -> int:
     per_file = [(p.name, len(re.findall(r"[\u3400-\u9fff]",
                                         p.read_text(encoding="utf-8"))))
                 for p in files]
-    log("章节：%d 个｜目录标题（H1+H2）：%d 条" % (len(files), len(headings)))
+    log("章节：%d 个｜目录标题（H1）：%d 条" % (len(files), len(headings)))
     for name, chars in per_file:
         if not args.quiet:
             log("  %-24s %6d 汉字" % (name, chars))
@@ -600,18 +617,6 @@ def main(argv=None) -> int:
                        % (out, IMG_MIN_CM, IMG_MAX_CM,
                           "竖长图受页高约束" if img.get("clamped") else "见报告")) 
     diag = page_diagnosis(final.get("pdf"), final.get("pages"))
-    if diag.get("pages") and diag["pages"] > PAGE_BUDGET:
-        msg = ("主文档 %d 页，超出 canon D5 的 ≤%d 页预算 %d 页"
-               % (diag["pages"], PAGE_BUDGET, diag["over"]))
-        if diag.get("ratio"):
-            msg += ("；正文 %s 字（SRS v2.0 的 %.2f 倍，%s 字/页），"
-                    "按 SRS 密度需约 %s 页 —— 是内容体积问题，不是排版问题"
-                    % (f"{diag['chars']:,}", diag["ratio"], diag["density"],
-                       diag["implied_pages"]))
-            msg += "；压到 %d 页需砍约 %d%% 正文，或改 canon D5 预算" % (
-                PAGE_BUDGET,
-                round(100 * (1 - (PAGE_BUDGET * diag["density"]) / max(1, diag["chars"]))))
-        surface.append(msg)
     if not final.get("pages"):
         surface.append("未生成 PDF（--skip-pdf），目录页码为占位符")
 

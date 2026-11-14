@@ -3,14 +3,14 @@
 """
 check_srs.py —— 租安 LeaseGuard SRS 结构自检
 
-检查项（对应作业硬性要求 + SRS/_shared/brief.md / outline.md）：
+检查项（依据 Assignment 1 原文；不把内部篇幅预算当作课程要求）：
   1. 11 个规定章节是否存在（1 目录 … 11 AI 工具反思）
   2. 用例简述 ≥ 16（5.3 节内出现的 UC-xx 编号去重数）
   3. 详细用例规格 ≥ 5（5.4 节下 `### 5.4.x` 条目数）
   4. 活动图 / 业务流程图引用 ≥ 4（第 5 章图片题注或文件名匹配 活动/流程/BPMN）
-  5. 术语表 ≥ 10 行（第 6 章表格表体行数；brief 目标 18–24，10–17 给 WARN）
+  5. 术语表 ≥ 10 行
   6. 原型图 ≥ 4 张（第 8 章图片引用去重数）
-  7. 参考文献 ≥ 2 条且含「注释」（第 9 章列表项 + 注释条数）
+  7. 至少 1 本领域书或 2 篇文章，各有 30–60 words 注释
   8. AI 反思覆盖 6 行关键词（Tool chain / Cost / Pros / Cons / Verification /
      Enhancement / Artifacts 或中文对应）
   9. 所有 Markdown 引用的图片文件是否真实存在（相对 SRS/src、SRS/、项目根多根回退）
@@ -300,7 +300,7 @@ class Checker:
             self.warn("用例简述 ≥16", "未找到第 5 章，跳过")
             return
         region = self.find_region(
-            lambda lvl, title: lvl == 3 and re.match(r"^5\.3\b", title),
+            lambda lvl, title: lvl == 2 and re.match(r"^5\.3\b", title),
             start=ch5[0])
         scan_region = region or ch5
         text = self.region_text(scan_region)
@@ -368,11 +368,8 @@ class Checker:
             return
         lines = self.strip_fences(self.region_lines(ch6))
         rows = self.count_table_body_rows(lines)
-        if rows >= 18:
-            self.ok("术语表 ≥10 行", "表格表体 %d 行（目标 18–24）" % rows)
-        elif rows >= 10:
-            self.warn("术语表 ≥10 行", "表体 %d 行，达到下限但低于目标 18–24" % rows,
-                      "按 outline 补到 18–24 条")
+        if rows >= 10:
+            self.ok("术语表 ≥10 行", "表格表体 %d 行（作业下限 10）" % rows)
         else:
             self.fail("术语表 ≥10 行", "表体仅 %d 行" % rows,
                       "用 Markdown 表格列出 中文 | English | 定义 | 关联规则")
@@ -400,23 +397,46 @@ class Checker:
         if ch9 is None:
             self.warn("参考文献 ≥2 且含注释", "未找到第 9 章，跳过")
             return
-        lines = self.strip_fences(self.region_lines(ch9))
-        ref_patterns = [
-            re.compile(r"^\s*(?:\*\*)?R\d+[.、]"),      # **R1. 作者. 题名**
-            re.compile(r"^\s*(?:\*\*)?\[\d+\]"),      # [1] 作者
-            re.compile(r"^\s*\d+[.、]\s+\S"),           # 1. 作者
-            LIST_ITEM_RE,                                # - 作者
-        ]
-        refs = sum(1 for ln in lines
-                   if any(pat.match(ln) for pat in ref_patterns))
-        annotations = len(re.findall(r"注释[:：]|Annotation|Note[:：]",
-                                     "\n".join(lines), re.IGNORECASE))
-        detail = "文献条目 %d 条，注释 %d 处" % (refs, annotations)
-        if refs >= 2 and annotations >= 2:
-            self.ok("参考文献 ≥2 且含注释", detail)
+        text = self.region_text(ch9)
+        records = re.findall(r'(?ms)^\*\*(R\d+)\. (.*?)(?=^\*\*R\d+\.|\Z)', text)
+        articles = sum(bool(re.search(r'arXiv:|PROFES|\[J\]', body)) for _, body in records)
+        books = sum('[M]' in body for _, body in records)
+        bad, lengths = [], []
+        for ident, body in records:
+            annotation = re.search(r'注释：([^\n]+)', body)
+            n = len(re.findall(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*", annotation.group(1))) if annotation else 0
+            lengths.append(f'{ident}={n}')
+            if not 30 <= n <= 60:
+                bad.append(f'{ident}={n}')
+        if not (books >= 1 or articles >= 2):
+            self.fail('参考文献类型与数量', f'领域书候选 {books}、文章 {articles}；需人工确认书籍领域相关性')
         else:
-            self.fail("参考文献 ≥2 且含注释", detail,
-                      "每条参考文献后用「注释：」写 30–60 词说明（中文 60–120 字）；条目可用 **R1. …** 或 1. … 或 - … 形式")
+            self.ok('参考文献类型与数量', f'书籍候选 {books}、文章 {articles}；法规另外保留')
+        if not records or bad:
+            self.fail('每条参考注释 30–60 words', '；'.join(bad) or '无参考条目')
+        else:
+            self.ok('每条参考注释 30–60 words', '；'.join(lengths)+'（仅计注释英文词）')
+
+    def check_requirement_coverage(self):
+        ch2=self.region_text(self.chapter_region(2))
+        chinese=len(re.findall(r'[\u4e00-\u9fff]', ch2))
+        if chinese:
+            self.warn('引言 400–800 words 的语言口径',
+                      f'中文含标题 {chinese} 汉字；不能直接宣称等同英文词数，提交前确认课程中文计数口径')
+        else:
+            n=len(re.findall(r"[A-Za-z0-9]+(?:[’'-][A-Za-z0-9]+)*",ch2))
+            (self.ok if 400<=n<=800 else self.fail)('引言 400–800 words',f'{n} words')
+        ch7=self.region_text(self.chapter_region(7))
+        groups=[('可用性',r'NFR-U-'),('安全',r'NFR-S-'),('可维护性',r'NFR-M-'),
+                ('性能',r'NFR-P-'),('可靠性',r'NFR-R-'),('准确性',r'NFR-A-01'),
+                ('延迟成本',r'NFR-A-0[678]'),('自主性',r'NFR-A-09'),('隐私',r'NFR-PR-')]
+        missing=[label for label,pat in groups if not re.search(pat,ch7)]
+        (self.fail if missing else self.ok)('常规与 AI 非功能类别', '缺少：'+ '、'.join(missing) if missing else '五类常规属性与四项 AI 专项均有需求')
+        ch5=self.region_text(self.chapter_region(5))
+        if all(s in ch5 for s in ('输入','允许工具','自动创建内部任务','无需先确认','导出','自行提交')):
+            self.ok('Agent 输入工具与人工交接', '交接、复核、采纳和导出边界已分别说明；仍需人工检查图与截图')
+        else:
+            self.fail('Agent 输入工具与人工交接', '缺少输入、工具或确认边界说明')
 
     def check_ai_reflection(self):
         ch11 = self.chapter_region(11)
@@ -491,11 +511,10 @@ class Checker:
             self.ok("TODO/FIXME 残留", "无")
 
         pending = len(re.findall(r"\[待核实\]", text))
-        if pending > 15:
-            self.warn("[待核实] 数量", "%d 处（brief §4.6 要求 ≤15）" % pending,
-                      "汇总到 SRS/review/pending-confirmations.md 后由用户替换")
+        if pending:
+            self.warn("[待核实] 残留", "%d 处，须按实际内容处置" % pending)
         else:
-            self.ok("[待核实] 数量", "%d 处（≤15）" % pending)
+            self.ok("[待核实] 残留", "无；不代表未验证目标已完成")
 
         # 交叉引用：至少要能解析到章节号
         xrefs = len(re.findall(r"见\s*\d+(?:\.\d+)*\s*节|表\s*\d+-\d+|图\s*\d+-\d+", text))
@@ -514,6 +533,7 @@ class Checker:
         self.check_glossary()
         self.check_mockups()
         self.check_references()
+        self.check_requirement_coverage()
         self.check_ai_reflection()
         self.check_images_exist()
         self.check_extras()
