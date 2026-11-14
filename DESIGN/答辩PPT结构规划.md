@@ -177,4 +177,4 @@
 
 - **不新增内容来源**：屏幕文字与讲稿仍以 `slides/SLIDE-CONTENT.md` 为准；本文只调整**节奏与叙述边界**。
 - **不新增页**：正文 12 页（新增 S3）；备用页规划 4 页，V1.0 deck 未纳入，B4 的 02/03 屏素材已备。
-- **下一步**：PPT V1.0 已产出（`SRS/LeaseGuard-PartII-Design-V1.0.pptx`），S10 已换真机图；后续只做彩排、时长与数字复核。
+- **下一步**：PPT V1.0 已产出（现归档于 `DESIGN/slides/versions/LeaseGuard-Design-Slides-v1.0-20261113.pptx`），S10 已换真机图；后续只做彩排、时长与数字复核。

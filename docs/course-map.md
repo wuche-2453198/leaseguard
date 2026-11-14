@@ -12,7 +12,7 @@
 | 权重 | 30% | 30% |
 | 关键节点 | Idea：2026-10-12 13:30；SRS：2026-10-23 19:00 | 展示：Week 9/10，6 分钟全员；提交：**2026-11-20 19:00** |
 | 交什么 | SRS（11 节）+ 建模文件；Idea 可任何形式 | 九项设计交付物（见下）+ 课堂展示 |
-| 我们的目录 | `IDEA/`、`SRS/` | `DESIGN/`、`SRS/LeaseGuard-PartII-Design-V1.0.pptx` |
+| 我们的目录 | `IDEA/`、`SRS/` | `DESIGN/`（含 `DESIGN/slides/versions/` 的 PPT 全部版本） |
 
 ## 2. Part I（已完成）
 
@@ -42,7 +42,7 @@ SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/REA
 | 8 | Annotated References（原文只规定每条 200–300 words，未规定条数；本稿 6 条） | [`07-references.md`](../DESIGN/src/sections/07-references.md) | 主文档 p23–26 | ✅ |
 | 9 | Team Member Contributions | [`09-contributions.md`](../DESIGN/src/sections/09-contributions.md) | 主文档 p28 | ✅ |
 
-展示件（按用户指示保留旧文件，后续重制）：`SRS/LeaseGuard-PartII-Design-V1.0.pptx`（12 页，16:9，备注 12/12；规划 5:40）；放映备份 `SRS/LeaseGuard-PartII-Design-V1.0.pdf`。
+展示件各版本统一存放在 [`DESIGN/slides/versions/`](../DESIGN/slides/versions/LeaseGuard-PPT-全部版本索引.md)：v1.0（12 页，16:9，备注 12/12；规划 5:40）、v1.0 原始导出、v2.0（11 页）、v3.0（13 页）；放映 PDF 待本机导出，不入库。
 
 ## 4. 评分重点（来自 Assignment 2 原文）
 

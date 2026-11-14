@@ -11,7 +11,7 @@
 | 设计图源与 PNG | [`models/`](models/) |
 | UI 定稿（可交互 10 屏） | [`ui/leaseline/index.html`](ui/leaseline/index.html) |
 | UI 屏览板 | [`ui/board/compare.png`](ui/board/compare.png) |
-| 答辩 PPT | [可编辑 PPTX v3.0](../.local/dist-design-slides/LeaseGuard-Design-Slides-v3.0.pptx) / 放映 PDF 待导出（`tools/export_pptx_pdf.sh`） |
+| 答辩 PPT | [全部版本（v1.0 原始 / v1.0 / v2.0 / v3.0）](slides/versions/LeaseGuard-PPT-全部版本索引.md) / 放映 PDF 待导出（`tools/export_pptx_pdf.sh`） |
 | 六分钟节奏与制作说明 | [`slides/PRESENTATION-v3.md`](slides/PRESENTATION-v3.md) |
 | 评审与构建报告 | [`review/`](review/) |
 | 数字与术语底座 | [`_shared/design-canon.md`](_shared/design-canon.md) |
@@ -40,7 +40,7 @@
 | 主设计文档 PDF / DOCX | `.local/deliverables/DESIGN/LeaseGuard-Design-v1.0.*`（28 页） |
 | 独立设计模型文件 | `.local/deliverables/DESIGN/LeaseGuard-Design-Models-v1.0.*`（31 页） |
 | 设计提交包 | `.local/dist-design/`（两件 PDF/DOCX + sources zip） |
-| 答辩 PPT + 源包 | `.local/dist-design-slides/LeaseGuard-Design-Slides-v3.0.pptx` + sources-v3.0.zip（PDF 待导出） |
+| 答辩 PPT | [`slides/versions/`](slides/versions/LeaseGuard-PPT-全部版本索引.md)（各版本 PPTX 入库；放映 PDF 待导出） |
 
 ```bash
 python3 tools/build_design.py          # 主文档：合并 → 两遍目录 → DOCX/PDF

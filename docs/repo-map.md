@@ -54,7 +54,7 @@
 | 主文档阅读指南 | [`docs/design-doc-map.md`](design-doc-map.md) |
 | 设计正文 | `DESIGN/src/sections/` |
 | UI 定稿 | `DESIGN/ui/leaseline/index.html` |
-| 答辩 PPT | `SRS/LeaseGuard-PartII-Design-V1.0.pptx` |
+| 答辩 PPT 全部版本 | `DESIGN/slides/versions/`（索引见 `LeaseGuard-PPT-全部版本索引.md`） |
 | 提交件 | `.local/deliverables/`、`.local/dist-design/` |
 | 构建/检查 | `tools/`，命令见 [`README.md`](../README.md) §如何构建 |
 

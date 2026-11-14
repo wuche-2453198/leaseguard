@@ -30,7 +30,7 @@
 完整映射（含页码与文件位置）见 [`docs/course-map.md`](../docs/course-map.md)。
 
 - Part I 交付目录：[`SRS/`](../SRS/)；Idea 材料：[`IDEA/`](../IDEA/)
-- Part II 交付目录：[`DESIGN/`](../DESIGN/)；答辩 PPT：[`SRS/LeaseGuard-PartII-Design-V1.0.pptx`](../SRS/LeaseGuard-PartII-Design-V1.0.pptx)
+- Part II 交付目录：[`DESIGN/`](../DESIGN/)；答辩 PPT 各版本：[`DESIGN/slides/versions/`](../DESIGN/slides/versions/LeaseGuard-PPT-全部版本索引.md)
 - 评分重点：设计决策质量 > 文档体量；三视角架构 + ADR；模型；需求变更记录；agentic 专项；可验证的开放问题。
 
 ## 使用约定

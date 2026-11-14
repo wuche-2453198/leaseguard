@@ -1,4 +1,4 @@
-> 2026-11-14 补充：用户已将 v2.0 调整为 11 页。本次在该修改版上另存 [v2.0 PPTX（11 页）](../../.local/dist-design-slides/LeaseGuard-Design-Slides-v2.0.pptx)，并按当前页序编写 [约六分钟简短演讲稿](../../.local/dist-design-slides/LeaseGuard-Design-v2.0-简短演讲稿.md)。以下 13 页节奏属于初次制作记录；当前排练请使用新演讲稿的 11 页顺序。
+> 2026-11-14 补充：用户已将 v2.0 调整为 11 页。本次在该修改版上另存 [v2.0 PPTX（11 页）](versions/LeaseGuard-Design-Slides-v2.0-20261114.pptx)，并按当前页序编写 [约六分钟简短演讲稿](versions/LeaseGuard-Design-v2.0-简短演讲稿.md)。以下 13 页节奏属于初次制作记录；当前排练请使用新演讲稿的 11 页顺序。各版本归档见 [versions/ 版本索引](versions/LeaseGuard-PPT-全部版本索引.md)。
 
 # Design 展示 v2.0：节奏与制作说明
 
