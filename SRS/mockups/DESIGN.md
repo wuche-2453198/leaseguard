@@ -1,7 +1,9 @@
 # 租安 LeaseGuard · UI 原型设计规范 Design System（V2）
 
-> 版本 2.0 · 2026-10-23 · 适用：`SRS/mockups/html/01–07*.html`、`SRS/mockups/png/01–07*.png`、SRS 第 8 章
-> 本文件是第 8 章原型的实现说明；所有 token 落在 `mockups.css`，HTML 仅引用本地 CSS，离线可渲染。
+> 历史说明（2026-11-16）：本文档记录 2026-10 的上一轮原型设计系统，保留作历史参考；SRS 第 8 章已改用 Design 阶段定稿的 LeaseLine 界面，规格见 `DESIGN/ui/PROPOSALS.md`，正文截图见 `png/leaseline/`。
+
+> 版本 2.0 · 2026-10-23 · 适用范围：`SRS/mockups/html/01–07*.html`、`SRS/mockups/png/01–07*.png`（历史原型，不用于当前 SRS 正文）
+> 本文件是 2026-10 原型的实现说明；所有 token 落在 `mockups.css`，HTML 仅引用本地 CSS，离线可渲染。
 
 ## 1. 参考锁定 Reference Lock
 

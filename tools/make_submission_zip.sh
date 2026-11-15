@@ -34,12 +34,12 @@ zip -qr "$OUT/LeaseGuard-sources-${V}.zip" \
 
 # 5) 提交说明
 cat > "$OUT/提交说明.txt" <<'EOF'
-租安 LeaseGuard — SRS v2.0 反馈后精简修订（2026-11-13）
+租安 LeaseGuard — SRS v2.0 可读性修订（2026-11-16）
 
 必交：
-1. LeaseGuard-SRS-v2.0.pdf / .docx          —— 规格文档（11 章 + 附录 A）
+1. LeaseGuard-SRS-v2.0.pdf / .docx          —— 规格文档（11 章 + 附录 A，80 页，15 图）
 2. LeaseGuard-建模文件-v2.0.pdf             —— 建模文件（22 张图 + 索引 + 说明）
-3. LeaseGuard-建模文件源文件-v2.0.zip       —— PlantUML/PNG/HTML/CSS 源文件
+3. LeaseGuard-建模文件源文件-v2.0.zip       —— PlantUML/PNG/LeaseLine 截图源文件
 
 随附：
 4. idea-brief-v2.pdf                        —— 前序 IDEA v2（4 页）
@@ -47,8 +47,7 @@ cat > "$OUT/提交说明.txt" <<'EOF'
 6. LeaseGuard-sources-v2.0.zip              —— Markdown 源、规范与构建脚本（可选）
 
 说明：本材料为信息整理与风险提示，不构成法律意见；示例合同、金额与个人信息均为合成或脱敏数据。
-引言中文与 400–800 words 的计数口径、成员实际贡献以及 AI 成本工时仍须按真实情况核对。
-历史审核记录与 _shared 的旧预算不是当前结论；以本次 review 和 SRS 源稿为准。
+界面为 Design 阶段 LeaseLine 定稿；引言中文与 400–800 words 的计数口径按课程说明核对。
 Part II 变更日志的原始对照仍为归档的 2026-10-29 SRS；本次未改动 Design 或 PPT。
 EOF
 

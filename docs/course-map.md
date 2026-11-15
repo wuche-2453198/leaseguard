@@ -16,7 +16,7 @@
 
 ## 2. Part I（已完成）
 
-SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/README.md`](../SRS/README.md) §3；2026-11-13 复核后主 PDF 37 页；自检 PASS 17 / WARN 1 / FAIL 0。中文引言计数、实际贡献和 AI 成本工时仍需核对，见 [SRS 复核](../SRS/review/srs-concision-review-2026-11-13.md)。
+SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/README.md`](../SRS/README.md) §3；2026-11-16 可读性修订后主 PDF 80 页；自检 PASS 17 / WARN 1 / FAIL 0。修订内容见 [记录](../SRS/review/readability-revision-2026-11-16.md)。
 
 | 课程要求 | 我们的文件 |
 |---|---|

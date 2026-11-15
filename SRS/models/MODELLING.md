@@ -8,7 +8,7 @@
 
 黄茁宇 · 彭浩 · 苏黄罡
 
-版本 v2.0 · 2026-11-13 同步修订 · 对应 SRS：LeaseGuard-SRS-v2.0.pdf
+版本 v2.0 · 2026-11-16 同步修订 · 对应 SRS：LeaseGuard-SRS-v2.0.pdf
 
 源文件包：SRS/models/
 
@@ -19,7 +19,7 @@
 本文件是 SRS v2.0 的独立建模文件，收录系统全部 22 张模型图，每张图给出图名、类型、SRS 图号、源文件与关联章节/用例，可直接对照 SRS 正文与源文件阅读。
 
 - **覆盖范围**：上下文图 1 张、用例图 3 张、活动图 7 张、时序图 1 张、定位图与甘特图各 1 张、旅程图 1 张、UI 原型 7 张。
-- **与 SRS 的关系**：22 张中 10 张与 SRS 正文一一对应（图 5-2、5-3、5-5～5-8、8-3～8-6）；其余 12 张（M-01、M-04、M-05、M-07、M-11～M-17、M-22）为补充建模证据，不进正文，但均可在源文件包中找到可编辑版本。
+- **与 SRS 的关系**：22 张中 15 张与 SRS 正文一一对应（图 3-1、5-1、5-2、5-3、5-5～5-8、8-1～8-7）；其余 7 张（M-04、M-05、M-07、M-11、M-12、M-14、M-15）为补充建模证据，不进正文，但均可在源文件包中找到可编辑版本。
 - **图例**：蓝底圆角框为正常业务流程或用例；绿底泳道/框为 Agent 编排器、工具与规则服务；橙底为法律顾问与判定节点；灰线框或云/队列为外部系统与线下接收方。
 
 **编号与术语**
@@ -33,7 +33,7 @@
 
 | M 编号 | 图名 | 类型 | SRS 图号 | 源文件 | 关联章节 / UC |
 |---|---|---|---|---|---|
-| M-01 | 系统上下文图 | 上下文图 | —（补充） | `puml/fig5-1-context.puml` | §5.1；UC-01–UC-16 |
+| M-01 | 系统上下文图 | 上下文图 | 图 5-1 | `puml/fig5-1-context.puml` | §5.1；UC-01–UC-16 |
 | M-02 | 租客侧用例图 | 用例图 | 图 5-2 | `puml/fig5-2-usecase-tenant.puml` | §5.2；UC-01–UC-14 |
 | M-03 | 治理与人工侧用例图 | 用例图 | 图 5-3 | `puml/fig5-3-usecase-governance.puml` | §5.2；UC-11、UC-15、UC-16 |
 | M-04 | 合同审查子用例图 | 用例图 | —（不进 SRS） | `puml/fig5-3-usecase-contract-review.puml` | §5.2；UC-02–UC-05、UC-15 |
@@ -45,16 +45,16 @@
 | M-10 | 争议材料与人工交接流程 | 活动图 | 图 5-8 | `puml/fig5-8-activity-dispute.puml` | §5.5；UC-10–UC-12 |
 | M-11 | 规则库版本发布与回归 | 活动图 | —（不进 SRS） | `puml/fig5-10-activity-rule-release.puml` | §5.6、§7；UC-15 |
 | M-12 | agent 编排与人机交接时序图 | 时序图 | —（不进 SRS） | `puml/fig5-11-sequence-agent-handoff.puml` | §5.6；表 5-3；UC-02、UC-11、UC-16 |
-| M-13 | 市场定位：立场 × 干预深度 | 定位图（HTML） | —（补充） | `figs/fig3-1-positioning.html` | §3.3 |
+| M-13 | 市场定位：立场 × 干预深度 | 定位图（HTML） | 图 3-1 | `figs/fig3-1-positioning.html` | §3.4 |
 | M-14 | 16 周交付计划与里程碑（甘特图） | 甘特图（HTML） | —（补充） | `figs/fig4-1-gantt.html` | §4.1 |
-| M-15 | 租客旅程图（7 阶段） | 旅程图（HTML） | —（不进 SRS） | `figs/figG-1-journey.html` | §5 需求来源（用户研究） |
-| M-16 | 上传与解析进度 | UI 原型 | —（补充） | `../mockups/html/01-upload.html` | 第 8 章补充原型；UC-02 |
-| M-17 | 风险清单 | UI 原型 | —（补充） | `../mockups/html/02-risk-list.html` | 第 8 章补充原型；UC-03、UC-04 |
-| M-18 | 风险卡详情 | UI 原型 | 图 8-3 | `../mockups/html/03-risk-card.html` | §8.4；UC-03–UC-05 |
-| M-19 | 入住存证 | UI 原型 | 图 8-4 | `../mockups/html/04-evidence.html` | §8.5；UC-06、UC-07 |
-| M-20 | 押金核算 | UI 原型 | 图 8-5 | `../mockups/html/05-deposit.html` | §8.6；UC-08、UC-09 |
-| M-21 | 争议材料包 | UI 原型 | 图 8-6 | `../mockups/html/06-dispute.html` | §8.7；UC-10–UC-12 |
-| M-22 | 自主边界与数据设置 | UI 原型 | —（补充） | `../mockups/html/07-autonomy.html` | 第 8 章补充原型；UC-11、UC-13、UC-14 |
+| M-15 | 租客旅程图（7 阶段） | 旅程图（HTML） | —（不进 SRS） | `figs/figG-1-journey.html` | §5 任务链梳理 |
+| M-16 | 风险清单 | UI 原型 | 图 8-1 | `../mockups/png/leaseline/02-list.png` | §8.3；UC-03 |
+| M-17 | 风险卡与修订函 | UI 原型 | 图 8-2 | `../mockups/png/leaseline/03-card.png` | §8.4；UC-03–UC-05 |
+| M-18 | 入住存证 | UI 原型 | 图 8-3 | `../mockups/png/leaseline/04-evidence.png` | §8.5；UC-06、UC-07 |
+| M-19 | 退租押金核算 | UI 原型 | 图 8-4 | `../mockups/png/leaseline/05-reconcile.png` | §8.6；UC-08、UC-09 |
+| M-20 | 争议材料 | UI 原型 | 图 8-5 | `../mockups/png/leaseline/06-dispute.png` | §8.7；UC-10–UC-12 |
+| M-21 | 人工交接 | UI 原型 | 图 8-6 | `../mockups/png/leaseline/09-handoff.png` | §8.8；UC-11、UC-16 |
+| M-22 | 授权与数据 | UI 原型 | 图 8-7 | `../mockups/png/leaseline/07-autonomy.png` | §8.9；UC-13、UC-14 |
 
 # 三、建模图
 
@@ -130,65 +130,65 @@ UC-11 自动创建内部任务后，法律顾问可执行 UC-16 接单复核；�
 
 一次合同审查的完整调用序列：创建任务后依次调用 `ocr_extract`、`clause_extract`、`rule_match`、`doc_generate`，展示风险清单（A0 仅建议）并记录修订函确认（A1）；命中阈值时 `human_handoff` **由系统自动创建交接任务（A2）**，顾问以 48 h 内接单为目标（A1），租客决定是否采纳（A1）。工具调用含重试与交接 ≤8 次、单任务 token ≤60k。关联 §5.6、表 5-3、UC-02/11/16。
 
-## M-13 市场定位图（历史定位草图，不进精简 SRS）
+## M-13 市场定位图（图 3-1）
 
-![M-13 市场定位：立场 × 干预深度（历史定位草图，不进精简 SRS）](png/fig3-1-positioning.png)
+![M-13 市场定位：立场 × 干预深度（图 3-1）](png/fig3-1-positioning.png)
 
-以「立场（中立—租客侧）× 干预深度」两轴定位：LeaseGuard 落在「中立工具 + 相邻专业服务」象限，为团队定位假设，不证明竞品能力或市场空白。关联 §3.3 市场与竞争定位。
+以「立场（中立—租客侧）× 干预深度」两轴定位：LeaseGuard 落在「中立工具 + 相邻专业服务」象限，作为团队对组合差异的定位假设。关联 §3.4 相邻方案与定位。
 
-## M-14 16 周交付计划与里程碑（历史计划草图，不进精简 SRS）
+## M-14 16 周交付计划与里程碑（补充）
 
-![M-14 16 周交付计划与里程碑（历史计划草图，不进精简 SRS）](png/fig4-1-gantt.png)
+![M-14 16 周交付计划与里程碑（补充）](png/fig4-1-gantt.png)
 
-给出 16 周计划、M0–M6 里程碑与 R0.1 walking skeleton、R0.5 beta、R1.0 final 三个发布的时间对应。关联 §4.1；SRS 表格为当前计划，历史甘特草图不证明进度已完成。
+给出 16 周计划、M0–M6 里程碑与 R0.1 walking skeleton、R0.5 beta、R1.0 final 三个发布的时间对应。关联 §4.1；SRS 表格为当前计划。
 
 ## M-15 租客旅程图（补充）
 
 ![M-15 租客旅程图（7 阶段）](png/figG-1-journey.png)
 
-租客从找房到纠纷处理的 7 阶段旅程，标注各阶段痛点与系统介入点（审查、存证、核算、材料）。该图不进 SRS 正文，作为团队假设的旅程草图保留，不是已完成用户研究的证据，正文以第 5 章用例承载对应需求。
+租客从找房到纠纷处理的 7 阶段旅程，标注各阶段痛点与系统介入点（审查、存证、核算、材料）。该图不进 SRS 正文，作为团队对任务链的梳理保留；正文以第 5 章用例承载对应需求。
 
-## M-16 上传与解析进度（图 8-1）
+## M-16 风险清单（图 8-1）
 
-![M-16 上传与解析进度（图 8-1）](../mockups/png/01-upload.png)
+![M-16 风险清单（图 8-1）](../mockups/png/leaseline/02-list.png)
 
-上传合同后的五步解析进度与 OCR 重试提示，给出「P95 ≤ 180 s」的等待预期与数据处置说明。关联 第 8 章补充原型、UC-02。
+按等级分组的站点列表：6 处风险（高 3、中 1、低 2）与 2 条缺失条款；行内给出条款位置、编号与置信度，顶部用一句话说明哪几条会改变成本。关联 §8.3、UC-03。
 
-## M-17 风险清单（图 8-2）
+## M-17 风险卡与修订函（图 8-2）
 
-![M-17 风险清单（图 8-2）](../mockups/png/02-risk-list.png)
+![M-17 风险卡与修订函（图 8-2）](../mockups/png/leaseline/03-card.png)
 
-按风险等级筛选的清单，行内给出条款位置、风险等级与置信度，可进入风险卡与缺失条款。关联 第 8 章补充原型、UC-03、UC-04。
+逐字原文与高亮、判定区（等级、置信度、规则与依据）、风险解释、建议表述与应留证据；底部追溯条串起原文、规则、建议与证据。导出修订函走 A1。关联 §8.4、UC-03–UC-05。
 
-## M-18 风险卡详情（图 8-3）
+## M-18 入住存证（图 8-3）
 
-![M-18 风险卡详情（图 8-3）](../mockups/png/03-risk-card.png)
+![M-18 入住存证（图 8-3）](../mockups/png/leaseline/04-evidence.png)
 
-原文高亮 + 编号批注，按「依据 / 改法 / 应留证据 / 置信度」分段呈现，底部固定免责声明；修订函起草为 A2，导出前另行确认当前内容（A1）。关联 §8.4、UC-03–UC-05。
+6 区域 14 项核验清单，标注必拍与选拍、存证进度；本机 SHA-256、模拟时间戳、缺口清单与导出前一致性校验同屏可见。关联 §8.5、UC-06、UC-07。
 
-## M-19 入住存证（图 8-4）
+## M-19 退租押金核算（图 8-4）
 
-![M-19 入住存证（图 8-4）](../mockups/png/04-evidence.png)
+![M-19 退租押金核算（图 8-4）](../mockups/png/leaseline/05-reconcile.png)
 
-按 6 区域 14 项逐项核验，展示证据缺口、补拍提醒与存证包哈希；归档前需租客确认（A1）。关联 §8.5、UC-06、UC-07。
+「房东主张／合同依据／证据／结论」逐条对照，给出应退区间与计算口径；依据不足项不作扣减结论，未约定返还时间时提示补全。关联 §8.6、UC-08、UC-09。
 
-## M-20 押金核算（图 8-5）
+## M-20 争议材料（图 8-5）
 
-![M-20 押金核算（图 8-5）](../mockups/png/05-deposit.png)
+![M-20 争议材料（图 8-5）](../mockups/png/leaseline/06-dispute.png)
 
-「主张 / 依据 / 证据」三列对照与应退金额建议（A0 仅建议），界面明确标注「非法律结论」；进入争议材料前需租客确认（A1）。关联 §8.6、UC-08、UC-09。
+先完成核算 A1 确认再进入材料；按 12315、人民调解、小额诉讼切换清单，标注缺口、事实时间线与文书草稿，不提供代提交入口。关联 §8.7、UC-10–UC-12。
 
-## M-21 争议材料包（图 8-6）
+## M-21 人工交接（图 8-6）
 
-![M-21 争议材料包（图 8-6）](../mockups/png/06-dispute.png)
+![M-21 人工交接（图 8-6）](../mockups/png/leaseline/09-handoff.png)
 
-材料完整度、事实时间线、文书草稿与提交清单三栏，界面不提供代提交入口（A3 禁用），对外提交由租客自行完成。关联 §8.7、UC-10–UC-12。
+四个状态分开显示：自动建单（A2，可撤回）、等待接单（48 h 倒计时）、顾问处理（A1）、用户采纳（A1）；阈值原因与费用边界同屏可见。关联 §8.8、UC-11、UC-16。
 
-## M-22 自主边界与数据设置（图 8-7）
+## M-22 授权与数据（图 8-7）
 
-![M-22 自主边界与数据设置（图 8-7）](../mockups/png/07-autonomy.png)
+![M-22 授权与数据（图 8-7）](../mockups/png/leaseline/07-autonomy.png)
 
-A0–A3 等级表与动作授权表：A3 禁用、删除用破坏色、开关只读展示；人工交接条件明确为**系统在阈值触发时自动创建交接任务（A2）**，法律顾问处理与意见采纳为人工（A1），确认导出后由租客自行发送或提交。关联 第 8 章补充原型、UC-11、UC-13、UC-14。
+A0–A3 等级表、授权记录与出域台账；A3 无按钮、无路由、无状态，出域台账显示原件出域 0 与一次被阻断的外发。关联 §8.9、UC-13、UC-14。
 
 # 四、源文件清单与复现命令
 
@@ -200,11 +200,11 @@ A0–A3 等级表与动作授权表：A3 禁用、删除用破坏色、开关只
 | PlantUML 导出图 | 12 | `png/fig5-*.png` |
 | HTML/CSS 自制图（M-13–M-15） | 3 | `figs/*.html` |
 | HTML 自制图导出 | 3 | `png/fig3-1-positioning.png`、`png/fig4-1-gantt.png`、`png/figG-1-journey.png` |
-| UI 原型源文件（M-16–M-22） | 7 | `../mockups/html/*.html` + `../mockups/mockup.css` + `../mockups/assets/` |
-| UI 原型导出图 | 7 | `../mockups/png/01–07-*.png` |
+| UI 原型源文件（M-16–M-22） | 7 | `../../DESIGN/ui/leaseline/index.html`（可交互）+ `../mockups/png/leaseline/*.png`（截图） |
+| UI 原型导出图 | 7 | `../mockups/png/leaseline/02-list.png` 等 7 张 |
 | 索引与说明 | 2 | `README.md`、`MODELLING.md` |
 
-PNG 与源文件同名；本文件共引用 22 张图（15 张位于 `png/`，7 张位于 `../mockups/png/`）。
+本文件共引用 22 张图（15 张位于 `png/`，7 张位于 `../mockups/png/leaseline/`）。
 
 ## 4.2 复现命令
 
@@ -220,11 +220,9 @@ bash tools/render_html.sh \
 # fig4-1-gantt.html、figG-1-journey.html 同理（换成同名路径）；
 # 截图后按内容裁去多余白边，使图表紧贴画布
 
-# 3) UI 原型 7 张 → ../mockups/png/（1600×1000 视口、@2x）
-bash tools/render_html.sh \
-  SRS/mockups/html/01-upload.html \
-  SRS/mockups/png/01-upload.png 1600 1000 2
-# 02–07 同理；批量命令见 ../mockups/README.md 第 3 节
+# 3) UI 原型 7 张：源 DESIGN/ui/leaseline/index.html
+#    深链 ?view=list|card|evidence|reconcile|dispute|handoff|autonomy
+#    截图方法见 DESIGN/ui/README.md；导出到 SRS/mockups/png/leaseline/
 
 # 4) 生成本文件 DOCX 与 PDF
 python3 tools/md2docx.py SRS/models/MODELLING.md \
