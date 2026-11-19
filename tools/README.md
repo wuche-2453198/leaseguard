@@ -15,14 +15,14 @@
 | `render_html.sh` | Chrome headless 给 HTML 原型截图 → PNG（默认 1600×1000，可 2x） |
 | `render_svg_pdf.sh` | 多页 A4 SVG 合成 A4 PDF（Chrome `--print-to-pdf`，用于 IDEA v2 等） |
 | `check_srs.py` | SRS 结构自检：11 章 / 16 用例 / 7 详规 / 图表数量 / 参考文献 / AI 反思 / 图片存在性 |
-| `build_fallback.py` | Lead 维护的一键构建器：合并 → 两遍目录页码 → `md2docx.py` → LibreOffice PDF → 输出 `SRS/LeaseGuard-SRS-v1.0.docx/.pdf` |
+| `build_fallback.py` | Lead 维护的一键构建器：合并 → 两遍目录页码 → `md2docx.py` → LibreOffice PDF → 输出 `SRS/LeaseGuard-SRS-v2.0.docx/.pdf` |
 | `test/fixtures/` | 自测样例（Markdown + 图片 + 截图证据），见 §9 |
 | `vendor/plantuml.jar` | PlantUML 1.2025.4（离线可用） |
 
 正式产物：
 
-- `SRS/LeaseGuard-SRS-v1.0.docx`（交付 Word）
-- `SRS/LeaseGuard-SRS-v1.0.pdf`（交付 PDF，页码/TOC 以此为基准）
+- `SRS/LeaseGuard-SRS-v2.0.docx`（交付 Word）
+- `SRS/LeaseGuard-SRS-v2.0.pdf`（交付 PDF，页码/TOC 以此为基准）
 
 ---
 
@@ -45,7 +45,7 @@
 ```bash
 mkdir -p .tmp/home
 HOME="$PWD/.tmp/home" /opt/homebrew/bin/soffice --headless \
-  --convert-to pdf --outdir .tmp SRS/LeaseGuard-SRS-v1.0.docx
+  --convert-to pdf --outdir .tmp SRS/LeaseGuard-SRS-v2.0.docx
 ```
 
 TOC 页码需要两遍构建：第一遍生成占位目录 → 转 PDF → `pdftotext -layout` 定位标题页码 → 回填目录 → 再转一次。这一逻辑由 `build_fallback.py` 完成。
@@ -100,11 +100,11 @@ TOC 页码需要两遍构建：第一遍生成占位目录 → 转 PDF → `pdft
 
 ```bash
 python3 tools/md2docx.py SRS/build/srs.md \
-  -o SRS/build/LeaseGuard-SRS-v1.0.docx \
+  -o SRS/build/LeaseGuard-SRS-v2.0.docx \
   --src-root SRS/src \
   --pdf-out SRS/build/.pdfsrc.docx --pdf-font-map auto \
   --report-json SRS/build/md2docx-report.json \
-  --title "租安 LeaseGuard SRS v1.0" \
+  --title "租安 LeaseGuard SRS v2.0" \
   --author "租安 LeaseGuard 团队" \
   --subject "System Analysis and Design · Assignment 1"
 ```
@@ -146,7 +146,7 @@ python3 tools/md2docx.py SRS/build/srs.md \
 
 ```bash
 python3 tools/md2docx.py .tmp/build/srs-pass2.md \
-  --index-pdf SRS/LeaseGuard-SRS-v1.0.pdf \
+  --index-pdf SRS/LeaseGuard-SRS-v2.0.pdf \
   --pages-json .tmp/build/final-pages.json
 # 输出：总页数、跳过的目录页、每个 H1 的起始物理页、未定位标题
 ```
@@ -342,4 +342,4 @@ python3 tools/build_fallback.py
 - **画图（PlantUML）**：源文件放 `SRS/models/puml/`，文件名建议 `fig{章}-{序}-{slug}.puml`；`tools/render_puml.sh --only fig5` 单批渲染；不要手工覆盖别人的 png。
 - **原型图**：`SRS/mockups/html/*.html` → `tools/render_html.sh … 1600 1000 2`（2x 更清晰，插入 docx 会自动缩小）。
 - **宽表**：9 列及以上或 ID 列较多时，在表格前后加 `<!-- landscape -->` / `<!-- portrait -->`。
-- **不要手工跑最终构建**（`build_fallback.py` 会覆盖 `SRS/LeaseGuard-SRS-v1.0.*`），由 Lead 统一执行；本地预览请输出到 `.tmp/`。
+- **不要手工跑最终构建**（`build_fallback.py` 会覆盖 `SRS/LeaseGuard-SRS-v2.0.*`），由 Lead 统一执行；本地预览请输出到 `.tmp/`。

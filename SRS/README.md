@@ -10,7 +10,7 @@
 |---|---|
 | LeaseGuard-SRS-v2.0.pdf、.docx | 80 页 PDF 阅读版；15 张图、49 张表；16 个用例、7 组详规、22 个术语、48 条 FR、7 屏 LeaseLine 界面 |
 | LeaseGuard-建模文件-v2.0.pdf | 独立建模文件，22 图及来源索引；其中 15 图进入主文档，其余作补充 |
-| 项目根 .local/dist-srs/ | 当前 SRS、模型、源包与提交说明 |
+| 本目录（`SRS/`） | PDF 与 DOCX 随仓库入库；源包与提交说明在本机 `.local/dist-srs/` |
 | supporting/agency-record.md | 原附录 B 的授权理由记录，移出主文档，保留追溯 |
 
 甘特图与旅程图保留在建模文件作补充；SRS 正文只用上下文、用例、活动、定位与界面图。历史评审保留原记录。

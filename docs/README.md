@@ -15,5 +15,5 @@
 ## 三类文档，别混用
 
 1. **课程要求**：`course/assignments/` 的两份 PDF 是唯一权威；`course-map.md` 只做映射，不改写要求。
-2. **交付物**：`SRS/`、`DESIGN/`、`IDEA/` 下的 Markdown/图源是源文件；PDF/DOCX/ZIP 在 `.local/` 生成。
+2. **交付物**：`SRS/`、`DESIGN/`、`IDEA/` 下的 Markdown/图源是源文件；PDF/DOCX/ZIP 成品与源文件一起入库（`SRS/`、`DESIGN/deliverables/`、`IDEA/`）。
 3. **过程记录**：`docs/planning/`、`DESIGN/review/`、`SRS/review/` 保留方案、评审与构建证据，不作为提交件。

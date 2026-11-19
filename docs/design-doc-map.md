@@ -1,6 +1,6 @@
 # Part II 主文档阅读指南
 
-2026-11-19 PRE 反馈修订随九项设计工件提交。PDF、DOCX 和源文件包位于 [`DESIGN/deliverables/`](../DESIGN/deliverables/)。章级页码可在主 PDF 的目录中查找。
+2026-11-19 PRE 反馈修订随九项设计工件提交。PDF、DOCX 和源文件包位于 [`DESIGN/deliverables/`](../DESIGN/deliverables/)，已随仓库入库。章级页码可在主 PDF 的目录中查找。
 
 | 位置 | 内容 | 课程交付物 |
 |---|---|---|
@@ -14,6 +14,6 @@
 | 第 8 章 | AI 使用、局限与纠错反思 | #7 |
 | 第 9 章 | 成员贡献 | #9 |
 
-可按 §1.1 逻辑图 → §3.2 补证与材料时序 → §5.1 LeaseLine 图 → §6.3 验收的顺序阅读同一宗押金争议。完整图源位于 `DESIGN/models/`，原型入口为 [`DESIGN/ui/leaseline/index.html`](../DESIGN/ui/leaseline/index.html)。
+可按 1.1 节逻辑图 → 3.2 节补证与材料时序 → 5.1 节 LeaseLine 图 → 6.3 节验收的顺序阅读同一宗押金争议。完整图源位于 `DESIGN/models/`，原型入口为 [`DESIGN/ui/leaseline/index.html`](../DESIGN/ui/leaseline/index.html)。
 
 验证明细见[走查记录](../DESIGN/review/leaseline-validation-2026-11-19.md)，构建步骤见[复现说明](../tools/DESIGN-REPRODUCE.md)。

@@ -1,7 +1,7 @@
 # Part II · Design（交付目录）
 
 > Assignment 2：把 Part I 需求转成系统设计。九项交付物 + 6 分钟全员展示；提交 **2026-11-20 19:00**。
-> 2026-11-19 PRE 反馈修订：主文档与模型采用同一押金案例，新增业务逻辑架构、跨阶段状态与待办、版本确认规则和走查记录。成品放在 [deliverables/](deliverables/) 下，规模与检查结果见 [构建报告](review/build-report.md) 和 [机检报告](review/check-report.md)。
+> 2026-11-19 PRE 反馈修订：主文档与模型采用同一押金案例，新增业务逻辑架构、跨阶段状态与待办、版本确认规则和走查记录。成品（主文档 32 页、独立模型 22 页）放在 [deliverables/](deliverables/) 下，规模与检查结果见 [构建报告](review/build-report.md) 和 [机检报告](review/check-report.md)。
 
 ## 先看哪里
 
@@ -68,7 +68,7 @@ DESIGN/
 - **UI 备选**：前三轮备选方向已删除；只保留 LeaseLine（B）。
 - **阶段方案**：2026-11-09 的设计方案与排期归档在 [`docs/planning/design-plan-2026-11-09.md`](../docs/planning/design-plan-2026-11-09.md)。
 - **口径**：数字只取 `_shared/design-canon.md`；自主等级含义、人工交接与免责声明不得改写。正文用中文等级名，表 1-3 给出 A0–A3 对照。
-- **提交件**：PDF/DOCX/ZIP 生成到 `deliverables/`，交作业时直接从该目录取用；
+- **提交件**：主文档、独立模型与源包都放在 `deliverables/`，随仓库入库，交作业时直接从该目录取用。
 
 前轮边界变更与验证：[关键确认流程与边界修订记录](review/boundary-fix-verification-2026-11-13.md)。
 

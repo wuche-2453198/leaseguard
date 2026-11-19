@@ -42,7 +42,7 @@ SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/REA
 | 8 | Annotated References（每条 200–300 英文词） | [`07-references.md`](../DESIGN/src/sections/07-references.md) | 第 7 章，共 6 条 | ✅ |
 | 9 | Team Member Contributions | [`09-contributions.md`](../DESIGN/src/sections/09-contributions.md) | 第 9 章 | ✅ |
 
-展示件各版本统一存放在 [`DESIGN/slides/versions/`](../DESIGN/slides/versions/LeaseGuard-PPT-全部版本索引.md)：v1.0（12 页，16:9，备注 12/12；规划 5:40）、v1.0 原始导出、v2.0（11 页）、v3.0（13 页）；放映 PDF 待本机导出，不入库。
+展示件各版本统一存放在 [`DESIGN/slides/versions/`](../DESIGN/slides/versions/LeaseGuard-PPT-全部版本索引.md)：v1.0（12 页，16:9，备注 12/12；规划 5:40）、v1.0 原始导出、v2.0（11 页）、v3.0（13 页）；放映 PDF 待本机导出。
 
 ## 4. 评分重点（来自 Assignment 2 原文）
 

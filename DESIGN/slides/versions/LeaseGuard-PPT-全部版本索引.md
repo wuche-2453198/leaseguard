@@ -23,7 +23,7 @@
 
 - 三版事实依据一致：Assignment 2、`DESIGN/src/sections/`、`DESIGN/_shared/design-canon.md`。
 - 目标值与合成案例分别标注，不作实测结论；本机生成不代表已上传 Canvas 或已完成课堂展示。
-- 放映 PDF 需在本机 PowerPoint 导出（`bash tools/export_pptx_pdf.sh`），导出后逐页目检；PDF 不入库。
+- 放映 PDF 需在本机 PowerPoint 导出（`bash tools/export_pptx_pdf.sh`），导出后逐页目检。
 - **当前展示入口以 [`../README.md`](../README.md) 为准**；本目录只负责版本存档，不裁定哪一版用于正式展示。
 
 ## 来源

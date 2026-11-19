@@ -16,17 +16,14 @@ venv/
 
 # ---- 本地构建与临时文件 ----
 .tmp/
-build/
 *.log
 *.pid
 
-# ---- 隐私与本地交付件（保留在本地，不随仓库） ----
-# PDF/DOCX/ZIP 可能含个人信息或课程材料，统一放 .local/ 或本地生成
+# ---- 本地工作区与中间产物 ----
+# .local/ 放构建中间物、历史归档与个人草稿；交付成品在 SRS/、DESIGN/deliverables/ 入库
 .local/
-*.pdf
-*.docx
-*.zip
 dist/
+build/
 
 # ---- 外部工具工作区（PPT/图片生成等本地过程产物） ----
 projects/

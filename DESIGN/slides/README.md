@@ -7,7 +7,7 @@
 | 可编辑 PPTX（v3.0） | [`versions/LeaseGuard-Design-Slides-v3.0-20261114.pptx`](versions/LeaseGuard-Design-Slides-v3.0-20261114.pptx) |
 | **全部版本（v1.0 原始 / v1.0 / v2.0 / v3.0）** | [`versions/`](versions/LeaseGuard-PPT-全部版本索引.md)：页数、日期、SHA256 与差异对照 |
 | v2.0（11 页）与约六分钟简短演讲稿 | [v2.0 PPTX](versions/LeaseGuard-Design-Slides-v2.0-20261114.pptx) / [简短演讲稿](versions/LeaseGuard-Design-v2.0-简短演讲稿.md) |
-| 放映 PDF | 待本机 PowerPoint 导出：`bash tools/export_pptx_pdf.sh`（导出后逐页目检再上传；PDF 不入库） |
+| 放映 PDF | 待本机 PowerPoint 导出：`bash tools/export_pptx_pdf.sh`（导出后逐页目检再上传） |
 | 六分钟节奏、作业映射、视觉系统与验证记录 | [PRESENTATION-v3.md](PRESENTATION-v3.md) |
 | v2.0 制作记录 | [PRESENTATION-v2.md](PRESENTATION-v2.md) |
 | 本机制作工程与源包 | `.local/ppt-master/leaseguard_design_v3_ppt169_20261114/`（过程产物，不入库） |
