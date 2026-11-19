@@ -23,6 +23,7 @@ class Case <<AR>> #EFF6FF {
   + caseId : UUID
   + stage : CaseStage
   + ruleVersionId : RuleVersionId
+  + reconInputRevision : int
   --
   生命周期与版本冻结
 }
@@ -73,6 +74,7 @@ class Money <<VO>> #F5F3FF {
 }
 class EvidencePack <<AR>> #EFF6FF {
   + packId : UUID
+  + version : int
   + state : EvidencePackState
   + sealedAt : Instant
   --

@@ -366,7 +366,7 @@ def parse_inline(text: str):
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 HR_RE = re.compile(r"^\s*([-*_])(?:\s*\1){2,}\s*$")
-IMAGE_ONLY_RE = re.compile(r"^!\[([^\]]*)\]\((.+)\)\s*$")
+IMAGE_ONLY_RE = re.compile(r"^!\[([^\]]*)\]\((.+?)\)\s*(?:\{w=([0-9.]+)\})?\s*$")
 UL_RE = re.compile(r"^(\s*)[-*+]\s+(.*)$")
 OL_RE = re.compile(r"^(\s*)(\d+)[.)]\s+(.*)$")
 TOC_RE = re.compile(r"^\s*<!--\s*TOC:([12])\|(.*)\|([^|]*?)\s*-->\s*$",
@@ -520,7 +520,9 @@ def parse_blocks(text: str, preserve_soft_breaks: bool = False):
         if m:
             blocks.append(Block("image", alt=m.group(1).strip(),
                                 path=m.group(2).strip().strip("<>"),
-                                line=i + 1))
+                                line=i + 1,
+                                meta={"width_cm": float(m.group(3))}
+                                if m.group(3) else {}))
             i += 1
             continue
 
@@ -805,6 +807,11 @@ class SrsBuilder:
         self.text_width_cm = TEXT_WIDTH_CM
         self.text_height_cm = 23.4
         self.current_orientation = "portrait"
+        self.img_default_w = float(getattr(args, "image_width", 0) or 0)
+        self.img_max_h = float(getattr(args, "image_max_height", 0) or 0)
+        self.body_align = (WD_ALIGN_PARAGRAPH.LEFT
+                           if getattr(args, "body_align", "justify") == "left"
+                           else WD_ALIGN_PARAGRAPH.JUSTIFY)
         self.report["sections"] = []
 
     # ----------------------------- 文档级设置 ----------------------------- #
@@ -828,7 +835,7 @@ class SrsBuilder:
         lang.set(qn("w:eastAsia"), "zh-CN")
         _insert_ordered(rpr, lang, RPR_ORDER)
         pf = normal.paragraph_format
-        pf.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        pf.alignment = self.body_align
         pf.line_spacing = 1.4
         pf.space_before = Pt(0)
         pf.space_after = Pt(0)
@@ -1307,7 +1314,7 @@ class SrsBuilder:
                                space_after=1, line_spacing=1.35)
                 self.add_inline(p, line, size=12, color="374151")
             return
-        p = self._para(align=WD_ALIGN_PARAGRAPH.JUSTIFY,
+        p = self._para(align=self.body_align,
                        first_indent_cm=BODY_SIZE * 2 / 28.3465,
                        space_before=0, space_after=0, line_spacing=1.4)
         self.add_inline(p, text)
@@ -1386,6 +1393,9 @@ class SrsBuilder:
             weight = max(weight, head_v * 1.7)
             weights.append(weight)
             min_w, _ = cls._min_col_width(values)
+            # 短表头（≤4 字）不应被拆成两行：给出能放下表头的最小宽度
+            if 3 <= head_v <= 4:
+                min_w = max(min_w, head_v * 0.42 + 0.55)
             min_widths.append(min_w)
 
         # 列数很多时全局下限适当降低，避免总宽超版心
@@ -1558,8 +1568,10 @@ class SrsBuilder:
                 dpi = img.horz_dpi if img.horz_dpi and 50 < img.horz_dpi < 1200 else 144
                 nat_w = px_w / dpi * 2.54
                 nat_h = px_h / dpi * 2.54
-                max_w = self.text_width_cm
-                max_h = min(MAX_IMAGE_H_CM, self.text_height_cm)
+                hint = (blk.meta or {}).get("width_cm")
+                default_w = self.img_default_w or self.text_width_cm
+                max_w = min(hint or default_w, self.text_width_cm)
+                max_h = min(self.img_max_h or MAX_IMAGE_H_CM, self.text_height_cm)
                 scale = min(1.0, max_w / max(nat_w, 0.1),
                             max_h / max(nat_h, 0.1))
                 w_cm = nat_w * scale
@@ -1963,6 +1975,12 @@ def build_arg_parser():
     ap.add_argument("--header-left", default="租安 LeaseGuard · SRS v2.0")
     ap.add_argument("--header-right",
                     default="System Analysis and Design · Assignment 1")
+    ap.add_argument("--image-max-height", type=float, default=0.0,
+                    help="图片最大高度（cm，默认 21.5）")
+    ap.add_argument("--image-width", type=float, default=0.0,
+                    help="未标注宽度的图片默认宽度（cm，默认取版心宽）")
+    ap.add_argument("--body-align", default="justify", choices=("justify", "left"),
+                    help="正文对齐方式；left 可避免 LibreOffice 在两端对齐时吞掉行末标点")
     ap.add_argument("--strict-images", action="store_true",
                     help="有图片缺失时以非零码退出")
     ap.add_argument("--quiet", action="store_true")

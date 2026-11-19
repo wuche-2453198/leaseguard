@@ -67,8 +67,9 @@ DELIVERABLES = [
     ("9 Team member contributions", ["09-contributions.md"]),
 ]
 
-# 17 张设计图：ID → 期望文件名词干（下层按 ID 前缀+编号匹配任意子目录）
+# 设计图：ID → 期望图名（下层按 ID 前缀+编号匹配任意子目录）
 FIGURES = {
+    "LOG-01": "租赁案件逻辑架构",
     "C4-01": "系统上下文图（C4 L1）",
     "C4-02": "容器图（C4 L2）",
     "C4-03": "组件图（C4 L3）",
@@ -107,15 +108,15 @@ DISABLED_WORDS = [
     (r"\bBR-\d", "BR-xx（已删除业务规则编号）"),
 ]
 
-# A0–A3 与人工交接的逐字口径（canon §5）
+# 自主等级与人工交接的逐字口径（canon §5；正文改用中文等级名，不展示 A0–A3 代号）
 CANON_PHRASES = [
-    ("A0 定义", "A0 仅建议"),
-    ("A1 定义", "A1 确认后执行"),
-    ("A2 定义", "A2 授权内自动"),
-    ("A3 硬禁用", "A3 永久禁用"),
+    ("仅建议", "仅建议"),
+    ("确认后执行", "确认后执行"),
+    ("授权内自动", "授权内自动"),
+    ("永久禁用", "永久禁用"),
     ("交接自动创建", "自动创建"),
     ("交接可撤回", "可撤回"),
-    ("交接 48 h 接单", "48 h"),
+    ("交接 48 小时接单", "48 小时"),
     ("阈值金额", "¥5,000"),
     ("阈值诉讼或仲裁", "诉讼或仲裁"),
     ("阈值用户主动", "用户主动"),
@@ -126,6 +127,7 @@ CANON_PHRASES = [
 NUMBER_WHITELIST = {
     # 时长 / 延迟
     ("180", "s"), ("3", "s"), ("1", "s"), ("48", "h"), ("1", "h"), ("4", "h"),
+    ("1", "小时"), ("4", "小时"),
     ("24", "h"), ("10", "h"), ("30", "h"), ("15", "min"), ("30", "min"),
     ("10", "min"), ("200", "ms"), ("48", "小时"),
     # 数据保留
@@ -143,6 +145,7 @@ NUMBER_WHITELIST = {
     ("0.85", ""), ("0.95", ""), ("0.75", ""), ("0.90", ""), ("0.98", ""),
     ("0.60", ""), ("1.50", ""), ("0.07", ""), ("0.15", ""),
 }
+SYNTHETIC_CASE_AMOUNTS = {("1500", "¥"), ("4200", "¥")}
 
 RESULT_ORDER = {"PASS": 0, "WARN": 1, "FAIL": 2}
 
@@ -319,15 +322,17 @@ class Checker:
         problems = []
         for b in blocks:
             title = b.splitlines()[0]
-            for term in ("ADR-", "Accepted", "决定与理由", "代价"):
+            for term in ("决定与理由", "代价"):
                 if term not in b:
                     problems.append(title + " 缺 " + term)
             if not re.search(r"备选|但|却|而|成本|风险", b):
                 problems.append(title + " 缺备选取舍")
+        if "已采纳" not in t:
+            problems.append("章首缺「已采纳」状态说明")
         if not blocks or problems:
             self.fail("关键决策及理由", "；".join(problems) or "未找到决策记录")
         else:
-            self.ok("关键决策及理由", "%d 组记录包含关联编号、状态、备选取舍、决定和代价；不要求固定 ADR 数" % len(blocks))
+            self.ok("关键决策及理由", "%d 组记录包含备选取舍、决定、代价与采纳状态；不展示内部决策编号" % len(blocks))
         arch = self.text.get("01-architecture.md", "")
         miss = [w for w in ("逻辑架构", "部署架构", "技术架构", "Agent", "质量", "风险") if w not in arch]
         if miss:
@@ -370,21 +375,33 @@ class Checker:
 
     def check_open_issues(self):
         t = self.text.get("06-open-issues.md", "")
-        paragraphs = [p for p in t.split("\n\n") if p.startswith("**") and "OI-" in p]
+        paragraphs = [p for p in t.split("\n\n") if p.startswith("**") and "风险" in p]
         bad = [p.split("**")[1] for p in paragraphs
                if "风险" not in p
-               or not re.search(r"成功条件|性能目标|交接不丢", p)
+               or not re.search(r"成功条件|通过条件|性能目标|交接不丢", p)
                or not re.search(r"未达标|未通过|失败|不过", p)]
         if not paragraphs or bad or "Part III" not in t:
             self.fail("风险与 PoC 验证计划", "缺可检查的风险、实验、成功条件或失败调整：" + "、".join(bad))
         else:
-            self.ok("风险与 PoC 验证计划", "%d 组实验覆盖现有 OI；包含风险、方法、成功条件、失败处置与期限，不要求逐条重复" % len(paragraphs))
-        if "课堂反馈" in t and "记录" in t:
-            self.warn("课堂反馈闭环", "当前说明尚无可核验的课堂反馈处置记录，最终课程提交前仍须补齐")
+            self.ok("风险与 PoC 验证计划", "%d 组实验覆盖现有开放问题；包含风险、方法、成功条件、失败处置与期限，不要求逐条重复" % len(paragraphs))
+        feedback = re.search(r"(?ms)^## 6\.2\s[^\n]*\n(.*?)(?=^## |\Z)", t)
+        feedback_rows = []
+        if feedback:
+            for row in feedback.group(1).splitlines():
+                if not row.startswith("|"):
+                    continue
+                cells = [cell.strip() for cell in row.strip("|").split("|")]
+                feedback_id = re.search(r"\bPF-\d{2}\b", cells[0])
+                if feedback_id and len(cells) == 3 and all(cells):
+                    feedback_rows.append(feedback_id.group())
+        if sorted(feedback_rows) == ["PF-01", "PF-02", "PF-03"]:
+            self.ok("课堂反馈闭环", "§6.2 逐条登记三项反馈、处置与证据状态")
+        else:
+            self.warn("课堂反馈闭环", "§6.2 缺少包含处置与证据状态的三项反馈记录（PF-01～03）")
 
     def check_qas(self):
         t = self.text.get("01-architecture.md", "")
-        table = t.split("表 1-3", 1)[-1].split("## 1.6", 1)[0]
+        table = t.split("表 1-4", 1)[-1].split("## 1.6", 1)[0]
         rows = [l for l in table.splitlines() if l.startswith("|") and not l.startswith("|---")][1:]
         bad = [l for l in rows if not re.search(r"\d|≤|≥", l.split("|")[2])]
         if not rows or bad:
@@ -417,7 +434,7 @@ class Checker:
         bad, refs = [], []
         for name, alt, path in imgs:
             candidates = [self.sections_dir.parent / path, self.design / path, self.root / path]
-            fid = re.search(r"((?:C4|DEP|EGR|CLS|SEQ|STM|UI)-\d{2})", alt)
+            fid = re.search(r"((?:LOG|C4|DEP|EGR|CLS|SEQ|STM|UI)-\d{2})", alt)
             if not fid or not any(p.is_file() for p in candidates):
                 bad.append(name + ": " + alt + " → " + path)
                 continue
@@ -428,7 +445,9 @@ class Checker:
             self.fail("图片与叙述", "；".join(bad) or "没有图片")
         else:
             self.ok("图片与叙述", "%d 张所选图片路径有效且有解释；不要求主文档重复完整图集" % len(imgs))
-        miss = [p for p in ("C4-", "CLS-", "SEQ-", "UI-") if not any(f.startswith(p) for f in refs)]
+        miss = [p for p in ("CLS-", "SEQ-", "UI-") if not any(f.startswith(p) for f in refs)]
+        if not any(f.startswith(("LOG-", "C4-")) for f in refs):
+            miss.insert(0, "LOG-/C4-")
         if miss:
             self.fail("系统图、结构、交互与界面模型", "缺图类型 " + "、".join(miss))
         else:
@@ -496,7 +515,7 @@ class Checker:
         text = re.sub(r"(?m)^(#{1,6}\s+)\d+(?:\.\d+)*\s", r"\1", text)
         for pat in (r"SRS\s*表\s*[0-9]+-[0-9]+", r"SRS\s*图\s*[0-9]+-[0-9]+",
                     r"表\s*[0-9]+-[0-9]+", r"图\s*[0-9]+-[0-9]+",
-                    r"\b(?:ADR|CHG|OI|QAS|REF|TOOL|INV|C4|EGR|DEP|CLS|SEQ|STM)-\d+",
+                    r"\b(?:ADR|CHG|OI|QAS|REF|TOOL|INV|LOG|C4|EGR|DEP|CLS|SEQ|STM|PF|LL)-\d+",
                     r"\b(?:NFR|FR|UC|A-JR)(?:-[A-Z]{2})?-\d+",
                     r"\bNFR-[A-Z]{1,2}-\d+", r"\bFR-[A-Z]{2}-\d+",
                     r"\bW\d{2}\b", r"\b20\d{2}-\d{2}-\d{2}\b", r"\b\d{1,2}-\d{2}\b",
@@ -539,7 +558,7 @@ class Checker:
                         key = (m.group(1), "步")
                     else:                       # time
                         key = (m.group(1), m.group(2))
-                    if key in NUMBER_WHITELIST:
+                    if key in NUMBER_WHITELIST or key in SYNTHETIC_CASE_AMOUNTS:
                         continue
                     lineno = masked[:m.start()].count("\n") + 1
                     shown = m.group(0).strip()
@@ -553,8 +572,7 @@ class Checker:
                      "数值口径以 SRS/_shared/v2-canon.md §4.7 为准")
         else:
             self.ok("数字白名单",
-                    "全部度量类数字均在登记表内（%d 条白名单）"
-                    % len(NUMBER_WHITELIST))
+                    "度量值及另列的合成案例金额均在登记表内")
 
     def check_degradation(self):
         """99.5% / 15 min 必须与试点期降级语境同现（CHG-13 / ADR-11）。"""
@@ -584,31 +602,31 @@ class Checker:
         t = self.all_text()
         miss = [label for label, phrase in CANON_PHRASES if phrase not in t]
         if miss:
-            self.fail("A0–A3 与人工交接口径",
+            self.fail("自主等级与人工交接口径",
                       "缺逐字口径：%s" % "、".join(miss),
                       "canon §5 要求逐字复用，不得改写")
         else:
-            self.ok("A0–A3 与人工交接口径",
-                    "A0–A3 定义、A3 永久禁用、自动创建/可撤回/48 h、四类阈值齐全")
-        # 矛盾：A3 有执行路径（同句出现「永久禁用 / 无 API / 无状态」等负向语境即豁免）
+            self.ok("自主等级与人工交接口径",
+                    "四级定义、永久禁用、自动创建/可撤回/48 小时、四类阈值齐全")
+        # 矛盾：永久禁用项出现可执行入口（同句出现「不提供 / 无 API / 无状态」等负向语境即豁免）
         bad = []
         for f, i, line in self.lines:
-            if "A3" not in line:
+            if "永久禁用" not in line:
                 continue
             if not re.search(r"(允许|开启|可用|可执行|自动提交)", line):
                 continue
-            if re.search(r"禁用|不可|无 API|无 UI|无状态|不能|禁止|"
+            if re.search(r"禁用|不提供|不可|无 API|无 UI|无状态|不能|禁止|"
                          r"执行次数为 0|无路径|无入口|不存在", line):
                 continue
             bad.append((f, i, line.strip()[:90]))
         if bad:
-            self.fail("A3 无执行路径",
+            self.fail("永久禁用动作无执行路径",
                       "；".join("%s:%d %s" % (f, i, s) for f, i, s in bad[:4]),
-                      "A3 必须无 API / 无 UI / 无状态")
+                      "代提交类动作必须无 API / 无 UI / 无状态")
         else:
-            self.ok("A3 无执行路径", "未发现 A3 可开启/可执行的表述")
-        if "代提交" not in t:
-            self.warn("A3 禁用动作清单", "未出现「代提交」等 A3 禁用动作示例")
+            self.ok("永久禁用动作无执行路径", "未发现代提交类动作可开启/可执行的表述")
+        if not re.search(r"代提交|租客自行提交", t):
+            self.warn("争议材料提交边界", "缺少争议材料由租客自行提交的说明")
 
     # ---------------- 13/14. 新增编号与工具 ---------------- #
     def check_registered_ids(self):

@@ -20,52 +20,43 @@ skinparam cloudBorderColor #B45309
 skinparam cloudBackgroundColor #FFFBEB
 top to bottom direction
 
-title 图 C4-02 容器图（C4 L2）\n隐私边界 · 异步重活 · 可测试 · 可替换
+title 图 C4-02 租安 LeaseGuard 容器图（C4 L2）\n请求入口、异步投递与外部连接
 
 actor "租客" as T
 actor "顾问 / 运营" as L
 
-rectangle "单节点部署边界（Docker Compose）" as BOUND {
-  rectangle "Web SPA\nReact 18 + TypeScript + Vite\nLeaseLine租客/管理路由" as WEB
-  rectangle "管理路由（Web内）\n规则发布 / 交接工作台" as ADMIN
-  rectangle "API 服务\nFastAPI · REST + OpenAPI · SSE" as API
-  rectangle "编排 Worker\n确定性状态机 + 护栏链" as WRK
-  rectangle "本地 OCR\nPP-StructureV3 + Docling" as OCR
-  rectangle "规则引擎（Worker内模块）\n只读 YAML 快照" as RULE
-  rectangle "交接与通知（Worker内模块）\nHandoverTask 状态机" as HANDOFF
-  database "PostgreSQL 16\n业务 / 审计 / 成本" as PG
+rectangle " " as BOUND {
+  rectangle "Web SPA\nLeaseLine / 交接工作台 / 规则管理" as WEB
+  rectangle "API 服务（FastAPI）" as APIC {
+    rectangle "案件应用接口\n授权校验 / 业务事务 / SSE" as API
+    rectangle "Outbox 投递器\n后台读取已提交的投递意图" as RELAY
+  }
+  rectangle "编排 Worker（Celery）\n状态机、规则匹配、交接与通知" as WRK
+  rectangle "本地 OCR\n合同文字与版式抽取" as OCR
+  database "PostgreSQL\n业务状态 / 审计 / outbox" as PG
   database "MinIO\n原件 / 存证 / 导出件" as MINIO
-  queue "Redis 7\n分段队列 / 进度" as REDIS
+  queue "Redis\n异步任务队列" as REDIS
   rectangle "出域网关\n唯一外联 + 反向白名单" as EGRESS
 }
 
-rectangle "CI评测与发布（运行时外）\n条款级eval+门禁" as EVAL
-cloud "LLM 供应商\nDeepSeek V4.1 Flash（境内）" as LLM
-rectangle "可信时间戳服务\nMVP 模拟 / RFC 3161" as TSA
+cloud "LLM 供应商\n真实接入须核验" as LLM
+rectangle "第三方时间戳\n正式接入预留" as TSA
 queue "短信 / 邮件网关" as SMS
 
-T --> WEB
-L --> ADMIN
-WEB --> API
-ADMIN --> API
-API --> PG
-API --> REDIS
-API --> WRK
-WRK --> OCR
-WRK --> RULE
-WRK --> PG
-WRK --> MINIO
-WRK --> HANDOFF
-HANDOFF --> EGRESS
-ADMIN --> EVAL
-WRK --> EGRESS
-EGRESS --> LLM
-EGRESS --> TSA
-EGRESS --> SMS
-
-note right of EGRESS
-  仅本容器允许出网；
-  网络策略验证路径；payload检查验证内容。
-end note
+T --> WEB : 办理租房事项
+L --> WEB : 复核 / 规则管理
+WEB --> API : REST 请求 / SSE 订阅
+API --> PG : 事务持久化案件与投递意图\n读取已提交状态
+PG --> RELAY : 已提交的 outbox 记录
+RELAY --> REDIS : 发布任务引用
+REDIS --> WRK : 至少一次投递
+API --> MINIO : 暂存原件 / 下载授权
+WRK --> OCR : 私有域内提取合同页
+WRK --> PG : 写入结果与进度
+WRK --> MINIO : 读原件 / 写存证与导出件
+WRK --> EGRESS : 校验内容与目的地
+EGRESS --> LLM : 脱敏内容
+EGRESS ..> TSA : 启用后仅发哈希
+EGRESS --> SMS : 授权通知
 
 @enduml

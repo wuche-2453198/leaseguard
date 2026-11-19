@@ -23,7 +23,7 @@ rectangle "本地 OCR 与版式还原\nPP-StructureV3（私有服务器进程，
 rectangle "PII 代名化\nPresidio + 自建中文 recognizer + 正则兜底\nper-case salt；映射表仅存本地加密库" as RED
 rectangle "字段 + 值类型 + 文本内容 + 目的地校验\n未知键默认拒绝；text白名单不豁免PII检查\n识别失败/不确定即阻断" as WL
 rectangle "允许：Egress Builder\n组装最小出域 payload" as ALLOW
-rectangle "阻断：写审计 + 自动创建\nHandoverTask（A2）+ 告知租客" as BLK
+rectangle "阻断：写审计 + 自动创建\nHandoverTask（授权内自动）+ 告知租客" as BLK
 cloud "LiteLLM → 境内供应商\n默认 DeepSeek V4.1 Flash；备选 qwen-plus\n零留存/不训练/境内须合同核验\n未核验只用合成样例/mock" as LLM
 rectangle "结构化结果回填\n占位映射仅在本地还原\n代名化不宣称完全匿名" as BACK
 database "案件库 / 对象存储\n原件/映射仅在私有处理域\n独立备份见DEP-01" as DB

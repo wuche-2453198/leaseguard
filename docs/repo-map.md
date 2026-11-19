@@ -55,7 +55,7 @@
 | 设计正文 | `DESIGN/src/sections/` |
 | UI 定稿 | `DESIGN/ui/leaseline/index.html` |
 | 答辩 PPT 全部版本 | `DESIGN/slides/versions/`（索引见 `LeaseGuard-PPT-全部版本索引.md`） |
-| 提交件 | `.local/deliverables/`、`.local/dist-design/` |
+| 提交件 | `DESIGN/deliverables/`、`SRS/`（PDF/DOCX/ZIP 本地生成，不入库） |
 | 构建/检查 | `tools/`，命令见 [`README.md`](../README.md) §如何构建 |
 
 ## 5. 约定

@@ -15,10 +15,12 @@ hide empty description
 state "活动案件 Active" as Active {
  [*] --> Draft
  Draft --> Reviewing : 文件/授权通过，建TaskRun事务\n冻结ruleVersionId并写outbox
- Reviewing --> ReviewDone : 保存结果（沿用冻结版本）
+ Reviewing --> ReviewDone : 保存完整或局部结果\n沿用冻结规则版本
  ReviewDone --> Evidence : 入住存证
- Evidence --> DepositReview : 退租核算
- DepositReview --> Dispute : 确认核算版本后组装材料
+ Evidence --> DepositReview : 押金条款可用，关联存证及缺口
+ ReviewDone --> DepositReview : 押金条款可用\n无存证明示缺证
+ DepositReview --> Dispute : 确认后组装
+ Dispute --> DepositReview : 输入有变\n待重算
 }
 Active --> Closed : 租客关闭\n取消运行任务/撤销访问
 Active --> Deleting : A1删除请求\n停止任务、撤销ACL/链接
@@ -29,6 +31,7 @@ Deleted --> [*]
 note right of Active
  HandoverTask由STM-02独立管理，任一活动阶段可创建。
  撤回/拒绝/采纳不强制关闭Case，继续原业务阶段。
+ 回到核算时，旧确认与材料仅供历史追溯。
  恢复checkpoint前检查案件状态和授权版本。
 end note
 note right of Closed

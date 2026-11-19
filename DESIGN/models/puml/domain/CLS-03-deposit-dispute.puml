@@ -21,6 +21,8 @@ skinparam class {
 
 class DepositReconciliation <<AR>> #EFF6FF {
   + reconId : UUID
+  + version : int
+  + inputRevision : int
   + state : ReconState
   + depositAmount : Money
   + moveOutDate : LocalDate
@@ -31,6 +33,7 @@ class LandlordClaim <<Entity>> {
   + itemName : String
   + amount : Money
   + supportLevel : SupportLevel
+  + evidenceRefsOrGap : EvidenceRefOrGap[]
   --
   房东主张与支持程度
 }
@@ -50,6 +53,8 @@ class RefundEstimate <<VO>> #F5F3FF {
 }
 class DisputePacket <<AR>> #EFF6FF {
   + packetId : UUID
+  + version : int
+  + confirmedReconRef : ReconVersionRef
   + state : PacketState
   + channel : DisputeChannel
   --
@@ -127,10 +132,12 @@ DocumentComposer ..> DocumentDraft : 生成
 DeadlineCalculator ..> DeadlineItem : 计算
 
 note bottom of DisputePacket
-  A3 证明：状态集合无 Submitted（见 3.4.4）
+  确认记录绑定包版本、核算版本、通道、
+  去向与内容指纹；失效的包保留历史。
+  代提交禁用的证明：状态集合无 Submitted（见 3.4.4）
 end note
 note bottom of DepositReconciliation
-  结果 A0 仅建议：金额未确认前
-  不输出、不写入材料（见 SEQ-02）
+  核算结果仅建议；写入材料前，复核
+  当前输入修订号和 确认记录（见 SEQ-02）
 end note
 @enduml

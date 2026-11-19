@@ -55,6 +55,24 @@
 .lgL .line .rail{height:6px;border-radius:3px;flex:1;position:relative;}
 .lgL .line .rail::after{content:"";position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid currentColor;}
 .lgL .line.cur{background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);}
+.lgL .case-progress{max-width:1020px;margin:16px auto 0;padding:0 24px;}
+.lgL .case-progress dl{display:grid;grid-template-columns:1fr 1.3fr 1.6fr 1.2fr;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+.lgL .case-progress dl>div{min-width:0;padding:10px 14px;}
+.lgL .case-progress dl>div+div{border-left:1px solid var(--line);}
+.lgL .case-progress dt{font-size:13px;color:var(--muted);}
+.lgL .case-progress dd{margin:0;font-weight:650;overflow-wrap:anywhere;}
+.lgL .case-progress .goto{padding:0;font-weight:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;}
+.lgL .case-progress .goto:hover{color:var(--L4);}
+.lgL .photo-note{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.lgL .photo-note img{width:156px;border-radius:6px;border:1px solid var(--line);}
+@media(max-width:720px){
+  .lgL .case-progress{padding:0 16px;margin-top:12px;}
+  .lgL .case-progress dl{grid-template-columns:1fr 1fr;}
+  .lgL .case-progress dl>div{padding:7px 10px;}
+  .lgL .case-progress dl>div:nth-child(3){border-left:0;}
+  .lgL .case-progress dl>div:nth-child(n+3){border-top:1px solid var(--line);}
+  .lgL .case-progress .goto{min-height:44px;}
+}
 /* layout */
 .lgL .body{max-width:1020px;margin:0 auto;padding:24px 24px 44px;}
 .lgL .sec{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;flex-wrap:wrap;}
@@ -347,8 +365,7 @@ const LG_DATA = {
   states:{
     loading:{title:"正在审查合同",desc:"五步进度：上传 ✓ · 版面分析 ✓ · 条款抽取 68% · 规则匹配 排队 · 解释生成 待。预计剩余 38 s（上限 180 s）。可离开，完成后通知你。"},
     lowconf:{title:"低置信 · 需人工确认",desc:"第 6 条 OCR 置信度 0.62，字迹模糊，需人工确认。可重拍该页或手动补录，其余 5 条不受影响。"},
-    failed:{title:"解析中断",desc:"解析中断：网络连接已断开。已完成的 4/5 步已保留，恢复后可继续，不会重复计费。"},
-    handoff:{title:"已自动创建交接任务",desc:"已自动创建交接任务（A2，可撤回）。原因：争议金额 ¥6,200 > ¥5,000。顾问将在 48 h 内接单，剩余 47:12:33。"},
+    failed:{title:"解析中断",desc:"解析中断：网络连接已断开。继续已保存步骤，未明费用需先核对。"},
     empty:{title:"还没有案件",desc:"还没有案件。上传一份租赁合同，约 3 分钟得到风险清单。"},
     a1:{title:"A1 确认",desc:"导出修订函 · 2 页 · 1 条风险 · 不含合同原件 · 勾选后可用"}
   },
@@ -356,7 +373,6 @@ const LG_DATA = {
 };
 
 function lgEsc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function lgHash(){let s="";const h="0123456789abcdef";for(let i=0;i<16;i++)s+=h[Math.floor(Math.random()*16)];return s;}
 const LG_LV={high:{t:"高",full:"高风险",c:"var(--high)"},mid:{t:"中",full:"中风险",c:"var(--mid)"},low:{t:"低",full:"低风险",c:"var(--low)"},miss:{t:"缺",full:"缺失条款",c:"var(--miss)"}};
 function lgLvIcon(level,size){
   const s=size||22;
@@ -383,52 +399,70 @@ const EXT = {
   ],
   claims:[
     {name:"墙面污渍清洁费",amt:800,basis:"合同第 3 条",ev:"退租照片",concl:"部分支持",note:"清洁费可扣，但需对照入住记录"},
-    {name:"地板划痕修复",amt:1500,basis:"合同第 3 条",ev:"缺入住对照",concl:"依据不足",note:"疑似自然损耗，不作扣减结论"},
+    {key:"floor",name:"地板划痕修复",amt:1500,basis:"合同第 3 条",ev:"缺入住对照",concl:"依据不足",note:"暂不计入扣减"},
     {name:"热水器维修",amt:1200,basis:"合同第 5 条",ev:"维修单+照片",concl:"支持",note:"使用不当损坏，证据齐"}
   ],
+  floorEvidence:{key:"玄关|墙面与地面",file:"png/ll-demo-movein-floor.jpg",captured:"2026-03-20",source:"入住时已拍摄 · 合成示例"},
+  opinion:"请按入住对照与退租记录复核地板项，保留材料来源和核算口径。",
   channels:["12315 投诉","人民调解","小额诉讼"],
-  materials:[["租赁合同",true],["入住存证包",true],["押金核算表",true],["沟通记录",true],["身份证明",false]],
-  timeline:[["2026-03-18","签署合同"],["2026-03-20","入住并存档交割清单"],["2026-09-19","退租交接"],["2026-09-25","房东提出扣减主张"],["2026-11-11","发起核算与争议材料"]],
+  channelChecklists:[["投诉事项及联系记录",true],["调解申请及事实说明",true],["诉讼文书草稿",true]],
+  timeline:[["2026-03-18","签署合同"],["2026-03-20","入住"],["2026-09-19","退租交接"],["2026-09-25","房东提出扣减主张"],["2026-11-11","发起押金核算"]],
   egress:[["2026-11-11 10:02","clause_extract","脱敏条款文本","LLM 网关","成功"],["2026-11-11 10:03","解释生成","脱敏摘要","LLM 网关","成功"],["2026-11-11 10:05","notice_send","—","—","阻断（未确认）"]],
   agency:[["导出修订函","A1","2026-11-11 10:12","否（导出即留痕）"],["创建交接任务","A2","2026-11-11 10:20","是"],["哈希归档","A2","2026-03-20 09:00","是（内部）"]],
   consultantQueue:[["沪租 2026-03-018","押金争议 ¥6,200","待接单"],["沪租 2026-03-011","维修责任","处理中"],["沪租 2026-02-097","转租协商","已回填"]]
 };
 function mountL(root){
   root.classList.add("lgL");
+  const params=new URLSearchParams(location.search);
+  const noEvidence=params.get("scenario")==="no-evidence";
+  const sampleItems=EXT.regions.flatMap(r=>r.items.map(([item])=>r.name+"|"+item));
+  const seedEvidence=noEvidence?{}:Object.fromEntries(sampleItems.filter(key=>key!==EXT.floorEvidence.key).map((key,i)=>[key,{hash:`演示-${i+1}`}]));
   const S={view:"list",risk:null,letter:["R-01"],a1:null,a1checks:[false,false],a1done:null,
-    handoff:false,handoffLeft:47*3600+12*60+33,toast:null,evidence:{},lowFixed:false,
-    cap:{},evVerified:false,evA1:false,claims:EXT.claims.map(c=>({...c})),claimName:"",claimAmt:"",
-    recConfirmed:null,channel:0,dispChecks:[false,false,false],dispA1:false,
+    handoff:"waiting",handoffReason:"示例争议额 ¥6,200 > ¥5,000",handoffUntil:Date.now()+48*3600*1000,toast:null,evidence:{},lowFixed:false,
+    cap:seedEvidence,pendingEvidence:null,evidenceVersion:noEvidence?0:1,evVerified:false,
+    claims:EXT.claims.map(c=>({...c})),claimName:"",claimAmt:"",
+    reconVersion:1,recConfirmed:null,needsReconfirm:false,invalidReason:"",channel:0,packet:null,exportedPacket:null,dispChecks:[false,false,false],
     a1binding:null,a1serial:0,a1busy:false,receipts:[],
-    upName:"",loading:false,consultSel:0,consultNote:"",more:"",moreMenu:false};
-  try{const p=new URLSearchParams(location.search);if(p.get("frame"))root.style.width=p.get("frame")+"px";if(p.get("risk"))S.risk=p.get("risk");if(p.get("view"))S.view=p.get("view");}catch(e){}
+    upName:"",consultSel:0,consultNote:"",more:"",moreMenu:false};
+  const validViews=["upload","list","card","letter","evidence","reconcile","dispute","autonomy","failed","handoff","consultant"];
+  if(params.get("frame"))root.style.width=params.get("frame")+"px";
+  if(params.get("risk"))S.risk=params.get("risk");
+  if(validViews.includes(params.get("view")))S.view=params.get("view");
   const $=s=>root.querySelector(s);const $$=s=>Array.from(root.querySelectorAll(s));
   const LV=LG_LV;
   const money=n=>"¥"+n.toLocaleString("zh-CN");
+  const reconLabel=()=>`核算 v${S.reconVersion}`;
+  const handoffLabel=()=>({waiting:"待顾问接单",failed:"通知失败 · 任务保留",accepted:"顾问已接单",awaiting:"意见已回填 · 待租客处理",adopted:"租客已采纳",withdrawn:"已撤回",escalated:"已升级运营",self:"已结束 · 自行咨询"})[S.handoff];
+  const handoffCanWithdraw=()=>["waiting","failed","escalated"].includes(S.handoff);
+  const handoffAccepted=()=>["accepted","awaiting","adopted"].includes(S.handoff);
 
-  // Scope confirmation to the exact content and destination, not a sticky flag.
-  function recBinding(){return JSON.stringify({caseId:LG_DATA.case.id,ruleVersion:LG_DATA.ruleVer,claims:S.claims,evidence:S.cap});}
+  function recBinding(){return JSON.stringify({caseId:LG_DATA.case.id,ruleVersion:LG_DATA.ruleVer,reconVersion:S.reconVersion,claims:S.claims,evidenceVersion:S.evidenceVersion});}
   function recIsCurrent(){return S.recConfirmed===recBinding();}
+  function packetIsCurrent(){return recIsCurrent()&&S.packet?.reconVersion===S.reconVersion&&S.packet.channel===S.channel;}
+  function disputeReady(){return packetIsCurrent()&&S.dispChecks.every(Boolean);}
   function a1Binding(kind){
     const common={caseId:LG_DATA.case.id,ruleVersion:LG_DATA.ruleVer,kind};
     if(kind==="rec")return recBinding();
-    if(kind==="dispute")return JSON.stringify({...common,reconciliation:recBinding(),channel:EXT.channels[S.channel],materials:EXT.materials,timeline:EXT.timeline});
+    if(kind==="dispute")return JSON.stringify({...common,reconciliation:recBinding(),packet:S.packet,destination:"本机下载"});
     if(kind==="letter")return JSON.stringify({...common,risks:S.letter.slice().sort().map(id=>LG_DATA.risks.find(r=>r.id===id)),destination:"本机下载"});
+    if(kind==="archive")return JSON.stringify({...common,evidenceVersion:S.evidenceVersion,item:S.pendingEvidence,destination:"本案存证包"});
     if(kind==="evpack")return JSON.stringify({...common,items:Object.entries(S.cap).sort(([a],[b])=>a.localeCompare(b)),verified:S.evVerified,destination:"本机下载"});
-    if(kind==="adopt")return JSON.stringify({...common,task:LG_DATA.case.id+"-handoff",active:S.handoff,opinion:EXT.opinion||null});
+    if(kind==="adopt")return JSON.stringify({...common,task:LG_DATA.case.id+"-H01",opinion:EXT.opinion,destination:"当前案件"});
     return JSON.stringify({...common,scope:"当前案件",destination:kind==="delete"?"私有处理域内各副本清理":"本机下载"});
   }
   function closeA1(){S.a1=null;S.a1binding=null;S.a1checks=[];S.a1serial++;S.a1busy=false;}
   function invalidateConfirmation(scope){
-    if(scope==="reconciliation"){S.recConfirmed=null;S.dispChecks=[false,false,false];}
-    if(scope==="material")S.dispChecks=[false,false,false];
+    if(scope==="reconciliation"){S.reconVersion++;S.needsReconfirm=Boolean(S.recConfirmed)||S.needsReconfirm;S.recConfirmed=null;}
+    if(scope==="reconciliation"||scope==="material"){S.packet=null;S.dispChecks=[false,false,false];}
     closeA1();S.a1done=null;
   }
   function a1Allowed(kind){
-    if(kind==="dispute")return recIsCurrent()&&S.dispChecks.every(Boolean);
+    if(kind==="dispute")return disputeReady()&&S.exportedPacket!==S.packet;
     if(kind==="letter")return S.letter.length>0;
+    if(kind==="archive")return Boolean(S.pendingEvidence);
     if(kind==="evpack")return S.evVerified&&!gaps().length;
-    return ["rec","adopt","delete","export"].includes(kind);
+    if(kind==="adopt")return S.handoff==="awaiting";
+    return ["rec","delete","export"].includes(kind);
   }
   function openA1(kind){
     if(!a1Allowed(kind)){toast("当前内容尚未完成确认或校验，请先完成前置步骤。");return;}
@@ -447,16 +481,35 @@ function mountL(root){
   }
   function head(){
     return `<header class="h">${logoSVG(24)}<span class="brand">租安<small>LeaseGuard · LeaseLine</small></span>
-      <div class="sp"></div><span class="chip mono opt">${LG_DATA.case.id}</span><span class="chip opt">规则库 ${LG_DATA.ruleVer}</span>
+      <div class="sp"></div><span class="chip">${LG_DATA.case.id} · 退租在办合成案</span><span class="chip opt">规则库 ${LG_DATA.ruleVer}</span>
       <select data-act="more" aria-label="更多屏幕"><option value="">更多屏幕</option><option value="autonomy">07 授权与数据</option><option value="handoff">09 人工交接</option><option value="failed">08 失败与降级</option><option value="consultant">10 顾问线框</option></select>
       <select data-act="demo" aria-label="演示状态"><option value="">演示</option><option value="loading">加载</option><option value="lowconf">低置信</option><option value="failed">失败</option><option value="handoff">交接</option><option value="empty">空态</option></select></header>`;
   }
   function lines(){
     const L=[["1","合同审查","var(--L1)","list","var(--L1)","#fff"],["2","入住存证","var(--L2)","evidence","var(--L2-deep)","#fff"],["3","退租核算","var(--L3)","reconcile","var(--L3)","#17181A"],["4","争议材料","var(--L4)","dispute","var(--L4)","#fff"]];
     const cur={list:"1",card:"1",letter:"1",upload:"1",evidence:"2",reconcile:"3",dispute:"4"}[S.view]||"";
-    return `<nav class="lines" aria-label="四段闭环">${L.map(l=>`<button class="line ${cur===l[0]?"cur":""}" data-act="nav" data-view="${l[3]}" style="color:${l[2]}"><span class="no" style="background:${l[4]};color:${l[5]}">${l[0]}</span><span class="lab" style="color:var(--ink)">${l[1]}</span><span class="rail" style="background:${l[2]}"></span></button>`).join("")}</nav>`;
+    return `<nav class="lines" aria-label="四段闭环">${L.map(l=>`<button class="line ${cur===l[0]?"cur":""}" ${cur===l[0]?'aria-current="page"':""} data-act="nav" data-view="${l[3]}" style="color:${l[2]}"><span class="no" style="background:${l[4]};color:${l[5]}">${l[0]}</span><span class="lab" style="color:var(--ink)">${l[1]}</span><span class="rail" style="background:${l[2]}"></span></button>`).join("")}</nav>`;
   }
-  function banner(){return `<div class="banner" role="status"><div style="flex:1"><div class="t">已自动创建交接任务（A2，可撤回）</div><p>原因：争议金额 ¥6,200 &gt; ¥5,000。顾问 48 h 内接单，剩余 <b class="tnum mono" data-countdown>${fmtLeft(S.handoffLeft)}</b>。</p></div><button class="btn btn-s" data-act="handoff-revoke">撤回</button><button class="btn btn-n" data-act="nav" data-view="handoff">查看交接</button></div>`;}
+  function caseProgress(){
+    const viewLabels={list:"L1 合同审查",card:"L1 合同审查",letter:"L1 合同审查",upload:"L1 合同审查",evidence:"L2 入住存证",reconcile:"L3 退租核算",dispute:"L4 争议材料",autonomy:"授权与数据",failed:"审查恢复",handoff:"人工交接",consultant:"顾问工作台"};
+    const currentExport=packetIsCurrent()&&S.exportedPacket===S.packet;
+    let progress,next,route;
+    if(!recIsCurrent()){
+      progress=`${reconLabel()} · 待确认`;
+      next=S.invalidReason?"复核更新并确认核算":"核对主张并确认核算";
+      route="reconcile";
+    }else{
+      progress=currentExport?"材料已下载":packetIsCurrent()?"材料已组装":`${reconLabel()} · 已确认`;
+      next=currentExport?"核对下载文件并自行提交":packetIsCurrent()?"逐项确认并下载材料":"选择通道并组装材料";
+      route="dispute";
+    }
+    return `<section class="case-progress" aria-label="案件进度与待办"><dl>
+      <div><dt>正在浏览</dt><dd>${viewLabels[S.view]}</dd></div>
+      <div><dt>案件进度</dt><dd data-case-stage>${progress}</dd></div>
+      <div><dt>待办 · 租客</dt><dd><button class="goto" data-act="nav" data-view="${route}">${next}</button></dd></div>
+      <div><dt>并行人工交接</dt><dd><button class="goto" data-act="nav" data-view="handoff">${handoffLabel()}</button></dd></div>
+      </dl></section>`;
+  }
   function fmtLeft(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0");}
   function origHTML(r){let t=lgEsc(r.original);(r.highlights||[]).forEach(h=>{t=t.replace(lgEsc(h),`<mark>${lgEsc(h)}</mark>`);});return t;}
 
@@ -465,7 +518,7 @@ function mountL(root){
     const c=LG_DATA.counts;
     const miss=LG_DATA.missing.map((m,i)=>({id:"M-0"+(i+1),level:"miss",title:"缺失条款："+m,clause:"全文未约定",page:"—",conf:null}));
     const all=LG_DATA.risks.concat(miss);
-    return `${S.handoff?banner():""}<div class="body">
+    return `<div class="body">
       <div class="sum"><div class="big num tnum">6<small>处风险</small></div><div class="txt">6 处风险，其中 <em>3 处</em>可能改变你的成本。建议在签约前协商第 4 条、第 3 条、第 5 条。</div>
         <div class="counts">${["high","mid","low","miss"].map(k=>`<span class="count"><span>${LV[k].full}</span><b class="tnum">${c[k]}</b></span>`).join("")}</div></div>
       <div class="sec"><h2>本次行程 · 风险站点</h2><span class="muted small">点按站点查看「为什么—怎么改—留什么证据」</span></div>
@@ -524,6 +577,7 @@ function mountL(root){
   /* ---- A1 ---- */
   function a1Checks(kind){
     if(kind==="letter")return LG_DATA.a1.checks;
+    if(kind==="archive")return ["我已核对材料来源与对应位置","我确认将此项归档到本案"];
     if(kind==="evpack")return ["我已核对存证包清单与哈希一致","我理解时间戳为模拟，不具法律效力"];
     if(kind==="dispute")return ["我已逐项核对事实、金额与诉求","我理解材料包由我自行提交，系统不代提交"];
     if(kind==="delete")return ["我已核对当前案件与删除范围","我理解原文及各副本清理后才算完成，最迟15个工作日反馈"];
@@ -531,10 +585,11 @@ function mountL(root){
   }
   function a1Meta(kind){
     if(kind==="letter")return {obj:"导出修订函",qty:`2 页 / ${S.letter.length} 条风险`,dest:"本机下载",rev:"否（导出即留痕）"};
+    if(kind==="archive")return {obj:"确认归档证据",qty:"1 项",dest:"本案存证包",rev:"归档后可补充新版本"};
     if(kind==="evpack")return {obj:"导出存证包",qty:"14 项 / 6 区域",dest:"本机下载",rev:"否"};
-    if(kind==="dispute")return {obj:"导出争议材料包",qty:"5 类材料",dest:`本机下载 · ${EXT.channels[S.channel]}`,rev:"内容或通道变化后须重新确认"};
+    if(kind==="dispute")return {obj:"导出争议材料包",qty:`${reconLabel()} · ${S.packet.materials.length} 类材料`,dest:`本机下载 · ${EXT.channels[S.channel]}`,rev:"内容或通道变化后须重新确认"};
     if(kind==="delete")return {obj:"删除案件数据",qty:"1 案件",dest:"本机+服务端",rev:"否（哈希留）"};
-    if(kind==="rec")return {obj:"确认当前核算结果",qty:`${S.claims.length} 项主张`,dest:"当前案件材料",rev:"内容变化后须重新确认"};
+    if(kind==="rec")return {obj:"确认当前核算结果",qty:`${reconLabel()} · ${S.claims.length} 项主张`,dest:"当前案件材料",rev:"内容变化后须重新确认"};
     if(kind==="adopt")return {obj:"采纳当前顾问意见",qty:"1 份意见",dest:"当前案件",rev:"后续材料仍须单独确认"};
     if(kind==="export")return {obj:"导出当前案件数据",qty:"1 案件",dest:"本机下载",rev:"否"};
     return {obj:"确认",qty:"1",dest:"本机",rev:"否"};
@@ -562,13 +617,27 @@ function mountL(root){
   function gaps(){const g=[];EXT.regions.forEach(r=>r.items.forEach(it=>{if(it[1]&&!S.cap[r.name+"|"+it[0]])g.push(r.name+" · "+it[0]);}));return g;}
   function evidence(){
     const total=EXT.regions.reduce((a,r)=>a+r.items.length,0);const done=capCount();const g=gaps();
-    return `<div class="body"><div class="sec"><h2>02 · 入住存证</h2><span class="muted small">6 区域 ${total} 项 · 本机 SHA-256 · 时间戳为模拟</span></div>
-      <div class="sum" style="background:var(--L2-deep)"><div class="big num tnum">${done}<small>/ ${total} 已存档</small></div><div class="txt">逐项拍摄并归档哈希；缺口需补拍。封包前三类产物一致性校验，失败阻断导出。</div></div>
+    const floor=EXT.floorEvidence;
+    const floorArchived=S.cap[floor.key]?.file;
+    return `<div class="body"><div class="sec"><h2>02 · 入住存证</h2><span class="muted small">6 区域 ${total} 项 · 样例校验记录 · 时间戳为模拟</span></div>
+      <div class="panel" data-floor-evidence><h3>地板划痕 · 关联入住对照</h3>
+        <p>关联房东主张 <b>地板划痕修复 ¥1,500</b> · 玄关墙面与地面</p>
+        ${floorArchived?'<p class="badge ok">入住旧照已归档 · 请复核更新后的核算结果</p>':S.pendingEvidence?.file?'<p class="badge warn">入住旧照已暂存 · 请确认归档</p>':'<p class="badge warn">缺入住对照 · 可补录入住时拍摄的旧照</p>'}
+        ${floorArchived||S.pendingEvidence?.file?`<div class="photo-note"><img src="${floor.file}" alt="合成旧照，玄关木地板上可见一道划痕"><p class="small">${floor.captured} · ${floor.source}<br>画面中同一位置已有划痕。记录时间为示例。</p></div>`:""}
+        <div class="actions">
+        ${!floorArchived&&!S.pendingEvidence?.file?'<button class="btn btn-p" data-act="attach-floor">补录入住旧照（合成示例）</button>':""}
+        ${S.pendingEvidence?.file?'<button class="btn btn-p" data-act="a1-open" data-kind="archive">确认归档（A1）</button>':""}
+        <button class="btn btn-s" data-act="nav" data-view="reconcile">${floorArchived?"查看更新后核算":"返回核算"}</button>
+        </div>
+        ${S.pendingEvidence?.file&&S.a1==="archive"?a1Panel("archive"):""}
+      </div>
+      <div class="sum" style="background:var(--L2-deep)"><div class="big num tnum">${done}<small>/ ${total} 已存档</small></div><div class="txt">${S.evidenceVersion?"存证包 v"+S.evidenceVersion:"本案尚无入住存证"}。可上传或补录已拍材料，确认归档后计入存证。</div></div>
       <div class="regions">${EXT.regions.map(r=>`<div class="region"><h4>${r.name}<span class="muted small">${r.items.filter(it=>S.cap[r.name+"|"+it[0]]).length}/${r.items.length}</span></h4>
-        ${r.items.map(it=>{const k=r.name+"|"+it[0];const c=S.cap[k];const cls=c?"cap":(it[1]?"gap":"pend");return `<div class="item ${cls}"><span class="st">${c?"✓":(it[1]?"!":"·")}</span><span class="nm">${it[0]}${it[1]?"":"（选拍）"}</span>${c?`<span class="hs">${c.hash}</span>`:""}<button class="btn btn-s btn-xs" data-act="cap" data-k="${k}">${c?"重拍":"拍摄"}</button></div>`;}).join("")}</div>`).join("")}</div>
+        ${r.items.map(it=>{const k=r.name+"|"+it[0];const c=S.cap[k];const cls=c?"cap":(it[1]?"gap":"pend");return `<div class="item ${cls}"><span class="st">${c?"✓":(it[1]?"!":"·")}</span><span class="nm">${it[0]}${it[1]?"":"（选拍）"}</span>${c?`<span class="hs">${c.hash}</span>`:""}${k!==floor.key?`<button class="btn btn-s btn-xs" data-act="cap" data-k="${k}">${c?"补录":"上传（演示）"}</button>`:""}</div>`;}).join("")}</div>`).join("")}</div>
+      ${S.pendingEvidence&&!S.pendingEvidence.file?`<div class="panel"><h3>待归档材料</h3><p>${lgEsc(S.pendingEvidence.key.replace("|"," · "))}</p><button class="btn btn-p" data-act="a1-open" data-kind="archive">确认归档（A1）</button>${S.a1==="archive"?a1Panel("archive"):""}</div>`:""}
       <div class="panel" style="margin-top:16px"><h3>缺口 · ${g.length}</h3>${g.length?`<p class="small">${g.map(x=>`<span class="badge high">${x}</span>`).join(" ")}</p>`:`<p class="small muted">必拍项已齐。</p>`}
-        <div class="actions"><button class="btn btn-n" data-act="ev-verify">三类产物一致性校验</button>${S.evVerified?'<span class="badge ok">校验通过</span>':'<span class="badge warn">未校验</span>'}</div></div>
-      <div class="actions"><button class="btn btn-p" data-act="a1-open" data-kind="evpack" ${S.evVerified?"":"disabled"}>导出存证包（A1）</button><span class="small muted">校验通过后方可导出；链接 ≤10 min。</span></div>
+        <div class="actions"><button class="btn btn-n" data-act="ev-verify">演示存证包校验</button>${S.evVerified?'<span class="badge ok">合成清单校验通过</span>':'<span class="badge warn">未校验</span>'}</div></div>
+      <div class="actions"><button class="btn btn-p" data-act="a1-open" data-kind="evpack" ${S.evVerified?"":"disabled"}>导出存证包（A1）</button><span class="small muted">演示校验覆盖清单必拍项。</span></div>
       ${S.a1==="evpack"?a1Panel("evpack"):""}${S.a1done&&S.a1done.kind==="evpack"?successPanel():""}</div>`;
   }
   /* ---- 05 reconcile ---- */
@@ -578,27 +647,47 @@ function mountL(root){
   }
   function reconcile(){
     const [lo,hi]=recRange();
-    return `<div class="body"><div class="sec"><h2>03 · 退租押金核算</h2><span class="muted small">押金 ¥6,200 · 三列对照 · 参考值、非结论</span></div>
-      <div class="panel"><h3>房东主张 · 逐条对照</h3><table><thead><tr><th>主张</th><th>金额</th><th>依据</th><th>证据</th><th>结论</th></tr></thead><tbody>
-        ${S.claims.map((c,i)=>`<tr><td>${lgEsc(c.name)}</td><td class="tnum">${money(c.amt)}</td><td>${c.basis}</td><td>${c.ev}</td><td><span class="badge ${c.concl==="支持"?"high":c.concl==="部分支持"?"mid":"low"}">${c.concl}</span><div class="small muted">${c.note}</div></td></tr>`).join("")}</tbody></table>
+    return `<div class="body"><div class="sec"><h2>03 · 退租押金核算</h2><span class="muted small">${reconLabel()} · 押金 ¥6,200 · 参考值、非结论</span></div>
+      ${S.invalidReason&&!recIsCurrent()?`<div class="banner" role="status"><div><div class="t">${S.needsReconfirm?"旧确认已失效":"核算依据已更新"} · ${reconLabel()} 待确认</div><p>${S.invalidReason}。请复核当前结果，再组装争议材料。</p></div></div>`:""}
+      ${S.evidenceVersion===0?'<div class="banner"><div><div class="t">无入住存证 · 可继续核算</div><p>按现有条款与其他材料核算，相关证据缺口逐项标注。</p></div></div>':""}
+      <div class="panel" data-claim-comparison><h3>房东主张 · 逐条对照</h3><table><thead><tr><th>主张</th><th>金额</th><th>依据</th><th>证据</th><th>结论</th></tr></thead><tbody>
+        ${S.claims.map(c=>`<tr><td>${lgEsc(c.name)}</td><td class="tnum">${money(c.amt)}</td><td>${c.basis}</td><td>${c.ev}${c.key==="floor"?`<br><button class="btn btn-s btn-xs" data-act="nav" data-view="evidence">${S.cap[EXT.floorEvidence.key]?.file?"查看入住旧照":"去入住存证"}</button>`:""}</td><td><span class="badge ${c.concl==="支持"?"high":c.concl==="部分支持"?"mid":"low"}">${c.concl}</span><div class="small muted">${c.note}</div></td></tr>`).join("")}</tbody></table>
         <div class="frow" style="margin-top:12px"><div class="field"><label>新增主张</label><input data-cn placeholder="如：钥匙丢失" value="${lgEsc(S.claimName)}"></div><div class="field"><label>金额（¥）</label><input data-ca type="number" placeholder="0" value="${lgEsc(S.claimAmt)}"></div></div>
         <div class="actions"><button class="btn btn-s" data-act="claim-add">录入主张</button></div></div>
       <div class="sum" style="background:var(--L3);color:var(--ink)"><div class="big num tnum" style="color:var(--ink)">${money(lo)}–${money(hi)}</div><div class="txt" style="color:var(--ink)">应退区间（参考值、非结论）。依据不足项不作扣减结论；自然损耗疑似项需入住对照。</div></div>
       <div class="panel"><h3>时效卡</h3><p class="small">合同未约定押金返还时限（缺失条款）。不宣称统一法定期限；建议补充约定并以合同约定与可校正来源为准。</p></div>
-      <div class="actions"><button class="btn btn-p" data-act="rec-confirm" ${recIsCurrent()?"disabled":""}>${recIsCurrent()?"已确认 · 进入材料":"确认核算结果（A1）"}</button>${recIsCurrent()?'<button class="btn btn-n" data-act="nav" data-view="dispute">进入争议材料 →</button>':""}</div>
+      <div class="actions"><button class="btn btn-p" data-act="rec-confirm" ${recIsCurrent()?"disabled":""}>${recIsCurrent()?`${reconLabel()} · 已确认`:"确认核算结果（A1）"}</button>${recIsCurrent()?'<button class="btn btn-n" data-act="nav" data-view="dispute">进入争议材料 →</button>':""}</div>
       ${S.a1==="rec"?a1Panel("rec"):""}${S.a1done&&S.a1done.kind==="rec"?successPanel():""}</div>`;
   }
   /* ---- 06 dispute ---- */
+  function assemblePacket(){
+    if(!recIsCurrent())return;
+    const floorPresent=Boolean(S.cap[EXT.floorEvidence.key]?.file);
+    const evidenceStatus=S.evidenceVersion?`存证包 v${S.evidenceVersion}`:"无入住存证";
+    S.packet={
+      reconVersion:S.reconVersion,channel:S.channel,range:recRange(),timeline:EXT.timeline,
+      materials:[["租赁合同",true],["入住存证包",S.evidenceVersion>0],["地板入住对照",floorPresent],["押金核算表",true],["沟通记录",true],["身份证明",false],EXT.channelChecklists[S.channel]],
+      evidenceStatus
+    };
+    S.dispChecks=[false,false,false];
+  }
   function dispute(){
-    const ready=S.dispChecks.every(Boolean);
+    const confirmed=recIsCurrent();
+    const current=packetIsCurrent();
+    const canExport=disputeReady()&&S.exportedPacket!==S.packet;
     return `<div class="body"><div class="sec"><h2>04 · 争议材料</h2><span class="muted small">选通道 → 组装 → 草稿 → 逐项确认 → 导出 · 不代提交</span></div>
-      ${!recIsCurrent()?`<div class="banner"><div style="flex:1"><div class="t">先完成核算确认</div><p>进入材料前需 A1 确认核算结果。</p></div><button class="btn btn-n" data-act="nav" data-view="reconcile">去核算</button></div>`:""}
-      <div class="panel"><h3>通道</h3><div class="actions">${EXT.channels.map((c,i)=>`<button class="btn ${S.channel===i?"btn-n":"btn-s"}" data-act="channel" data-i="${i}">${c}</button>`).join("")}</div></div>
-      <div class="panel"><h3>材料清单 · 缺口标注</h3><table><thead><tr><th>材料</th><th>状态</th></tr></thead><tbody>${EXT.materials.map(m=>`<tr><td>${m[0]}</td><td>${m[1]?'<span class="badge ok">齐备</span>':'<span class="badge high">缺口 · 附清单不阻断</span>'}</td></tr>`).join("")}</tbody></table></div>
-      <div class="panel"><h3>事实时间线</h3><ul class="tl">${EXT.timeline.map(t=>`<li class="done"><div class="t mono">${t[0]}</div><div class="d">${t[1]}</div></li>`).join("")}</ul></div>
-      <div class="panel"><h3>草稿预览 · 掩码</h3><p class="small" style="font-family:var(--font-serif)">申请人：张**（掩码）· 电话：138****0000 · 地址：上海市徐汇区田林街道**弄**号**室。诉求：退还押金余额（参考值、非结论），通道：${EXT.channels[S.channel]}。事实与金额以核算表与存证包为准。</p></div>
+      ${!confirmed?`<div class="banner" data-material-block role="status"><div style="flex:1"><div class="t">${S.needsReconfirm?"材料需重新组装 · 旧确认失效":"先确认核算，再组装本案材料"}</div><p>${S.invalidReason?`${S.invalidReason}。请先确认 ${reconLabel()}。`:`${reconLabel()} 尚未确认。你可预览通道模板。`}</p></div><button class="btn btn-n" data-act="nav" data-view="reconcile">去核算</button></div>`:""}
+      ${S.exportedPacket&&!current?`<p class="small muted">历史下载 · 核算 v${S.exportedPacket.reconVersion} · ${EXT.channels[S.exportedPacket.channel]}。本机已下载文件可查，请以当前版本组装新材料。</p>`:""}
+      <div class="panel" data-assemble-panel><h3>通道模板 · ${reconLabel()}${confirmed?" 已确认":" 待确认"}</h3>
+        <div class="actions">${EXT.channels.map((c,i)=>`<button class="btn ${S.channel===i?"btn-n":"btn-s"}" aria-pressed="${S.channel===i}" data-act="channel" data-i="${i}">${c}</button>`).join("")}</div>
+        <p class="small muted">模板包含 ${EXT.channelChecklists[S.channel][0]}。${current?"当前材料已按此通道组装。":"组装后查看本案草稿与缺口。"}</p>
+        <div class="actions"><button class="btn btn-p" data-act="assemble" ${confirmed&&!current?"":"disabled"}>组装本案材料</button></div>
+      </div>
+      ${current?`<div class="panel" data-packet><h3>材料清单 · ${reconLabel()} · ${S.packet.evidenceStatus}</h3><table><thead><tr><th>材料</th><th>状态</th></tr></thead><tbody>${S.packet.materials.map(m=>`<tr><td>${m[0]}</td><td>${m[1]?'<span class="badge ok">齐备</span>':'<span class="badge high">缺口 · 附清单不阻断</span>'}</td></tr>`).join("")}</tbody></table></div>
+      <div class="panel"><h3>事实时间线</h3><ul class="tl">${S.packet.timeline.map(t=>`<li class="done"><div class="t mono">${t[0]}</div><div class="d">${t[1]}</div></li>`).join("")}</ul></div>
+      <div class="panel"><h3>草稿预览 · 掩码</h3><p class="small">申请人：张**（掩码）。诉求：退还押金余额，核算参考区间 ${S.packet.range.map(money).join("–")}。通道：${EXT.channels[S.packet.channel]}。事实与金额以当前核算及材料清单为准。</p></div>
       <div class="panel"><h3>逐项确认（A1）</h3>${["事实陈述无误","金额与应退区间为参考值","诉求与通道选择正确"].map((c,i)=>`<label class="gate ${S.dispChecks[i]?"on":""}"><input type="checkbox" data-act="disp-check" data-i="${i}" ${S.dispChecks[i]?"checked":""}><span class="arm"></span><span class="txt">${c}</span></label>`).join("")}
-        <div class="actions"><button class="btn btn-p" data-act="a1-open" data-kind="dispute" ${ready&&recIsCurrent()?"":"disabled"}>导出材料包（A1）</button><span class="small muted">未逐项确认不可导出；系统不代提交。</span></div></div>
+        <div class="actions"><button class="btn btn-p" data-act="a1-open" data-kind="dispute" ${canExport?"":"disabled"}>导出材料包（A1）</button><span class="small muted">逐项确认后下载，由你自行提交。</span></div></div>`:""}
       ${S.a1==="dispute"?a1Panel("dispute"):""}${S.a1done&&S.a1done.kind==="dispute"?successPanel():""}</div>`;
   }
   /* ---- 07 autonomy ---- */
@@ -619,21 +708,28 @@ function mountL(root){
   function failed(){
     return `<div class="body"><div class="sec"><h2>08 · 失败与降级</h2></div>
       <div class="panel"><h3>发生了什么</h3><ul class="steps"><li class="done"><span class="st">✓</span>已完成 4/5 步，进度已保留</li><li class="wait"><span class="st">!</span>解释生成 · 网络连接已断开</li></ul>
-        <p class="small">恢复后可继续，不会重复计费。LLM 超时或预算超限时明示「仅规则结果／AI 解释缺失」。</p>
+        <p class="small">继续已保存步骤，未明费用需先核对。规则输入完整且仅解释失败时显示「AI 解释缺失」。</p>
         <div class="actions"><button class="btn btn-p" data-act="retry">重试</button><button class="btn btn-s" data-act="nav" data-view="list">稍后继续</button><button class="btn btn-ghost" data-act="handoff-ask">转人工交接</button></div></div></div>`;
   }
   /* ---- 09 handoff ---- */
   function handoff(){
-    return `<div class="body"><div class="sec"><h2>09 · 人工交接</h2><span class="muted small">A2 自动建单 · 可撤回 · 48 h</span></div>
-      <div class="sum"><div class="big num tnum mono" data-countdown style="font-size:34px">${fmtLeft(S.handoffLeft)}</div><div class="txt">顾问将在 48 h 内接单。原因：争议金额 ¥6,200 &gt; ¥5,000（四类阈值之一）。</div></div>
-      <div class="panel"><h3>交接时间线</h3><ul class="tl">
-        <li class="done"><div class="t">自动建单（A2）</div><div class="d">系统创建交接任务，可撤回。</div></li>
-        <li class="cur"><div class="t">等待接单</div><div class="d">剩余 <span class="mono" data-countdown>${fmtLeft(S.handoffLeft)}</span>；超时升级并告知。</div></li>
-        <li><div class="t">顾问处理（A1）</div><div class="d">结构化回填；越界退回。</div></li>
-        <li><div class="t">用户采纳（A1）</div><div class="d">采纳与否由租客确认。</div></li></ul>
+    const countdown=S.handoff==="waiting"?fmtLeft(Math.max(0,Math.floor((S.handoffUntil-Date.now())/1000))):"";
+    return `<div class="body"><div class="sec"><h2>09 · 人工交接</h2><span class="muted small">并行流程 · 合成情境</span></div>
+      <div class="sum"><div class="big" style="font-size:26px">${handoffLabel()}</div><div class="txt">建单原因：${lgEsc(S.handoffReason)}。接单目标为 48 h，超时升级。</div></div>
+      <div class="panel" data-handoff-state><h3>交接时间线</h3><ul class="tl">
+        <li class="done"><div class="t">自动建单（A2）</div><div class="d">交接请求已创建 · 沪租 2026-03-018-H01。</div></li>
+        <li class="${handoffCanWithdraw()?"cur":handoffAccepted()?"done":""}"><div class="t">${S.handoff==="failed"?"通知失败，仍未接单":"等待接单"}</div><div class="d">${S.handoff==="failed"?"任务已保留。可继续等待或自行咨询。":S.handoff==="escalated"?"已升级运营，可继续等待或自行咨询。":countdown?`剩余 <span class="mono" data-countdown>${countdown}</span>（演示）`:""}</div></li>
+        <li class="${S.handoff==="accepted"?"cur":handoffAccepted()?"done":""}"><div class="t">${handoffAccepted()?"顾问已接单":"顾问处理"}</div><div class="d">接单后顾问处理并结构化回填。</div></li>
+        <li class="${S.handoff==="awaiting"?"cur":S.handoff==="adopted"?"done":""}"><div class="t">租客采纳意见（A1）</div><div class="d">${["awaiting","adopted"].includes(S.handoff)?`模拟意见：${EXT.opinion}`:"顾问回填意见后，租客再核对。"}</div></li></ul>
         <p class="small muted">四类阈值：${LG_DATA.handoffThresholds}。费用边界：交接不额外计费，完整案件 ≤¥1.50（参考值）。</p>
-        <div class="actions"><button class="btn btn-s" data-act="handoff-revoke">撤回任务</button><button class="btn btn-n" data-act="adopt">采纳顾问意见（A1）</button></div></div>
-      ${S.a1==="adopt"?a1Panel("adopt"):""}${S.a1done&&S.a1done.kind==="adopt"?successPanel():""}</div>`;
+        <div class="actions">${handoffCanWithdraw()?'<button class="btn btn-s" data-act="handoff-revoke">撤回任务</button>':""}
+          ${["failed","escalated"].includes(S.handoff)?'<button class="btn btn-n" data-act="handoff-wait">继续等待</button><button class="btn btn-s" data-act="handoff-self">自行咨询</button>':""}
+          ${S.handoff==="waiting"?'<button class="btn btn-s" data-act="handoff-fail">演示通知失败</button>':""}
+          ${["waiting","escalated"].includes(S.handoff)?'<button class="btn btn-s" data-act="handoff-accept">演示顾问接单</button>':""}
+          ${S.handoff==="accepted"?'<button class="btn btn-s" data-act="handoff-return">演示顾问回填</button>':""}
+          ${S.handoff==="awaiting"?'<button class="btn btn-p" data-act="a1-open" data-kind="adopt">采纳该意见（A1）</button>':""}
+          <button class="btn btn-s" data-act="nav" data-view="reconcile">返回退租核算</button>
+        </div></div>${S.a1==="adopt"?a1Panel("adopt"):""}${S.a1done?.kind==="adopt"?successPanel():""}</div>`;
   }
   /* ---- 10 consultant ---- */
   function consultant(){
@@ -660,7 +756,7 @@ function mountL(root){
   function tabbar(){
     const cur={list:"1",card:"1",letter:"1",upload:"1",evidence:"2",reconcile:"3",dispute:"4"}[S.view]||"";
     const T=[["1","审查","var(--L1)","list","var(--L1)","#fff"],["2","存证","var(--L2)","evidence","var(--L2-deep)","#fff"],["3","核算","var(--L3)","reconcile","var(--L3)","#17181A"],["4","争议","var(--L4)","dispute","var(--L4)","#fff"]];
-    return `<nav class="tabbar" aria-label="线路导航">${T.map(t=>`<button class="tab ${cur===t[0]?"cur":""}" data-act="nav" data-view="${t[3]}" style="--tc:${t[2]}"><span class="tno" style="background:${t[4]};color:${t[5]}">${t[0]}</span><span class="tlab">${t[1]}</span></button>`).join("")}<button class="tab ${S.moreMenu?"cur":""}" data-act="moremenu" style="--tc:var(--navy)"><span class="tno" style="background:var(--navy);color:#fff">⋯</span><span class="tlab">更多</span></button></nav>`;
+    return `<nav class="tabbar" aria-label="线路导航">${T.map(t=>`<button class="tab ${cur===t[0]?"cur":""}" ${cur===t[0]?'aria-current="page"':""} data-act="nav" data-view="${t[3]}" style="--tc:${t[2]}"><span class="tno" style="background:${t[4]};color:${t[5]}">${t[0]}</span><span class="tlab">${t[1]}</span></button>`).join("")}<button class="tab ${S.moreMenu?"cur":""}" data-act="moremenu" style="--tc:var(--navy)"><span class="tno" style="background:var(--navy);color:#fff">⋯</span><span class="tlab">更多</span></button></nav>`;
   }
   function moreSheet(){
     if(!S.moreMenu)return "";
@@ -671,7 +767,7 @@ function mountL(root){
     if(S.view==="card")return `<div class="mbar"><button class="btn btn-s" data-act="toggle-letter" data-id="${S.risk}">${S.letter.includes(S.risk)?"移出修订函":"加入修订函"}</button><button class="btn btn-p" data-act="a1-open" data-kind="letter">导出（A1）</button></div>`;
     if(S.view==="list")return `<div class="mbar"><button class="btn btn-p" data-act="open-letter">查看修订函（${S.letter.length}）</button></div>`;
     if(S.view==="evidence")return `<div class="mbar"><button class="btn btn-p" data-act="a1-open" data-kind="evpack" ${S.evVerified?"":"disabled"}>导出存证包（A1）</button></div>`;
-    if(S.view==="dispute")return `<div class="mbar"><button class="btn btn-p" data-act="a1-open" data-kind="dispute" ${S.dispChecks.every(Boolean)&&recIsCurrent()?"":"disabled"}>导出材料包（A1）</button></div>`;
+    if(S.view==="dispute"&&packetIsCurrent())return `<div class="mbar"><button class="btn btn-p" data-act="a1-open" data-kind="dispute" ${a1Allowed("dispute")?"":"disabled"}>导出材料包（A1）</button></div>`;
     return "";
   }
   function render(){
@@ -688,13 +784,34 @@ function mountL(root){
     else if(S.view==="failed")main=failed();
     else if(S.view==="handoff")main=handoff();
     else if(S.view==="consultant")main=consultant();
-    root.innerHTML=head()+lines()+`<main>${main}</main>`+(S.toast?`<div class="toast" role="status" aria-live="polite">${lgEsc(S.toast)}</div>`:"")+`<div class="mnav">${moreSheet()}${mbar()}${tabbar()}</div>`+foot();
+    root.innerHTML=head()+lines()+(S.more?"":caseProgress())+`<main>${main}</main>`+(S.toast?`<div class="toast" role="status" aria-live="polite">${lgEsc(S.toast)}</div>`:"")+`<div class="mnav">${moreSheet()}${mbar()}${tabbar()}</div>`+foot();
     $$('[data-act="demo"]').forEach(d=>d.value=S.more||"");
     const m=$('[data-act="more"]');if(m)m.value=["autonomy","handoff","failed","consultant"].includes(S.view)?S.view:"";
     wire();
   }
   function toast(m){S.toast=m;render();clearTimeout(S.tt);S.tt=setTimeout(()=>{S.toast=null;render();},2600);}
-  function startHandoff(){S.handoff=true;S.handoffLeft=47*3600+12*60+33;clearInterval(S.ht);S.ht=setInterval(()=>{S.handoffLeft=Math.max(0,S.handoffLeft-1);$$("[data-countdown]").forEach(el=>el.textContent=fmtLeft(S.handoffLeft));},1000);}
+  function goTo(view){
+    S.view=view;S.more="";S.moreMenu=false;
+    closeA1();S.a1done=null;render();
+    const heading=$("main h2");
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+    window.scrollTo({top:0});
+  }
+  function archiveEvidence(digest){
+    const item=S.pendingEvidence;
+    S.cap[item.key]={...item,hash:digest.slice(0,8)};
+    S.pendingEvidence=null;
+    S.evidenceVersion++;
+    S.evVerified=false;
+    if(item.file){
+      const claim=S.claims.find(c=>c.key==="floor");
+      claim.ev="入住旧照 · 2026-03-20";
+      claim.concl="暂不扣减";
+      claim.note="合成对照显示该处划痕入住时已存在";
+    }
+    S.invalidReason=item.file?"已归档入住旧照，地板划痕的证据依据已更新":"已归档新证据";
+    invalidateConfirmation("reconciliation");
+  }
   function download(name,txt){try{const b=new Blob([txt],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}catch(e){}}
   async function doExport(kind){
     if(!a1Ready(kind))return;
@@ -709,12 +826,24 @@ function mountL(root){
     if(binding!==a1Binding(kind)||!a1Allowed(kind)){closeA1();toast("内容或去向已变化，未执行操作。请重新逐项确认。");return;}
     const m=a1Meta(kind);let msg="文件已下载到本机（演示生成真实文件）。";
     if(kind==="letter"){const items=LG_DATA.risks.filter(r=>S.letter.includes(r.id));let t=`合同修订建议函（合成示例·非法律意见）\n案件 ${LG_DATA.case.id}\n\n`;items.forEach(r=>{t+=`${r.id} ${r.clause}\n原条款：${r.original}\n建议：${r.suggest}\n\n`;});download("LeaseGuard-修订函.txt",t);}
+    else if(kind==="archive"){archiveEvidence(digest);msg=`归档完成。${reconLabel()}已更新，请复核并确认。`;}
     else if(kind==="evpack"){download("LeaseGuard-存证包清单.txt",`存证包清单（模拟时间戳，不具法律效力）\n${EXT.regions.map(r=>r.name+"："+r.items.map(it=>it[0]+(S.cap[r.name+"|"+it[0]]?" ✓"+S.cap[r.name+"|"+it[0]].hash:" 缺口")).join("；")).join("\n")}`);}
-    else if(kind==="dispute"){download("LeaseGuard-争议材料包.txt",`争议材料包（不代提交）\n通道：${EXT.channels[S.channel]}\n材料：${EXT.materials.map(x=>x[0]).join("、")}\n应退区间为参考值、非结论。`);}
+    else if(kind==="dispute"){
+      const {channel,range,timeline,materials,evidenceStatus}=S.packet;
+      const channelName=EXT.channels[channel];
+      download(`LeaseGuard-争议材料-v${S.reconVersion}.txt`,[
+        "争议材料包 · 合成示例 · 由租客自行提交",`案件：${LG_DATA.case.id}`,`核算版本：v${S.reconVersion}`,
+        `通道：${channelName}`,`应退区间：${range.map(money).join("–")}（参考值、非结论）`,
+        `入住证据：${evidenceStatus}`,"","证据及材料清单",...materials.map(([name,present])=>`${name}：${present?"齐备":"缺口，可能影响受理"}`),
+        "","事实时间线",...timeline.map(([date,event])=>`${date} · ${event}`),
+        "","草稿","申请人：张**（掩码）。诉求：退还经核对的押金余额。请核对核算表、事实时间线和证据目录。",LG_DATA.disclaimer
+      ].join("\n"));
+      S.exportedPacket=S.packet;
+    }
     else if(kind==="delete"){msg="删除请求已记录（演示）：哈希留、原文删，≤15 工作日。";}
     else if(kind==="export"){download("LeaseGuard-我的数据.txt",`案件 ${LG_DATA.case.id} 数据导出（演示）。`);}
-    else if(kind==="rec"){S.recConfirmed=recBinding();msg="核算结果已确认（A1），可进入争议材料。";}
-    else if(kind==="adopt"){msg="已采纳顾问意见（A1），写入审计。";}
+    else if(kind==="rec"){S.recConfirmed=recBinding();S.needsReconfirm=false;S.invalidReason="";msg=`${reconLabel()}已确认（A1），可进入争议材料。`;}
+    else if(kind==="adopt"){S.handoff="adopted";msg="采纳已记录（合成演示）；如需调整材料，请另行核对。";}
     const receipt=Object.freeze({kind,obj:m.obj,hash:digest,time:new Date().toISOString(),msg});
     S.receipts.push(receipt);closeA1();S.a1done=receipt;render();
     const h=$(".success h3");if(h)h.focus({preventScroll:true});
@@ -723,7 +852,7 @@ function mountL(root){
   function focusAfterGate(){const b=$('[data-act="a1-open"]:not([disabled])')||$('[data-act="rec-confirm"]:not([disabled])');if(b)b.focus({preventScroll:true});}
   function wire(){
     root.onclick=e=>{const t=e.target.closest("[data-act]");if(!t)return;const act=t.dataset.act;
-      if(act==="nav"){S.view=t.dataset.view;S.more="";S.moreMenu=false;closeA1();S.a1done=null;render();}
+      if(act==="nav"){goTo(t.dataset.view);}
       else if(act==="moremenu"){S.moreMenu=!S.moreMenu;render();}
       else if(act==="open-risk"){const id=t.dataset.id;if(id.startsWith("M")){toast("缺失条款：建议签约前补充约定「"+LG_DATA.missing[parseInt(id.slice(3))-1]+"」。");}else{S.risk=id;S.view="card";closeA1();S.a1done=null;render();}}
       else if(act==="open-letter"){S.view="letter";closeA1();S.a1done=null;render();}
@@ -734,17 +863,28 @@ function mountL(root){
       else if(act==="a1-reset"){S.a1done=null;render();}
       else if(act==="ev"){const id=t.dataset.id,i=parseInt(t.dataset.i);const a=S.evidence[id]||[];S.evidence[id]=a.includes(i)?a.filter(x=>x!==i):a.concat(i);render();const el=$('[data-act="ev"][data-id="'+id+'"][data-i="'+i+'"]');if(el)el.focus({preventScroll:true});}
       else if(act==="trace"){const el=$('[data-sec="'+t.dataset.target+'"]');if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),900);}}
-      else if(act==="handoff-ask"){S.view="handoff";S.more="";startHandoff();render();}
-      else if(act==="handoff-revoke"){S.handoff=false;clearInterval(S.ht);S.view="list";S.more="";toast("交接任务已撤回（A2 可撤回）。");}
+      else if(act==="handoff-ask"){
+        if(["withdrawn","self"].includes(S.handoff)){
+          S.handoff="waiting";S.handoffReason="租客主动要求人工复核";S.handoffUntil=Date.now()+48*3600*1000;
+        }
+        goTo("handoff");
+      }
+      else if(act==="handoff-revoke"&&handoffCanWithdraw()){S.handoff="withdrawn";toast("交接任务已撤回，案件进度未改变。");}
+      else if(act==="handoff-fail"&&S.handoff==="waiting"){S.handoff="failed";render();}
+      else if(act==="handoff-wait"&&["failed","escalated"].includes(S.handoff)){toast("已保留交接请求，你可以继续准备材料。");}
+      else if(act==="handoff-self"&&["failed","escalated"].includes(S.handoff)){S.handoff="self";render();}
+      else if(act==="handoff-accept"&&["waiting","escalated"].includes(S.handoff)){S.handoff="accepted";render();}
+      else if(act==="handoff-return"&&S.handoff==="accepted"){S.handoff="awaiting";render();}
       else if(act==="reocr"){S.lowFixed=true;toast("重拍完成（演示）：置信度提升至 0.88。");}
-      else if(act==="cap"){const k=t.dataset.k;S.cap[k]={hash:lgHash().slice(0,8)};S.evVerified=false;invalidateConfirmation("reconciliation");render();}
-      else if(act==="ev-verify"){if(gaps().length){toast("校验阻断：仍有 "+gaps().length+" 个必拍缺口。");}else{S.evVerified=true;toast("三类产物一致性校验通过。");}}
-      else if(act==="claim-add"){const n=$("[data-cn]").value.trim();const a=Number($("[data-ca]").value);if(!n||!Number.isFinite(a)||a<=0||Math.abs(a*100-Math.round(a*100))>0.00001){toast("请填写主张名称与金额。");}else{S.claims.push({name:n,amt:a,basis:"待对照",ev:"待补充",concl:"依据不足",note:"新录入，需补充依据与证据"});S.claimName="";S.claimAmt="";invalidateConfirmation("reconciliation");render();}}
+      else if(act==="attach-floor"){S.pendingEvidence={...EXT.floorEvidence};closeA1();render();}
+      else if(act==="cap"){S.pendingEvidence={key:t.dataset.k,source:"合成材料暂存"};closeA1();render();}
+      else if(act==="ev-verify"){if(gaps().length){toast("模拟校验阻断：仍有 "+gaps().length+" 个必拍缺口。");}else{S.evVerified=true;toast("合成清单校验通过。");}}
+      else if(act==="claim-add"){const n=$("[data-cn]").value.trim();const a=Number($("[data-ca]").value);if(!n||!Number.isFinite(a)||a<=0||Math.abs(a*100-Math.round(a*100))>0.00001){toast("请填写主张名称与金额。");}else{S.claims.push({name:n,amt:a,basis:"待对照",ev:"需补充",concl:"依据不足",note:"新录入，需补充依据与证据"});S.claimName="";S.claimAmt="";S.invalidReason="房东主张已更新";invalidateConfirmation("reconciliation");render();}}
       else if(act==="rec-confirm"){openA1("rec");}
-      else if(act==="channel"){const channel=parseInt(t.dataset.i);if(channel!==S.channel){S.channel=channel;invalidateConfirmation("material");}render();}
-      else if(act==="disp-check"){const i=parseInt(t.dataset.i);S.dispChecks[i]=t.checked;closeA1();S.a1done=null;render();const el=$('[data-act="disp-check"][data-i="'+i+'"]');if(el)el.focus({preventScroll:true});}
+      else if(act==="channel"){const channel=Number(t.dataset.i);if(channel!==S.channel){const hadPacket=packetIsCurrent();S.channel=channel;invalidateConfirmation("material");if(hadPacket){toast("通道已经变更，请按新通道重新组装和确认。");return;}}render();}
+      else if(act==="assemble"){assemblePacket();render();}
+      else if(act==="disp-check"&&packetIsCurrent()){const i=Number(t.dataset.i);S.dispChecks[i]=t.checked;closeA1();S.a1done=null;render();const el=$('[data-act="disp-check"][data-i="'+i+'"]');if(el)el.focus({preventScroll:true});}
       else if(act==="retry"){S.more="loading";render();}
-      else if(act==="adopt"){openA1("adopt");}
       else if(act==="consult-sel"){S.consultSel=parseInt(t.dataset.i);render();}
       else if(act==="consult-submit"){toast("回填已提交（A1，演示），租客侧待采纳。");}
       else if(act==="consult-reject"){toast("越界退回（演示）：超出指派范围，已退回队列。");}
@@ -760,13 +900,18 @@ function mountL(root){
       if(t.matches('[data-act="a1-check"]')){const i=parseInt(t.dataset.i);S.a1checks[i]=t.checked;render();const el=$('[data-act="a1-check"][data-i="'+i+'"]');if(el)el.focus({preventScroll:true});}
       else if(t.matches("[data-file]")){S.upName=t.files&&t.files[0]?t.files[0].name:"合同.pdf";S.view="upload";render();}
     };
-    $$('[data-act="demo"]').forEach(d=>d.onchange=()=>{const v=d.value;S.more=v;if(v==="handoff")startHandoff();if(v==="failed")S.view="failed";render();});
-    const m=$('[data-act="more"]');if(m)m.onchange=()=>{const v=m.value;if(v){S.view=v;S.more="";if(v==="handoff")startHandoff();}render();};
+    $$('[data-act="demo"]').forEach(d=>d.onchange=()=>{const v=d.value;if(v==="handoff"){goTo("handoff");return;}S.more=v;if(v==="failed")S.view="failed";render();});
+    const m=$('[data-act="more"]');if(m)m.onchange=()=>{if(m.value)goTo(m.value);};
     const cn=$("[data-cn]");if(cn)cn.oninput=()=>{S.claimName=cn.value;};
     const ca=$("[data-ca]");if(ca)ca.oninput=()=>{S.claimAmt=ca.value;};
     const cnote=$("[data-cnote]");if(cnote)cnote.oninput=()=>{S.consultNote=cnote.value;};
   }
   render();
+  setInterval(()=>{
+    const remaining=Math.floor((S.handoffUntil-Date.now())/1000);
+    if(remaining<=0&&["waiting","failed"].includes(S.handoff)){S.handoff="escalated";render();return;}
+    $$("[data-countdown]").forEach(el=>el.textContent=fmtLeft(Math.max(0,remaining)));
+  },1000);
 }
 /*MOUNT*/mountL(document.getElementById("lgL"));
 </script>

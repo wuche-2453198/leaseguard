@@ -44,7 +44,7 @@ RULE --> ORCH : 命中 + 条号 + 定位
 ORCH -> GRD : 输出守卫（条号存在性校验）
 ORCH -> HT : 四阈值判定
 alt 任一阈值命中
-  HT -> DB : 自动创建 HandoverTask（A2）
+  HT -> DB : 自动创建 HandoverTask（授权内自动）
   HT --> T : 立即通知（反馈时间 / 费用边界）
 end
 ORCH -> DB : RiskCard + 成本台账 + 三版本水印

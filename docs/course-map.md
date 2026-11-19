@@ -26,21 +26,21 @@ SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/REA
 | AI 六项反思 | SRS 第 11 章 |
 | 前序 Idea | `IDEA/`（v2 四页报告） |
 
-## 3. Part II（收口中）
+## 3. Part II（2026-11-19 PRE 修订）
 
-九项交付物全部有源文件与成品。成品主文档：`.local/deliverables/DESIGN/LeaseGuard-Design-v1.0.pdf`（28 页）。
+九项交付物见 [`DESIGN/deliverables/`](../DESIGN/deliverables/) 下的 `LeaseGuard-Design-v1.0.pdf`，完整 UML 另附独立模型文件。章级页码见主 PDF 目录。
 
 | # | 课程要求的交付物 | 我们的源文件 | 成品位置 | 状态 |
 |---|---|---|---|---|
-| 1 | Design Summary（~500 words） | [`00-summary.md`](../DESIGN/src/sections/00-summary.md) | 主文档 p3 | ✅ |
-| 2 | Architecture & Key Decisions（逻辑/部署/技术三视角、ADR、QAS、风险、agentic） | [`01-architecture.md`](../DESIGN/src/sections/01-architecture.md)、[`02-adrs.md`](../DESIGN/src/sections/02-adrs.md) | 主文档 p4–12（6 组决策，保留原 ADR 编号） | ✅ |
-| 3 | Design Models（类图、交互、状态、契约） | [`03-models.md`](../DESIGN/src/sections/03-models.md)、[`DESIGN/models/`](../DESIGN/models/) | 主文档 p13–15 + 独立模型文件 31 页 | ✅ |
-| 4 | Updated Requirements（变更日志：改了什么/为什么/影响/追溯） | [`04-requirements.md`](../DESIGN/src/sections/04-requirements.md) | 主文档 p16–17（13 条 CHG） | ✅ |
-| 5 | UI and UX Design（mockups + flows） | [`05-uiux.md`](../DESIGN/src/sections/05-uiux.md)、[`DESIGN/ui/`](../DESIGN/ui/) | 主文档 p18–20；10 屏原型 + 15 张样张 | ✅ |
-| 6 | Open Issues and Risks（Part III 验证方法/判据） | [`06-open-issues.md`](../DESIGN/src/sections/06-open-issues.md) | 主文档 p21–22（合并为 5 组关键实验，保留 OI 追溯） | ✅ |
-| 7 | AI Tools Reflection（使用/贡献/局限/批判评估） | [`08-ai-reflection.md`](../DESIGN/src/sections/08-ai-reflection.md) | 主文档 p27 | ✅ |
-| 8 | Annotated References（原文只规定每条 200–300 words，未规定条数；本稿 6 条） | [`07-references.md`](../DESIGN/src/sections/07-references.md) | 主文档 p23–26 | ✅ |
-| 9 | Team Member Contributions | [`09-contributions.md`](../DESIGN/src/sections/09-contributions.md) | 主文档 p28 | ✅ |
+| 1 | Design Summary（约 500 词） | [`00-summary.md`](../DESIGN/src/sections/00-summary.md) | 设计总结 | ✅ |
+| 2 | Architecture & Key Decisions（逻辑、部署、技术、ADR、QAS、风险、Agent） | [`01-architecture.md`](../DESIGN/src/sections/01-architecture.md)、[`02-adrs.md`](../DESIGN/src/sections/02-adrs.md) | 第 1、2 章 | ✅ |
+| 3 | Design Models（类图、交互、状态、契约） | [`03-models.md`](../DESIGN/src/sections/03-models.md)、[`DESIGN/models/`](../DESIGN/models/) | 第 3 章和独立模型 | ✅ |
+| 4 | Updated Requirements（变更、原因、影响与追溯） | [`04-requirements.md`](../DESIGN/src/sections/04-requirements.md) | 第 4 章，14 条 CHG | ✅ |
+| 5 | UI and UX Design（界面与流程） | [`05-uiux.md`](../DESIGN/src/sections/05-uiux.md)、[`DESIGN/ui/`](../DESIGN/ui/) | 第 5 章、十屏原型和样张 | ✅ |
+| 6 | Open Issues and Risks（Part III 验证与判据） | [`06-open-issues.md`](../DESIGN/src/sections/06-open-issues.md) | 第 6 章、反馈处置和原型走查 | ✅ |
+| 7 | AI Tools Reflection（使用、贡献、局限与评估） | [`08-ai-reflection.md`](../DESIGN/src/sections/08-ai-reflection.md) | 第 8 章 | ✅ |
+| 8 | Annotated References（每条 200–300 英文词） | [`07-references.md`](../DESIGN/src/sections/07-references.md) | 第 7 章，共 6 条 | ✅ |
+| 9 | Team Member Contributions | [`09-contributions.md`](../DESIGN/src/sections/09-contributions.md) | 第 9 章 | ✅ |
 
 展示件各版本统一存放在 [`DESIGN/slides/versions/`](../DESIGN/slides/versions/LeaseGuard-PPT-全部版本索引.md)：v1.0（12 页，16:9，备注 12/12；规划 5:40）、v1.0 原始导出、v2.0（11 页）、v3.0（13 页）；放映 PDF 待本机导出，不入库。
 
@@ -68,4 +68,4 @@ SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/REA
 3. PPT 备注齐全、计时 ≤6:00；PDF 字体不回退。
 4. 提交件按 Canvas 命名，放 `.local/`，不把 PDF/DOCX 提交进仓库。
 
-2026-11-13 精简依据与删除处置见 [`DESIGN/review/design-concision-review-2026-11-13.md`](../DESIGN/review/design-concision-review-2026-11-13.md)。课堂反馈与成员实际贡献仍需团队核对，不能仅据源文件存在就认定最终作业完成。
+2026-11-13 精简依据见[精简核对记录](../DESIGN/review/design-concision-review-2026-11-13.md)。本轮 PRE 反馈、修订及证据见主文档 §6.2。课程提交前由团队核对实际贡献和署名。

@@ -9,7 +9,7 @@
      → 回填 `<!--TOC:级|标题|页码-->` → pass2；若 pass2 页码漂移则再跑 pass3 收敛；
   4. 图片宽度统一到 14.5 cm（band 14–15 cm），受页高上限 21.5 cm 约束（竖长图例外会被记录）；
      PNG 字节与其 300 dpi 元数据原样嵌入，不重采样；
-  5. 输出 `.local/deliverables/DESIGN/LeaseGuard-Design-v1.0.docx/.pdf`；
+  5. 输出 `DESIGN/deliverables/LeaseGuard-Design-v1.0.docx/.pdf`；
      构建摘要写 `DESIGN/review/build-report.md`。
 
 用法：
@@ -18,6 +18,7 @@
   python3 tools/build_design.py --only-sections 01,02     # 只构建部分章节（单遍，调试用）
   python3 tools/build_design.py --dry-run        # 只做合并与自检，不调 md2docx
   python3 tools/build_design.py --out-dir .local/build/preview
+  python3 tools/build_design.py --report DESIGN/review/build-report.md
 
 退出码：0 = 成功；2 = 环境/输入错误；3 = md2docx 或 PDF 转换失败。
 """
@@ -38,7 +39,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DESIGN = ROOT / "DESIGN"
 SECTIONS = DESIGN / "src" / "sections"
 BUILD = ROOT / ".local" / "build" / "design"
-OUT_DIR = ROOT / ".local" / "deliverables" / "DESIGN"
+OUT_DIR = ROOT / "DESIGN" / "deliverables"
 REPORT_PATH = DESIGN / "review" / "build-report.md"
 
 COVER_END = "<!-- coverend -->"
@@ -49,14 +50,14 @@ SUBJECT = "System Analysis and Design · Assignment 2 (Part II: Design)"
 HEADER_LEFT = "租安 LeaseGuard · Part II Design v1.0"
 HEADER_RIGHT = "Assignment 2 · Part II: Design"
 KEYWORDS = ("租安 LeaseGuard; Part II Design; System Analysis and Design; "
-            "Architecture; ADR; Design Models")
+            "Architecture; Design Decisions; Design Models")
 
 OUT_BASENAME = "LeaseGuard-Design-v1.0"
 SRS_PDF_HINT = ROOT / "SRS" / "LeaseGuard-SRS-v2.0.pdf"
 
-# 图片宽度：canon/Lead 要求 14–15 cm，默认取中值；受页高约束
+# 图片宽度：默认 14.5 cm；为消除图片造成的版面空白，个别竖长图可下调到 12.5 cm
 IMG_WIDTH_CM = 14.5
-IMG_MIN_CM = 14.0
+IMG_MIN_CM = 12.5
 IMG_MAX_CM = 15.0
 IMG_MAX_H_CM = 21.5
 
@@ -146,8 +147,7 @@ def collect_headings(files: list[Path]) -> list[tuple[int, str]]:
 
 
 def make_toc(headings: list[tuple[int, str]], pages: dict[str, int | None]) -> str:
-    lines = ["# 目录", "",
-             "> 页码取自最终 PDF 的物理页；图表编号见各章题注。", ""]
+    lines = ["# 目录", ""]
     for level, title in headings:
         page = pages.get(title)
         lines.append("<!--TOC:%d|%s|%s-->" % (
@@ -233,7 +233,9 @@ def normalize_images(docx_path: Path, target_cm: float = IMG_WIDTH_CM,
         if not w_emu or not h_emu:
             continue
         ratio = h_emu / w_emu
-        w = target_cm
+        w = w_emu / 360000.0                 # EMU → cm，保留 md2docx 已设宽度
+        if w > IMG_MAX_CM:
+            w = IMG_MAX_CM
         h = w * ratio
         if h > max_h_cm:                     # 竖长图：以页高为上限反算宽度
             h = max_h_cm
@@ -279,7 +281,8 @@ def build_once(md: str, tag: str, want_pdf: bool) -> dict:
            "--report-json", rep_json,
            "--title", TITLE, "--author", AUTHOR, "--subject", SUBJECT,
            "--header-left", HEADER_LEFT, "--header-right", HEADER_RIGHT,
-           "--pdf-font-map", "auto"]
+           "--pdf-font-map", "auto", "--strict-images",
+           "--body-align", "left", "--image-width", str(IMG_WIDTH_CM)]
     if want_pdf:
         cmd += ["--pdf-out", pdfsrc]
     t0 = time.time()
@@ -304,6 +307,7 @@ def build_once(md: str, tag: str, want_pdf: bool) -> dict:
         env = dict(os.environ)
         if sys.platform == "darwin":
             env.setdefault("FONTCONFIG_FILE", str(ROOT / "tools/design-fontconfig.conf"))
+        pdf_path.unlink(missing_ok=True)
         t1 = time.time()
         p = run(["soffice", "-env:UserInstallation=" + lo_home.resolve().as_uri(), "--headless", "--convert-to", "pdf",
                  "--outdir", BUILD, pdfsrc], env=env, timeout=900)
@@ -369,6 +373,7 @@ def page_diagnosis(pdf: Path | None, pages: int | None) -> dict:
 def index_pages(pdf: Path, md_path: Path, tag: str) -> dict[str, int]:
     """用 md2docx 的 --index-pdf 模式取「标题 → 物理页码」。"""
     out_json = BUILD / ("pages-%s.json" % tag)
+    out_json.unlink(missing_ok=True)
     r = run([sys.executable, ROOT / "tools" / "md2docx.py", md_path,
              "--index-pdf", pdf, "--index-level", "2",
              "--pages-json", out_json, "--quiet"], timeout=300)
@@ -502,7 +507,8 @@ def main(argv=None) -> int:
                     help="只构建指定章节，逗号分隔（如 01,02 或 01-architecture）")
     ap.add_argument("--no-toc-index", action="store_true",
                     help="不做两遍目录（页码留占位）")
-    ap.add_argument("--out-dir", default=None, help="输出目录（默认 .local/deliverables/DESIGN）")
+    ap.add_argument("--out-dir", default=None, help="输出目录（默认 DESIGN/deliverables）")
+    ap.add_argument("--report", type=Path, help="指定构建报告路径")
     ap.add_argument("--dry-run", action="store_true", help="只合并与自检，不调用 md2docx")
     ap.add_argument("--quiet", action="store_true", help="减少日志")
     args = ap.parse_args(argv)
@@ -635,8 +641,8 @@ def main(argv=None) -> int:
 
     full_build = (not args.only_sections and not args.skip_pdf
                   and out_dir == OUT_DIR)
-    report_path = (REPORT_PATH if full_build
-                   else BUILD / "build-report-debug.md")
+    default_report = REPORT_PATH if full_build else BUILD / "build-report-debug.md"
+    report_path = ROOT / (args.report or default_report)
     surface = list(dict.fromkeys(surface))
     files_info = dict(final)
     write_report({"final": files_info, "passes": passes,

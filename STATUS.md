@@ -1,6 +1,6 @@
 # 项目阶段说明
 
-当前处于 Part II Design。Design 阅读入口见 [设计文档导航](docs/design-doc-map.md)，主 PDF 28 页、独立设计模型 31 页；PPT 当前为 2026-11-14 的 v3.0「租途线路图」（11 页主讲 + 2 页附录，六分钟，无演讲者备注），放映 PDF 待本机 PowerPoint 导出（`tools/export_pptx_pdf.sh`）；见 [当前展示入口](DESIGN/slides/README.md)。
+当前处于 Part II Design。2026-11-19 修订稿回应 PRE 三项反馈，统一租房逻辑架构、退租核算时序和 LeaseLine 补证交互，成品位于 [`DESIGN/deliverables/`](DESIGN/deliverables/)。先看 [设计文档导航](docs/design-doc-map.md)，课堂展示另见 [展示入口](DESIGN/slides/README.md)。
 
 Part I SRS 于 2026-11-16 完成全文可读性修订：主 PDF 80 页，保留 11 章、16 个 UC、七组详规、四段活动图、22 个术语、七屏 LeaseLine 界面及 48 条 FR；授权理由仍在补充材料。详见 [修订记录](SRS/review/readability-revision-2026-11-16.md)。
 

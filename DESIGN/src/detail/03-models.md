@@ -1,281 +1,289 @@
-# 3 设计模型 Design Models
+# 3 设计模型
 
-本章把第 1 章的分层结构与第 2 章的关键决策落成可检查的领域模型：4 张类图切片（`CLS-01`～`CLS-04`）回答「系统由哪些关键抽象组成、职责怎么分」，4 张用例实现顺序图（`SEQ-01`～`SEQ-04`）回答「关键用例如何由对象协作完成」，3 张状态机（`STM-01`～`STM-03`）回答「哪些状态迁移被允许、哪些被禁止」。全部图源在 `models/puml/domain/`，PNG 在 `models/png/domain/`；每张图配 150–250 字叙述，并给出「参与对象→职责→消息→处理→类关系」五步说明（对齐讲义 L5 p42 的 Use-Case Realization 五步法）。
+本章把第 1 章的分层结构和第 2 章的关键决策落成可检查的领域模型。四张类图切片回答「系统由哪些关键抽象组成、职责怎么分」，四张用例实现顺序图回答「关键用例如何由对象协作完成」，三张状态机回答「哪些状态迁移允许、哪些禁止」。全部图源在 `models/puml/domain/`，渲染图在 `models/png/domain/`。每张图配 150–250 字说明，并按「参与对象、职责、消息、处理、类关系」五步展开，与讲义 L5 p42 的用例实现方法一致。
 
 ## 3.1 领域模型总览
 
 ### 3.1.1 12 个聚合根与建模边界
 
-设计以 **Case 为一致性边界**：聚合内部保证不变量与事务一致性，聚合之间只通过聚合根 ID、不可变快照或域事件引用，不共享可变状态。这与第 1 章「模块化单体 + 六边形」的边界一致——模块划分按限界上下文，事务划分按聚合。
+设计以案件（Case）作为一致性边界。聚合内部保证不变量和事务一致性，聚合之间只通过聚合根标识、不可变快照或领域事件引用，不共享可变状态。这条规则与第 1 章「模块化单体加端口适配器」的划分一致：模块按限界上下文切分，事务按聚合切分。
 
-表 3-1 给出 12 个聚合根、所属类图切片与生命周期模型；聚合内实体与值对象见 3.2 各图。`DeadlineCalendar` 按本版 12 聚合口径作为 **Case 聚合内实体**建模（其在目录中的候选聚合身份在设计中收口为实体，避免时效日历脱离案件单独变更）。
+表 3-1 给出 12 个聚合根、它们所属的类图切片和生命周期模型，聚合内的实体与值对象在 3.2 节各图中展开。交割日历（DeadlineCalendar）在本版按 Case 聚合内的实体建模：目录里它曾是候选聚合，设计中收口为实体，避免时效日历脱离案件单独变更。
 
 表 3-1 12 个聚合根与模型归属
 
-| 聚合根 | 类图切片 | 生命周期/状态模型 | 核心职责 |
+| 聚合根 | 类图切片 | 生命周期或状态模型 | 核心职责 |
 |---|---|---|---|
-| Case 案件 | CLS-01 | STM-01 | 生命周期、规则版本冻结、案件级权限 |
-| Contract 合同 | CLS-01 | 上传→OCR→抽取→命中（见 3.2.1） | 页、条款与结构化要素归属 |
-| EvidencePack 存证包 | CLS-01 | 只追加，封包前校验完整性 | 证据项、缺口、SHA-256 与时间戳 |
-| HandoverChecklist 交割清单 | CLS-01 | 导入→启用→归档 | 清单项与必拍要求 |
-| RiskCard 风险卡 | CLS-02 | 生成→渲染→需复核→确认 | 风险结论、依据、改法与证据要求 |
-| RevisionLetter 修订函 | CLS-02 | 草稿→逐条确认→已导出 | 原条款—建议表述—理由 |
-| RuleLibrary / RuleVersion 规则库/版本 | CLS-02 | STM-03 | 版本序列、回归门禁、灰度与回滚 |
-| DepositReconciliation 押金核算 | CLS-03 | 草稿→主张→核对→确认→被替代 | 三列对照、应退区间与口径 |
-| DisputePacket 争议材料包 | CLS-03 | 见 3.4.4（无 Submitted） | 时间线、证据目录、文书草稿、提交清单 |
-| HandoverTask 人工交接任务 | CLS-04 | STM-02 | 自动建单、通知、48 h 接单、采纳 |
-| Account 账户 | CLS-04 | 注册→验证→活跃→停用→删除 | RBAC 角色、同意记录、自主策略 |
-| DeletionRequest 删除请求 | CLS-04 | 请求→确认→执行→完成/保留 | 15 个工作日删除与争议保留例外 |
+| Case 案件 | CLS-01 | STM-01 | 管理生命周期、冻结规则版本、控制案件级权限 |
+| Contract 合同 | CLS-01 | 上传、OCR、抽取、命中（见 3.2.1） | 承载页面、条款与结构化要素 |
+| EvidencePack 存证包 | CLS-01 | 只追加，封包前校验完整性 | 保存证据项、缺口、哈希与时间戳 |
+| HandoverChecklist 交割清单 | CLS-01 | 导入、启用、归档 | 定义清单项与必拍要求 |
+| RiskCard 风险卡 | CLS-02 | 生成、渲染、需复核、确认 | 保存风险结论、依据、改法与证据要求 |
+| RevisionLetter 修订函 | CLS-02 | 草稿、逐条确认、已导出 | 保存原条款、建议表述与理由 |
+| RuleLibrary / RuleVersion 规则库与版本 | CLS-02 | STM-03 | 管理版本序列、回归门禁、灰度与回滚 |
+| DepositReconciliation 押金核算 | CLS-03 | 草稿、主张、核对、确认、被替代 | 保存三列对照、应退区间与计算口径 |
+| DisputePacket 争议材料包 | CLS-03 | 见 3.4.4，没有「已提交」状态 | 保存时间线、证据目录、文书草稿与提交清单 |
+| HandoverTask 人工交接任务 | CLS-04 | STM-02 | 自动建单、通知、48 小时接单、采纳 |
+| Account 账户 | CLS-04 | 注册、验证、活跃、停用、删除 | 保存角色、同意记录与自主策略 |
+| DeletionRequest 删除请求 | CLS-04 | 请求、确认、执行、完成或保留 | 执行 15 个工作日删除与争议保留例外 |
 
 ### 3.1.2 值对象与无状态服务
 
-三处建模选择直接支撑第 1 章的架构决策：
+有三处建模选择直接支撑第 1 章的架构决策。
 
-- **值对象刻意化**：`Money`（分 + 币种 + 舍入口径）、`Confidence`（0–1 + 阈值标签）、`ClauseLocator`（页 + 片段 + 定位置信度）、`LegalBasisRef`（法规名 + 条号 + 版本 + 核验状态）、`Hash256`、`TimestampAttestation`、`CaseSnapshot`、`RuleSetSnapshot` 一律不可变、按值相等。这样「规则版本快照」「脱敏快照」「金额口径」不会因为某处 setter 而被就地改写。
-- **无状态领域服务**：`RuleMatchingService`、`LegalBasisValidator`、`DepositCalculator` 等是确定性服务，`ClauseExtractionService`/`RiskCardComposer`/`DocumentComposer` 只在「LLM 生成」环节依赖模型；服务不持有案件状态，状态只在聚合与仓储中（ADR-02、ADR-03）。
-- **不变量写在聚合上**：16 条领域不变量见 3.5，每条都给出「模型强制点」，避免不变量只存在于文档而无法在代码评审中追问。
+- **值对象刻意化。** 金额（Money，以分存储、带币种和舍入口径）、置信度（Confidence，0–1 的数值加阈值标签）、条款定位（ClauseLocator，页码加片段加定位置信度）、法律依据引用（LegalBasisRef，法规名加条号加版本加核验状态）、哈希（Hash256）、时间戳证明（TimestampAttestation）、案件快照（CaseSnapshot）和规则集快照（RuleSetSnapshot）一律不可变、按值相等。这样「规则版本快照」「脱敏快照」「金额口径」不会因为某处 setter 被就地改写。
+- **无状态领域服务。** 规则匹配（RuleMatchingService）、依据校验（LegalBasisValidator）、押金计算（DepositCalculator）都是确定性服务；条款抽取（ClauseExtractionService）、风险卡组装（RiskCardComposer）和文书组装（DocumentComposer）只在「由模型生成」这一步依赖外部模型。服务本身不持有案件状态，状态只存在聚合和仓储里（见 2.2 节）。
+- **不变量写在聚合上。** 16 条领域不变量见 3.5 节，每条都标出模型中的强制点，避免不变量只写在文档里、代码评审时无从追问。
 
 ### 3.1.3 模型清单与阅读顺序
 
-表 3-2 列出本章 11 张图与它们回答的设计问题。建议阅读顺序：先 `CLS-01`→`CLS-04` 建立静态结构，再按需要看 `SEQ-01`～`SEQ-04` 的对象协作，最后用 `STM-01`～`STM-03` 检查状态边界。
+表 3-2 列出本章 11 张图以及它们回答的设计问题。建议先读 CLS-01 到 CLS-04 建立静态结构，再按需看 SEQ-01 到 SEQ-04 的对象协作，最后用 STM-01 到 STM-03 检查状态边界。
 
 表 3-2 本章图目录
 
 | 图号 | 图名 | 类型 | 回答的设计问题 | 主要用例 |
 |---|---|---|---|---|
-| CLS-01 | 案件与存证链类图 | 类图切片 | 案件/合同/证据的权威边界与引用方式 | UC-02、06 |
-| CLS-02 | 审查与规则类图 | 类图切片 | 风险结论、条号依据与规则版本的可信链 | UC-03、15 |
-| CLS-03 | 核算与争议材料类图 | 类图切片 | 金额如何算清、材料如何只生成不代提交 | UC-08–10 |
-| CLS-04 | 自治、交接与平台类图 | 类图切片 | A0–A3、人工交接与审计/删除如何被约束 | UC-11、13、14、16 |
-| SEQ-01 | 合同审查用例实现 | 顺序图 | 一次审查的对象协作、守卫插入点与降级 | UC-02/03/04 |
-| SEQ-02 | 退租押金核算用例实现 | 顺序图 | 三列对照、A0 结果与超阈值自动交接 | UC-08/09 |
-| SEQ-03 | 争议材料与人工交接用例实现 | 顺序图 | A2 自动建单、A1 确认与无提交路径 | UC-10/11 |
+| CLS-01 | 案件与存证链类图 | 类图切片 | 案件、合同与证据的权威边界和引用方式 | UC-02、06 |
+| CLS-02 | 审查与规则类图 | 类图切片 | 风险结论、条号依据与规则版本如何形成可信链 | UC-03、15 |
+| CLS-03 | 核算与争议材料类图 | 类图切片 | 金额如何算清，材料如何只生成而不代提交 | UC-08–10 |
+| CLS-04 | 自治、交接与平台类图 | 类图切片 | 自主等级、人工交接、审计与删除如何被约束 | UC-11、13、14、16 |
+| SEQ-01 | 合同审查用例实现 | 顺序图 | 一次审查中对象如何协作，守卫插在哪里，失败如何降级 | UC-02/03/04 |
+| SEQ-02 | 补录入住证据与退租核算 | 顺序图 | 证据缺口、重算与核算版本确认 | UC-06/07、08/09 |
+| SEQ-03 | 争议材料与人工交接用例实现 | 顺序图 | 版本门禁、逐项确认导出与并行交接 | UC-10/11/16 |
 | SEQ-04 | 规则发布与回归用例实现 | 顺序图 | 门禁、灰度、审批与回滚 | UC-15 |
-| STM-01 | Case 状态机 | 状态机 | 案件生命周期与关闭/删除边界 | UC-02–13 |
-| STM-02 | HandoverTask 状态机 | 状态机 | 自动建单、48 h 升级与接单前撤回 | UC-11/16 |
-| STM-03 | RuleVersion 状态机 | 状态机 | 发布门禁、灰度和 ≤30 min 回滚 | UC-15 |
+| STM-01 | Case 状态机 | 状态机 | 案件生命周期与关闭、删除的边界 | UC-02–13 |
+| STM-02 | HandoverTask 状态机 | 状态机 | 自动建单、48 小时升级与接单前撤回 | UC-11/16 |
+| STM-03 | RuleVersion 状态机 | 状态机 | 发布门禁、灰度与 30 min 内回滚 | UC-15 |
 
-**记法约定**：类图用 `«AR»` 聚合根、`«Entity»` 聚合内实体、`«VO»` 值对象、`«EN»` 枚举、`«Service»` 无状态服务；实线菱形为组合、空心菱形为聚合、虚线箭头为依赖/引用。类框内只列关键属性，不画 getter/setter，也不作数据库 DDL 承诺；属性为设计建议，来源是 SRS 用例、附录 A 需求与 `SRS 表 6-1` 术语表。
+**记法约定。** 类图用 `«AR»` 表示聚合根，`«Entity»` 表示聚合内实体，`«VO»` 表示值对象，`«EN»` 表示枚举，`«Service»` 表示无状态服务。实线菱形表示组合，空心菱形表示聚合，虚线箭头表示依赖或引用。类框里只列关键属性，不画 getter 和 setter，也不作为数据库建表承诺；属性是设计建议，来源是 SRS 用例、需求清单和 SRS 表 6-1 的术语表。
 
 ## 3.2 结构模型：四张类图切片
 
-四张切片按「案件与证据 / 审查与规则 / 核算与材料 / 自治与平台」切分，分别含 14、15、14、15 个类，刻意避免「一张全系统巨型类图」——课程要求的是关键抽象与职责清晰，而不是类数量。
+四张切片按「案件与证据、审查与规则、核算与材料、自治与平台」划分，分别包含 14、15、14、15 个类。这里刻意不画一张全系统巨型类图：课程要的是关键抽象和职责清楚，不是类的数量。
 
 ### 3.2.1 CLS-01 案件与存证链
 
+图 CLS-01 说明案件与证据的权威边界在哪里。案件是生命周期、权限和规则版本冻结的根；合同连同页面、条款与结构化要素归入合同聚合。条款定位用 ClauseLocator 保证「页码加片段」可以回链，金额用 Money 统一口径和舍入。存证包只追加，每个证据项都绑定哈希和时间戳证明；证据缺口通过清单项指回交割清单的必拍项，缺哪一项就记哪一项。切片不画风险卡和核算对象，是因为它们各有独立生命周期，跨切片只用聚合根标识引用。组合关系表示随根一起校验，聚合关系表示只引用、不级联删除。案件进入审查中状态即冻结规则版本，这是「历史可复现」在结构上的落点。
+
 ![图 CLS-01 案件与存证链类图](models/png/domain/CLS-01-case-evidence.png)
 
-图 CLS-01 回答「案件与证据的权威边界在哪」。Case 是生命周期、权限与规则版本冻结的根，Contract 连同页面、条款与结构化要素归入合同聚合；条款定位用 ClauseLocator 保证「页 + 片段」可回链，Money 统一金额口径与舍入。EvidencePack 只追加，每个 EvidenceItem 100% 绑定 Hash256 与 TimestampAttestation；EvidenceGap 通过 ChecklistItem 指回交割清单的必拍项，缺项即缺口。切片不画 RiskCard 与核算对象，是因为它们各有独立生命周期，跨切片只用聚合根 ID 引用。组合表示随根一起校验，聚合表示引用而不级联删除；Case 进入 Reviewing 即冻结 ruleVersionId（INV-01），是「历史可复现」在结构上的落点。
 
-**切片边界**：组合关系表示「被包含对象随聚合根一起校验/封存」，聚合表示「引用但不级联删除」；原图仅以本地 ObjectRef 表示，出域路径不包含图像字节（INV-04）。
+**切片边界。** 证据原件只按私有域内的对象引用处理。可以用于核算的新证据归档后，追加一个新的存证版本；追加证据和提升案件的核算输入修订号在同一个业务事务里完成（见 SEQ-02）。
 
 ### 3.2.2 CLS-02 审查与规则
 
+图 CLS-02 说明风险结论凭什么可信。风险卡必须组合一组已核验的法律依据引用，并回指生成时使用的规则版本；依据校验器只允许条号来自版本化规则库，从结构上堵住模型编造条号。规则库管理版本序列和隔离分支上的变更提案，提案在发布前不影响线上。规则版本组合规则条目和不可变快照，发布前必须关联回归报告和冻结的标注回归集，没有通过门禁就不能进入已发布状态。规则匹配服务只读冻结快照做确定性比对；风险卡组装器负责「缺依据就不给改法」的降级。规则发布后不可改写，旧案件继续引用旧版本，规则库因此是唯一事实源。
+
 ![图 CLS-02 审查与规则类图](models/png/domain/CLS-02-review-rule.png)
 
-图 CLS-02 回答「风险结论凭什么可信」。RiskCard 必须组合已核验的 LegalBasisRef 集合，并回指生成时的 RuleVersion；LegalBasisValidator 只允许条号来自版本化规则库，杜绝模型幻觉条号。RuleLibrary 管理版本序列与隔离分支上的 RuleChangeProposal，后者未发布前不影响线上；RuleVersion 组合 Rule 与不可变 RuleSetSnapshot，发布前必须关联 RegressionReport 与冻结的 LabeledRegressionSet，未过门禁不得进入 Released（INV-02）。RuleMatchingService 只读冻结快照做确定性比对，RiskCardComposer 负责「缺依据则不出改法」的降级（INV-03）；规则发布后不可改写，旧案件继续引用旧版本；规则库因此是唯一事实源。
 
-**切片边界**：不画案件生命周期；MissingTerm 与 RiskCard 同批产出，但归属 Case 聚合，因此图中只以依赖关系表达。
+**切片边界。** 本切片不画案件生命周期；缺失条款项（MissingTerm）与风险卡同批产出，但归属案件聚合，所以图中只用依赖关系表达。
 
 ### 3.2.3 CLS-03 核算与争议材料
 
+图 CLS-03 用押金核算对象记录核算版本和它使用的输入修订号。每笔房东主张都记录支持程度、证据引用或缺口，参考区间由 RefundEstimate 解释。争议材料包保存包版本以及已确认的核算标识和版本，并汇集时间线、证据目录、文书草稿、提交清单和时效。材料确认绑定包版本、核算版本、通道、去向和内容指纹。输入变化后，旧核算和旧材料保留下来供追溯，服务端只允许现行版本执行组装或导出。显式缺件随清单说明；已关联文件的完整性校验失败时，直接阻断导出。
+
 ![图 CLS-03 核算与争议材料类图](models/png/domain/CLS-03-deposit-dispute.png)
 
-图 CLS-03 回答「钱如何被算清、材料如何只生成不代提交」。DepositReconciliation 组合 LandlordClaim、DeductionItem 与 RefundEstimate，三列对照逐条标注支持程度，应退区间与舍入口径只作 A0 建议；Money 在本切片重复出现，用于表达同一口径贯穿「主张—扣项—区间」。DisputePacket 组合事实时间线、证据目录、文书草稿与提交清单，并生成 DeadlineCalendar；三个服务中 DepositCalculator 与 DeadlineCalculator 为确定性计算，DocumentComposer 只产出带水印与免责声明的草稿。缺件只附缺口清单、不阻断导出。关键边界：材料包状态集合中没有 Submitted（见 3.4.4），对外提交在模型层就不存在。
 
-**切片边界**：存证证据以聚合 ID 只读引用（CLS-01），不在本切片展开；Watermark 为跨切片值对象，不单独成类以免超 15 类上限。
+**切片边界。** 存证证据以聚合标识只读引用（见 CLS-01），不在本切片展开；水印（Watermark）是跨切片的值对象，不单独成类，以免超过 15 个类的上限。
 
 ### 3.2.4 CLS-04 自治、交接与平台
 
+图 CLS-04 说明自主等级、人工交接和平台治理如何被约束。账户组合角色分配（四类角色的权限加案件级访问控制）、同意记录和自主策略；动作目录把每个动作映射到一个自主等级，永久禁用项被标记为不可修改、不可切换，因此根本不存在开启入口。交接任务组合不可变的案件快照、顾问意见和采纳决定，创建由阈值评估自动完成，状态变化和耗时全部写入审计事件；任务执行记录 8 步和 60k token 的计量，超限即触发交接。删除请求和出域记录把删除权、隐私与审计绑在同一个模型里：15 个工作日内删完，审计去标识化后至少保留 1 年。
+
 ![图 CLS-04 自治、交接与平台类图](models/png/domain/CLS-04-autonomy-platform.png)
 
-图 CLS-04 回答「自治、人工与平台治理如何被约束」。Account 组合 RoleAssignment（RBAC 四角色 + 案件级 ACL）、Consent 与 AutonomyPolicy；ActionCatalog 把每个动作映射到 AutonomyLevel，A3 项 immutable=true 且 switchable=false，因此不存在开启入口。HandoverTask 组合不可变 CaseSnapshot、ReviewOpinion 与 AdoptionDecision，创建由阈值评估自动完成，状态与耗时全部写 AuditEvent；TaskRun 记录 ≤8 步 / ≤60k 的计量，超限触发交接。DeletionRequest 与出域记录把删除权、隐私与审计绑定在同一模型里：15 个工作日内删完、审计去标识化保留 ≥1 年（INV-12/13）。切片边界：CostRecord、ToolInvocation、UserDataExport 属可观测台账，见第 1 章 TOOL-01 与第 2 章 ADR-12；审计与删除的保留期限可在同一张状态表中核对。
 
-**切片边界**：A3 不是枚举里的普通成员，它在目录中被标注为禁用且不可切换；任何新增 A3 动作都会违反 INV-06 并被测试拒绝。
+**切片边界。** 费用记录、工具调用记录和用户数据导出属于可观测台账，见第 1 章表 1-2 与 2.4 节，不在本切片展开；审计与删除的保留期限可以在同一张状态表里核对。永久禁用不是枚举里的普通成员，它在目录中被标注为禁用且不可切换；任何新增的禁用动作都会违反 INV-06 并被测试拒绝。
 
 ## 3.3 交互模型：四张用例实现顺序图
 
-顺序图按「参与对象→职责→消息→处理→类关系」五步法组织，只表达设计级对象协作，不重复 SRS 的活动图（SRS 图 5-5～5-8 描述的是业务步骤）。四张图分别实现合同审查、退租核算、争议材料与人工交接、规则发布回归，覆盖四段 MVP 与治理闭环。
+顺序图按「参与对象、职责、消息、处理、类关系」五步组织，只表达设计级的对象协作，不重复 SRS 的活动图（SRS 图 5-5 至 5-8 描述的是业务步骤）。四张图分别实现合同审查、退租核算、争议材料与人工交接、规则发布回归，覆盖四段最小可用业务和治理闭环。
 
 ### 3.3.1 SEQ-01 合同审查用例实现（UC-02/03/04）
 
+图 SEQ-01 把 UC-02/03/04 实现为一次可审计的管线调用。应用服务先过护栏和幂等校验，编排器按固定计划调用 ocr_extract、clause_extract、rule_match 和组装步骤。本地 OCR 完成之后才经出域网关出域，回到编排器的是脱敏后的抽取结果。置信度低的页面只标「需人工确认」，不阻断整案；每一步都写任务执行记录和审计，预算守卫卡住 8 步和 60k token 的上限。与 SRS 图 5-5 的区别在于：本图不描述用户步骤，而描述对象之间的消息顺序、守卫插入点和失败降级点。所有工具调用都经过工具注册表，模型无法直连数据库或外网。
+
 ![图 SEQ-01 合同审查用例实现顺序图](models/png/domain/SEQ-01-contract-review.png)
 
-图 SEQ-01 把 UC-02/03/04 实现为一次可审计的管线调用：应用服务先过护栏与幂等校验，编排器按固定计划调用 ocr_extract、clause_extract、rule_match 与组装步骤；本地 OCR 之后才经 EgressBuilder 出域，回到编排器的是脱敏抽取结果。低置信页只标「需人工确认」不阻断整案；每步写 TaskRun 与审计，预算守卫卡住 ≤8 步 / ≤60k token。与 SRS 图 5-5 的区别：本图不描述用户步骤，而描述对象之间的消息顺序、守卫插入点与失败降级点；所有工具调用都经 ToolRegistry，模型无法直连数据库或外网（INV-10）。
 
-1. **参与对象**：租客、CaseApp、GuardrailChain、Orchestrator、ToolRegistry、本地 OCR、EgressBuilder、LLM 网关、RuleMatchingService、RiskCardComposer、CaseRepository（Web/API 门面在 C4-02 表达，本图从应用服务开始）。
-2. **职责分配**：CaseApp 负责事务、幂等与权限；Orchestrator 只持引用与预算，不复制领域状态；GuardrailChain 负责授权与输入校验；工具经 ToolRegistry 统一调用。
-3. **消息**：`createReviewCase`→`check`→`startReview`→`ocr_extract`→`clause_extract`→`rule_match`→`compose`→`save`；消息编号与图一致。
-4. **处理**：OCR 低置信 → 页级标记；抽取/规则失败 → 降级规则结果并记审计；超步数/超 token → 降级或自动交接（第 1 章降级阶梯）。
-5. **类关系**：Case ◇— Contract（独立聚合引用）、RiskCard ◆— LegalBasisRef、RuleVersion 被只读引用；使用建任务时已冻结的 `ruleVersionId`，保存结果不重新冻结（INV-01）。
+1. **参与对象。** 租客、案件应用服务、护栏链、编排器、工具注册表、本地 OCR、出域网关、模型网关、规则匹配服务、风险卡组装器和案件仓储（Web 与 API 门面在容器图 C4-02 表达，本图从应用服务开始）。
+2. **职责分配。** 案件应用服务负责事务、幂等和权限；编排器只持有引用和预算，不复制领域状态；护栏链负责授权和输入校验；工具统一经注册表调用。
+3. **消息。** `createReviewCase`、`check`、`startReview`、`ocr_extract`、`clause_extract`、`rule_match`、`compose`、`save`，编号与图一致。
+4. **处理。** OCR 低置信按页标注。OCR 或抽取失败时只显示已覆盖范围的局部结果，规则执行异常时停止生成结论。规则输入完整、只有解释失败时，保留已得的规则结果并标「AI 解释缺失」。预算不足时按第 1 章降级或转人工交接，每种异常都有审计记录。
+5. **类关系。** 案件与合同是独立聚合之间的引用；风险卡组合法律依据引用；规则版本只被只读引用。使用建任务时已冻结的规则版本，保存结果时不重新冻结（INV-01）。
 
-### 3.3.2 SEQ-02 退租押金核算用例实现（UC-08/09）
+### 3.3.2 SEQ-02 补录入住证据与退租核算（UC-06/07、08/09）
 
-![图 SEQ-02 退租押金核算用例实现顺序图](models/png/domain/SEQ-02-deposit-reconciliation.png)
+图 SEQ-02 展开一宗地板划痕修复费 ¥1,500 的合成案例。核算 v1 缺少入住对照，这一项被标为「依据不足」，暂不计入扣减。租客暂存入住时拍的旧照片，核对照片来源和拍摄位置后确认归档。合成样例的核对结果记录为「同一处划痕在入住时已经存在」，后台重算用已核对的证据关联和支持状态更新 v2 的依据，这笔主张仍然暂不扣除。参考区间还是 ¥4,200–5,000，租客仍须确认 v2。归档成功后，存证引用、新输入修订号和重算意图一并提交，旧的确认和材料保留在历史中。
 
-图 SEQ-02 实现 UC-08/09：合同条款与房东主张先经抽取、规则匹配，再由押金核算服务逐条核对合同依据与存证证据，输出三列对照与应退区间（A0）；缺依据只标「依据不足」，不判断责任归属。核算服务只读存证，不改写证据；金额与路径未确认前不写入争议材料（A1）。交接评估在结果返回前执行，命中 ¥5,000、诉讼或仲裁、用户主动、低置信且高风险任一阈值即自动创建任务（A2）并通知，租客无需先确认——这正是 STM-02 的 Created 入口。
+1. 存证服务校验原件与哈希，把新版本追加到存证包。核算服务接收房东主张、合同中的押金与扣减约定、规则版本、证据引用或缺口，调用白名单工具 `deposit_calc` 逐项给出依据和参考区间。
+2. 保存异步结果和执行确认时，服务端在事务内比较当前输入修订号。如果输入又发生了变化，就丢弃过期任务的结果提交并返回待重算；核算 v2 成为当前版本后，只有与 v2 及其输入修订号一致的确认记录才能进入材料。
+3. 未关联存证包时按明确的缺证处理。房东的总主张无法拆分时保留总额与缺项；合同与其他金额来源冲突时并列保留双方来源，等待核对（UC-08/09）。
 
-1. **参与对象**：租客、DepositApp、Orchestrator、EgressBuilder/LLM 网关、RuleMatchingService、DepositCalculator、CaseRepository、HandoffTriggerEvaluator。
-2. **职责分配**：DepositApp 管理主张分批录入与确认；DepositCalculator 负责逐条核对与区间计算；HandoffTriggerEvaluator 只做阈值判定与去重，不负责建单内容。
-3. **消息**：`startRecon`→`run`→`clause_extract`→`rule_match`→`deposit_calc`→`queryEvidence`→`evaluate`→`create HandoverTask`→`confirm`。
-4. **处理**：缺依据/缺证据只标注不推断；金额冲突并列展示；中断保留已录主张，不输出未确认金额；阈值命中时建单与通知同步发生。
-5. **类关系**：DepositReconciliation ◆— LandlordClaim/DeductionItem/RefundEstimate；HandoverTask ◆— CaseSnapshot；金额统一用 Money 值对象。
+![图 SEQ-02 补录入住证据并重新核算](models/png/domain/SEQ-02-deposit-reconciliation.png)
 
-### 3.3.3 SEQ-03 争议材料与人工交接用例实现（UC-10/11）
+
+### 3.3.3 SEQ-03 争议材料与人工交接用例实现（UC-10/11/16）
+
+图 SEQ-03 从核算 v2 已确认开始，同时展示争议材料和人工交接两条并行路径。材料服务先校验核算确认，再按通道组装证据目录、时间线、草稿、提交清单和时效。租客逐项核对事实、金额、诉求和去向，服务端记录当前材料确认，并在下载前复核一次。阈值事件单独触发交接服务持久建单，通知失败时请求保留；接单与升级的细节见 STM-02。材料由租客下载后自行提交，系统不代提交。
 
 ![图 SEQ-03 争议材料与人工交接用例实现顺序图](models/png/domain/SEQ-03-dispute-handoff.png)
 
-图 SEQ-03 实现 UC-10/11：材料包由事实时间线、证据目录、文书草稿与时效日历组装，doc_generate 只产出带版本水印的草稿；事实、金额、诉求逐项确认（A1）后才可导出，导出动作不产生任何提交。阈值命中或进入诉讼时，交接服务自动创建任务并立即通知（A2），顾问 48 h 内接单回填（A1），租客决定是否采纳（A1），接单前可撤回；队列不可用时给「等待 / 自行咨询」两选项并保留请求。图中没有任何 Submit 消息——这与 DisputePacket 状态机无 Submitted 状态一致，是 A3 禁用的双保险。
 
-1. **参与对象**：租客、DisputeApp、Orchestrator、EgressBuilder/LLM 网关、DisputePacket、HandoffService、通知服务、CaseRepository、法律顾问。
-2. **职责分配**：DisputeApp 管理通道选择与逐项确认；DocumentComposer 只生成草稿；HandoffService 负责建单、通知与状态推进；法律顾问只在接单后写入结构化意见。
-3. **消息**：`assemblePacket`→`doc_generate`→`assemble`→`evaluate`→`create HandoverTask`→`notice_send`→`confirm`→`submitOpinion`→`export`。
-4. **处理**：缺件附缺口清单但不阻断导出；越界意见退回重写；导出后由租客自行提交；队列失败给「等待 / 自行咨询」两选项并保留请求。
-5. **类关系**：DisputePacket ◆— FactTimelineEntry/EvidenceCatalogEntry/DocumentDraft/SubmissionChecklist，◇— DeadlineCalendar；HandoverTask ◆— ReviewOpinion/AdoptionDecision。
+1. 争议材料服务持有组装和确认门禁，文书组装器调用白名单工具 `doc_generate` 生成草稿。保存异步草稿时重新校验核算及输入修订号；确认或导出时校验案件权限、当前包版本和确认绑定；重复下载按绑定的操作去重。
+2. 显式缺件可以随缺口与影响清单一起导出；版本失效或已引用证据校验失败则阻断，反馈分别指向重算、重新确认或核对证据。切换通道复用共用材料，为新通道更新草稿与清单，旧的导出确认随通道和包版本失效。下载失败且当前确认有效时可以重试，已下载到本地的文件由租客自己保管。
+3. 争议金额及其来源独立记录。系统用四类条件触发交接：争议金额超过 ¥5,000、案件进入诉讼或仲裁、用户主动要求、置信度低且命中高风险。交接任务保存触发原因、脱敏快照和建单时间；顾问接单后可以填写意见，租客可以采纳。
 
 ### 3.3.4 SEQ-04 规则发布与回归用例实现（UC-15）
 
+图 SEQ-04 实现 UC-15。规则变更只写在隔离的 Git 分支上，版本先进入已校验状态，再跑冻结的回归集生成回归报告；门禁不过就列出退化样例、阻止发布，通过之后进入灰度，管理员审批后才算已发布，运行时解析切换到只读快照，已发布的版本不可改写。线上异常可以在 30 min 内回滚，旧案件继续引用生成时的版本。以大模型作为评审只评解释质量，不参与召回率和精确率的门槛判定，避免「用模型判断模型」导致门禁失真。发布、回滚和门禁结果全部写审计，运行时与发布流水线的边界因此清晰可测。
+
 ![图 SEQ-04 规则发布与回归用例实现顺序图](models/png/domain/SEQ-04-rule-release.png)
 
-图 SEQ-04 实现 UC-15：变更只写在隔离 Git 分支，规则版本先进入 Validated，再跑冻结回归集产生 RegressionReport；门禁未过则列退化样例阻止发布，通过后灰度（A2），管理员审批（A1）才 Released，运行时解析切换只读快照，已发布版本不可改写。线上异常可在 ≤30 min 内回滚（A2），旧案件继续引用生成时版本。LLM-as-judge 只评解释质量，不参与 recall/precision 门槛判定，避免「用模型判断模型」导致门禁失真；发布、回滚与门禁结果全部写审计；运行时与发布流水线的边界因此清晰可测。
 
-1. **参与对象**：运营标注员、系统管理员、管理端、ReleaseApp（RuleReleaseApp）、RuleChangeProposal（Git 分支）、RegressionRunner、冻结回归集、EvalGate、RuleLibrary/RuleVersion、RuleSetResolver。
-2. **职责分配**：ReleaseApp 协调校验与发布状态；RegressionRunner 只算条款级指标；EvalGate 只做门禁判定；管理员执行 A1 审批，不直接改 YAML。
-3. **消息**：`createProposal`→`create RuleVersion`→`runRegression`→`evaluate`→`mark Gray`→`approve`→`mark Released`→`rollback`。
-4. **处理**：未过门禁阻止发布并列退化样例；灰度期指标异常自动回滚；旧案件版本冻结、新案件用新快照；发布/回滚/门禁结果写审计。
-5. **类关系**：RuleLibrary ◆— RuleVersion，RuleVersion ◆— Rule/RuleSetSnapshot，◇— RegressionReport，RegressionReport 依赖 LabeledRegressionSet。
+1. **参与对象。** 运营标注员、系统管理员、管理端、发布应用服务、规则变更提案（Git 分支）、回归执行器、冻结回归集、评测门禁、规则库与规则版本、规则集解析器。
+2. **职责分配。** 发布应用服务协调校验与发布状态；回归执行器只计算条款级指标；评测门禁只做通过与否的判定；管理员执行审批，不直接修改 YAML。
+3. **消息。** `createProposal`、`create RuleVersion`、`runRegression`、`evaluate`、`mark Gray`、`approve`、`mark Released`、`rollback`。
+4. **处理。** 未过门禁阻止发布并列出退化样例；灰度期指标异常自动回滚；旧案件版本冻结，新案件使用新快照；发布、回滚和门禁结果写审计。
+5. **类关系。** 规则库组合规则版本，规则版本组合规则条目和规则集快照，并关联回归报告；回归报告依赖标注回归集。
 
 ## 3.4 行为模型：三张状态机
 
-三张状态机只覆盖最容易被实现写错的对象：Case（生命周期最长）、HandoverTask（四阈值 + 48 h + 撤回）、RuleVersion（门禁 + 灰度 + 回滚）。EvidencePack 与 DeletionRequest 的生命周期在表 3-1 与 CLS-01/CLS-04 的职责注释中给出，不再单独成图。
+三张状态机只覆盖最容易被实现写错的对象：案件（生命周期最长）、交接任务（四类阈值、48 小时、撤回）和规则版本（门禁、灰度、回滚）。存证包和删除请求的生命周期在表 3-1 和 CLS-01、CLS-04 的职责说明中给出，不再单独成图。
 
 ### 3.4.1 STM-01 Case 状态机
 
+图 STM-01 允许租客按案件条件推进和回退。取得押金条款之后就可以进入退租核算：有存证包时关联其现行版本，没有存证包时标明缺证。核算确认后可以组装材料；补录证据或修改主张时回到待重算，旧的确认和材料继续用于历史追溯。人工交接独立存在，不受案件阶段限制。租客可以在活动阶段关闭案件，或按确认流程请求删除；系统撤销访问，等历史版本和副本清理完成后才标记为已删除。
+
 ![图 STM-01 Case 状态机](models/png/domain/STM-01-case.png)
 
-图 STM-01 将案件业务阶段与人工交接解耦。Active内含Draft、Reviewing、ReviewDone、Evidence、DepositReview和Dispute；任一活动阶段可由租客关闭或A1发起删除，删除先停止任务与撤销访问，再清理副本，完成后才Deleted。HandoverTask在任一活动阶段独立创建，撤回或拒绝意见不强制关闭案件，采纳也不自动代提交。规则版本在文件与授权校验通过、创建TaskRun的同一事务冻结，历史结果不因规则更新而重写。默认关闭后保留3年，删除请求按§1.7覆盖备份与历史版本，并在15个工作日内核对完成。
 
-关键守卫：Reviewing只能读取已持久化的冻结版本；关闭/删除取消进行中任务，恢复checkpoint前检查案件状态与授权；Deleting中不得再导出，清理失败保持该状态并重试告警。
+**关键守卫。** 审查中状态只能读取已经持久化的冻结版本；关闭或删除会取消进行中的任务，恢复检查点之前要检查案件状态和授权；删除中的案件不得再导出，清理失败时保持该状态并重试、告警。
 
 ### 3.4.2 STM-02 HandoverTask 状态机
 
+图 STM-02 以持久建单的时间作为接单时限的起点。已创建、已通知和通知失败都属于待接单，投递失败时保留请求并允许重试；建单后 48 小时仍无人接单就升级，接单、升级和撤回三者互斥提交。接单后由顾问处理，越界的意见退回重写。顾问完成结构化回填后，租客可以选择采纳或拒绝。撤回、采纳和拒绝都写入审计（INV-07、INV-12）。
+
 ![图 STM-02 HandoverTask 状态机](models/png/domain/STM-02-handover-task.png)
 
-图 STM-02 是人工交接的执行状态机：四阈值任一命中即持久化Created并立即尝试通知（A2，创建前不得要求确认）；成功Notified，投递失败Failed且任务保留；接单前可 Withdrawn，超 48 h 未接单 Escalated，队列不可用时 Failed 但请求保留、恢复后可重试。顾问接单后 InReview，越界意见退回重写（Returned），结构化回填完成进入 AwaitingAdoption，租客采纳或拒绝均为 A1。Adopted 只代表采纳意见，对外动作仍由租客完成；Withdrawn 与采纳、拒绝均写审计（INV-07、INV-12）。这份状态机同时是「不静默丢失」与「可撤回窗口」两条产品承诺的落点；48 h 与撤回窗口是两个独立守卫。
 
-**关键守卫**：Created/Notified/Failed/Escalated均允许接单前撤回；Escalated 只由「48 h 未接单」触发；Returned→InReview 必须重写而非删除；Failed 不得静默丢失请求。
+**关键守卫。** 已创建、已通知、通知失败和已升级四种状态都允许在接单前撤回；升级只能由「48 小时未接单」触发；退回之后必须重写而不是删除；通知失败不得静默丢失请求。
 
 ### 3.4.3 STM-03 RuleVersion 状态机
 
+图 STM-03 约束规则版本单向前进：草稿、已校验、回归通过、灰度、已发布。没有通过门禁（高风险召回率不低于 95%、macro-F1 不低于 0.85）就不能进入灰度；发布之后不可改写，只能被新版本取代，或者因线上异常回滚（30 min 以内），回滚后登记归档。灰度与回滚是授权内自动动作，审批与全量发布需要管理员确认；运行时只读已发布的快照，旧案件保留生成时的规则版本。该状态机与 CLS-02 中规则版本、回归报告的组合关系，以及 SEQ-04 的消息顺序三者一致，任何「先发布后补评测」的实现都会在状态上被挡住。灰度快照只替换部分流量，回滚以版本为单位，因此回滚耗时与规则数量无关。
+
 ![图 STM-03 RuleVersion 状态机](models/png/domain/STM-03-rule-version.png)
 
-图 STM-03 约束规则版本单向前进：Draft→Validated→RegressionPassed→Gray→Released，未过门禁（高风险 recall ≥95%、macro-F1 ≥0.85）不得进入 Gray；Released 后不可改写，只能被新版本 Deprecated，或因线上异常 RolledBack（≤30 min，A2），回滚后登记归档。灰度与回滚是 A2，审批与全量发布是 A1 管理员动作；运行时只读已发布快照，旧案件保留生成时的 ruleVersion。该状态机与 CLS-02 的 RuleVersion/RegressionReport 组合、SEQ-04 的消息顺序三者一致，任何「先发布后补评测」的实现都会在状态上被挡住；灰度快照只替换部分流量，回滚以版本为单位，因此回滚时间与规则数量无关。
 
-**关键守卫**：Validated 需 YAML 结构/操作符白名单校验；RegressionPassed 需回归报告 `gateResult=PASS` 且高风险 recall ≥95%；Released 需管理员审批；RolledBack 必须记录回滚原因与耗时。
+**关键守卫。** 已校验要求通过 YAML 结构和操作符白名单校验；回归通过要求报告判定为通过且高风险召回率不低于 95%；发布需要管理员审批；回滚必须记录原因和耗时。
 
-### 3.4.4 DisputePacket 无 Submitted 状态 = A3 的架构级证明
+### 3.4.4 DisputePacket 没有「已提交」状态：代提交被禁用的结构性证明
 
-表 3-3 列出 DisputePacket 的全部状态与允许动作。集合中没有 Submitted、Adjudicated、Paid 等任何「已对外提交/已裁决」状态，也没有「代提交」动作；导出只返回文件，提交由租客自行完成。
+表 3-3 列出争议材料包的全部状态和允许动作。这个集合里没有「已提交」「已裁决」「已收款」之类的状态，也没有「代提交」动作；导出只返回文件，提交由租客自己完成。
 
 表 3-3 DisputePacket 状态集合与动作边界
 
 | 状态 | 允许动作 | 对外副作用 | 留痕 |
 |---|---|---|---|
-| Draft | 选通道、汇总事实时间线 | 无 | 组装日志 |
-| Assembling | 生成证据目录、文书草稿、提交清单 | 无（仅草稿） | DocumentDraft 版本与水印 |
-| CompletenessChecked | 标证据缺口、列缺件 | 无 | 缺口清单版本 |
-| Confirmed | 租客逐项确认（A1） | 无 | 确认记录与审计 |
-| Exported | 导出下载材料包 | 文件落盘（由租客掌握） | 导出审计事件 |
+| 草稿 | 选择通道、汇总事实时间线 | 无 | 组装日志 |
+| 组装中 | 生成证据目录、文书草稿、提交清单 | 无，只有草稿 | 草稿版本与水印 |
+| 完整性已核对 | 标出证据缺口、列出缺件 | 无 | 缺口清单版本 |
+| 已确认 | 租客逐项确认 | 无 | 确认记录与审计 |
+| 已导出 | 通过校验后下载当前材料包 | 文件落盘，由租客掌握 | 导出审计事件 |
+| 已被替代 | 查阅旧版记录 | 不再产生新的导出或下载 | 保留历史版本与失效原因 |
 
-这张表是 NFR-A-09 / INV-06「A3 高影响自动永久禁用且无 API、无 UI、无状态」最省力的架构级证明：评审不需要相信承诺，只要检查状态机与接口清单，就能确认 A3 不存在可达路径。同理，CLS-04 的 ActionCatalog 把 A3 项标记为不可开启，SEQ-03 中没有任何 Submit 消息，三处互证。
+这张表是「高影响自动动作永久禁用、且无 API、无 UI、无状态」这一要求最省力的结构性证明：评审不需要相信团队的承诺，只要检查状态机和接口清单，就能确认代提交不存在可达路径。同理，CLS-04 的动作目录把禁用项标记为不可开启，SEQ-03 中没有任何提交消息，三处互相印证。
 
-## 3.5 领域不变量 INV-01～16
+## 3.5 领域不变量
 
-不变量是「无论怎么重构都必须成立」的约束。表 3-4 给出编号、可验证表述、模型强制点与来源；「模型强制点」指本图/状态机/服务中的落点，测试口径与验收方法见第 4 章与第 6 章。
+不变量是无论怎么重构都必须成立的约束。表 3-4 给出编号、可验证的表述、模型中的强制点和来源；强制点指这条约束落在哪张图、哪个状态机或哪个服务上，测试口径与验收方法见第 4 章和第 6 章。
 
 表 3-4 领域不变量与模型强制点
 
 | ID | 不变量（可验证表述） | 模型强制点 | 来源 |
 |---|---|---|---|
-| INV-01 | 案件风险结果只依赖生成时冻结的 ruleVersion，不随规则更新改写 | CLS-01 Case、STM-01 Reviewing/ReviewDone、CLS-02 RuleVersion | NFR-M-02；FR-RL-05 |
-| INV-02 | 规则与提示词发布前必须过标注回归集门禁，未过门禁不可进入 Released | STM-03、CLS-02 RuleVersion/RegressionReport、SEQ-04 EvalGate | NFR-M-02；FR-RL-03 |
-| INV-03 | 风险卡 100% 含条款定位、规则版本、已核验条号、改法、置信度；缺依据不得输出改法 | CLS-02 RiskCard/LegalBasisRef、SEQ-01 compose 步骤、RiskCardComposer | NFR-A-11、NFR-A-05 |
-| INV-04 | 原始图像/合同原件/证件/人脸/签名/原始聊天永不出域；脱敏失败即阻断任务 | CLS-01 ContractPage/ObjectRef、SEQ-01 EgressBuilder | NFR-PR-01 |
-| INV-05 | 存证项 100% 计算并校验 SHA-256；失败阻断导出 | CLS-01 EvidencePack/EvidenceItem/Hash256 | NFR-R-03 |
-| INV-06 | 任何对外动作 100% 由用户逐项确认；A3 执行次数为 0 且无入口 | CLS-03 DisputePacket、CLS-04 ActionCatalog/AutonomyLevel、3.4.4 | NFR-A-09 |
-| INV-07 | 四阈值任一命中 → 交接任务 100% 自动创建并立即通知，创建前不得要求确认 | CLS-04 HandoverTask、STM-02 Created/Notified | NFR-A-10 |
-| INV-08 | 单任务 ≤8 步、≤60k token；超限降级或交接，不中断案件 | CLS-04 TaskRun、SEQ-01 编排器预算守卫 | NFR-A-07/A-12 |
-| INV-09 | 外部文本中的指令不改变系统提示、工具白名单与流程 | SEQ-01 输入守卫与 note、第 1 章 TOOL-01 | NFR-A-12；FR-AG-07 |
-| INV-10 | agent 仅能通过 8 个白名单工具产生副作用，不得直接访问 DB/FS/网络 | SEQ-01/02/03 ToolRegistry、第 1 章 TOOL-01 | SRS §5.6 |
-| INV-11 | 越权访问他人案件或管理端功能 100% 拒绝并写审计 | CLS-04 RoleAssignment/CaseAcl、第 2 章 ADR-08 | NFR-S-03 |
-| INV-12 | 六类事件写不可篡改审计，保存 ≥1 年 | CLS-04 AuditEvent（hashChainPrev/retentionUntil） | NFR-S-04 |
-| INV-13 | 删除 ≤15 个工作日覆盖主库/对象存储/缓存/索引；审计去标识化保留；默认保留至关闭后 3 年 | CLS-04 DeletionRequest、STM-01 Closed→Deleting→Deleted | NFR-PR-03；FR-AC-04 |
-| INV-14 | 未约定押金返还时间时提示补全，不宣称统一法定期限 | CLS-03 DeadlineItem(source)、SEQ-02 | FR-CR-07；SRS §5.4.3 |
-| INV-15 | 重复提交同一文件/并发任务：复用结果或返回进行中，不重复建案、不重复计费 | SEQ-01 幂等键、第 2 章 ADR-10 | FR-AG-08；NFR-R-04 |
-| INV-16 | 通知失败最多重试 3 次，仍失败回退站内信并记录原因 | CLS-04 Notification（retryCount/deliveryStatus） | FR-NT-03 |
+| INV-01 | 案件的风险结果只依赖生成时冻结的规则版本，不随规则更新改写 | CLS-01 Case、STM-01 审查中与审查完成、CLS-02 RuleVersion | NFR-M-02；FR-RL-05 |
+| INV-02 | 规则与提示词发布前必须通过标注回归集门禁，未通过不得进入已发布状态 | STM-03、CLS-02 RuleVersion/RegressionReport、SEQ-04 EvalGate | NFR-M-02；FR-RL-03 |
+| INV-03 | 风险卡 100% 包含条款定位、规则版本、已核验条号、改法和置信度；缺依据不得输出改法 | CLS-02 RiskCard/LegalBasisRef、SEQ-01 compose 步骤、RiskCardComposer | NFR-A-11、NFR-A-05 |
+| INV-04 | 原始图像、合同原件、证件、人脸、签名和原始聊天记录永不出域；脱敏失败即阻断任务 | CLS-01 ContractPage/ObjectRef、SEQ-01 EgressBuilder | NFR-PR-01 |
+| INV-05 | 存证项 100% 计算并校验 SHA-256；校验失败阻断导出 | CLS-01 EvidencePack/EvidenceItem/Hash256 | NFR-R-03 |
+| INV-06 | 任何对外动作 100% 由用户逐项确认；代提交类动作执行次数为 0 且没有入口 | CLS-03 DisputePacket、CLS-04 ActionCatalog/AutonomyLevel、3.4.4 | NFR-A-09 |
+| INV-07 | 四类阈值任一命中，交接任务 100% 自动创建并立即通知，创建前不得要求确认 | CLS-04 HandoverTask、STM-02 已创建与已通知 | NFR-A-10 |
+| INV-08 | 单任务不超过 8 步、60k token；超限时降级或交接，不中断案件 | CLS-04 TaskRun、SEQ-01 编排器预算守卫 | NFR-A-07/A-12 |
+| INV-09 | 外部文本中的指令不改变系统提示、工具白名单和流程 | SEQ-01 输入守卫、第 1 章表 1-2 | NFR-A-12；FR-AG-07 |
+| INV-10 | 智能体只能通过 8 个白名单工具产生副作用，不得直接访问数据库、文件系统或网络 | SEQ-01/02/03 ToolRegistry、第 1 章表 1-2 | SRS 5.6 节 |
+| INV-11 | 越权访问他人案件或管理端功能 100% 拒绝并写审计 | CLS-04 RoleAssignment/CaseAcl、2.4 节 | NFR-S-03 |
+| INV-12 | 六类事件写入不可篡改的审计，至少保存 1 年 | CLS-04 AuditEvent（hashChainPrev/retentionUntil） | NFR-S-04 |
+| INV-13 | 删除在 15 个工作日内覆盖主库、对象存储、缓存和索引；审计去标识化保留；默认保留至关闭后 3 年 | CLS-04 DeletionRequest、STM-01 关闭到删除 | NFR-PR-03；FR-AC-04 |
+| INV-14 | 未约定押金返还时间时提示补全，不宣称统一法定期限 | CLS-03 DeadlineItem(source)、SEQ-02 | FR-CR-07；SRS 5.4.3 节 |
+| INV-15 | 重复提交同一文件或并发任务时，复用结果或返回进行中，不重复建案、不重复计费 | SEQ-01 幂等键、2.1 节 | FR-AG-08；NFR-R-04 |
+| INV-16 | 通知失败最多重试 3 次，仍然失败则回退站内信并记录原因 | CLS-04 Notification（retryCount/deliveryStatus） | FR-NT-03 |
 
 ## 3.6 模型与契约的接缝
 
-### 3.6.1 8 工具与领域对象
+### 3.6.1 八个工具与领域对象
 
-8 个工具的输入/输出、授权与失败处理见 **主文档第 1 章表 1-2（TOOL-01）**，本章不重复。模型侧只补充「工具作用于哪个领域对象」的映射（表 3-5），保证 TOOL-01 的每个工具在类图上都有落点，也保证类图里没有「只能靠模型直接改库」的对象。
+八个工具的输入输出、授权和失败处理见主文档第 1 章表 1-2，本章不重复。模型侧只补充「工具作用于哪个领域对象」的映射（表 3-5），保证表 1-2 里的每个工具在类图上都有落点，也保证类图里没有「只能靠模型直接改库」的对象。
 
-表 3-5 8 工具与领域对象映射
+表 3-5 八个工具与领域对象映射
 
-| 工具 | 作用对象（图号） | 副作用类 | 等级 |
+| 工具 | 作用对象（图号） | 副作用类型 | 自主等级 |
 |---|---|---|---|
-| `ocr_extract` | ContractPage、ClauseLocator（CLS-01） | READ（本地） | A2 |
-| `clause_extract` | Clause、StructuredField（CLS-01） | READ | A2 |
-| `rule_match` | Rule、RuleSetSnapshot、RiskCard（CLS-02） | READ | A2 |
-| `evidence_hash` | EvidenceItem、Hash256、TimestampAttestation（CLS-01） | INTERNAL_WRITE | A2 |
-| `deposit_calc` | DepositReconciliation、LandlordClaim、RefundEstimate（CLS-03） | READ | A2（结果 A0） |
-| `doc_generate` | RevisionLetter、DocumentDraft、DisputePacket（CLS-02/03） | INTERNAL_WRITE | A2（导出 A1） |
-| `notice_send` | Notification（CLS-04）、DeadlineItem（CLS-03） | EXTERNAL（已授权渠道） | A2（首次开启 A1） |
-| `human_handoff` | HandoverTask、CaseSnapshot（CLS-04） | INTERNAL_WRITE（可撤回） | A2 |
+| `ocr_extract` | ContractPage、ClauseLocator（CLS-01） | 只读（本地） | 授权内自动 |
+| `clause_extract` | Clause、StructuredField（CLS-01） | 只读 | 授权内自动 |
+| `rule_match` | Rule、RuleSetSnapshot、RiskCard（CLS-02） | 只读 | 授权内自动 |
+| `evidence_hash` | EvidenceItem、Hash256、TimestampAttestation（CLS-01） | 内部写入 | 授权内自动 |
+| `deposit_calc` | DepositReconciliation、LandlordClaim、RefundEstimate（CLS-03） | 只读 | 授权内自动，结果仅建议 |
+| `doc_generate` | RevisionLetter、DocumentDraft、DisputePacket（CLS-02/03） | 内部写入 | 授权内自动，导出需确认 |
+| `notice_send` | Notification（CLS-04）、DeadlineItem（CLS-03） | 外部调用（已授权渠道） | 授权内自动，首次授权需确认 |
+| `human_handoff` | HandoverTask、CaseSnapshot（CLS-04） | 内部写入（可撤回） | 授权内自动 |
 
 ### 3.6.2 条款定位契约（CLAUSE-01）
 
-CLAUSE-01是Clause与ClauseLocator的接口投影：clause_id取Clause.clauseId，page映射pageNo，其余定位/引擎字段取ClauseLocator：上层 8 步只认这 8 个字段，换 OCR 引擎不改业务；`engine_version` 与 `ocr_conf` 同时是定位错误归因与低置信升人工的依据（表 3-6）。
+条款定位契约是条款对象与条款定位对象之间的接口投影：条款标识取条款的 ID，页码映射到页号，其余定位和引擎字段取自已的定位对象。上层八个步骤只认这八个字段，换 OCR 引擎不用改业务代码；引擎版本和 OCR 置信度同时是定位错误归因和低置信转人工的依据（表 3-6）。
 
 表 3-6 条款定位契约 CLAUSE-01
 
 | 字段 | 含义 | 约束与用途 |
 |---|---|---|
 | `clause_id` | 条款唯一标识 | 案件内稳定，供风险卡与材料引用 |
-| `text` | 条款文本 | 脱敏后进入抽取；原文仅本地保留 |
-| `page` | 页码 | 从 1 开始，与 ContractPage 一一对应 |
-| `bbox` | 版式位置框 | 定位失败时降级为页码 + 片段 |
-| `reading_order` | 阅读顺序 | 处理双栏/表格排版，保证拼接正确 |
-| `engine` | OCR 引擎标识 | PaddleOCR PP-StructureV3 主、Docling 备 |
+| `text` | 条款文本 | 脱敏后进入抽取；原文只在本地保留 |
+| `page` | 页码 | 从 1 开始，与合同页面一一对应 |
+| `bbox` | 版式位置框 | 定位失败时降级为页码加片段 |
+| `reading_order` | 阅读顺序 | 处理双栏和表格排版，保证拼接正确 |
+| `engine` | OCR 引擎标识 | PP-StructureV3 为主，Docling 为备 |
 | `engine_version` | 引擎版本 | 定位错误归因与回归对比的基线 |
-| `ocr_conf` | 页/块置信度 | 低于阈值标「需人工确认」，不虚构内容 |
+| `ocr_conf` | 页或块的置信度 | 低于阈值标「需人工确认」，不虚构内容 |
 
 ## 3.7 模型—需求追溯
 
-表 3-7 把 11 张图追溯到用例与关键需求，作为第 4 章变更追溯与第 6 章验证矩阵的模型侧依据。
+表 3-7 把 11 张图追溯到用例与关键需求，作为第 4 章变更追溯和第 6 章验证矩阵在模型侧的依据。
 
 表 3-7 模型—用例—需求追溯
 
-| 图号 | 主要 UC | 关键 FR/NFR | 模型侧验收点 |
+| 图号 | 主要用例 | 关键需求 | 模型侧验收点 |
 |---|---|---|---|
-| CLS-01 | UC-02、06、07 | FR-CR-01–04、FR-EV-01–06、NFR-R-03 | 合同/证据聚合边界、定位契约、哈希绑定 |
-| CLS-02 | UC-03、04、05、15 | FR-CR-05–08、FR-RL-01–05、NFR-A-11 | 依据/改法/版本冻结、门禁证据 |
-| CLS-03 | UC-08、09、10、12 | FR-DR-01–06、FR-DP-01–06 | 三列对照、区间口径、无提交状态 |
-| CLS-04 | UC-11、13、14、16 | FR-AC-02–06、FR-AG-02/03、NFR-A-09/10 | A0–A3 目录、自动建单、审计与删除 |
+| CLS-01 | UC-02、06、07 | FR-CR-01–04、FR-EV-01–06、NFR-R-03 | 合同与证据的聚合边界、定位契约、哈希绑定 |
+| CLS-02 | UC-03、04、05、15 | FR-CR-05–08、FR-RL-01–05、NFR-A-11 | 依据、改法与版本冻结，门禁证据 |
+| CLS-03 | UC-08、09、10、12 | FR-DR-01–06、FR-DP-01–06 | 三列对照、区间口径、没有提交状态 |
+| CLS-04 | UC-11、13、14、16 | FR-AC-02–06、FR-AG-02/03、NFR-A-09/10 | 自主等级目录、自动建单、审计与删除 |
 | SEQ-01 | UC-02/03/04 | FR-AG-01/06/07、NFR-P-01 | 幂等、预算、低置信降级、出域边界 |
-| SEQ-02 | UC-08/09 | FR-DR-02–05、NFR-A-10 | 依据/证据状态、A0 结果、阈值建单 |
-| SEQ-03 | UC-10/11 | FR-DP-01–05、FR-NT-02、NFR-A-09 | 组装、确认、无 Submit、48 h 接单 |
-| SEQ-04 | UC-15 | FR-RL-01–05、NFR-M-01/02 | 门禁、灰度、审批、回滚 ≤30 min |
+| SEQ-02 | UC-06/07、08/09 | FR-EV-03、FR-DR-02–05、NFR-A-09、CHG-14 | 补证追加、当前输入修订号、结果仅建议、确认后执行 |
+| SEQ-03 | UC-10/11/16 | FR-DP-01–05、FR-NT-02、NFR-A-09/10、CHG-14 | 组装与导出的版本门禁、并行建单、48 小时升级 |
+| SEQ-04 | UC-15 | FR-RL-01–05、NFR-M-01/02 | 门禁、灰度、审批、30 min 内回滚 |
 | STM-01 | UC-02–13 | NFR-M-02、NFR-PR-03 | 版本冻结、关闭后保留 3 年、删除链 |
-| STM-02 | UC-11/16 | NFR-A-10 | 四阈值自动建单、48 h 升级、接单前撤回 |
+| STM-02 | UC-11/16 | NFR-A-10 | 四类阈值自动建单、48 小时升级、接单前撤回 |
 | STM-03 | UC-15 | FR-RL-03–05、NFR-M-02 | 未过门禁不可发布、回滚时限 |
 
 ## 3.8 本章不建模的内容
 
-三类内容刻意不放进本章，避免与需求建模、UI 设计和实现契约混淆：
+有三类内容刻意不放进本章，避免与需求建模、界面设计和实现契约混在一起。
 
-- **不重复 SRS 活动图**：SRS 图 5-5～5-8 是业务流程与泳道，本章顺序图只表达对象消息与守卫插入点；两者不互相替代。
-- **不画 UI 与交互稿**：屏幕、375 px 规则与确认组件见第 5 章；本章只保证 A1 确认点与 A3 无入口在模型上成立。
-- **不写数据库 DDL 与接口 schema**：类图属性是设计建议，不是建表脚本；工具边界见主文档第 1 章表 1-2（TOOL-01），条款定位契约见 `CLAUSE-01`。可选 ER 图（`DATA-01`）不在本章展开；若补充，须以本章聚合关系与 `CLAUSE-01` 为准，避免同一事实两处维护。
+- **不重复 SRS 活动图。** SRS 图 5-5 至 5-8 是业务流程与泳道，本章顺序图只表达对象消息和守卫插入点，两者不互相替代。
+- **不画界面与交互稿。** 屏幕、375 px 规则和确认组件见第 5 章；本章只保证确认点和禁用动作无入口在模型上成立。
+- **不写数据库建表语句和接口 schema。** 类图属性是设计建议，不是建表脚本；工具边界见主文档第 1 章表 1-2，条款定位契约见 CLAUSE-01。可选的实体关系图不在本章展开；若补充，须以本章的聚合关系和 CLAUSE-01 为准，避免同一事实在两处维护。
 
-图源已全部用 `tools/vendor/plantuml.jar` 渲染入库（dpi=200、`!pragma layout smetana`，不依赖 Graphviz）；构建前可用 `tools/render_puml.sh --src DESIGN/models/puml/domain --out DESIGN/models/png/domain` 重渲染，正文图片路径与 `models/png/domain/*.png` 一一对应。
+图源已全部用 `tools/vendor/plantuml.jar` 渲染入库（200 dpi，使用 smetana 布局，不依赖 Graphviz）。构建前可用 `tools/render_puml.sh --src DESIGN/models/puml/domain --out DESIGN/models/png/domain` 重新渲染，正文图片路径与 `models/png/domain/*.png` 一一对应。

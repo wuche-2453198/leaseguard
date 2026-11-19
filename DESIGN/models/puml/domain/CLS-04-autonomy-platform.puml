@@ -55,12 +55,12 @@ class ActionCatalog <<Entity>> {
   动作→等级目录
 }
 class AutonomyLevel <<EN>> #FFFBEB {
-  A0
-  A1
-  A2
-  A3
+  仅建议
+  确认后执行
+  授权内自动
+  永久禁用
   --
-  A3 永久禁用且无入口
+  永久禁用且无入口
 }
 class TaskRun <<Entity>> {
   + runId : UUID
@@ -98,7 +98,7 @@ class AdoptionDecision <<Entity>> {
   + adopted : boolean
   + reason : String
   --
-  租客采纳/拒绝（A1）
+  租客采纳/拒绝（确认后执行）
 }
 class AuditEvent <<Entity>> {
   + eventId : UUID
@@ -147,6 +147,6 @@ Account ..> DeletionRequest
 
 @enduml
 note bottom of HandoverTask
-  INV-07：四阈值任一命中即自动创建（A2）
+  INV-07：四阈值任一命中即自动创建（授权内自动）
   并立即通知，创建前不得要求用户确认
 end note

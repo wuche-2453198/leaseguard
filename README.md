@@ -86,10 +86,10 @@ python3 tools/check_srs.py
 # 图渲染：bash tools/render_puml.sh / tools/render_html.sh
 
 # Part II：主文档 + 设计模型文件 + 机检 + 打包
-python3 tools/build_design.py        # 主文档（.local/deliverables/DESIGN/）
+python3 tools/build_design.py        # 主文档（DESIGN/deliverables/）
 python3 tools/build_models_pack.py   # 设计模型文件
 python3 tools/check_design.py        # 结构机检（PASS/WARN/FAIL）
-bash tools/make_design_submission_zip.sh  # 提交包（.local/dist-design/）
+bash tools/make_design_submission_zip.sh  # 提交包（DESIGN/deliverables/）
 ```
 
 ## AI 工具使用披露

@@ -4,10 +4,10 @@
 
 | 项 | 值 |
 |---|---|
-| 生成时间 | 2026-11-13 20:53:26 |
+| 生成时间 | 2026-11-19 16:28:32 |
 | 源文件 | `DESIGN/src/detail/03-models.md` |
-| 输出 DOCX | `.local/deliverables/DESIGN/LeaseGuard-Design-Models-v1.0.docx` |
-| 输出 PDF | `.local/deliverables/DESIGN/LeaseGuard-Design-Models-v1.0.pdf` |
-| PDF 页数 | 31 |
+| 输出 DOCX | `DESIGN/deliverables/LeaseGuard-Design-Models-v1.0.docx` |
+| 输出 PDF | `DESIGN/deliverables/LeaseGuard-Design-Models-v1.0.pdf` |
+| PDF 页数 | 22 |
 | 图片 | 11 |
 | 图索引 | 11 行 |

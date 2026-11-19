@@ -1,6 +1,6 @@
 @startuml
 ' SEQ-04 规则发布与回归用例实现（UC-15）· Part II Design Models
-' 五步法说明见正文 3.3.4；门禁/灰度/审批 A1/回滚 A2，旧案件版本冻结 INV-01
+' 五步法说明见正文 3.3.4；门禁与审批需确认、灰度与回滚自动，旧案件版本冻结 INV-01
 !pragma layout smetana
 skinparam defaultFontName "PingFang SC"
 skinparam dpi 200
@@ -42,15 +42,15 @@ alt 未过门禁
   GATE --> ADMINWEB : 阻止发布+退化样例
 else 通过
   GATE --> RELAPP : RegressionPassed
-  RELAPP -> LIB : mark Gray（灰度 A2）
+  RELAPP -> LIB : mark Gray（灰度，授权内自动）
   LIB -> RESOLVER : 灰度快照（部分流量）
-  ADMIN -> ADMINWEB : 审批发布（A1）
+  ADMIN -> ADMINWEB : 审批发布（确认后执行）
   ADMINWEB -> RELAPP : approve
-  RELAPP -> LIB : mark Released（A1）
+  RELAPP -> LIB : mark Released（确认后执行）
   LIB -> RESOLVER : 切换只读快照
 end
 opt 线上异常
-  RELAPP -> LIB : rollback（≤30 min，A2）
+  RELAPP -> LIB : rollback（≤30 min，授权内自动）
   LIB -> RESOLVER : 回滚至上一版本
 end
 note over LIB, RESOLVER : 旧案保留生成时 ruleVersion（INV-01）

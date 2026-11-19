@@ -1,6 +1,5 @@
 @startuml
 ' STM-02 人工交接任务 HandoverTask 状态机 · Part II Design Models
-' 四阈值任一命中自动创建（A2）；接单前可撤回；48 h 未接单升级
 !pragma layout smetana
 skinparam defaultFontName "PingFang SC"
 skinparam dpi 200
@@ -15,36 +14,55 @@ skinparam state {
 skinparam noteBackgroundColor #FFFBEB
 skinparam noteBorderColor #B45309
 hide empty description
-[*] --> Created : 四阈值命中，自动创建（A2）
-Created --> Notified : 立即通知租客（创建即通知）
-Created --> Withdrawn : 租客撤回（接单前）
-Notified --> Accepted : 顾问接单（≤48 h）
-Notified --> Escalated : 超 48 h 未接单，升级运营
-Notified --> Withdrawn : 租客撤回（接单前）
+
+
+[*] --> Pending : 命中阈值，事务持久建单（授权内自动）\n保存触发原因、脱敏快照、创建时间及投递意图
+
+state "待接单 Pending" as Pending {
+  state "已建单 Created" as Created
+  state "已通知 Notified" as Notified
+  state "投递异常 Failed" as Failed
+  [*] --> Created
+  Created --> Notified : 通知成功
+  Created --> Failed : 通知或指派投递失败
+  Failed --> Notified : 恢复投递成功
+  note right of Failed
+    保留原任务；通知失败回退站内信。
+    通知失败、重试或重启均沿用原期限。
+    界面可查询任务状态并选择继续等待。
+  end note
+}
+
+state "已超时升级 Escalated" as Escalated
+state "已撤回 Withdrawn" as Withdrawn
+state "已改为自行咨询 Expired" as Expired
+state "已接单 Accepted" as Accepted
+state "复核中 InReview" as InReview
+state "退回重写 Returned" as Returned
+state "待采纳 AwaitingAdoption" as AwaitingAdoption
+state "已采纳 Adopted" as Adopted
+state "未采纳 Rejected" as Rejected
+
+Pending --> Accepted : 已指派顾问接单
+Pending --> Escalated : 自持久建单起满 48 h 未接单\n标记超时并通知运营和租客
+Pending --> Withdrawn : 租客撤回
+Pending --> Expired : 租客选择自行咨询
 Escalated --> Accepted : 改派后接单
-Escalated --> Escalated : 租客选择继续等待
+Escalated --> Withdrawn : 租客撤回
 Escalated --> Expired : 租客选择自行咨询
-Escalated --> Withdrawn : 改派接单前撤回
-Accepted --> InReview : 顾问开始处理
-InReview --> Returned : 意见越界（出结论/承诺结果）
-Returned --> InReview : 按免责口径重写
-InReview --> AwaitingAdoption : 结构化回填完成（A1）
-AwaitingAdoption --> Adopted : 租客采纳（A1）
-AwaitingAdoption --> Rejected : 租客不采纳（A1）
-Created --> Failed : 通知/指派投递失败（任务已持久化）
-Failed --> Notified : outbox恢复投递成功
-Failed --> Withdrawn : 接单前撤回
+Accepted --> InReview : 顾问开始复核
+InReview --> Returned : 意见越界，退回
+Returned --> InReview : 改写复核意见
+InReview --> AwaitingAdoption : 结构化回填（确认后执行）
+AwaitingAdoption --> Adopted : 租客采纳（确认后执行）
+AwaitingAdoption --> Rejected : 租客不采纳（确认后执行）
 Adopted --> [*]
 Rejected --> [*]
 Withdrawn --> [*]
 Expired --> [*]
 
-note right of Created
-  INV-07：创建后立即尝试通知，失败回退站内信；创建前不得
-  要求用户确认；撤回仅限接单前
-end note
-note bottom of Failed
-  Failed 不静默丢失：保留请求，
-  并向租客给「等待 / 自行咨询」两个选项
+note right of Escalated
+  租客可继续等待，状态仍为已升级。
+  顾问接单后才显示已受理。
 end note
 @enduml
