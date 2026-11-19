@@ -58,7 +58,7 @@ DESIGN/
 ├── models/            # C4 / UML / 状态机源与 PNG
 ├── ui/                # UI 定稿：10 屏原型 + 15 张样张 + 屏览板
 ├── slides/            # 当前展示入口、节奏表与历史材料
-├── deliverables/      # 提交成品：主文档、模型文件、源包（PDF/DOCX/ZIP 不入库）
+├── deliverables/      # 提交成品：主文档、模型文件、源包
 ├── review/            # 构建报告、研究材料、审计
 └── _shared/           # canon、模板与共享事实
 ```
@@ -68,9 +68,7 @@ DESIGN/
 - **UI 备选**：前三轮备选方向已删除；只保留 LeaseLine（B）。
 - **阶段方案**：2026-11-09 的设计方案与排期归档在 [`docs/planning/design-plan-2026-11-09.md`](../docs/planning/design-plan-2026-11-09.md)。
 - **口径**：数字只取 `_shared/design-canon.md`；自主等级含义、人工交接与免责声明不得改写。正文用中文等级名，表 1-3 给出 A0–A3 对照。
-- **提交件**：PDF/DOCX/ZIP 生成到 `deliverables/`，交作业时直接从该目录取用；它们仍受 `.gitignore` 中 `*.pdf`、`*.docx`、`*.zip` 规则约束，不入库，仓库只留 Markdown、图源与可复现脚本。
-
-> 2026-11-14：展示 v3.0「租途线路图」以产品自身线路语法重制视觉，UI 使用当前 Design 原型；v2.0 保留作历史文件。
+- **提交件**：PDF/DOCX/ZIP 生成到 `deliverables/`，交作业时直接从该目录取用；
 
 前轮边界变更与验证：[关键确认流程与边界修订记录](review/boundary-fix-verification-2026-11-13.md)。
 
