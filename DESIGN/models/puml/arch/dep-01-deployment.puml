@@ -1,5 +1,5 @@
 @startuml dep-01-deployment
-' 图 DEP-01 部署图：dev → CI → pilot（单节点）
+' 图 DEP-01 部署图：开发与交付到单节点运行环境
 !pragma layout smetana
 skinparam defaultFontName "PingFang SC"
 skinparam dpi 200
@@ -20,7 +20,7 @@ skinparam cloudBorderColor #B45309
 skinparam cloudBackgroundColor #FFFBEB
 top to bottom direction
 
-title 试点：单节点 Docker Compose（2C4G 起，推荐 u2a 档）
+title 单节点 Docker Compose（2C4G 起，推荐 u2a 档）
 
 actor "租客 / 顾问" as T
 node "云主机：单节点" as HOST {
@@ -68,7 +68,7 @@ CI ..> COMPOSE : 交付镜像
 
 legend bottom
   出域网关统一连接外部服务，通知、LLM 和备份各用独立策略。
-  试点恢复目标为 RPO 1 h 与 RTO ≤4 h，须通过整机空环境恢复验证（见 2.1 节）。
+  恢复目标为 RPO 1 h 与 RTO ≤4 h，须通过整机空环境恢复验证。
   恢复时先核对共同水位和删除台账，备份费用纳入月预算。
 endlegend
 

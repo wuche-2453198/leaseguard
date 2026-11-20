@@ -1817,12 +1817,18 @@ def map_heading_pages(pdf_path, headings):
         out = subprocess.run(["pdftotext", "-layout", str(pdf), "-"],
                              capture_output=True, text=True, timeout=120)
     except FileNotFoundError:
-        raise SystemExit("[FATAL] 找不到 pdftotext（poppler），无法索引 PDF 页码")
-    if out.returncode != 0:
-        raise SystemExit("[FATAL] pdftotext 失败：%s" % out.stderr.strip()[:300])
-    page_texts = out.stdout.split("\f")
-    if page_texts and not page_texts[-1].strip():
-        page_texts = page_texts[:-1]
+        out = None
+    if out is not None and out.returncode == 0:
+        page_texts = out.stdout.split("\f")
+        if page_texts and not page_texts[-1].strip():
+            page_texts = page_texts[:-1]
+    else:
+        try:
+            import fitz
+        except Exception as exc:
+            raise SystemExit("[FATAL] 找不到 pdftotext 或 PyMuPDF，无法索引 PDF 页码：%s" % exc)
+        with fitz.open(pdf) as doc:
+            page_texts = [page.get_text("text") for page in doc]
     page_norm = [_norm_text(p) for p in page_texts]
     titles = [_norm_text(h["text"]) for h in headings]
     valid_titles = [t for t in titles if t]

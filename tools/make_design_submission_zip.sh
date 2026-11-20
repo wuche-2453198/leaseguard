@@ -37,31 +37,30 @@ done
 # 2) 源文件包（Markdown、图源/PNG、UI、canon/决策）
 zip -qr "$stage/LeaseGuard-Design-sources-v1.0.zip" \
   DESIGN/src/sections DESIGN/src/detail/03-models.md DESIGN/models \
-  DESIGN/ui DESIGN/_shared \
-  DESIGN/README.md DESIGN/DECISIONS.md DESIGN/status.md docs/design-doc-map.md \
-  "${reports[@]}" DESIGN/review/design-concision-review-2026-11-13.md \
+  DESIGN/ui "${reports[@]}" \
   tools/build_design.py tools/build_models_pack.py tools/check_design.py \
-  tools/make_design_submission_zip.sh \
-  tools/md2docx.py tools/design-fontconfig.conf tools/render_puml.sh tools/render_html.sh tools/DESIGN-REPRODUCE.md \
+  tools/make_design_submission_zip.sh tools/make_design_submission_zip.ps1 \
+  tools/md2docx.py tools/docx_to_pdf.ps1 tools/design-fontconfig.conf \
+  tools/render_puml.sh tools/render_html.sh tools/vendor/plantuml.jar tools/DESIGN-REPRODUCE.md \
   -x "*/.*" "*.DS_Store"
 
 # 3) 提交说明
 cat > "$stage/提交说明.txt" <<'EOF'
-租安 LeaseGuard — Part II Design 提交包（2026-11-19 修订）
+租安 LeaseGuard Part II Design 提交包（2026-11-19 修订）
 
 必交：
-1. LeaseGuard-Design-v1.0.pdf / .docx        —— 主设计文档（9 项交付物：Summary / 架构与决策 / 模型 / 需求变更 / UI/UX / 开放问题 / AI 反思 / 参考文献 / 贡献）
-2. LeaseGuard-Design-Models-v1.0.pdf / .docx —— 独立设计模型文件（设计图、叙述、不变量与契约）
+1. LeaseGuard-Design-v1.0.pdf / .docx        主设计文档，覆盖设计摘要、系统架构、关键决策、设计模型、需求变更、界面设计、开放问题、AI 工具反思、参考文献和团队贡献。
+2. LeaseGuard-Design-Models-v1.0.pdf / .docx 独立设计模型文件，收录设计图、逐图叙述、领域不变量和契约。
 
 可复现：
-3. LeaseGuard-Design-sources-v1.0.zip        —— 正文、模型源图、渲染图、UI原型、构建脚本与验证记录
+3. LeaseGuard-Design-sources-v1.0.zip        正文、模型源图、渲染图、UI 原型、构建脚本和验证记录。
 
 随附说明：
-- 第 1、3、5 章通过同一押金争议解释业务架构、补证时序、状态和待办。第 6 章记录课堂反馈处置及 Part III 验证计划。
-- 原型入口为 DESIGN/ui/leaseline/index.html。已执行的原型走查见 DESIGN/review/leaseline-validation-2026-11-19.md。
-- 构建入口为 tools/DESIGN-REPRODUCE.md。源包含已渲染 PNG，重新渲染图须另备 PlantUML。
-- 课堂 PPT 单独按课程要求提交。主文档与独立模型提供 PDF 和可编辑 DOCX。
-- 设计案例使用合成数据，材料用于信息整理与风险提示。
+- 设计摘要、设计模型和界面设计使用同一宗押金争议，展示补证后的重新核算、确认失效和交接状态。
+- 原型入口为 DESIGN/ui/leaseline/index.html，原型走查结果保存在 DESIGN/review/leaseline-validation-2026-11-19.md。
+- 构建入口为 tools/DESIGN-REPRODUCE.md。源包包含已渲染 PNG，重新渲染图须另备 PlantUML。
+- 课堂 PPT 单独按课程要求提交。主文档和独立模型文件均提供 PDF 及可编辑 DOCX。
+- 设计案例使用合成数据，材料用于整理信息和提示风险。
 EOF
 
 for file in "$stage"/*; do

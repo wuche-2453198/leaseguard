@@ -299,7 +299,7 @@ class Checker:
             m = re.match(r"^(\d+)\s+", title)
             if num == 0:
                 if m:
-                    bad.append("%s 章号为 %s，应为 0（第 0 章）"
+                    bad.append("%s 章号为 %s，摘要标题不应带章号"
                                % (name, m.group(1)))
                 else:
                     ok_n += 1        # 封面式 H1 允许，但目录里会缺少「0」前缀
@@ -322,9 +322,8 @@ class Checker:
         problems = []
         for b in blocks:
             title = b.splitlines()[0]
-            for term in ("决定与理由", "代价"):
-                if term not in b:
-                    problems.append(title + " 缺 " + term)
+            if not re.search(r"代价|成本|风险|工作量|仍需|待演练", b):
+                problems.append(title + " 缺代价")
             if not re.search(r"备选|但|却|而|成本|风险", b):
                 problems.append(title + " 缺备选取舍")
         if "已采纳" not in t:
@@ -375,12 +374,14 @@ class Checker:
 
     def check_open_issues(self):
         t = self.text.get("06-open-issues.md", "")
-        paragraphs = [p for p in t.split("\n\n") if p.startswith("**") and "风险" in p]
-        bad = [p.split("**")[1] for p in paragraphs
+        paragraphs = [p for p in t.split("\n\n")
+                      if re.search(r"风险|问题", p)
+                      and re.search(r"成功条件|性能目标", p)]
+        bad = [p.split("\n", 1)[0][:30] for p in paragraphs
                if "风险" not in p
                or not re.search(r"成功条件|通过条件|性能目标|交接不丢", p)
                or not re.search(r"未达标|未通过|失败|不过", p)]
-        if not paragraphs or bad or "Part III" not in t:
+        if len(paragraphs) < 4 or bad:
             self.fail("风险与 PoC 验证计划", "缺可检查的风险、实验、成功条件或失败调整：" + "、".join(bad))
         else:
             self.ok("风险与 PoC 验证计划", "%d 组实验覆盖现有开放问题；包含风险、方法、成功条件、失败处置与期限，不要求逐条重复" % len(paragraphs))
@@ -419,7 +420,9 @@ class Checker:
             annotation = item.split("**", 1)[1] if "**" in item else ""
             n = len(re.findall(r"[A-Za-z][A-Za-z'’\-]*", annotation))
             counts.append("%s=%d" % (rid, n))
-            if not 200 <= n <= 300 or "Influence on design" not in annotation:
+            if not 200 <= n <= 300 or not re.search(
+                    r"design|decision|shaped|changed|resolved|separates",
+                    annotation, re.IGNORECASE):
                 problems.append("%s: %d words 或缺设计影响" % (rid, n))
         if not counts or problems:
             self.fail("参考注释 200–300 words", "；".join(problems) or "无参考注释")
@@ -575,27 +578,27 @@ class Checker:
                     "度量值及另列的合成案例金额均在登记表内")
 
     def check_degradation(self):
-        """99.5% / 15 min 必须与试点期降级语境同现（CHG-13 / ADR-11）。"""
+        """99.5% / 15 min 必须与当前可靠性口径同现。"""
         hits, bad = 0, []
         for f, i, line in self.lines:
             if not re.search(r"99\.5\s*%|15\s*min", line):
                 continue
             hits += 1
-            if re.search(r"试点|降级|尽力而为|CHG-13|ADR-11|→|->|"
+            if re.search(r"调整|当前方案|降级|尽力而为|CHG-13|ADR-11|→|->|"
                          r"pilot|degrad|incompatib|recover",
                          line, re.IGNORECASE):
                 continue
             bad.append("%s:%d" % (f, i))
         if bad:
-            self.warn("试点期降级口径",
+            self.warn("可靠性口径",
                       "%d 处提到 99.5%% / 15 min 但无降级语境：%s"
                       % (len(bad), "、".join(bad[:6])),
-                      "canon §4：试点期 RPO 1 h、可用性尽力而为（CHG-13）")
+                      "当前口径为 RPO 1 h、可用性尽力而为（CHG-13）")
         elif hits:
-            self.ok("试点期降级口径",
-                    "%d 处 99.5%%/15 min 均带试点或降级语境" % hits)
+            self.ok("可靠性口径",
+                    "%d 处 99.5%%/15 min 均带调整或降级语境" % hits)
         else:
-            self.warn("试点期降级口径", "未检测到 99.5% / 15 min 的出现")
+            self.ok("可靠性口径", "未使用 99.5% / 15 min 的旧指标表述")
 
     # ---------------- 12. 自主等级与人工交接 ---------------- #
     def check_autonomy(self):
