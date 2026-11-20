@@ -1,7 +1,7 @@
 # Part II · Design（交付目录）
 
 > Assignment 2：把 Part I 需求转成系统设计。九项交付物 + 6 分钟全员展示；提交 **2026-11-20 19:00**。
-> 2026-11-19 PRE 反馈修订：主文档与模型采用同一押金案例，新增业务逻辑架构、跨阶段状态与待办、版本确认规则和走查记录。成品（主文档 32 页、独立模型 22 页）放在 [deliverables/](deliverables/) 下，规模与检查结果见 [构建报告](review/build-report.md) 和 [机检报告](review/check-report.md)。
+> 2026-11-19 PRE 反馈修订：主文档与模型采用同一押金案例，新增业务逻辑架构、跨阶段状态与待办、版本确认规则和走查记录。成品（主文档 30 页、独立模型 22 页）放在 [deliverables/](deliverables/) 下，规模与检查结果见 [构建报告](review/build-report.md) 和 [机检报告](review/check-report.md)。
 
 ## 先看哪里
 
@@ -11,7 +11,7 @@
 | 设计图源与 PNG | [`models/`](models/) |
 | UI 定稿（可交互 10 屏） | [`ui/leaseline/index.html`](ui/leaseline/index.html) |
 | 补证与旧确认失效 | [原型走查与结果](review/leaseline-validation-2026-11-19.md) |
-| 答辩 PPT | [全部版本（v1.0 原始 / v1.0 / v2.0 / v3.0）](slides/versions/LeaseGuard-PPT-全部版本索引.md) / 放映 PDF 待导出（`tools/export_pptx_pdf.sh`） |
+| 答辩 PPT | [全部版本（v1.0 原始 / v1.0 / v2.0 / v2.3 / v3.0）](slides/versions/LeaseGuard-PPT-全部版本索引.md)；当前为 v2.3，放映 PDF 待导出（`tools/export_pptx_pdf.sh`） |
 | 六分钟节奏与制作说明 | [`slides/PRESENTATION-v3.md`](slides/PRESENTATION-v3.md) |
 | 评审与构建报告 | [`review/`](review/) |
 | 数字与术语底座 | [`_shared/design-canon.md`](_shared/design-canon.md) |

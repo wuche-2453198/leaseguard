@@ -12,7 +12,7 @@
 | Idea（2026-10-12） | 完成 | `IDEA/`（含 v2 四页报告与源文件） |
 | SRS v1.0/v1.1（2026-10-23） | 已提交 → 收到反馈 | 归档于 `SRS/archive/previous/` |
 | SRS v2.0（2026-11-16 可读性修订） | 主 PDF 80 页；机检 PASS 17 / WARN 1 / FAIL 0 | `SRS/`：PDF/DOCX、图、模型与评审 |
-| **Design（Part II，2026-11-19 修订）** | **主文档 32 页 + 独立模型 22 页；六分钟 PPT v3.0 已定稿** | `DESIGN/deliverables/`；UI 见 `DESIGN/ui/`；PPT 见 [展示入口](DESIGN/slides/README.md) |
+| **Design（Part II，2026-11-19 修订）** | **主文档 30 页 + 独立模型 22 页；六分钟 PPT v2.3 已定稿** | `DESIGN/deliverables/`；UI 见 `DESIGN/ui/`；PPT 见 [展示入口](DESIGN/slides/README.md) |
 | Implementation（Part III） | 未开始 | — |
 
 ## 课程与文档

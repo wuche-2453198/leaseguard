@@ -1,5 +1,5 @@
 #!/bin/bash
-# 把 LeaseGuard Design 展示 v3.0 PPTX 用本机 PowerPoint 导成放映 PDF。
+# 把 LeaseGuard Design 展示 v2.3 PPTX 用本机 PowerPoint 导成放映 PDF。
 # 用法：bash tools/export_pptx_pdf.sh
 # 说明：AppleEvent 导 PDF 需要 PowerPoint 无模态框。本机实测 save as PDF 会挂起，
 #       常见原因是 macOS「允许 PowerPoint 访问文件夹」授权框或激活/字体替换对话框。
@@ -7,8 +7,8 @@
 #       仍失败则用 PowerPoint 菜单「文件 > 导出 > PDF」手动导出到同一目标路径。
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PPTX="$ROOT/.local/dist-design-slides/LeaseGuard-Design-Slides-v3.0.pptx"
-PDF="$ROOT/.local/dist-design-slides/LeaseGuard-Design-Slides-v3.0.pdf"
+PPTX="$ROOT/DESIGN/slides/versions/LeaseGuard-Design-Slides-v2.3.pptx"
+PDF="$ROOT/DESIGN/slides/versions/LeaseGuard-Design-Slides-v2.3.pdf"
 
 echo "== 阶段 1：探活 PowerPoint（20s）"
 if ! osascript -e 'with timeout of 20 seconds' -e 'tell application "Microsoft PowerPoint" to count presentations' -e 'end timeout' >/dev/null 2>&1; then
