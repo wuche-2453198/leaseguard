@@ -36,6 +36,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+VENDOR = ROOT / ".local" / "vendor"
+if VENDOR.is_dir():
+    sys.path.insert(0, str(VENDOR))
 DESIGN = ROOT / "DESIGN"
 SECTIONS = DESIGN / "src" / "sections"
 BUILD = ROOT / ".local" / "build" / "design"
@@ -96,6 +99,35 @@ def run(cmd, cwd=None, env=None, timeout=600):
     return subprocess.run([str(c) for c in cmd], cwd=str(cwd) if cwd else None,
                           text=True, capture_output=True, env=env,
                           timeout=timeout)
+
+
+def convert_docx_to_pdf(src: Path, out_dir: Path) -> object:
+    """Convert with LibreOffice when available, otherwise use local Word."""
+    soffice = shutil.which("soffice")
+    if not soffice and sys.platform == "win32":
+        candidate = Path(r"C:\Program Files\LibreOffice\program\soffice.exe")
+        if candidate.is_file():
+            soffice = str(candidate)
+    if soffice:
+        lo_home = BUILD / "lo-home"
+        lo_home.mkdir(parents=True, exist_ok=True)
+        env = dict(os.environ)
+        if sys.platform == "darwin":
+            env.setdefault("FONTCONFIG_FILE", str(ROOT / "tools/design-fontconfig.conf"))
+        return run([
+            soffice, "-env:UserInstallation=" + lo_home.resolve().as_uri(),
+            "--headless", "--convert-to", "pdf", "--outdir", str(out_dir), str(src),
+        ], env=env, timeout=900)
+    if sys.platform == "win32":
+        powershell = shutil.which("powershell") or shutil.which("pwsh")
+        if not powershell:
+            die("找不到 LibreOffice 或 PowerShell，无法导出 PDF", 3)
+        return run([
+            powershell, "-NoProfile", "-ExecutionPolicy", "Bypass",
+            "-File", str(ROOT / "tools" / "docx_to_pdf.ps1"),
+            "-InputPath", str(src), "-OutputDir", str(out_dir),
+        ], timeout=900)
+    die("找不到 LibreOffice，无法导出 PDF", 3)
 
 
 # --------------------------------------------------------------------------- #
@@ -302,15 +334,9 @@ def build_once(md: str, tag: str, want_pdf: bool) -> dict:
 
     pages = None
     if want_pdf:
-        lo_home = BUILD / "lo-home"
-        lo_home.mkdir(parents=True, exist_ok=True)
-        env = dict(os.environ)
-        if sys.platform == "darwin":
-            env.setdefault("FONTCONFIG_FILE", str(ROOT / "tools/design-fontconfig.conf"))
         pdf_path.unlink(missing_ok=True)
         t1 = time.time()
-        p = run(["soffice", "-env:UserInstallation=" + lo_home.resolve().as_uri(), "--headless", "--convert-to", "pdf",
-                 "--outdir", BUILD, pdfsrc], env=env, timeout=900)
+        p = convert_docx_to_pdf(pdfsrc, BUILD)
         if p.returncode != 0 or not pdf_path.exists():
             log(p.stdout[-1500:])
             log(p.stderr[-1500:])
@@ -333,20 +359,33 @@ def build_once(md: str, tag: str, want_pdf: bool) -> dict:
 
 
 def pdf_pages(pdf: Path) -> int | None:
-    r = run(["pdfinfo", str(pdf)], timeout=120)
-    if r.returncode != 0:
+    pdfinfo = shutil.which("pdfinfo")
+    r = run([pdfinfo, str(pdf)], timeout=120) if pdfinfo else None
+    if r is not None and r.returncode == 0:
+        m = re.search(r"(?m)^Pages:\s*(\d+)", r.stdout)
+        return int(m.group(1)) if m else None
+    try:
+        import fitz
+        with fitz.open(pdf) as doc:
+            return doc.page_count
+    except Exception:
         return None
-    m = re.search(r"(?m)^Pages:\s*(\d+)", r.stdout)
-    return int(m.group(1)) if m else None
 
 
 
 def pdf_chars(pdf: Path) -> int:
     """非空白字符数（用于页数体检：判断是排版问题还是内容体积问题）。"""
-    r = run(["pdftotext", "-layout", str(pdf), "-"], timeout=180)
-    if r.returncode != 0:
+    pdftotext = shutil.which("pdftotext")
+    r = run([pdftotext, "-layout", str(pdf), "-"], timeout=180) if pdftotext else None
+    if r is not None and r.returncode == 0:
+        return len(re.sub(r"\s", "", r.stdout))
+    try:
+        import fitz
+        with fitz.open(pdf) as doc:
+            text = "".join(page.get_text("text") for page in doc)
+        return len(re.sub(r"\s", "", text))
+    except Exception:
         return 0
-    return len(re.sub(r"\s", "", r.stdout))
 
 
 def page_diagnosis(pdf: Path | None, pages: int | None) -> dict:

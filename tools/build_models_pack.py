@@ -17,6 +17,9 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+VENDOR = ROOT / ".local" / "vendor"
+if VENDOR.is_dir():
+    sys.path.insert(0, str(VENDOR))
 SRC = ROOT / "DESIGN/src/detail/03-models.md"
 OUT_DIR = ROOT / "DESIGN" / "deliverables"
 BUILD = ROOT / ".local/build/design-models"
@@ -41,7 +44,7 @@ Part II Design · 2026-11-19 修订
 """
 
 FIG_INDEX = """
-## 附：图索引 Figure Index
+## 图索引
 
 在源包的 `DESIGN/models/puml/domain/` 下查找 `.puml` 源图，在 `DESIGN/models/png/domain/` 下查找同名的 `.png` 渲染图。
 
@@ -111,14 +114,19 @@ def main() -> int:
     document = Document(docx)
     document.core_properties.keywords = "LeaseGuard; Part II Design; Design Models; Assignment 2"
     document.core_properties.category = "Part II Design"
+    for style_name in ("Title", "Subtitle", "Heading 1", "Heading 2", "Heading 3", "Heading 4"):
+        style = document.styles[style_name]
+        style.font.color.rgb = RGBColor(0, 0, 0)
+        for border in list(style.element.findall(".//" + qn("w:pBdr"))):
+            border.getparent().remove(border)
     title = next(paragraph for paragraph in document.paragraphs if paragraph.text.strip())
     title.style = document.styles["Title"]
-    title.style.font.color.rgb = RGBColor(0, 0, 0)
-    for node in (title.style.element, title._p):
-        for border in node.findall(".//" + qn("w:pBdr")):
-            border.getparent().remove(border)
-    for run_text in title.runs:
-        run_text.font.color.rgb = RGBColor(0, 0, 0)
+    for paragraph in document.paragraphs:
+        if paragraph.style.name in ("Title", "Subtitle") or paragraph.style.name.startswith("Heading"):
+            for border in list(paragraph._p.findall(".//" + qn("w:pBdr"))):
+                border.getparent().remove(border)
+            for run_text in paragraph.runs:
+                run_text.font.color.rgb = RGBColor(0, 0, 0)
     # Mildly reduce the first three class figures so more of their descriptions stay on the figure page.
     for shape in document.inline_shapes:
         picture = next(shape._inline.iter(qn("pic:cNvPr")), None)
@@ -128,15 +136,32 @@ def main() -> int:
             shape.height = round(shape.height * Cm(15) / shape.width)
             shape.width = Cm(15)
     document.save(docx)
-    print("[models-pack] soffice convert")
-    render_env = dict(os.environ)
-    if sys.platform == "darwin":
-        render_env.setdefault("FONTCONFIG_FILE", str(ROOT / "tools/design-fontconfig.conf"))
+    print("[models-pack] PDF convert")
     pdf.unlink(missing_ok=True)
-    subprocess.run([
-        "soffice", "-env:UserInstallation=" + lo_home.resolve().as_uri(), "--headless", "--convert-to", "pdf",
-        "--outdir", str(BUILD), str(docx),
-    ], check=True, env=render_env)
+    soffice = shutil.which("soffice")
+    if not soffice and sys.platform == "win32":
+        candidate = Path(r"C:\Program Files\LibreOffice\program\soffice.exe")
+        if candidate.is_file():
+            soffice = str(candidate)
+    if soffice:
+        render_env = dict(os.environ)
+        if sys.platform == "darwin":
+            render_env.setdefault("FONTCONFIG_FILE", str(ROOT / "tools/design-fontconfig.conf"))
+        subprocess.run([
+            soffice, "-env:UserInstallation=" + lo_home.resolve().as_uri(), "--headless", "--convert-to", "pdf",
+            "--outdir", str(BUILD), str(docx),
+        ], check=True, env=render_env)
+    elif sys.platform == "win32":
+        powershell = shutil.which("powershell") or shutil.which("pwsh")
+        if not powershell:
+            raise FileNotFoundError("LibreOffice and PowerShell are unavailable")
+        subprocess.run([
+            powershell, "-NoProfile", "-ExecutionPolicy", "Bypass",
+            "-File", str(ROOT / "tools/docx_to_pdf.ps1"),
+            "-InputPath", str(docx), "-OutputDir", str(BUILD),
+        ], check=True)
+    else:
+        raise FileNotFoundError("LibreOffice is unavailable")
     if not pdf.exists():
         print(f"[models-pack] PDF 未生成：{pdf}", file=sys.stderr)
         return 1
@@ -147,7 +172,12 @@ def main() -> int:
             if line.startswith("Pages:"):
                 pages = int(line.split()[1])
     except Exception:
-        pass
+        try:
+            import fitz
+            with fitz.open(pdf) as doc:
+                pages = doc.page_count
+        except Exception:
+            pass
     imgs = len(re.findall(r"!\[[^\]]*\]\([^)]*\)", body))
     out_dir.mkdir(parents=True, exist_ok=True)
     out_docx, out_pdf = out_dir / docx.name, out_dir / pdf.name
