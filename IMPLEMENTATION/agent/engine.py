@@ -153,6 +153,16 @@ def start(
         )
     update_handoff(d, event)
     if choices:
+        if len(choices) > 1 and getattr(planner, "uses_model", False):
+            # Preserve one step each for resuming calculation and internal referral.
+            if a.remainingSteps <= 2:
+                a.steps.append("planner_skipped_budget")
+                planner = RulePlanner()
+            else:
+                a.remainingSteps -= 1
+                a.steps.append("provider_model")
+        elif len(choices) > 1 and getattr(planner, "goal", None):
+            a.steps.append("keyword_priority")
         primary = select(tuple(choices), planner, a.steps)
         a.steps.append(primary.choiceId)
         if primary.choiceId == "explain_clause":

@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { examples, json, money, type Case, type Info, type Schema, type Task } from "../shared";
 
 type Props = { text: string; setText: (text: string) => void; info: Info; run: Task; current?: Case; setCase: (value: Case) => void };
 const labels = { hit: "命中赔偿风险", clear: "未命中本条规则", review: "责任需人工复核" };
 
 export default function Review({ text, setText, info, run, current, setCase }: Props) {
+  const [goal, setGoal] = useState("");
+  const supportsGoal = info.mode === "all" && import.meta.env.MODE !== "mock";
   const r = current?.review;
   return <div className="columns">
     <section>
@@ -16,8 +19,15 @@ export default function Review({ text, setText, info, run, current, setCase }: P
       <label htmlFor="contract">合成合同文本</label>
       <textarea id="contract" value={text} placeholder="请选择样例，或输入用于新案件的合成合同。" rows={7} maxLength={12000}
         onChange={e => setText(e.target.value)}/>
+      {supportsGoal && <details>
+        <summary>填写优先诉求（可选）</summary>
+        <label htmlFor="goal">有多项待办时，你想先核对什么？</label>
+        <small>若后端启用外部模型，本栏文字会发送给模型服务商。请勿填写真实信息。</small>
+        <textarea id="goal" value={goal} rows={2} maxLength={120} placeholder="例如，先解释自然损耗责任。仅填合成诉求。"
+          onChange={e => setGoal(e.target.value)}/>
+      </details>}
       <button disabled={!text.trim()} onClick={() => run(async () => {
-        setCase(await json<Case>("/reviews", { text } satisfies Schema["ReviewInput"]));
+        setCase(await json<Case>("/reviews", { text, ...(supportsGoal && goal.trim() ? {goal:goal.trim()} : {}) } satisfies Schema["ReviewInput"]));
       })}>{r ? "审查并新建案件" : "审查合同"}</button>
     </section>
     <section>

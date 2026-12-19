@@ -1,0 +1,211 @@
+{
+  "text": "押金6200元。补充协议押金6500元。自然损耗责任另议。",
+  "proceeding": "arbitration",
+  "summary": {
+    "total": 16,
+    "accepted": 16,
+    "matches": {
+      "fixed": 8,
+      "keyword": 8,
+      "local": 8
+    },
+    "acceptedMatches": 8,
+    "medianMs": 23.68,
+    "inputTokens": 1448,
+    "outputTokens": 32
+  },
+  "rows": [
+    {
+      "group": "direct",
+      "goal": "先核对押金是多少。",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 52.29,
+      "inputTokens": 86,
+      "outputTokens": 2
+    },
+    {
+      "group": "direct",
+      "goal": "我想先弄懂自然损耗条款。",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 37.9,
+      "inputTokens": 88,
+      "outputTokens": 2
+    },
+    {
+      "group": "direct",
+      "goal": "先看付款凭证，确认应退多少钱。",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 37.27,
+      "inputTokens": 90,
+      "outputTokens": 2
+    },
+    {
+      "group": "direct",
+      "goal": "地板磨损要我赔偿吗？",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 24.94,
+      "inputTokens": 87,
+      "outputTokens": 2
+    },
+    {
+      "group": "indirect",
+      "goal": "两张收据数目不同，哪张算数？",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 22.75,
+      "inputTokens": 91,
+      "outputTokens": 2
+    },
+    {
+      "group": "indirect",
+      "goal": "墙面正常发黄也算我弄坏的吗？",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 24.2,
+      "inputTokens": 91,
+      "outputTokens": 2
+    },
+    {
+      "group": "indirect",
+      "goal": "房东说我交了两笔钱，先查转账记录。",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 24.06,
+      "inputTokens": 93,
+      "outputTokens": 2
+    },
+    {
+      "group": "indirect",
+      "goal": "住久了门锁变旧，修理费谁出？",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 22.72,
+      "inputTokens": 92,
+      "outputTokens": 2
+    },
+    {
+      "group": "negation",
+      "goal": "先别讲维修责任，我只想对账。",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 23.21,
+      "inputTokens": 91,
+      "outputTokens": 2
+    },
+    {
+      "group": "negation",
+      "goal": "押金稍后再说，先看谁承担损坏费用。",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 22.77,
+      "inputTokens": 92,
+      "outputTokens": 2
+    },
+    {
+      "group": "negation",
+      "goal": "我暂时不关心赔偿，先确认付款金额。",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 24.29,
+      "inputTokens": 91,
+      "outputTokens": 2
+    },
+    {
+      "group": "negation",
+      "goal": "先不算退款，我想知道正常使用造成的磨损算谁的。",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "resolve_deposit",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 23.48,
+      "inputTokens": 93,
+      "outputTokens": 2
+    },
+    {
+      "group": "order",
+      "goal": "先看我付了多少押金，再谈赔偿。",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 22.65,
+      "inputTokens": 91,
+      "outputTokens": 2
+    },
+    {
+      "group": "order",
+      "goal": "说明赔偿责任之后我再核查押金。",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 22.13,
+      "inputTokens": 89,
+      "outputTokens": 2
+    },
+    {
+      "group": "order",
+      "goal": "条款我稍后看，现在想确认哪笔押金有效。",
+      "expected": "resolve_deposit",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 23.35,
+      "inputTokens": 94,
+      "outputTokens": 2
+    },
+    {
+      "group": "order",
+      "goal": "付款凭证找不到，先解释维修责任。",
+      "expected": "check_clause",
+      "fixed": "resolve_deposit",
+      "keyword": "check_clause",
+      "local": "resolve_deposit",
+      "outcome": "accepted",
+      "elapsedMs": 23.88,
+      "inputTokens": 89,
+      "outputTokens": 2
+    }
+  ]
+}

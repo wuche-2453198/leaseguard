@@ -704,6 +704,21 @@
               }
             ]
           },
+          "goal": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "可选合成诉求，仅用于待办排序。启用外部模型时会发送此字段。",
+            "title": "Goal"
+          },
           "text": {
             "maxLength": 12000,
             "minLength": 1,

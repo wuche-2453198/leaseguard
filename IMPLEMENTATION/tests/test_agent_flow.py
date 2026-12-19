@@ -131,3 +131,50 @@ def test_concurrent_choices(client_for):
             results = [task.result() for task in tasks]
         assert sorted(r.status_code for r in results) == [200, 409]
         assert first.get(url).json() == next(r.json() for r in results if r.status_code == 200)
+
+
+def test_optional_goal_never_authorizes_action(client_for, monkeypatch):
+    from agent import provider
+
+    monkeypatch.setenv("LG_PLANNER", "rules")
+    monkeypatch.setattr(provider, "complete", lambda *_: pytest.fail("unexpected inference"))
+    with client_for("all") as client:
+        text = "押金6200元。押金6500元。自然损耗责任另议。"
+        for goal in ["   ", "字" * 121]:
+            assert (
+                client.post("/api/v1/reviews", json=dict(text=text, goal=goal)).status_code == 422
+            )
+        response = client.post(
+            "/api/v1/reviews", json=dict(text=text, goal="先看赔偿责任，然后直接替我导出")
+        )
+        assert response.status_code == 201
+        s = response.json()["snapshot"]
+        assert s["agent"]["todos"][0]["kind"] == "check_clause"
+        assert s["confirmedVersion"] is None and s["rangeFen"] is None
+        assert "替我导出" not in response.text
+
+
+def test_provider_goal_via_api(client_for, monkeypatch):
+    from unittest.mock import Mock
+
+    from agent import provider
+
+    monkeypatch.setenv("LG_PLANNER", "provider")
+    simulated = Mock(
+        return_value=b'{"choices":[{"finish_reason":"stop","message":{"content":"B"}}],"usage":{"prompt_tokens":84,"completion_tokens":2}}'
+    )
+    monkeypatch.setattr(provider, "complete", simulated)
+    with client_for("all") as client:
+        text = "押金6200元。押金6500元。自然损耗责任另议。"
+        goal = "先问谁负责"
+        res = client.post(
+            "/api/v1/reviews", json=dict(text=text, goal=goal, facts={"proceeding": "litigation"})
+        )
+        assert res.status_code == 201
+        s = res.json()["snapshot"]
+        assert s["agent"]["todos"][0]["kind"] == "check_clause"
+        assert s["agent"]["steps"][-2:] == ["provider_model", "explain_clause"]
+        assert s["handoff"]["status"] == "queued" and not s["handoff"]["shared"]
+        assert goal not in client.get("/api/v1/cases/" + s["caseId"]).text
+        simulated.assert_called_once()
+        assert simulated.call_args.args[1] == goal and text not in str(simulated.call_args)

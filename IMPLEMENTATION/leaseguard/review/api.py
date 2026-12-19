@@ -14,6 +14,13 @@ router = APIRouter(tags=["A · 合同审查"])
 
 
 class ReviewInput(Model):
+    goal: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,
+        pattern=r"\S",
+        description="可选合成诉求，仅用于待办排序。启用外部模型时会发送此字段。",
+    )
     facts: Facts | None = None
     text: str = Field(min_length=1, max_length=12000)
 
@@ -26,7 +33,9 @@ def review(payload: ReviewInput, request: Request) -> Case:
     state = request.app.state
     case_id = uuid4().hex
     if state.with_agent:
-        return state.store.add(create(payload.text, case_id, payload.facts, state.stub_review))
+        return state.store.add(
+            create(payload.text, case_id, payload.facts, state.stub_review, goal=payload.goal)
+        )
     result = state.reviewer(payload.text, case_id)
     if result.caseId != case_id:
         raise DomainError("invalid_case", "审查结果与当前案件不匹配。")

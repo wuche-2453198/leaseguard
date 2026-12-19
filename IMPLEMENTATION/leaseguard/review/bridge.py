@@ -1,5 +1,6 @@
 """Agent boundary. Only all mode imports the real engine. Backend mode replays fixtures."""
 
+import os
 from time import time
 from uuid import uuid4
 
@@ -25,7 +26,9 @@ from ..schema import Case
 from .service import fixture_review
 
 
-def create(text: str, case_id: str, facts: Facts | None, stub: bool) -> Case:
+def create(
+    text: str, case_id: str, facts: Facts | None, stub: bool, *, goal: str | None = None
+) -> Case:
     run_id = uuid4().hex
     if stub:
         sample = fixture("agent-fixture.json")
@@ -47,10 +50,15 @@ def create(text: str, case_id: str, facts: Facts | None, stub: bool) -> Case:
         case.snapshot.facts = facts
         return case
 
+    from agent.priority import for_goal
     from agent.workflow import start
 
     decision = start(
-        text, case_id, run_id, Event(kind="review_started", now=int(time()), facts=facts)
+        text,
+        case_id,
+        run_id,
+        Event(kind="review_started", now=int(time()), facts=facts),
+        planner=for_goal(goal, os.getenv("LG_PLANNER", "rules")),
     )
     case = new_case(decision.review)
     apply(case, decision)

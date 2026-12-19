@@ -11,7 +11,7 @@ export default defineConfig({
   webServer: modes.map((mode, index) => ({
     cwd: "..",
     command: "uv run --locked python dev.py " + mode,
-    env: { LG_E2E: "1" },
+    env: { LG_E2E: "1", LG_PLANNER: "rules" },
     url: "http://127.0.0.1:" + (5170 + index) + "/api/v1/info",
     reuseExistingServer: false,
     timeout: 60000,

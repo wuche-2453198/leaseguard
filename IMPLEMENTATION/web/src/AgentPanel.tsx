@@ -26,6 +26,9 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
 
   return <aside className="agent-panel" aria-label="案件助手">
     <strong>案件助手</strong>
+    {agent.steps.includes("provider_model") && <p>{agent.steps.includes("planner_fallback") ?
+      "服务商模型未返回有效选择，已按默认顺序展示。" : "服务商模型仅调整待办顺序，金额仍需你确认。"}</p>}
+    {agent.steps.includes("keyword_priority") && <p>已按诉求关键词排列待办。</p>}
     {agent.todos.map(task => <div key={task.id}>
       <div>{task.message}</div>
       {task.kind === "resolve_deposit" && <fieldset>

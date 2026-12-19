@@ -478,6 +478,11 @@ export interface components {
         /** ReviewInput */
         ReviewInput: {
             facts?: components["schemas"]["Facts"] | null;
+            /**
+             * Goal
+             * @description 可选合成诉求，仅用于待办排序。启用外部模型时会发送此字段。
+             */
+            goal?: string | null;
             /** Text */
             text: string;
         };

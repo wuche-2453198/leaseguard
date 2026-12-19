@@ -6,6 +6,8 @@
 
 先看[操作顺序、字段与错误码](contracts/AGENT.md)。用同一份[押金冲突输入](contracts/agent-fixture.json)和[申请、撤回、选金额三个请求](contracts/agent-actions.json)并行开发。前端和后端独立模式只复现交互所需的状态，策略以联调和 Agent 测试为准。
 
+可选的[同济模型配置与调用](contracts/AGENT.md#可选的诉求排序)仅用于多项待办的先后排序。默认开发和测试不需要 API 密钥。详见[第二轮实验](evidence/agent/priority.md)。
+
 ## 第一次启动
 
 ```sh

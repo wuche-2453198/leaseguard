@@ -54,3 +54,19 @@
 - Agent 只决定状态、依据、下一步和是否创建内部待办。`intent` 为 none、calculate 或 check_outcome。结果未知时先核对，禁止盲目重复写入。
 - 后端在单一事务中读取案件、核对请求号、执行变更、按需调用核算、写回状态和回执。归档由后端先增加输入版本并撤销旧确认，再发送 evidence_archived。Agent 不操作数据库、外部通知、授权和下载。
 - [隔离样例测试](../tests/backend/test_actions.py)与[实案模拟测试](../tests/test_agent_flow.py)分别验证替代输入和完整联调。设计阶段的局部快照仅保留作变更记录，当前以本页和生成类型为准。
+
+## 可选的诉求排序
+
+全流程建案支持可选的 `goal`，例如 `{"text":"押金6200元。押金6500元。自然损耗责任另议。","goal":"先看维修责任。"}`。限 1 至 120 字的非空合成文本。省略时保持原顺序。出现两项待办且填写诉求时，默认按关键词排序。前后端独立模式不调模型。
+
+[同济平台](https://agi.tongji.edu.cn/models/hub/125)接入使用服务端配置。将 [tongji.env.example](tongji.env.example) 复制为 `IMPLEMENTATION/.env`，已有文件请保留原值。只在本机填写 `LG_API_KEY`。不要写入浏览器、测试输入、提交记录或命令行参数。每次只发送固定分类指令和诉求栏文字，请勿在该栏粘贴合同或个人信息。密钥只发送至同济指定 HTTPS 地址，不跟随重定向。
+
+在 `IMPLEMENTATION/` 按需执行以下命令。第一条是单次验证，第二条最多调用 16 次，第三条仅为本次联调进程开启模型，可能使用同济平台积分。
+
+```sh
+uv run --locked python -m agent --planner provider --text "押金6200元。押金6500元。自然损耗责任另议。" --goal "先核实磨损谁负责。"
+uv run --locked python -m agent.priority_poc
+LG_PLANNER=provider uv run --locked python dev.py all
+```
+
+`inference.outcome` 的 accepted 表示采用合法选择，skipped 表示无须调用，unconfigured 表示配置不完整，timeout、unavailable 和 invalid 分别表示超时、调用失败和响应无效。失败时保持原待办与金额确认要求。批量实验遇到配置或服务故障会停止，检查实际执行条数和采纳数后再做比较。详见[第二轮实验记录](../evidence/agent/priority.md)。
