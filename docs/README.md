@@ -4,10 +4,10 @@
 
 | 文档 | 用途 |
 |---|---|
-| [开发指南](../IMPLEMENTATION/DEVELOPMENT.md) | 启动 A、B、C 或联调模式，核对目录分工、接口和测试命令 |
+| [开发指南](../IMPLEMENTATION/DEVELOPMENT.md) | 启动前端、后端、Agent 或联调模式，核对目录分工、接口和测试命令 |
 | [首轮设计与验证](../IMPLEMENTATION/evidence/2026-12-19-foundation.md) | 当前架构、对照实验、开发迭代与未测范围 |
 | [第三阶段评估](../IMPLEMENTATION/README.md) | 实现缺口、优先级、排期与生产差距 |
-| [三人分工与汇报](../IMPLEMENTATION/DIVISION-OF-LABOR.md) | 个人开发、验证、交接、演示和问答 |
+| [三人开发分工](../IMPLEMENTATION/DIVISION-OF-LABOR.md) | 三人职责、工作量、交接和验收 |
 | [course-map.md](course-map.md#part-iii) | 三次作业要求及 Part III 九项交付清单 |
 | [design-doc-map.md](design-doc-map.md) | Part II 主文档阅读指南、九项交付物与关键边界入口 |
 | [repo-map.md](repo-map.md) | 仓库结构、入库/本地边界、归档策略与构建命令 |

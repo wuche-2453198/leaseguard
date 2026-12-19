@@ -30,7 +30,7 @@ export default function Materials({ current, run }: Workspace) {
       <p>{s.gaps.length ? "待补材料 · " + s.gaps.join("、") : "入住对照已补齐"}</p>
       {s.nextAction !== "assemble" ? <blockquote>
         {s.nextAction === "confirm" ? "新版尚未确认，请先确认核算。" : "存证已变化，请先重新核算。"}
-        {current.source === "fixture" && " 独立开发时可直接载入新版已确认样例。"}
+        {current.source === "fixture" && import.meta.env.MODE !== "mock" && " 独立开发时可直接载入新版已确认样例。"}
       </blockquote> : !packet ?
         <button onClick={() => run(async () => {
           if (reconVersion !== null) setPacket(await json<Schema["Packet"]>(path + "/packets",

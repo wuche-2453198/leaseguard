@@ -1,7 +1,7 @@
 # 租安 LeaseGuard —— 租房合同风险审查与押金维权 agent
 
 > 课程项目仓库 · System Analysis and Design · 2026–2027 学年第一学期
-> **Part III 可运行原型** · [三人开发指南](IMPLEMENTATION/DEVELOPMENT.md) · [三人分工与汇报](IMPLEMENTATION/DIVISION-OF-LABOR.md) · [现状与排期](IMPLEMENTATION/README.md) · [九项交付清单](docs/course-map.md#part-iii)
+> **Part III 可运行原型** · [三人开发指南](IMPLEMENTATION/DEVELOPMENT.md) · [三人开发分工](IMPLEMENTATION/DIVISION-OF-LABOR.md) · [现状与排期](IMPLEMENTATION/README.md) · [九项交付清单](docs/course-map.md#part-iii)
 
 租安 LeaseGuard 是一个面向个人住宅租客的 agent：把「事后维权」前移为**签约前可执行的风险清单 + 全程证据链 + 退租押金核算**。MVP 覆盖合同审查、入住存证、退租核算、争议材料四段；输出信息整理与风险提示，**不提供法律意见**。
 
@@ -14,9 +14,17 @@ cd IMPLEMENTATION
 uv run --locked python dev.py all
 ```
 
-打开 [全流程原型](http://127.0.0.1:5170)。将末尾的 `all` 换成 `a`（合同审查，5171）、`b`（存证核算，5172）或 `c`（争议材料，5173）即可独立开发。仅使用合成数据，不需要模型密钥或共享数据库。
+打开 [全流程原型](http://127.0.0.1:5170)。单独开发时将末尾的 `all` 换成下表的模式。仅使用合成数据，无需模型密钥或共享数据库。
 
-[并行开发分工 Word](IMPLEMENTATION/租安LeaseGuard第三阶段项目分工（并行开发版）.docx) · [接口规范](IMPLEMENTATION/contracts/README.md) · [首轮设计变更与实测](IMPLEMENTATION/evidence/2026-12-19-foundation.md)
+| 方向 | 模式 | 代码位置 | 独立入口 |
+|---|---|---|---|
+| 前端 | `frontend` | [web](IMPLEMENTATION/web/) | [5174](http://127.0.0.1:5174) · Vite 模拟接口 |
+| 后端 | `backend` | [leaseguard](IMPLEMENTATION/leaseguard/) | [8015/docs](http://127.0.0.1:8015/docs) · 固定审查输入，真实存储与核算 |
+| Agent 编排 | `agent` | [agent](IMPLEMENTATION/agent/) | 终端运行本地工具并输出步骤与结果 |
+
+[三层隔离实验](IMPLEMENTATION/evidence/three-layers.md)记录各层在缺少另外两层源码时的测试结果。
+
+[前端、后端和 Agent 分工 Word](IMPLEMENTATION/租安LeaseGuard第三阶段分工（前端、后端与Agent编排）.docx) · [接口规范](IMPLEMENTATION/contracts/README.md) · [首轮设计变更与实测](IMPLEMENTATION/evidence/2026-12-19-foundation.md)
 
 ## 当前进度
 
@@ -26,7 +34,7 @@ uv run --locked python dev.py all
 | SRS v1.0/v1.1（2026-10-23） | 已提交 → 收到反馈 | 归档于 `SRS/archive/previous/` |
 | SRS v2.0（2026-11-16 可读性修订） | 主 PDF 80 页；机检 PASS 17 / WARN 1 / FAIL 0 | `SRS/`：PDF/DOCX、图、模型与评审 |
 | **Design（Part II，2026-11-19 修订）** | **主文档 30 页 + 独立模型 22 页；六分钟 PPT v2.3 已定稿** | `DESIGN/deliverables/`；UI 见 `DESIGN/ui/`；PPT 见 [展示入口](DESIGN/slides/README.md) |
-| **Design Refinement and Implementation（Part III）** | 2026-12-19 三个模块可独立运行并联调。已验证补证后拦截旧版下载 | [实测与实验计划](IMPLEMENTATION/validation.md) · [工作记录](IMPLEMENTATION/records.md) |
+| **Design Refinement and Implementation（Part III）** | 前端、后端和 Agent 编排可分别运行和联调。已验证补证后拦截旧版下载 | [实测与实验计划](IMPLEMENTATION/validation.md) · [工作记录](IMPLEMENTATION/records.md) |
 
 Part III 第 15 或第 16 周课堂汇报，全员到场，12 分钟含问答。场次开始前上传幻灯片和演示视频。反馈纳入终稿后，**2027-01-01 19:00 前**在 Canvas 提交。
 
@@ -59,7 +67,7 @@ Part III 第 15 或第 16 周课堂汇报，全员到场，12 分钟含问答。
 ├── README.md / STATUS.md / 交付说明.md     # 项目、阶段与提交说明
 ├── docs/                                   # 课程映射、文档地图、仓库地图、归档方案
 ├── course/                                 # 课程材料（本地；仅 README 入库）
-├── IMPLEMENTATION/                         # Part III 前后端、接口、三人分工和验证记录
+├── IMPLEMENTATION/                         # Part III 前端、后端、Agent、接口与验证记录
 ├── DESIGN/                                 # Part II 设计（已定稿）
 │   ├── README.md / DECISIONS.md / status.md / DIVISION-OF-LABOR.md
 │   ├── _shared/design-canon.md             # 设计期事实底座

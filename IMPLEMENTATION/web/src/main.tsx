@@ -9,6 +9,7 @@ const pages = import.meta.glob("./*/*.tsx");
 const Review = lazy(pages["./review/Review.tsx"] as () => Promise<typeof import("./review/Review")>);
 const Ledger = lazy(pages["./ledger/Ledger.tsx"] as () => Promise<typeof import("./ledger/Ledger")>);
 const Materials = lazy(pages["./materials/Materials.tsx"] as () => Promise<typeof import("./materials/Materials")>);
+const mock = import.meta.env.MODE === "mock";
 const steps = { a: "合同审查", b: "押金核算", c: "争议材料" };
 const params = new URLSearchParams(location.search);
 const initialId = params.get("case");
@@ -66,14 +67,15 @@ function App() {
           <path fill="currentColor" fillRule="evenodd" d="M33 6H57V33Q57 40 64 40H76V61C76 77 65 89 48 103C31 89 20 77 20 61V19Q20 6 33 6Z M63 6L76 34H63Z M27 58L44 75L68 49L74 55L44 87L21 64Z"/>
         </svg>租安 <span>LeaseGuard</span>
       </a>
-      <span className="mode">{!info ? "连接中" : all ? "全流程联调" : info.mode.toUpperCase() + " · 独立开发"}</span>
-      <a href="/docs" target="_blank" rel="noreferrer">接口文档 ↗</a>
+      <span className="mode">{!info ? "连接中" : mock ? "前端独立开发 · 模拟接口" : all ? "全流程联调" : info.mode.toUpperCase() + " · 独立开发"}</span>
+      <a href={mock ? "/openapi.json" : "/docs"} target="_blank" rel="noreferrer">接口文档 ↗</a>
     </div></header>
     <main className="frame">
       <div className="bar title">
         <h1>案件工作台</h1>
         <small>仅供本机测试，请勿输入真实合同或个人信息。</small>
       </div>
+      {mock && <p>当前仅模拟五份内置合同和材料下载。请选择样例，修改任意文本请切换到全流程联调。</p>}
       {info && info.seeds.length > 0 && <section className="seeds">
         <strong>载入上游样例</strong>
         {info.seeds.map(name => <button className="soft" key={name} disabled={busy} onClick={() => run(async () => {

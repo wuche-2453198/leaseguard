@@ -6,7 +6,6 @@ from pydantic import Field
 from ..errors import DomainError
 from ..samples import new_case
 from ..schema import Case, Model
-from .service import review_text
 
 router = APIRouter(tags=["A · 合同审查"])
 
@@ -20,4 +19,9 @@ def review(payload: ReviewInput, request: Request) -> Case:
     """解析一份合成文本并创建独立案件。"""
     if not payload.text.strip():
         raise DomainError("invalid_text", "请输入合成条款。", 422)
-    return request.app.state.store.add(new_case(review_text(payload.text, uuid4().hex)))
+    state = request.app.state
+    case_id = uuid4().hex
+    result = state.reviewer(payload.text, case_id)
+    if result.caseId != case_id:
+        raise DomainError("invalid_case", "审查结果与当前案件不匹配。")
+    return state.store.add(new_case(result, sample=state.stub_review))

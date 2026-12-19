@@ -1,48 +1,60 @@
 # 三人并行开发指南
 
-三人都从同一个 `main` 起步。先挑 A、B、C 中的一项，在自己的电脑上启动对应模式。每个模式都提供能点击的页面、真实后端和独立的本地数据库。B、C 可以反复换上游输入，A 可以单独评测条款。无需等待其他人启动服务。
+先看[当前分工](DIVISION-OF-LABOR.md)。进入仓库的 `IMPLEMENTATION/` 后，选择自己负责的方向。三人可以用同一份代码同时开发。`a/b/c` 仅作为旧版业务场景开关保留，不对应成员。
 
 ## 第一次启动
-
-本机安装 Git、[uv](https://docs.astral.sh/uv/) 和 [Node.js](https://nodejs.org/)（22.12 以上，带 npm，建议 22 或 24 的 LTS 版本）。第一次运行需要联网下载 Python 3.12 及锁定的依赖。无需 Docker、云账号、模型密钥或数据库配置。仓库内自带合成旧照，请保留 `DESIGN/ui/leaseline/png/ll-demo-movein-floor.jpg`。
 
 ```sh
 git clone --branch main https://github.com/wuche-2453198/leaseguard.git
 cd leaseguard/IMPLEMENTATION
-uv run --locked python dev.py a
 ```
 
-已有仓库时先在工作区干净的 `main` 上运行 `git pull --ff-only origin main`，再从仓库根目录 `cd IMPLEMENTATION`。把命令最后的 `a` 换成下表的模式，只需启动一项。
+已有仓库时在干净的 main 上先执行 `git pull --ff-only origin main`。统一入口使用 [uv](https://docs.astral.sh/uv/) 安装 Python 3.12 和锁定依赖。前端和联调另需 Node.js 22.12 以上版本及 npm。首次安装需联网，无需 Docker、模型密钥或共享数据库。只用合成数据。
 
-| 模式 | 启动命令 | 页面 | 接口文档 | 直接能做的事 |
-|---|---|---|---|---|
-| A 合同审查 | `uv run --locked python dev.py a` | [5171](http://127.0.0.1:5171) | [8011](http://127.0.0.1:8011/docs) | 修改押金或条款，核对原句、风险和缺失值 |
-| B 存证核算 | `uv run --locked python dev.py b` | [5172](http://127.0.0.1:5172) | [8012](http://127.0.0.1:8012/docs) | 任选审查样例，核算、确认、归档、重算 |
-| C 争议材料 | `uv run --locked python dev.py c` | [5173](http://127.0.0.1:5173) | [8013](http://127.0.0.1:8013/docs) | 切换四种上游状态，组装、确认并下载文本 |
-| 联调 | `uv run --locked python dev.py all` | [5170](http://127.0.0.1:5170) | [8010](http://127.0.0.1:8010/docs) | 从文本新建案件，三个模块实际读写同一案 |
+| 方向 | 在 IMPLEMENTATION 执行 | 独立开发范围 |
+|---|---|---|
+| 前端 | `uv run --locked python dev.py frontend` | [5174](http://127.0.0.1:5174) 使用 Vite 内存模拟接口，可从审查做到下载，无需后端和 Agent 源码 |
+| 后端 | `uv run --locked python dev.py backend` | [8015/docs](http://127.0.0.1:8015/docs) 固定审查输入，使用真实存储、核算、归档和下载，无需 Node 或 Agent |
+| Agent 编排 | `uv run --locked python dev.py agent` | 终端打印本地审查结果与执行步骤后退出，无需浏览器、API 或数据库 |
+| 三方联调 | `uv run --locked python dev.py all` | [5170](http://127.0.0.1:5170) 调用 [8010](http://127.0.0.1:8010/docs) 和本地编排器，禁用前端模拟与固定审查替代 |
 
-看到 Vite 的本地地址后用浏览器打开。前端由 Vite 热更新，修改 Python 后用 Ctrl+C 关闭并重新运行。启动脚本只监听 `127.0.0.1`，在前端依赖文件变化后执行 `npm ci`。端口被占用时先关闭本模式的旧终端。Swagger 界面的脚本需要联网，离线时可直接查阅[接口表](contracts/README.md)和 [OpenAPI 文件](contracts/openapi.json)。
+**前端也可以只装 Node.js。** 在 `IMPLEMENTATION/` 依次运行 `npm --prefix web ci --ignore-scripts` 和 `npm --prefix web run frontend`。四个入口相互独立，完整仓库中的合成照位于 `DESIGN/ui/leaseline/png/ll-demo-movein-floor.jpg`。服务仅监听本机，Ctrl+C 停止。前端修改自动更新，修改 Python 后重新启动。
 
-**只用合成数据。** 同一模式重启后可用原链接继续处理。点“新建”或重新载入样例即可开新案，原案仍保留。若要从空库开始，关闭该模式，把 `.data/<模式>.sqlite3` 移到自己的备份位置后再启动。数据库、下载件、依赖目录和本机配置不提交。其他人的电脑没有你的本地案件，交换可复现的合成输入和操作步骤即可。
+## 各自第一步
 
-## 各自从哪里改
+### 前端
 
-| 方向 | 前端与后端 | 独立测试命令 | 首轮增量和通过条件 |
-|---|---|---|---|
-| A | [审查页](web/src/review/) · [审查服务](leaseguard/review/) | `uv run --locked pytest tests/review -q` | 将押金歧义和条款定位分开显示。保留多个候选的原句，不能把租金当押金。独立留出句比较关键词与分句规则，保留误判。 |
-| B | [核算页](web/src/ledger/) · [核算服务](leaseguard/ledger/) | `uv run --locked pytest tests/ledger -q` | 显示逐项扣减依据与上下限计算，分开暂存和确认归档。覆盖取消、重复请求和旧确认迟到，保留版本前后的快照。 |
-| C | [材料页](web/src/materials/) · [材料服务](leaseguard/materials/) · [进度栏](web/src/Progress.tsx) | `uv run --locked pytest tests/materials -q` | 优化过期恢复提示，明确缺口、去向和需重做的确认。用四种状态测试恢复，核对下载文件并记录用户走查中的误解。 |
+维护 `web/src/` 下所有页面、请求和跨页进度，维护 `web/mock.ts`、`web/frontend-tests/` 与 `web/e2e/`。先选“缺少押金”检查按钮，再选“变更押金”做双页过期恢复。模拟服务只接受五份内置文本，重启后清空案件。文件和页面明确标注模拟。自定义文本和真实业务验证用 `all`。
 
-三条任务都已有起点。原[并行分工表](租安LeaseGuard第三阶段项目分工（并行开发版）.docx)里的 17 / 18 / 18 人时是搭框架前的估算。实际排期按剩余工作和第一次验证后的难点更新，测试条数不代表工作量。
+独立检查运行 `npm --prefix web run build` 和 `npm --prefix web run test:frontend`。测试自行启动服务，请先释放 5174。Playwright 默认使用本机 Chrome。也可在 `web/` 运行 `npx playwright install chromium` 并将环境变量 `LG_BROWSER` 设为 `chromium`。
 
-- A 维护 `dev.py`、`leaseguard/app.py`、`web/src/main.tsx`、公共样式、依赖和 `contracts/review.json`。
-- B 维护 `leaseguard/store.py`、`guards.py` 和 `contracts/snapshots.json`。查询现行版本和核对存证是共享能力。C 直接调用公共校验，不导入 B 的业务路由。
-- C 维护 `contracts/requests.json`、进度栏和 `web/e2e/`。各自的组件样式可放在本模块内，减少多人修改同一个文件。
-- `leaseguard/schema.py`、`samples.py`、`web/src/shared.ts`、生成文件和 `tests/test_flow.py` 由接口涉及的双方复核。提议人负责同一次提交更新模型、生产方、消费方、样例和断言。先兼容旧字段，再让使用方迁移。
+### 后端
 
-## 如何验证一个改动
+维护 `leaseguard/`、`tests/`、`dev.py`、HTTP 契约及数据库。先从 `GET /api/v1/info` 复制 `examples.base` 的完整文本，将其作为 `POST /api/v1/reviews` 的 `text`。后端生成案件号，返回 `source=fixture`。未匹配的文本返回 422。按[接口表](contracts/README.md)计算、确认、组装、导出和下载。需要改押金时使用 `examples.changed`。
 
-在 `IMPLEMENTATION/` 执行。日常只跑本模块测试。整体验证需要完整仓库，先停掉占用 5170–5173 和 8010–8013 的服务。
+独立检查运行 `uv run --locked pytest tests/backend tests/ledger tests/materials -q`。`tests/review` 与 `tests/test_flow.py` 覆盖真实跨层调用，留给完整仓库。后端开发库和联调库分别为 `.data/backend.sqlite3` 与 `.data/all.sqlite3`。重置时先停服务，备份并移走目标库。旧版 a、b、c 仍各用自己的库。
+
+### Agent 编排
+
+维护 `agent/tools.py`、`agent/workflow.py`、`agent/tests/` 和命令行。只依赖共享的 [Review 模型](contracts/review.py)和 Pydantic。工具按抽取、原句核对、规则判定的顺序执行。预算按工具次数计，默认两次。未判定时保留待复核状态。`steps` 是本地诊断记录，传给后端的是 `Review`。
+
+```sh
+uv run --locked python -m agent --sample negative
+uv run --locked python -m agent --text "押金为6500元。乙方无需赔偿自然损耗。"
+uv run --locked python -m agent --sample base --budget 1
+uv run --locked pytest agent/tests -q
+```
+
+先复现预算不足，再用替代工具测试超时或错误引用。只用合成文本。现有实现使用本地规则，未接外部模型。后续模型适配不得直接写案件、核算或授权下载。
+
+## 两条接口边界
+
+1. 前端只通过 `/api/v1` 调用后端。后端维护 `leaseguard/schema.py` 和路由声明，改动后运行 `uv run --locked python scripts/contracts.py` 和 `npm --prefix web run types`。提交生成的 OpenAPI 与 TypeScript 声明，前端同步更新模拟响应和测试。
+2. 后端通过 `agent.workflow.review_text(text, case_id)` 取得 `contracts.review.Review`，传入案件号必须原样返回。后端独立模式使用 `fixture_review` 替代。共享字段变更先加兼容字段和对照样例，双方完成回归后再移除旧字段。
+
+## 整体验证
+
+关闭占用 5170–5174、8010–8013 的进程。在完整仓库按以下顺序运行。
 
 ```sh
 uv sync --locked
@@ -52,29 +64,16 @@ uv run --locked ruff format --check .
 uv run --locked python contracts/check.py
 uv run --locked python scripts/contracts.py --check
 npm --prefix web run types:check
+uv run --locked python scripts/isolated.py
 uv run --locked pytest -q
 npm --prefix web run build
 npm --prefix web run e2e
 ```
 
-最后一条由 Playwright 在本机 Chrome 启动四种模式，使用临时库，退出时关闭服务。也可在 `web/` 内执行 `npx playwright install chromium`，将环境变量 `LG_BROWSER` 设为 `chromium` 后再跑。浏览器测试失败时检查 `web/test-results/`。仓库的 [GitHub Actions 检查](../.github/workflows/part3.yml)也执行以上验证。
+[隔离检查](scripts/isolated.py)在临时目录只复制一个方向及其公共输入，不复制另外两层源码。命令末尾可加 `frontend`、`backend` 或 `agent` 只验证一层。临时环境复用已装 Python 依赖，前端从锁文件重新安装。完整联调包含 3 组旧业务回归和 1 组真实双页操作。CI 见 [GitHub Actions](../.github/workflows/part3.yml)。
 
-若主动修改路由或数据结构，先用下面两条命令生成新版本，再复查差异并执行完整检查。`contracts/check.py` 只比较样例，应用行为以 pytest 和浏览器测试为准。
+### 人工复跑
 
-```sh
-uv run --locked python scripts/contracts.py
-npm --prefix web run types
-```
+使用标准合同，首版确认 4,200–5,000 元。在第二页组装并下载 v1。原页归档入住旧照，暂不重算。第二页重新导出和访问旧链接都应被拒。原页重算并确认 v2，第二页刷新案件，再次组装、核对和下载。新版区间不变，文件应包含“入住旧照-01”。已经保存在设备上的文件无法撤回。
 
-## 怎样联调同一宗案
-
-1. 启动 `all`，用标准合同审查，进入押金核算。确认 v1 的返还区间为 4,200–5,000 元。
-2. 点“另开同案”。在新页进入争议材料，组装 v1，逐项勾选并下载。保留新页。
-3. 回到原页，核对照片后归档。先别重算。在新页再次下载，应看到依据更新的提示。服务端也要拒绝旧链接。
-4. 原页重算，确认 v2。在新页重新读取案件、组装并逐项确认。下载的 v2 文件应含“入住旧照-01”，金额范围保持不变。已保存到设备的旧文件仍然存在。
-
-## 怎样记录一次智能体辅助开发
-
-先在自己的 `evidence/review/`、`evidence/ledger/` 或 `evidence/materials/` 下按日期新建 Markdown 记录，再把结论汇入[工作记录](records.md)。一轮只回答一个可检验的问题。写明代码版本、设计备选、输入、通过条件、智能体建议、实际采纳或修改的部分、复跑命令、失败与成功数量、人工复核、仍有的风险。未做的实验和未收到的反馈保留待填。
-
-[首轮实测和设计变更](evidence/2026-12-19-foundation.md)给出已测边界，后续请在独立样本上继续验证。
+三人分别在 `evidence/frontend/`、`evidence/backend/`、`evidence/agent/` 留下输入、设计取舍、智能体建议、人工修改、失败样例和复测命令，结论汇入[工作记录](records.md)。

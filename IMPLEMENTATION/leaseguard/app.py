@@ -17,7 +17,7 @@ from .schema import Case, Info, Mode, Problem
 from .store import Store, read_case
 
 
-def create_app(mode: Mode = "all", db: Path | None = None) -> FastAPI:
+def create_app(mode: Mode = "all", db: Path | None = None, *, stub_review: bool = False) -> FastAPI:
     if mode not in get_args(Mode):
         raise ValueError("LG_MODE must be a, b, c or all")
 
@@ -27,7 +27,9 @@ def create_app(mode: Mode = "all", db: Path | None = None) -> FastAPI:
             base = ROOT / ".data"
             if db is None and os.getenv("LG_E2E") == "1":
                 base = Path(stack.enter_context(TemporaryDirectory()))
-            app.state.store = Store(db or base / f"{mode}.sqlite3")
+            app.state.store = Store(
+                db or base / ("backend.sqlite3" if stub_review else f"{mode}.sqlite3")
+            )
             stack.callback(app.state.store.engine.dispose)
             yield
 
@@ -80,7 +82,10 @@ def create_app(mode: Mode = "all", db: Path | None = None) -> FastAPI:
 
     if mode in ("all", "a"):
         from .review.api import router as review
+        from .review.service import fixture_review, review_text
 
+        app.state.reviewer = fixture_review if stub_review else review_text
+        app.state.stub_review = stub_review
         api.include_router(review)
     if mode in ("all", "b"):
         from .ledger.api import router as ledger
@@ -107,3 +112,10 @@ def create_app(mode: Mode = "all", db: Path | None = None) -> FastAPI:
 
 def factory():
     return create_app(os.getenv("LG_MODE", "all"))
+
+
+def backend():
+    app = create_app(stub_review=True)
+    app.title = "LeaseGuard · 后端独立开发"
+    app.description = "审查使用固定样例。先 GET /api/v1/info，从 examples 选一段原文提交。其他接口使用真实本地服务。"
+    return app

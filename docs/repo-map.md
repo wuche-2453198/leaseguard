@@ -14,9 +14,10 @@
 ├── DESIGN/                              # Part II：九项设计、模型、UI、幻灯片、交付成品
 │   └── deliverables/                    # 主文档、独立模型与源包（PDF/DOCX/ZIP）
 ├── IMPLEMENTATION/                      # Part III 运行入口 dev.py、依赖锁、开发与分工说明
-│   ├── leaseguard/                      # FastAPI 及 A、B、C 业务模块
+│   ├── leaseguard/                      # FastAPI、案件、存证、核算和材料服务
+│   ├── agent/                           # 本地编排、抽取与判定工具、独立测试
 │   ├── web/                             # React / TypeScript、浏览器测试
-│   ├── contracts/                       # OpenAPI 契约与合成样例
+│   ├── contracts/                       # 共享 Review 模型、OpenAPI 契约与合成样例
 │   └── tests/、scripts/、evidence/       # 自动化测试、生成脚本、设计与验证记录
 ├── brand/                               # Logo 与品牌资产
 ├── tools/                               # 构建、渲染、检查、打包脚本

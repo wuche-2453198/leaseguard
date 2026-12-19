@@ -1,6 +1,8 @@
 # 项目阶段说明
 
-## Part III · 2026-12-19
+## Part III · 三人并行开发
+
+[前端、后端、Agent 编排](IMPLEMENTATION/DEVELOPMENT.md)已分别提供独立入口，见[隔离测试与联调结果](IMPLEMENTATION/evidence/three-layers.md)。当前 Agent 使用本地工具和规则，尚未接入真实模型。
 
 已将第三次作业原文与中文译文放在本地 `course/assignments/`。当前完成[阶段评估](IMPLEMENTATION/README.md)和[三人分工方案](IMPLEMENTATION/DIVISION-OF-LABOR.md)，三项职责均待认领。[旧原型实测](IMPLEMENTATION/validation.md)确认不同输入共用预设风险清单、补证后另一页仍能下载旧材料。
 

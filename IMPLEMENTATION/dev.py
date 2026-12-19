@@ -1,4 +1,4 @@
-"""Launch the local backend and UI together. Run with uv run --locked python dev.py a."""
+"""Launch the local backend and UI together. Run with uv run --locked python dev.py frontend, backend, agent or all."""
 
 import argparse
 import hashlib
@@ -15,7 +15,7 @@ from urllib.request import ProxyHandler, build_opener
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 HOST = "127.0.0.1"
-MODES = {"all": 0, "a": 1, "b": 2, "c": 3}
+MODES = {"all": 0, "a": 1, "b": 2, "c": 3, "frontend": 4, "backend": 5, "agent": 6}
 
 
 def ensure_web():
@@ -77,40 +77,51 @@ def main():
     parser = argparse.ArgumentParser(description="LeaseGuard 本机合成数据原型")
     parser.add_argument("mode", choices=MODES, nargs="?", default="all")
     mode = parser.parse_args().mode
+    if mode == "agent":
+        from agent.__main__ import main as run_agent
+
+        run_agent([])
+        return
     api, ui = 8010 + MODES[mode], 5170 + MODES[mode]
-    for port in (api, ui):
+    ports = (ui,) if mode == "frontend" else (api,) if mode == "backend" else (api, ui)
+    for port in ports:
         with socket.socket() as sock:
             if sock.connect_ex((HOST, port)) == 0:
                 sys.exit(f"端口 {port} 已占用，请先关闭对应服务或选择其他模式。")
-    vite = ensure_web()
+    vite = ensure_web() if mode != "backend" else []
     env = dict(os.environ, LG_MODE=mode, LG_API_PORT=str(api))
     processes = []
     try:
-        backend = subprocess.Popen(
-            [
-                sys.executable,
-                "-m",
-                "uvicorn",
-                "leaseguard.app:factory",
-                "--factory",
-                "--host",
-                HOST,
-                "--port",
-                str(api),
-            ],
-            cwd=ROOT,
-            env=env,
-        )
-        processes.append(backend)
-        wait_api(f"http://{HOST}:{api}", backend)
-        processes.append(
-            subprocess.Popen(
-                [*vite, "--host", HOST, "--port", str(ui), "--strictPort"], cwd=WEB, env=env
+        if mode != "frontend":
+            target = "leaseguard.app:backend" if mode == "backend" else "leaseguard.app:factory"
+            backend = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "uvicorn",
+                    target,
+                    "--factory",
+                    "--host",
+                    HOST,
+                    "--port",
+                    str(api),
+                ],
+                cwd=ROOT,
+                env=env,
             )
-        )
-        print(
-            f"LeaseGuard [{mode}]  http://{HOST}:{ui}   接口 http://{HOST}:{api}/docs", flush=True
-        )
+            processes.append(backend)
+            wait_api(f"http://{HOST}:{api}", backend)
+            print(f"LeaseGuard [{mode}] 接口 http://{HOST}:{api}/docs", flush=True)
+        if mode != "backend":
+            flags = ["--mode", "mock"] if mode == "frontend" else []
+            processes.append(
+                subprocess.Popen(
+                    [*vite, "--host", HOST, "--port", str(ui), "--strictPort", *flags],
+                    cwd=WEB,
+                    env=env,
+                )
+            )
+            print(f"LeaseGuard [{mode}] http://{HOST}:{ui}", flush=True)
         while all(child.poll() is None for child in processes):
             time.sleep(0.4)
         sys.exit("服务退出，请检查上方日志。")
