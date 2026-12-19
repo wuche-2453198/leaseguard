@@ -1,6 +1,6 @@
 import json
 from contextlib import nullcontext
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 
@@ -37,7 +37,7 @@ def test_wire_and_authority(monkeypatch):
     response.read.return_value = answer()
     opener = Mock()
     opener.open.return_value = nullcontext(response)
-    monkeypatch.setattr(provider, "build_opener", lambda _: opener)
+    monkeypatch.setattr(provider, "build_opener", lambda *_: opener)
     planner = for_goal("先核对责任", "provider")
     result = run_case(planner)
     reference = run_case(for_goal(None))
@@ -125,7 +125,7 @@ def test_http_error_hides_payload_and_stops(monkeypatch):
     )
     opener = Mock()
     opener.open.side_effect = error
-    monkeypatch.setattr(provider, "build_opener", lambda _: opener)
+    monkeypatch.setattr(provider, "build_opener", lambda *_: opener)
     result = experiment()
     assert result["rows"][0]["httpStatus"] == 401
     assert result["summary"]["total"] == 1
@@ -135,3 +135,37 @@ def test_http_error_hides_payload_and_stops(monkeypatch):
         provider.NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.invalid")
         is None
     )
+
+
+def test_direct_connection_is_scoped_to_tongji(monkeypatch):
+    import os
+    import urllib.request as http
+
+    for k, v in zip(
+        provider.KEYS,
+        (provider.TONGJI_BASE, provider.TONGJI_MODEL, "placeholder-token"),
+        strict=True,
+    ):
+        monkeypatch.setenv(k, v)
+    for name in ("https_proxy", "HTTPS_PROXY", "ALL_PROXY"):
+        monkeypatch.setenv(name, "http://127.0.0.1:1")
+    for name in ("no_proxy", "NO_PROXY"):
+        monkeypatch.setenv(name, "")
+    monkeypatch.setattr(http, "proxy_bypass", lambda _: False)
+    monkeypatch.setattr(provider, "build_opener", http.build_opener)
+    before = {k: v for k, v in os.environ.items() if k.lower().endswith("_proxy")}
+    destinations = []
+
+    def capture(self, req):
+        destinations.append(req.host)
+        reply = MagicMock(status=200, code=200)
+        reply.__enter__.return_value = reply
+        reply.read.return_value = answer()
+        return reply
+
+    monkeypatch.setattr(http.HTTPSHandler, "https_open", capture)
+    http.build_opener().open("https://example.invalid/")
+    assert provider.complete("test", "synthetic") == answer()
+    http.build_opener().open("https://example.invalid/")
+    assert destinations == ["127.0.0.1:1", "agi.tongji.edu.cn", "127.0.0.1:1"]
+    assert all(os.environ[k] == v for k, v in before.items())

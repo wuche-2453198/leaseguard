@@ -65,6 +65,7 @@ class ProviderPlanner:
         m = self.metrics = Metrics(outcome="invalid")
         try:
             raw = provider.complete(PROMPT, self.goal)
+            m.httpStatus = 200
             if len(raw) > 16384:
                 raise ValueError("oversize")
             response = Response.model_validate_json(raw)

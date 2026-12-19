@@ -5,7 +5,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 TONGJI_BASE = "https://agi.tongji.edu.cn/v1"
 TONGJI_MODEL = "DeepSeek-V4.1-Flash"
@@ -76,7 +76,9 @@ def complete(prompt: str, goal: str) -> bytes:
         headers={"Content-Type": "application/json", "Authorization": "Bearer " + config.key},
     )
     try:
-        with build_opener(NoRedirect()).open(request, timeout=12) as response:
+        # Only this allowlisted endpoint goes direct. Leave the process proxy settings intact.
+        opener = build_opener(ProxyHandler({}), NoRedirect())
+        with opener.open(request, timeout=12) as response:
             if response.status != 200:
                 raise ConnectionError("provider request failed")
             return response.read(16385)
