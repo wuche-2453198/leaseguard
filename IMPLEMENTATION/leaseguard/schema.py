@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, PositiveInt
 
+from contracts.orchestration import AgentState, Facts, Handoff
 from contracts.review import Fen, Model
 from contracts.review import Review as Review
 
@@ -30,6 +31,10 @@ class Snapshot(Model):
     evidenceRefs: list[str]
     gaps: list[str]
     nextAction: Action
+    progressRev: PositiveInt = 1
+    facts: Facts | None = None
+    agent: AgentState | None = None
+    handoff: Handoff | None = None
 
 
 class Case(Model):

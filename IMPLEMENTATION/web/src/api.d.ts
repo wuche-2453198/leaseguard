@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cases/{case_id}/agent/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Act
+         * @description 选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。
+         */
+        post: operations["act_api_v1_cases__case_id__agent_actions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cases/{case_id}/calculate": {
         parameters: {
             query?: never;
@@ -219,6 +239,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AgentState */
+        AgentState: {
+            /** Reasoncode */
+            reasonCode: string;
+            /** Remainingsteps */
+            remainingSteps: number;
+            /** Runid */
+            runId: string;
+            /** Selectedoptionid */
+            selectedOptionId?: string | null;
+            /** Selectedrefs */
+            selectedRefs?: components["schemas"]["Citation"][] | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ready" | "waiting_user" | "reconciling" | "completed" | "failed";
+            /** Steps */
+            steps: string[];
+            /** Todos */
+            todos: components["schemas"]["Todo"][];
+        };
         /** Archive */
         Archive: {
             /** Inputrev */
@@ -227,6 +269,15 @@ export interface components {
             requestId: string;
             /** Sourcechecked */
             sourceChecked: boolean;
+        };
+        /** Candidate */
+        Candidate: {
+            /** Amountfen */
+            amountFen: number;
+            /** Id */
+            id: string;
+            /** Refs */
+            refs: components["schemas"]["Citation"][];
         };
         /** Case */
         Case: {
@@ -249,6 +300,15 @@ export interface components {
             /** Purpose */
             purpose: boolean;
         };
+        /** Citation */
+        Citation: {
+            /** End */
+            end: number;
+            /** Start */
+            start: number;
+            /** Text */
+            text: string;
+        };
         /** Claim */
         Claim: {
             /** Amountfen */
@@ -260,6 +320,51 @@ export interface components {
              * @enum {string}
              */
             support: "full" | "partial" | "insufficient";
+        };
+        /** Facts */
+        Facts: {
+            /** Disputeamountfen */
+            disputeAmountFen?: number | null;
+            /** Disputeref */
+            disputeRef?: string | null;
+            /**
+             * Proceeding
+             * @default none
+             * @enum {string}
+             */
+            proceeding: "none" | "litigation" | "arbitration";
+        };
+        /** Handoff */
+        Handoff: {
+            /** Createdat */
+            createdAt: number;
+            /**
+             * Escalated
+             * @default false
+             */
+            escalated: boolean;
+            /** Id */
+            id: string;
+            /**
+             * Outdated
+             * @default false
+             */
+            outdated: boolean;
+            /** Reasons */
+            reasons: ("dispute_over_limit" | "litigation" | "arbitration" | "user_request" | "low_confidence_high_risk")[];
+            /**
+             * Shared
+             * @default false
+             * @constant
+             */
+            shared: false;
+            /** Sourceinputrev */
+            sourceInputRev: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "queued" | "accepted" | "answered" | "withdrawn";
         };
         /** Info */
         Info: {
@@ -309,6 +414,42 @@ export interface components {
             /** Downloadid */
             downloadId: string;
         };
+        /** RequestHandoff */
+        RequestHandoff: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "request_handoff";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            /** Inputrev */
+            inputRev: number;
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
+        };
+        /** ResolveDeposit */
+        ResolveDeposit: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "resolve_deposit";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            /** Inputrev */
+            inputRev: number;
+            /** Optionid */
+            optionId: string;
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
+            /** Todoid */
+            todoId: string;
+        };
         /** Review */
         Review: {
             /** Caseid */
@@ -336,11 +477,13 @@ export interface components {
         };
         /** ReviewInput */
         ReviewInput: {
+            facts?: components["schemas"]["Facts"] | null;
             /** Text */
             text: string;
         };
         /** Snapshot */
         Snapshot: {
+            agent?: components["schemas"]["AgentState"] | null;
             /** Caseid */
             caseId: string;
             /** Clauseref */
@@ -353,8 +496,10 @@ export interface components {
             evidenceRefs: string[];
             /** Evidenceversion */
             evidenceVersion: number;
+            facts?: components["schemas"]["Facts"] | null;
             /** Gaps */
             gaps: string[];
+            handoff?: components["schemas"]["Handoff"] | null;
             /** Inputrev */
             inputRev: number;
             /**
@@ -362,15 +507,54 @@ export interface components {
              * @enum {string}
              */
             nextAction: "recalculate" | "confirm" | "assemble";
+            /**
+             * Progressrev
+             * @default 1
+             */
+            progressRev: number;
             /** Rangefen */
             rangeFen: number[] | null;
             /** Reconversion */
             reconVersion: number | null;
         };
+        /** Todo */
+        Todo: {
+            /** Blocks */
+            blocks: ("calculate" | "assemble" | "export")[];
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "resolve_deposit" | "supplement_deposit" | "check_clause" | "confirm_calculation" | "recalculate" | "check_tool";
+            /** Message */
+            message: string;
+            /** Options */
+            options: components["schemas"]["Candidate"][];
+        };
         /** Version */
         Version: {
             /** Inputrev */
             inputRev: number;
+        };
+        /** WithdrawHandoff */
+        WithdrawHandoff: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "withdraw_handoff";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            /** Handoffid */
+            handoffId: string;
+            /** Inputrev */
+            inputRev: number;
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
         };
     };
     responses: never;
@@ -391,6 +575,59 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Case"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    act_api_v1_cases__case_id__agent_actions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveDeposit"] | components["schemas"]["RequestHandoff"] | components["schemas"]["WithdrawHandoff"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

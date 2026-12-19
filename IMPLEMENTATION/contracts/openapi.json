@@ -1,6 +1,91 @@
 {
   "components": {
     "schemas": {
+      "AgentState": {
+        "additionalProperties": false,
+        "properties": {
+          "reasonCode": {
+            "title": "Reasoncode",
+            "type": "string"
+          },
+          "remainingSteps": {
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Remainingsteps",
+            "type": "integer"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          },
+          "selectedOptionId": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedoptionid"
+          },
+          "selectedRefs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Citation"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selectedrefs"
+          },
+          "status": {
+            "enum": [
+              "ready",
+              "waiting_user",
+              "reconciling",
+              "completed",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "todos": {
+            "items": {
+              "$ref": "#/components/schemas/Todo"
+            },
+            "title": "Todos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "runId",
+          "status",
+          "reasonCode",
+          "todos",
+          "steps",
+          "remainingSteps"
+        ],
+        "title": "AgentState",
+        "type": "object"
+      },
       "Archive": {
         "additionalProperties": false,
         "properties": {
@@ -26,6 +111,39 @@
           "sourceChecked"
         ],
         "title": "Archive",
+        "type": "object"
+      },
+      "Candidate": {
+        "additionalProperties": false,
+        "properties": {
+          "amountFen": {
+            "maximum": 999999999999.0,
+            "minimum": 0.0,
+            "title": "Amountfen",
+            "type": "integer"
+          },
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "refs": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "minItems": 1,
+            "title": "Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "amountFen",
+          "refs"
+        ],
+        "title": "Candidate",
         "type": "object"
       },
       "Case": {
@@ -86,6 +204,32 @@
         "title": "Checks",
         "type": "object"
       },
+      "Citation": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "exclusiveMinimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "start": {
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
       "Claim": {
         "additionalProperties": false,
         "properties": {
@@ -115,6 +259,121 @@
           "support"
         ],
         "title": "Claim",
+        "type": "object"
+      },
+      "Facts": {
+        "additionalProperties": false,
+        "properties": {
+          "disputeAmountFen": {
+            "anyOf": [
+              {
+                "maximum": 999999999999.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disputeamountfen"
+          },
+          "disputeRef": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disputeref"
+          },
+          "proceeding": {
+            "default": "none",
+            "enum": [
+              "none",
+              "litigation",
+              "arbitration"
+            ],
+            "title": "Proceeding",
+            "type": "string"
+          }
+        },
+        "title": "Facts",
+        "type": "object"
+      },
+      "Handoff": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": {
+            "minimum": 0.0,
+            "title": "Createdat",
+            "type": "integer"
+          },
+          "escalated": {
+            "default": false,
+            "title": "Escalated",
+            "type": "boolean"
+          },
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "outdated": {
+            "default": false,
+            "title": "Outdated",
+            "type": "boolean"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "dispute_over_limit",
+                "litigation",
+                "arbitration",
+                "user_request",
+                "low_confidence_high_risk"
+              ],
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "shared": {
+            "const": false,
+            "default": false,
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "sourceInputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Sourceinputrev",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "queued",
+              "accepted",
+              "answered",
+              "withdrawn"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "reasons",
+          "sourceInputRev",
+          "createdAt"
+        ],
+        "title": "Handoff",
         "type": "object"
       },
       "Info": {
@@ -248,6 +507,108 @@
         "title": "Release",
         "type": "object"
       },
+      "RequestHandoff": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "request_handoff",
+            "title": "Action",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action"
+        ],
+        "title": "RequestHandoff",
+        "type": "object"
+      },
+      "ResolveDeposit": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "resolve_deposit",
+            "title": "Action",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "optionId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Optionid",
+            "type": "string"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          },
+          "todoId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Todoid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action",
+          "todoId",
+          "optionId"
+        ],
+        "title": "ResolveDeposit",
+        "type": "object"
+      },
       "Review": {
         "additionalProperties": false,
         "properties": {
@@ -333,6 +694,16 @@
       "ReviewInput": {
         "additionalProperties": false,
         "properties": {
+          "facts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Facts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "text": {
             "maxLength": 12000,
             "minLength": 1,
@@ -349,6 +720,16 @@
       "Snapshot": {
         "additionalProperties": false,
         "properties": {
+          "agent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AgentState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "caseId": {
             "title": "Caseid",
             "type": "string"
@@ -393,12 +774,32 @@
             "title": "Evidenceversion",
             "type": "integer"
           },
+          "facts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Facts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "gaps": {
             "items": {
               "type": "string"
             },
             "title": "Gaps",
             "type": "array"
+          },
+          "handoff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Handoff"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "inputRev": {
             "exclusiveMinimum": 0.0,
@@ -413,6 +814,12 @@
             ],
             "title": "Nextaction",
             "type": "string"
+          },
+          "progressRev": {
+            "default": 1,
+            "exclusiveMinimum": 0.0,
+            "title": "Progressrev",
+            "type": "integer"
           },
           "rangeFen": {
             "anyOf": [
@@ -461,6 +868,62 @@
         "title": "Snapshot",
         "type": "object"
       },
+      "Todo": {
+        "additionalProperties": false,
+        "properties": {
+          "blocks": {
+            "items": {
+              "enum": [
+                "calculate",
+                "assemble",
+                "export"
+              ],
+              "type": "string"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "id": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "resolve_deposit",
+              "supplement_deposit",
+              "check_clause",
+              "confirm_calculation",
+              "recalculate",
+              "check_tool"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "message",
+          "blocks",
+          "options"
+        ],
+        "title": "Todo",
+        "type": "object"
+      },
       "Version": {
         "additionalProperties": false,
         "properties": {
@@ -474,6 +937,57 @@
           "inputRev"
         ],
         "title": "Version",
+        "type": "object"
+      },
+      "WithdrawHandoff": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "withdraw_handoff",
+            "title": "Action",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "handoffId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Handoffid",
+            "type": "string"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action",
+          "handoffId"
+        ],
+        "title": "WithdrawHandoff",
         "type": "object"
       }
     }
@@ -542,6 +1056,98 @@
           }
         },
         "summary": "Get Case"
+      }
+    },
+    "/api/v1/cases/{case_id}/agent/actions": {
+      "post": {
+        "description": "选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。",
+        "operationId": "act_api_v1_cases__case_id__agent_actions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "request_handoff": "#/components/schemas/RequestHandoff",
+                    "resolve_deposit": "#/components/schemas/ResolveDeposit",
+                    "withdraw_handoff": "#/components/schemas/WithdrawHandoff"
+                  },
+                  "propertyName": "action"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/ResolveDeposit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RequestHandoff"
+                  },
+                  {
+                    "$ref": "#/components/schemas/WithdrawHandoff"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Act",
+        "tags": [
+          "Agent"
+        ]
       }
     },
     "/api/v1/cases/{case_id}/calculate": {

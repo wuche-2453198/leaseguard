@@ -6,6 +6,7 @@ from sqlalchemy import select
 
 from ..errors import DomainError
 from ..guards import check_revision
+from ..review.bridge import observe
 from ..samples import PHOTO
 from ..schema import Case, Reference, Version
 from ..store import cases, read_case, save_case
@@ -25,7 +26,13 @@ def reconcile(case_id: str, payload: Version, request: Request) -> Case:
     with request.app.state.store.transaction() as conn:
         case = read_case(conn, case_id)
         check_revision(case.snapshot, payload.inputRev)
-        return save_case(conn, calculate(case))
+        if case.snapshot.agent and case.snapshot.agent.status in ("failed", "reconciling"):
+            raise DomainError("blocked", "工具结果未核实，暂不能计算。")
+        previous = case.snapshot.reconVersion
+        calculate(case)
+        if previous != case.snapshot.reconVersion:
+            observe(case, "reconciliation_calculated")
+        return save_case(conn, case)
 
 
 @router.post("/confirm")
@@ -37,6 +44,8 @@ def confirm(case_id: str, payload: Reference, request: Request) -> Case:
         check_revision(s, payload.inputRev)
         if s.reconVersion != payload.reconVersion:
             raise DomainError("stale", "请先重算并查看当前结果。")
+        if s.confirmedVersion != s.reconVersion:
+            observe(case, "calculation_confirmed")
         s.confirmedVersion = s.reconVersion
         s.nextAction = "assemble"
         return save_case(conn, case)
@@ -65,6 +74,7 @@ def archive(case_id: str, payload: Archive, request: Request) -> Case:
         s.gaps = []
         s.rangeFen = s.confirmedVersion = s.reconVersion = None
         s.nextAction = "recalculate"
+        observe(case, "evidence_archived")
         return save_case(
             conn, case, photo=raw, digest=sha256(raw).hexdigest(), archive_key=payload.requestId
         )

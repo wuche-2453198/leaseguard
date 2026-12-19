@@ -20,7 +20,14 @@ def create(client, key="base"):
 def check(response, name):
     assert response.status_code == 200
     snapshot = response.json()["snapshot"]
-    assert snapshot == {**fixture("snapshots.json")["cases"][name], "caseId": snapshot["caseId"]}
+    assert snapshot == {
+        **fixture("snapshots.json")["cases"][name],
+        "caseId": snapshot["caseId"],
+        "progressRev": 1,
+        "facts": None,
+        "agent": None,
+        "handoff": None,
+    }
 
 
 def test_lifecycle(client):

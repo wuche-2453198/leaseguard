@@ -29,7 +29,7 @@ export default function Ledger({ current, run, setCase }: Workspace) {
         <div className="amount">{s.rangeFen.map(money).join(" – ")}</div>
       </>}
       {reconVersion === null ?
-        <button disabled={review.depositFen === null} onClick={() => update("/calculate", { inputRev })}>
+        <button disabled={review.depositFen === null || s.agent?.status === "reconciling" || s.agent?.todos.some(t => t.blocks.includes("calculate"))} onClick={() => update("/calculate", { inputRev })}>
           {inputRev === 1 ? "计算返还区间" : "按新存证重新核算"}
         </button> : s.confirmedVersion === null ?
         <button onClick={() => update("/confirm", { inputRev, reconVersion })}>

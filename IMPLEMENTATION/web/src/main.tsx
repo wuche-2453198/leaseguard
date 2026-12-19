@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ApiError, examples, json, type Case, type Info, type Step, type Task } from "./shared";
+import AgentPanel from "./AgentPanel";
 import Progress from "./Progress";
 import "./style.css";
 
@@ -29,7 +30,7 @@ function App() {
     try {
       await job();
     } catch (e) {
-      if (e instanceof ApiError && ["stale", "integrity", "unconfirmed"].includes(e.code)) setBlocked(true);
+      if (e instanceof ApiError && ["stale", "integrity", "unconfirmed", "not_withdrawable", "invalid_option", "request_conflict"].includes(e.code)) setBlocked(true);
       setError(e instanceof ApiError ? e.message : "无法读取服务，请确认后端运行后再刷新。");
     } finally {
       setBusy(false);
@@ -75,7 +76,7 @@ function App() {
         <h1>案件工作台</h1>
         <small>仅供本机测试，请勿输入真实合同或个人信息。</small>
       </div>
-      {mock && <p>当前仅模拟五份内置合同和材料下载。请选择样例，修改任意文本请切换到全流程联调。</p>}
+      {mock && <p>当前仅模拟内置合同和材料下载。请选择样例，修改任意文本请切换到全流程联调。</p>}
       {info && info.seeds.length > 0 && <section className="seeds">
         <strong>载入上游样例</strong>
         {info.seeds.map(name => <button className="soft" key={name} disabled={busy} onClick={() => run(async () => {
@@ -95,6 +96,7 @@ function App() {
       {error && <p className="error" role="alert">{error} <a href={s ? url : "/"}>{s ? "重新读取案件" : "重新开始"}</a></p>}
       {!info && !error && <p>正在连接本机服务…</p>}
       {info && <fieldset disabled={busy || blocked} aria-busy={busy}>
+        {workspace && s?.agent && <AgentPanel key={s.agent.runId} {...workspace}/>}
         <Suspense fallback={<p>正在载入模块…</p>}>
           {step === "a" && <Review info={info} run={run} current={current} setCase={setCurrent} text={draft} setText={setDraft}/>}
           {step !== "a" && !workspace && <section className="empty">

@@ -13,6 +13,7 @@ from leaseguard.samples import fixture
             "all",
             {
                 "reviews",
+                "agent/actions",
                 "sample-photo",
                 "calculate",
                 "confirm",

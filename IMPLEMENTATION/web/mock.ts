@@ -1,4 +1,5 @@
 /** Development-only UI scenarios. These in-memory results are never used in all mode. */
+import { replay } from "./mock-agent";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import type { Plugin } from "vite";
@@ -10,8 +11,11 @@ const id = () => randomUUID().replaceAll("-", "");
 export function mockApi(): Plugin {
   const samples: Record<string, { text: string; expected: Schema["Review"] }> =
     JSON.parse(read("../contracts/review.json").toString());
+  const conflict = JSON.parse(read("../contracts/agent-fixture.json").toString());
+  samples.conflict = { text: conflict.text, expected: conflict.review };
   const { claims, cases: snapshots } = JSON.parse(read("../contracts/snapshots.json").toString());
   const cases = new Map<string, Case>();
+  const receipts = new Map<string, string>();
   const packets = new Map<string, Schema["Packet"]>();
   const releases = new Map<string, Schema["Packet"]>();
   const info: Info = { mode: "all", seeds: [],
@@ -59,6 +63,10 @@ export function mockApi(): Plugin {
             ...snapshots.v1, caseId: review.caseId, clauseRef: review.clauseRef,
             rangeFen: null, reconVersion: null, confirmedVersion: null, nextAction: "recalculate",
           }};
+          entry.snapshot.progressRev = 1;
+          if (sample === samples.conflict) {
+            entry.snapshot.agent = { ...structuredClone(conflict.agent), runId: id() };
+          }
           cases.set(review.caseId, entry);
           return send(entry, 201);
         }
@@ -80,16 +88,45 @@ export function mockApi(): Plugin {
           return send({downloadId: packet.packetId});
         }
         if (req.method !== "POST") return invalid();
+        if (op === "agent" && token === "actions") {
+          const key = JSON.stringify([caseId,data.requestId]);
+          const body = JSON.stringify(data,Object.keys(data).sort());
+          if (receipts.has(key)) {
+            return receipts.get(key) === body ? send(entry) :
+              send({code:"request_conflict",message:"此请求号已用于其他操作。"},409);
+          }
+          if (!replay(entry,data)) return stale();
+          receipts.set(key,body);
+          return send(entry);
+        }
         if (data.inputRev !== s.inputRev) return stale();
         if (op === "calculate" && entry.review.depositFen !== null) {
           s.rangeFen = entry.review.depositFen === 650000 ? [450000,530000] : [...snapshots.v1.rangeFen];
+          if (s.reconVersion !== s.inputRev && s.agent) {
+            s.agent.status = "waiting_user";
+            s.agent.reasonCode = "confirm_calculation";
+            s.agent.todos = [{id:"confirm-"+s.inputRev,kind:"confirm_calculation",
+              message:"请核对本版扣款和参考区间。",blocks:["assemble","export"],options:[]}];
+          }
           s.reconVersion = s.inputRev;
           s.nextAction = s.confirmedVersion ? "assemble" : "confirm";
         } else if (op === "confirm" && s.reconVersion && data.reconVersion === s.reconVersion) {
           s.confirmedVersion = s.reconVersion;
           s.nextAction = "assemble";
-        } else if (op === "evidence" && s.reconVersion === 1 && data.sourceChecked) {
-          entry.snapshot = { ...snapshots.pending, caseId, clauseRef: entry.review.clauseRef };
+          if (s.agent) {
+            s.agent.status = "completed";
+            s.agent.reasonCode = "calculation_confirmed";
+            s.agent.todos = [];
+          }
+        } else if (op === "evidence" && s.reconVersion && s.evidenceVersion === 1 && data.sourceChecked) {
+          Object.assign(s, snapshots.pending, { caseId, inputRev:s.inputRev+1, clauseRef: entry.review.clauseRef });
+          if (s.agent) {
+            s.agent.status = "ready";
+            s.agent.reasonCode = "evidence_changed";
+            s.agent.todos = [{id:"calc-"+s.inputRev,kind:"recalculate",message:"依据已更新，请按新存证重算。",
+              blocks:["assemble","export"],options:[]}];
+            if (s.handoff) s.handoff.outdated = true;
+          }
         } else if (op === "packets" && s.confirmedVersion && data.reconVersion === s.confirmedVersion) {
           const packet: Schema["Packet"] = {
             packetId: id(), caseId, inputRev:s.inputRev, reconVersion:s.confirmedVersion,
@@ -102,6 +139,7 @@ export function mockApi(): Plugin {
           packets.set(packet.packetId, packet);
           return send(packet, 201);
         } else return invalid();
+        s.progressRev++;
         return send(entry);
       });
     },

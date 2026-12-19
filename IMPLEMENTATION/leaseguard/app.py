@@ -63,7 +63,10 @@ def create_app(mode: Mode = "all", db: Path | None = None, *, stub_review: bool 
         return Info(
             mode=mode,
             seeds=seed_names(mode),
-            examples={k: v["text"] for k, v in fixture("review.json").items()}
+            examples={
+                **{k: v["text"] for k, v in fixture("review.json").items()},
+                **({"conflict": fixture("agent-fixture.json")["text"]} if mode == "all" else {}),
+            }
             if mode in ("a", "all")
             else {},
         )
@@ -86,7 +89,12 @@ def create_app(mode: Mode = "all", db: Path | None = None, *, stub_review: bool 
 
         app.state.reviewer = fixture_review if stub_review else review_text
         app.state.stub_review = stub_review
+        app.state.with_agent = mode == "all"
         api.include_router(review)
+        if mode == "all":
+            from .review.actions import router as actions
+
+            api.include_router(actions)
     if mode in ("all", "b"):
         from .ledger.api import router as ledger
 

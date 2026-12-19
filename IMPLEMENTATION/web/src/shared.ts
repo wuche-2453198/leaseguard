@@ -14,7 +14,7 @@ export const money = (fen: number) => "¥" + (fen / 100).toLocaleString("zh-CN",
   minimumFractionDigits: fen % 100 ? 2 : 0,
 });
 export const examples: Record<string, string> = {
-  base: "标准合同", changed: "变更押金", missing: "缺少押金", negative: "明确免责",
+  base: "标准合同", conflict: "押金冲突", changed: "变更押金", missing: "缺少押金", negative: "明确免责",
   uncertain: "责任待议", v1: "首版已确认", pending: "已补证，待重算",
   v2_wait: "新版待确认", v2: "新版已确认",
 };
