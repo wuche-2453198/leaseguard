@@ -2,6 +2,10 @@
 
 先看[当前分工](DIVISION-OF-LABOR.md)。进入仓库的 `IMPLEMENTATION/` 后，选择自己负责的方向。三人可以用同一份代码同时开发。`a/b/c` 仅作为旧版业务场景开关保留，不对应成员。
 
+## Agent 联调入口
+
+先看[操作顺序、字段与错误码](contracts/AGENT.md)。用同一份[押金冲突输入](contracts/agent-fixture.json)和[申请、撤回、选金额三个请求](contracts/agent-actions.json)并行开发。前端和后端独立模式只复现交互所需的状态，策略以联调和 Agent 测试为准。
+
 ## 第一次启动
 
 ```sh
@@ -24,7 +28,7 @@ cd leaseguard/IMPLEMENTATION
 
 ### 前端
 
-维护 `web/src/` 下所有页面、请求和跨页进度，维护 `web/mock.ts`、`web/frontend-tests/` 与 `web/e2e/`。先选“缺少押金”检查按钮，再选“变更押金”做双页过期恢复。模拟服务只接受五份内置文本，重启后清空案件。文件和页面明确标注模拟。自定义文本和真实业务验证用 `all`。
+维护 `web/src/` 下所有页面、请求和跨页进度，维护 `web/mock.ts`、`web/frontend-tests/` 与 `web/e2e/`。先选“缺少押金”检查按钮，再选“变更押金”做双页过期恢复。模拟服务接受六份内置文本，选“押金冲突”可测试用户待办和复核，重启后清空案件。文件和页面明确标注模拟。自定义文本和真实业务验证用 `all`。
 
 独立检查运行 `npm --prefix web run build` 和 `npm --prefix web run test:frontend`。测试自行启动服务，请先释放 5174。Playwright 默认使用本机 Chrome。也可在 `web/` 运行 `npx playwright install chromium` 并将环境变量 `LG_BROWSER` 设为 `chromium`。
 
@@ -36,10 +40,13 @@ cd leaseguard/IMPLEMENTATION
 
 ### Agent 编排
 
-维护 `agent/tools.py`、`agent/workflow.py`、`agent/tests/` 和命令行。只依赖共享的 [Review 模型](contracts/review.py)和 Pydantic。工具按抽取、原句核对、规则判定的顺序执行。预算按工具次数计，默认两次。未判定时保留待复核状态。`steps` 是本地诊断记录，传给后端的是 `Review`。
+维护 `agent/` 和[共享编排类型](contracts/orchestration.py)。默认使用本地规则，每次任务最多 8 次工具调用，保留最后 1 次用于交接。步骤记录和待办随快照保存。旧版固定流程加 `--baseline` 运行，默认预算 2 次。
 
 ```sh
-uv run --locked python -m agent --sample negative
+uv run --locked python -m agent --sample conflict --baseline
+uv run --locked python -m agent --sample conflict --choose opt-2
+uv run --locked python -m agent --sample changed --dispute-fen 500001
+uv run --locked python -m agent.poc
 uv run --locked python -m agent --text "押金为6500元。乙方无需赔偿自然损耗。"
 uv run --locked python -m agent --sample base --budget 1
 uv run --locked pytest agent/tests -q
@@ -50,7 +57,7 @@ uv run --locked pytest agent/tests -q
 ## 两条接口边界
 
 1. 前端只通过 `/api/v1` 调用后端。后端维护 `leaseguard/schema.py` 和路由声明，改动后运行 `uv run --locked python scripts/contracts.py` 和 `npm --prefix web run types`。提交生成的 OpenAPI 与 TypeScript 声明，前端同步更新模拟响应和测试。
-2. 后端通过 `agent.workflow.review_text(text, case_id)` 取得 `contracts.review.Review`，传入案件号必须原样返回。后端独立模式使用 `fixture_review` 替代。共享字段变更先加兼容字段和对照样例，双方完成回归后再移除旧字段。
+2. 全流程通过 `agent.workflow.start` 和 `advance` 取得 `Decision`，案件号必须原样返回。后端独立模式使用 `leaseguard/review/bridge.py` 的固定响应。旧场景 a 保留 `review_text`。共享字段变更先加兼容字段和对照样例，双方完成回归后再移除旧字段。
 
 ## 整体验证
 

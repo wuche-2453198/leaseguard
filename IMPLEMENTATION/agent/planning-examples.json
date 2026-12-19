@@ -1,0 +1,256 @@
+{
+  "description": "仅供三方讨论的合成用例。snapshotPatch 为拟扩展的案件快照片段，不能当作已上线的 API 或完整的 Case。",
+  "caseId": "synthetic-018",
+  "examples": [
+    {
+      "name": "先澄清金额",
+      "event": "review_started",
+      "text": "第二条 押金为6200元。补充条款 押金为6500元。乙方无需赔偿自然损耗。",
+      "snapshotPatch": {
+        "caseId": "synthetic-018",
+        "progressRev": 7,
+        "inputRev": 1,
+        "agent": {
+          "runId": "run-01",
+          "status": "waiting_user",
+          "reasonCode": "deposit_conflict",
+          "todos": [
+            {
+              "id": "todo-1",
+              "kind": "resolve_deposit",
+              "actor": "tenant",
+              "blocks": [
+                "calculate",
+                "assemble",
+                "export"
+              ],
+              "message": "合同正文与补充条款中的押金金额不同。请核对签署版本和付款记录。",
+              "options": [
+                {
+                  "id": "opt-1",
+                  "amountFen": 620000,
+                  "ref": "第二条 押金为6200元。"
+                },
+                {
+                  "id": "opt-2",
+                  "amountFen": 650000,
+                  "ref": "补充条款 押金为6500元。"
+                }
+              ]
+            }
+          ]
+        },
+        "handoff": null
+      }
+    },
+    {
+      "name": "租客选第二处，后端保存并发起核算",
+      "event": "deposit_resolved",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/synthetic-018/agent/actions",
+        "body": {
+          "action": "resolve_deposit",
+          "runId": "run-01",
+          "todoId": "todo-1",
+          "optionId": "opt-2",
+          "expectedProgressRev": 7,
+          "inputRev": 1,
+          "requestId": "req-01"
+        }
+      },
+      "snapshotPatch": {
+        "caseId": "synthetic-018",
+        "progressRev": 8,
+        "inputRev": 2,
+        "agent": {
+          "runId": "run-01",
+          "status": "ready",
+          "reasonCode": "deposit_resolved",
+          "todos": []
+        },
+        "handoff": null
+      },
+      "expected": {
+        "depositFen": 650000,
+        "confirmedVersion": null,
+        "nextAction": "recalculate"
+      }
+    },
+    {
+      "name": "核算完成，等待用户确认",
+      "event": "reconciliation_calculated",
+      "snapshotPatch": {
+        "caseId": "synthetic-018",
+        "progressRev": 9,
+        "inputRev": 2,
+        "agent": {
+          "runId": "run-01",
+          "status": "waiting_user",
+          "reasonCode": "confirm_calculation",
+          "todos": [
+            {
+              "id": "todo-2",
+              "kind": "confirm_calculation",
+              "actor": "tenant",
+              "blocks": [
+                "assemble",
+                "export"
+              ],
+              "message": "请核对扣款依据和参考区间。"
+            }
+          ]
+        },
+        "handoff": null
+      },
+      "expected": {
+        "rangeFen": [
+          450000,
+          530000
+        ],
+        "reconVersion": 2,
+        "confirmedVersion": null,
+        "nextAction": "confirm"
+      }
+    },
+    {
+      "name": "旧页再次选择另一候选",
+      "event": "deposit_resolved",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/cases/synthetic-018/agent/actions",
+        "body": {
+          "action": "resolve_deposit",
+          "runId": "run-01",
+          "todoId": "todo-1",
+          "optionId": "opt-1",
+          "expectedProgressRev": 7,
+          "inputRev": 1,
+          "requestId": "req-02"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "stale",
+        "depositFen": 650000
+      }
+    },
+    {
+      "name": "独立对照，押金6500元且争议金额恰为5000元，其他触发条件均否",
+      "event": "dispute_recorded",
+      "inputs": {
+        "depositFen": 650000,
+        "disputeAmountFen": 500000,
+        "disputeRef": "双方列明的争议金额为5000元。"
+      },
+      "expected": {
+        "createHandoff": false
+      }
+    },
+    {
+      "name": "独立对照，超过阈值一分。在已有内部交接授权下排队，仍可继续核对金额",
+      "event": "dispute_recorded",
+      "inputs": {
+        "depositFen": 650000,
+        "disputeAmountFen": 500001,
+        "disputeRef": "双方列明的争议金额为5000.01元。"
+      },
+      "snapshotPatch": {
+        "caseId": "synthetic-018",
+        "progressRev": 10,
+        "inputRev": 2,
+        "agent": {
+          "runId": "run-01",
+          "status": "waiting_user",
+          "reasonCode": "confirm_calculation",
+          "todos": [
+            {
+              "id": "todo-2",
+              "kind": "confirm_calculation",
+              "actor": "tenant",
+              "blocks": [
+                "assemble",
+                "export"
+              ],
+              "message": "请核对扣款依据和参考区间。"
+            }
+          ]
+        },
+        "handoff": {
+          "id": "h-01",
+          "status": "queued",
+          "reasons": [
+            "dispute_over_limit"
+          ],
+          "sourceInputRev": 2,
+          "canWithdraw": true,
+          "missingScopes": []
+        }
+      },
+      "expected": {
+        "createHandoff": true,
+        "externalShare": false
+      }
+    },
+    {
+      "name": "独立对照，顾问需要额外材料，租客尚未授权",
+      "event": "scope_requested",
+      "snapshotPatch": {
+        "caseId": "synthetic-018",
+        "progressRev": 11,
+        "inputRev": 2,
+        "agent": {
+          "runId": "run-01",
+          "status": "ready",
+          "reasonCode": "scope_requested",
+          "todos": [
+            {
+              "id": "todo-3",
+              "kind": "review_scope",
+              "actor": "tenant",
+              "blocks": [
+                "share_requested_material"
+              ],
+              "message": "顾问申请查看补充协议第二条，你可以同意或拒绝。"
+            }
+          ]
+        },
+        "handoff": {
+          "id": "h-01",
+          "status": "accepted",
+          "reasons": [
+            "dispute_over_limit"
+          ],
+          "sourceInputRev": 2,
+          "canWithdraw": false,
+          "missingScopes": [
+            "supplement_clause_2"
+          ]
+        }
+      },
+      "expected": {
+        "externalShare": false
+      }
+    },
+    {
+      "name": "独立对照，工具结果未知",
+      "event": "tool_outcome_unknown",
+      "snapshotPatch": {
+        "caseId": "synthetic-018",
+        "progressRev": 8,
+        "inputRev": 1,
+        "agent": {
+          "runId": "run-01",
+          "status": "reconciling",
+          "reasonCode": "outcome_unknown",
+          "todos": []
+        },
+        "handoff": null
+      },
+      "expected": {
+        "repeatCall": false,
+        "showNoRisk": false
+      }
+    }
+  ]
+}

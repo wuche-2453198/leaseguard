@@ -4,7 +4,7 @@
 
 ## 当前技术分工与模式
 
-`frontend` 用 Vite 模拟页面请求。`backend` 提供下表全部 all 路由，仅审查由五份固定样例替代，返回 `source=fixture`，任意其他文本返回 422。`agent` 单独调用 `agent.workflow.run`，输出执行步骤与 [Review](review.py)。`all` 调用实际编排器并返回 `source=text`，不注入固定审查结果。后端与 Agent 的函数约定为 `review_text(text, case_id) -> Review`。更改字段时先更新共享模型与双方测试，再生成 HTTP 契约。
+[Agent 联调约定](AGENT.md)列出完整字段、样例、异常和恢复步骤。`frontend` 用 Vite 模拟页面请求。`backend` 提供下表全部 all 路由，使用六份固定输入和模拟编排，返回 `source=fixture`，任意其他文本返回 422。`agent` 可单独运行。`all` 调用 `agent.workflow.start/advance`，返回 `source=text`。旧场景 a 保留 `review_text`。
 
 表中 a、b、c 是保留的审查、核算、材料三个场景开关，仅用于兼容旧版测试。前端模拟范围见[开发指南](../DEVELOPMENT.md)。
 
@@ -20,6 +20,7 @@
 | `POST /reviews` | a、all | `{"text":"押金为6200元。乙方无需赔偿自然损耗。"}` | 201，`Case`，按文本新建 |
 | `POST /samples/{name}` | b、c | 无必填请求体 | 201，`Case`，用指定上游输入新建 |
 | `GET /cases/{id}` | 全部 | 无 | `Case`，服务端最新状态 |
+| `POST /cases/{id}/agent/actions` | all | [选择候选、申请或撤回内部复核](agent-actions.json) | `Case`，含更新的待办、进度及复核状态 |
 | `GET /sample-photo` | b、all | 无 | 仓库自带的合成 JPEG |
 | `POST /cases/{id}/calculate` | b、all | `{"inputRev":1}` | `Case`，含返还区间 |
 | `POST /cases/{id}/confirm` | b、all | `{"inputRev":1,"reconVersion":1}` | `Case`，已确认当前核算 |
