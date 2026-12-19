@@ -1,0 +1,26 @@
+[
+  {
+    "action": "request_handoff",
+    "requestId": "ask-1",
+    "runId": "example",
+    "inputRev": 1,
+    "expectedProgressRev": 1
+  },
+  {
+    "action": "withdraw_handoff",
+    "requestId": "cancel-1",
+    "runId": "example",
+    "inputRev": 1,
+    "expectedProgressRev": 2,
+    "handoffId": "h-2"
+  },
+  {
+    "action": "resolve_deposit",
+    "requestId": "pick-1",
+    "runId": "example",
+    "inputRev": 1,
+    "expectedProgressRev": 3,
+    "todoId": "deposit-1",
+    "optionId": "opt-2"
+  }
+]
