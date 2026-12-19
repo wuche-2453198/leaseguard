@@ -1,34 +1,76 @@
-"""Run a local review with trace, independent of FastAPI, SQLite and the browser."""
+"""Local synthetic case runner, no HTTP server or DB required."""
 
 import argparse
 import json
 from pathlib import Path
 
-from .workflow import run
+from contracts.orchestration import Event, Facts, RequestHandoff, ResolveDeposit
+
+from .workflow import advance, run, start
 
 
 def main(argv=None):
-    examples = json.loads(
-        (Path(__file__).resolve().parents[1] / "contracts/review.json").read_text(encoding="utf-8")
-    )
-    parser = argparse.ArgumentParser(description="独立审查合成条款，输出执行步骤和 Review")
+    root = Path(__file__).resolve().parents[1] / "contracts"
+    examples = json.loads((root / "review.json").read_text(encoding="utf-8"))
+    examples["conflict"] = json.loads((root / "agent-fixture.json").read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description="独立回放合成案件，只输出决策，不执行后端核算")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--sample", choices=examples, default="base")
     group.add_argument("--text", help="仅使用合成文本")
-    parser.add_argument("--budget", type=int, default=2)
+    parser.add_argument("--budget", type=int, choices=range(9))
+    parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--choose", help="确认候选编号，例如 opt-2")
+    parser.add_argument("--dispute-fen", type=int, help="合成争议金额（分）")
+    parser.add_argument("--request-handoff", action="store_true")
     args = parser.parse_args(argv)
+    text = args.text if args.text is not None else examples[args.sample]["text"]
     try:
-        text = args.text if args.text is not None else examples[args.sample]["text"]
-        result = run(text, "local-demo", budget=args.budget)
+        if args.baseline:
+            if args.choose or args.request_handoff or args.dispute_fen is not None:
+                parser.error("固定对照不处理后续事件或争议金额。")
+            old = run(text, "local-demo", budget=2 if args.budget is None else args.budget)
+            output = {"steps": old.steps, "review": old.review.model_dump()}
+        else:
+            facts = None
+            if args.dispute_fen is not None:
+                facts = Facts(disputeAmountFen=args.dispute_fen, disputeRef="合成争议清单")
+            d = start(
+                text,
+                "local-demo",
+                "run-1",
+                Event(kind="review_started", now=0, facts=facts),
+                budget=8 if args.budget is None else args.budget,
+            )
+            if args.request_handoff:
+                d = advance(
+                    d,
+                    RequestHandoff(
+                        action="request_handoff",
+                        requestId="ask",
+                        runId=d.agent.runId,
+                        inputRev=d.inputRev,
+                        expectedProgressRev=d.progressRev,
+                    ),
+                    now=1,
+                )
+            if args.choose:
+                d = advance(
+                    d,
+                    ResolveDeposit(
+                        action="resolve_deposit",
+                        requestId="choose",
+                        runId=d.agent.runId,
+                        inputRev=d.inputRev,
+                        expectedProgressRev=d.progressRev,
+                        todoId="deposit-1",
+                        optionId=args.choose,
+                    ),
+                    now=2,
+                )
+            output = d.model_dump()
     except ValueError as exc:
         parser.error(str(exc))
-    print(
-        json.dumps(
-            {"steps": result.steps, "review": result.review.model_dump()},
-            ensure_ascii=False,
-            indent=2,
-        )
-    )
+    print(json.dumps(output, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

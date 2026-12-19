@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from contracts.review import Review, Risk
 
+from .engine import advance as advance
 from .tools import classify, extract
 
 
@@ -70,3 +71,10 @@ def run(text: str, case_id: str, *, tools: Tools = Tools(), budget: int = 2) -> 
 
 def review_text(text: str, case_id: str) -> Review:
     return run(text, case_id).review
+
+
+def start(text, case_id, run_id, event, *, tools=Tools(), **kwargs):
+    """Start the constrained workflow; run() above stays the fixed PoC control."""
+    from .engine import start as begin
+
+    return begin(text, case_id, run_id, event, tools, **kwargs)

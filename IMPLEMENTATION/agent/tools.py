@@ -42,3 +42,26 @@ def extract(text: str) -> tuple[int | None, str | None, str | None]:
     clauses = [line for line in lines if "自然损耗" in line]
     clause = clauses[0] if len(clauses) == 1 else None
     return amount, source, clause
+
+
+def extract_candidates(text: str):
+    """Preserve source spans (Unicode code points, end exclusive), group identical amounts."""
+    from contracts.orchestration import Candidate, Citation
+
+    amounts: dict[int, list[Citation]] = {}
+    for sentence in re.finditer(r"[^。！？\n]+[。！？]?", text):
+        raw = sentence.group()
+        line = raw.strip()
+        start = sentence.start() + len(raw) - len(raw.lstrip())
+        for match in AMOUNT.finditer(line):
+            digits = match[1].replace(",", "")
+            if len(digits) > 19 or (fen := int(Decimal(digits) * 100)) > 999_999_999_999:
+                raise ValueError("invalid_amount")
+            ref = Citation(start=start, end=start + len(line), text=line)
+            refs = amounts.setdefault(fen, [])
+            if not refs or refs[-1] != ref:
+                refs.append(ref)
+    return [
+        Candidate(id=f"opt-{i}", amountFen=amount, refs=refs)
+        for i, (amount, refs) in enumerate(amounts.items(), 1)
+    ]
