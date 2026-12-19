@@ -44,3 +44,18 @@ DESIGN/ui-redesign/samples/.tmp-*/
 # 本地浏览器验证产物
 .playwright-cli/
 output/playwright/
+
+# Part III 本地依赖、运行数据与编辑缓存
+node_modules/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+!.env.example
+~$*
+IMPLEMENTATION/.data/
+IMPLEMENTATION/*.db*
+IMPLEMENTATION/*.sqlite*
+
+IMPLEMENTATION/web/test-results/
+IMPLEMENTATION/web/playwright-report/

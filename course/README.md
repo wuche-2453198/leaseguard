@@ -8,6 +8,7 @@
 |---|---|
 | `assignments/System Analysis & Design Assignment_1.pdf` | Part I：Ideate & Requirements Analysis（30%） |
 | `assignments/System Analysis & Design Assignment_2.pdf` | Part II：Design（30%） |
+| `assignments/System Analysis & Design Assignment_3.pdf` | Part III · Design Refinement and Implementation（30%，2 页） |
 | `lectures/1. Course Introduction & System Design in the Agentic Era.pdf` | 课程导论、评估方式、Agentic 时代的设计 |
 | `lectures/2. Project Management and Agile Approach - v2.pdf` | 项目与敏捷 |
 | `lectures/3. Agile Requirements.pdf` | 敏捷需求 |
@@ -17,7 +18,11 @@
 
 > 文件名含空格与 `&`，在 shell 中使用时加引号；`Bulding` 是原文件名拼写，未改名以免引用失效。
 
-## 两次作业的关键节点
+## 三次作业的关键节点
+
+**Part III** 的[英文原件](assignments/System%20Analysis%20%26%20Design%20Assignment_3.pdf)和[中文译文](assignments/System%20Analysis%20%26%20Design%20Assignment_3.zh.md)仅在本机可打开。团队共享版见[九项交付清单](../docs/course-map.md#part-iii)和[三人分工](../IMPLEMENTATION/DIVISION-OF-LABOR.md)。
+
+第 15 或第 16 周全员到场，每组 12 分钟含问答。场次以 Canvas 为准，场前上传幻灯片和演示视频。将反馈与问答纳入最终成果，2027-01-01 19:00 前交齐。
 
 | | Part I | Part II |
 |---|---|---|
@@ -31,7 +36,8 @@
 
 - Part I 交付目录：[`SRS/`](../SRS/)；Idea 材料：[`IDEA/`](../IDEA/)
 - Part II 交付目录：[`DESIGN/`](../DESIGN/)；答辩 PPT 各版本：[`DESIGN/slides/versions/`](../DESIGN/slides/versions/LeaseGuard-PPT-全部版本索引.md)
-- 评分重点：设计决策质量 > 文档体量；三视角架构 + ADR；模型；需求变更记录；agentic 专项；可验证的开放问题。
+- Part II 的重点包括设计决策、三视角架构、模型、需求变更、智能体设计和可验证的开放问题。
+- Part III 的[项目现状、实验与排期](../IMPLEMENTATION/README.md)以现有设计和本次原型实测为起点。
 
 ## 使用约定
 

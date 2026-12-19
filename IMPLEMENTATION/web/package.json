@@ -1,0 +1,29 @@
+{
+  "name": "leaseguard-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "types": "openapi-typescript ../contracts/openapi.json -o src/api.d.ts",
+    "types:check": "npm run types -- --check",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.14.0",
+    "@types/react": "^18.3.20",
+    "@types/react-dom": "^18.3.5",
+    "openapi-typescript": "^7.8.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.0"
+  }
+}

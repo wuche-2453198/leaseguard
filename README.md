@@ -1,9 +1,22 @@
 # 租安 LeaseGuard —— 租房合同风险审查与押金维权 agent
 
 > 课程项目仓库 · System Analysis and Design · 2026–2027 学年第一学期
-> **Part I（Requirements）已提交 SRS v2.0；Part II（Design）已定稿，待提交与课堂展示。**
+> **Part III 可运行原型** · [三人开发指南](IMPLEMENTATION/DEVELOPMENT.md) · [三人分工与汇报](IMPLEMENTATION/DIVISION-OF-LABOR.md) · [现状与排期](IMPLEMENTATION/README.md) · [九项交付清单](docs/course-map.md#part-iii)
 
 租安 LeaseGuard 是一个面向个人住宅租客的 agent：把「事后维权」前移为**签约前可执行的风险清单 + 全程证据链 + 退租押金核算**。MVP 覆盖合同审查、入住存证、退租核算、争议材料四段；输出信息整理与风险提示，**不提供法律意见**。
+
+## 拉取后直接开发
+
+本机安装 uv 和 Node.js 22.12 以上版本（含 npm）。在仓库根目录执行以下命令，首次运行需要联网安装依赖。
+
+```sh
+cd IMPLEMENTATION
+uv run --locked python dev.py all
+```
+
+打开 [全流程原型](http://127.0.0.1:5170)。将末尾的 `all` 换成 `a`（合同审查，5171）、`b`（存证核算，5172）或 `c`（争议材料，5173）即可独立开发。仅使用合成数据，不需要模型密钥或共享数据库。
+
+[并行开发分工 Word](IMPLEMENTATION/租安LeaseGuard第三阶段项目分工（并行开发版）.docx) · [接口规范](IMPLEMENTATION/contracts/README.md) · [首轮设计变更与实测](IMPLEMENTATION/evidence/2026-12-19-foundation.md)
 
 ## 当前进度
 
@@ -13,7 +26,9 @@
 | SRS v1.0/v1.1（2026-10-23） | 已提交 → 收到反馈 | 归档于 `SRS/archive/previous/` |
 | SRS v2.0（2026-11-16 可读性修订） | 主 PDF 80 页；机检 PASS 17 / WARN 1 / FAIL 0 | `SRS/`：PDF/DOCX、图、模型与评审 |
 | **Design（Part II，2026-11-19 修订）** | **主文档 30 页 + 独立模型 22 页；六分钟 PPT v2.3 已定稿** | `DESIGN/deliverables/`；UI 见 `DESIGN/ui/`；PPT 见 [展示入口](DESIGN/slides/README.md) |
-| Implementation（Part III） | 未开始 | — |
+| **Design Refinement and Implementation（Part III）** | 2026-12-19 三个模块可独立运行并联调。已验证补证后拦截旧版下载 | [实测与实验计划](IMPLEMENTATION/validation.md) · [工作记录](IMPLEMENTATION/records.md) |
+
+Part III 第 15 或第 16 周课堂汇报，全员到场，12 分钟含问答。场次开始前上传幻灯片和演示视频。反馈纳入终稿后，**2027-01-01 19:00 前**在 Canvas 提交。
 
 ## 课程与文档
 
@@ -44,6 +59,7 @@
 ├── README.md / STATUS.md / 交付说明.md     # 项目、阶段与提交说明
 ├── docs/                                   # 课程映射、文档地图、仓库地图、归档方案
 ├── course/                                 # 课程材料（本地；仅 README 入库）
+├── IMPLEMENTATION/                         # Part III 前后端、接口、三人分工和验证记录
 ├── DESIGN/                                 # Part II 设计（已定稿）
 │   ├── README.md / DECISIONS.md / status.md / DIVISION-OF-LABOR.md
 │   ├── _shared/design-canon.md             # 设计期事实底座
@@ -64,7 +80,7 @@
 
 ## 署名与数据说明
 
-- 仓库按真实姓名记录分工：黄茁宇（架构与 UI 设计、统稿）、彭浩（Agent 编排、架构与验证）、苏黄罡（租客任务与可用性、参考资料）。三人贡献均分，各占 1/3；学号不记录。
+- Part II 记录为黄茁宇（架构与 UI 设计、统稿）、彭浩（Agent 编排、架构与验证）、苏黄罡（租客任务与可用性、参考资料），各占 1/3。Part III 的[三项职责](IMPLEMENTATION/DIVISION-OF-LABOR.md)待认领，贡献以本阶段实际成果为准。学号不记录。
 - 示例合同、金额、照片与账号均为合成数据，不含真实租客个人信息；产品输出是信息整理与风险提示，不构成法律意见。
 - 课程作业材料（Assignment PDF、讲义）版权归课程组，只在本地保留，不随仓库分发。
 
@@ -95,6 +111,7 @@ bash tools/make_design_submission_zip.sh  # 提交包（DESIGN/deliverables/）
 - **SRS v1.x**：DeepSeek Harness 多智能体协作（deepseek-v4.1-flash）辅助起草、建模、原型与审校。
 - **SRS v2.0**：同一工具链完成章节重写、图号重排、建模文件生成与独立一致性审计。
 - **Part II Design**：多智能体并行调研/起草（架构、模型、需求变更、UI 方向、幻灯片材料）+ 机检；所有设计决策、事实核验、法律边界与最终文本由团队人工负责。详见 `DESIGN/src/sections/08-ai-reflection.md`。
+- **Part III 启动**使用 Codex 对照任务书、分析原型、实现开发框架、生成回归测试并复核运行结果，详见[工作记录](IMPLEMENTATION/records.md)。
 
 ## 说明
 

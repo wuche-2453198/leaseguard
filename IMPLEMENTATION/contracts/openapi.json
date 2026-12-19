@@ -1,0 +1,1213 @@
+{
+  "components": {
+    "schemas": {
+      "Archive": {
+        "additionalProperties": false,
+        "properties": {
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "requestId": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Requestid",
+            "type": "string"
+          },
+          "sourceChecked": {
+            "title": "Sourcechecked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inputRev",
+          "requestId",
+          "sourceChecked"
+        ],
+        "title": "Archive",
+        "type": "object"
+      },
+      "Case": {
+        "additionalProperties": false,
+        "properties": {
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            },
+            "title": "Claims",
+            "type": "array"
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "source": {
+            "enum": [
+              "text",
+              "fixture"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review",
+          "snapshot",
+          "claims",
+          "source"
+        ],
+        "title": "Case",
+        "type": "object"
+      },
+      "Checks": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "boolean"
+          },
+          "facts": {
+            "title": "Facts",
+            "type": "boolean"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "facts",
+          "amount",
+          "purpose"
+        ],
+        "title": "Checks",
+        "type": "object"
+      },
+      "Claim": {
+        "additionalProperties": false,
+        "properties": {
+          "amountFen": {
+            "maximum": 999999999999.0,
+            "minimum": 0.0,
+            "title": "Amountfen",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "support": {
+            "enum": [
+              "full",
+              "partial",
+              "insufficient"
+            ],
+            "title": "Support",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "amountFen",
+          "support"
+        ],
+        "title": "Claim",
+        "type": "object"
+      },
+      "Info": {
+        "additionalProperties": false,
+        "properties": {
+          "examples": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Examples",
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "a",
+              "b",
+              "c",
+              "all"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "seeds": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Seeds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode",
+          "examples",
+          "seeds"
+        ],
+        "title": "Info",
+        "type": "object"
+      },
+      "Packet": {
+        "additionalProperties": false,
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "packetId": {
+            "title": "Packetid",
+            "type": "string"
+          },
+          "reconVersion": {
+            "exclusiveMinimum": 0.0,
+            "title": "Reconversion",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputRev",
+          "reconVersion",
+          "packetId",
+          "caseId",
+          "channel",
+          "body"
+        ],
+        "title": "Packet",
+        "type": "object"
+      },
+      "Problem": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "Reference": {
+        "additionalProperties": false,
+        "properties": {
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "reconVersion": {
+            "exclusiveMinimum": 0.0,
+            "title": "Reconversion",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputRev",
+          "reconVersion"
+        ],
+        "title": "Reference",
+        "type": "object"
+      },
+      "Release": {
+        "additionalProperties": false,
+        "properties": {
+          "downloadId": {
+            "title": "Downloadid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "downloadId"
+        ],
+        "title": "Release",
+        "type": "object"
+      },
+      "Review": {
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "clauseRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clauseref"
+          },
+          "contractVersion": {
+            "exclusiveMinimum": 0.0,
+            "title": "Contractversion",
+            "type": "integer"
+          },
+          "coverage": {
+            "enum": [
+              "complete",
+              "partial"
+            ],
+            "title": "Coverage",
+            "type": "string"
+          },
+          "depositFen": {
+            "anyOf": [
+              {
+                "maximum": 999999999999.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depositfen"
+          },
+          "depositRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depositref"
+          },
+          "risk": {
+            "enum": [
+              "hit",
+              "clear",
+              "review"
+            ],
+            "title": "Risk",
+            "type": "string"
+          },
+          "ruleVersion": {
+            "title": "Ruleversion",
+            "type": "string"
+          }
+        },
+        "required": [
+          "caseId",
+          "contractVersion",
+          "depositFen",
+          "depositRef",
+          "clauseRef",
+          "ruleVersion",
+          "risk",
+          "coverage"
+        ],
+        "title": "Review",
+        "type": "object"
+      },
+      "ReviewInput": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "maxLength": 12000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ReviewInput",
+        "type": "object"
+      },
+      "Snapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "caseId": {
+            "title": "Caseid",
+            "type": "string"
+          },
+          "clauseRef": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clauseref"
+          },
+          "confirmedVersion": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmedversion"
+          },
+          "contractVersion": {
+            "exclusiveMinimum": 0.0,
+            "title": "Contractversion",
+            "type": "integer"
+          },
+          "evidenceRefs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidencerefs",
+            "type": "array"
+          },
+          "evidenceVersion": {
+            "exclusiveMinimum": 0.0,
+            "title": "Evidenceversion",
+            "type": "integer"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "nextAction": {
+            "enum": [
+              "recalculate",
+              "confirm",
+              "assemble"
+            ],
+            "title": "Nextaction",
+            "type": "string"
+          },
+          "rangeFen": {
+            "anyOf": [
+              {
+                "items": {
+                  "maximum": 999999999999.0,
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rangefen"
+          },
+          "reconVersion": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reconversion"
+          }
+        },
+        "required": [
+          "caseId",
+          "contractVersion",
+          "inputRev",
+          "evidenceVersion",
+          "reconVersion",
+          "confirmedVersion",
+          "rangeFen",
+          "clauseRef",
+          "evidenceRefs",
+          "gaps",
+          "nextAction"
+        ],
+        "title": "Snapshot",
+        "type": "object"
+      },
+      "Version": {
+        "additionalProperties": false,
+        "properties": {
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inputRev"
+        ],
+        "title": "Version",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "本机合成数据 PoC。不要输入真实合同或个人信息。",
+    "title": "LeaseGuard",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/cases/{case_id}": {
+      "get": {
+        "operationId": "get_case_api_v1_cases__case_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Case"
+      }
+    },
+    "/api/v1/cases/{case_id}/calculate": {
+      "post": {
+        "description": "按指定输入版本计算。重复计算已确认的同一版不会清除确认。",
+        "operationId": "reconcile_api_v1_cases__case_id__calculate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Version"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Reconcile",
+        "tags": [
+          "B · 存证核算"
+        ]
+      }
+    },
+    "/api/v1/cases/{case_id}/confirm": {
+      "post": {
+        "description": "确认当前核算，不能在重算前沿用旧确认。",
+        "operationId": "confirm_api_v1_cases__case_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reference"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Confirm",
+        "tags": [
+          "B · 存证核算"
+        ]
+      }
+    },
+    "/api/v1/cases/{case_id}/downloads/{download_id}": {
+      "get": {
+        "description": "下载前再次核对服务端记录，不接受浏览器指定的文件内容和校验状态。",
+        "operationId": "download_api_v1_cases__case_id__downloads__download_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "download_id",
+            "required": true,
+            "schema": {
+              "title": "Download Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Download",
+        "tags": [
+          "C · 争议材料"
+        ]
+      }
+    },
+    "/api/v1/cases/{case_id}/evidence": {
+      "post": {
+        "description": "仅归档仓库自带的一张合成旧照。归档提交即失效，重算单独触发。",
+        "operationId": "archive_api_v1_cases__case_id__evidence_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Archive"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Archive",
+        "tags": [
+          "B · 存证核算"
+        ]
+      }
+    },
+    "/api/v1/cases/{case_id}/packets": {
+      "post": {
+        "description": "按已确认版本组装不可编辑的单通道草稿。",
+        "operationId": "assemble_api_v1_cases__case_id__packets_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reference"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Packet"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Assemble",
+        "tags": [
+          "C · 争议材料"
+        ]
+      }
+    },
+    "/api/v1/cases/{case_id}/packets/{packet_id}/export": {
+      "post": {
+        "description": "逐项确认不可变草稿。相同草稿重复调用返回同一下载标识。",
+        "operationId": "export_api_v1_cases__case_id__packets__packet_id__export_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "packet_id",
+            "required": true,
+            "schema": {
+              "title": "Packet Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Checks"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Release"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Export",
+        "tags": [
+          "C · 争议材料"
+        ]
+      }
+    },
+    "/api/v1/info": {
+      "get": {
+        "operationId": "info_api_v1_info_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Info"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Info"
+      }
+    },
+    "/api/v1/reviews": {
+      "post": {
+        "description": "解析一份合成文本并创建独立案件。",
+        "operationId": "review_api_v1_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Review",
+        "tags": [
+          "A · 合同审查"
+        ]
+      }
+    },
+    "/api/v1/sample-photo": {
+      "get": {
+        "operationId": "photo_api_v1_sample_photo_get",
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Photo"
+      }
+    },
+    "/api/v1/samples/{name}": {
+      "post": {
+        "description": "独立模式填入合成上游结果，联调模式不挂载。",
+        "operationId": "sample_api_v1_samples__name__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Sample"
+      }
+    }
+  }
+}

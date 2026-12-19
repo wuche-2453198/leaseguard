@@ -1,10 +1,12 @@
 # 课程要求 → 交付物映射
 
 > 课程：System Analysis and Design · 2026–2027 第一学期。
-> 权威原文：`course/assignments/System Analysis & Design Assignment_1.pdf` 与 `..._Assignment_2.pdf`（本地文件，不入库；索引见 [`course/README.md`](../course/README.md)）。
+> 三份作业原文均位于本地 `course/assignments/`，文件名见[课程索引](../course/README.md)。[跳到当前 Part III 清单](#part-iii)。
 > 本文只做映射；要求以 PDF 原文为准。
 
-## 1. 两次作业
+## 1. 三次作业
+
+当前为 Assignment 3 · Part III，权重 30%。[阶段评估](../IMPLEMENTATION/README.md)与[分工表](../IMPLEMENTATION/DIVISION-OF-LABOR.md)记录本组建议，下面先保留前两次作业的历史映射。
 
 | | Assignment 1 · Part I | Assignment 2 · Part II |
 |---|---|---|
@@ -57,11 +59,11 @@ SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/REA
 
 | 材料 | 位置 | 入库？ |
 |---|---|---|
-| Assignment 1 / 2 PDF | `course/assignments/` | 否（版权归课程组） |
+| Assignment 1 / 2 / 3 PDF 与中文译文 | `course/assignments/` | 否（版权归课程组） |
 | 6 份讲义（导论、敏捷、需求、OOAD、Moving into Design、Agent） | `course/lectures/` | 否 |
 | 课程要求摘要与讲义索引 | [`course/README.md`](../course/README.md) | 是 |
 
-## 6. 提交前检查
+## 6. Part II 提交前检查（历史）
 
 1. 九项源文件与主文档页码一致（改完重建 `python3 tools/build_design.py`）。
 2. `python3 tools/check_design.py` 无 FAIL；`python3 tools/check_srs.py` 无 FAIL。
@@ -69,3 +71,31 @@ SRS v2.0 已提交。课程要求的 11 节与我们的对应关系见 [`SRS/REA
 4. 提交件按 Canvas 命名，放 `.local/`，不把 PDF/DOCX 提交进仓库。
 
 2026-11-13 精简依据见[精简核对记录](../DESIGN/review/design-concision-review-2026-11-13.md)。本轮 PRE 反馈、修订及证据见主文档 §6.2。课程提交前由团队核对实际贡献和署名。
+
+<a id="part-iii"></a>
+
+## 7. Part III · Design Refinement and Implementation（30%）
+
+依据 Assignment 3 第 1 页 §1–3、第 2 页 §3 续表及 §4。原文第 2 项跨页。表中内容要求来自任务书，主笔、复核与进度为本组建议和 2026-12-19 的工作树检查结果。课程允许按内容选用合适形式，九项可合并成主报告和附件。
+
+以下 A（合同审查）、B（存证核算）、C（材料导出）是[待认领的职责](../IMPLEMENTATION/DIVISION-OF-LABOR.md)，不对应具体成员。每人提供自己的代码、实验和反思，主笔负责合并同类材料。
+
+| # | 最终要交什么 | 主笔 / 复核 | 当前依据与待补内容 |
+|---|---|---|---|
+| 1 Summary | 约 500 词。做出了什么、学到了什么、从 Part II 起如何演变、现状如何 | A / B | [阶段评估](../IMPLEMENTATION/README.md)给出起点。等实测与反馈后再写结论 |
+| 2 Refined Design | 更新逻辑、部署、技术三视角及图，给出关键决策、理由、备选和自 Part II 以来的变更日志 | B / C | [本机视图和取舍](../IMPLEMENTATION/evidence/2026-12-19-foundation.md)已记录。结合[原图](../DESIGN/models/puml/)继续核对部署与组件边界 |
+| 3 Prototype and PoC | 代码与设计文件、可运行仓库链接、运行步骤、覆盖和排除范围。已部署时附地址和试用账号 | C / A | [仓库](https://github.com/wuche-2453198/leaseguard)已有[三种独立模式与联调说明](../IMPLEMENTATION/DEVELOPMENT.md)，已在干净目录复测。交付前请其他成员复核访问权限与正式版本 |
+| 4 PoC Evaluation | 设计问题、假设、对照方法、结果、对最终方案的影响 | A / B | [旧版观测](../IMPLEMENTATION/validation.md)与[首轮结果](../IMPLEMENTATION/evidence/2026-12-19-foundation.md)可对照。三人分别补独立样本、失败分析和复测 |
+| 5 Progress toward the Production System | 已完成、待设计、待开发、走向生产系统的可行计划 | B / C | [生产差距](../IMPLEMENTATION/README.md)已有建议顺序。按实际交付更新范围、依赖、下一步与验收条件 |
+| 6 Agentic Development Reflection | 原型、实现、实验中如何用 AI 编程，如何人工审查和验证，迭代及成败。用过 harness 再写其设计与体验 | A / C | [工作记录](../IMPLEMENTATION/records.md)已含基线复现和框架迭代。待补三人实际开发差异、审查与验证记录 |
+| 7 Open Issues and Risks | 尚存缺口、未决问题和潜在风险 | C / B | 对照[原风险清单](../DESIGN/src/sections/06-open-issues.md)逐项写已解、剩余影响、负责人和下一次验证 |
+| 8 AI Tools Reflection | 各工具及贡献、优缺点，结合实例评价输出质量、可靠性与实用性 | C / A | 按工具汇总实际采用、修正或弃用的输出。用 #6 的证据支撑评价 |
+| 9 Team member contributions | 逐人说明设计、开发、评估及整体方案贡献 | 各人填写，A 汇总 / 三人互核 | [分工表](../IMPLEMENTATION/DIVISION-OF-LABOR.md)为计划。最终版另附各人代码、评测和交叉复核依据 |
+
+### 展示与提交检查
+
+- [ ] 第 15 或 16 周，按 Canvas 公布的场次全员到场。每组 12 分钟含问答，约 10 分钟讲解与演示。组内按[三人计时表](../IMPLEMENTATION/DIVISION-OF-LABOR.md)彩排。
+- [ ] 解释细化后的设计、备选与改变的理由，给出 PoC 问题和实际结果，现场演示可工作的系统或原型，说明 AI 编程、适用的 harness 实践和未决问题。准备短录屏备用。
+- [ ] **本组场次开始前**，将幻灯片和演示视频均上传 Canvas，检查播放与版本。
+- [ ] 记录问答及建议，落实到最终成果，保留修改位置和复核结果。
+- [ ] **2027-01-01 19:00 前**，在 Canvas 提交全部九项、代码和设计文件，核对仓库可访问、运行说明可复现、提交回执可查。

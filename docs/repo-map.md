@@ -7,12 +7,17 @@
 ├── README.md / STATUS.md / 交付说明.md   # 入口、阶段状态、提交说明
 ├── docs/                                # 课程映射、文档地图、仓库地图、归档方案
 ├── course/                              # 课程材料（本地；仅 README 入库）
-│   ├── assignments/                     # Assignment 1 / 2 PDF
+│   ├── assignments/                     # Assignment 1 / 2 / 3 PDF 与译文
 │   └── lectures/                        # 6 份讲义 PDF
 ├── IDEA/                                # Part 0：Idea 报告（PDF + 源文件）
 ├── SRS/                                 # Part I：SRS 与建模文件（PDF/DOCX + 源 + 评审）
 ├── DESIGN/                              # Part II：九项设计、模型、UI、幻灯片、交付成品
 │   └── deliverables/                    # 主文档、独立模型与源包（PDF/DOCX/ZIP）
+├── IMPLEMENTATION/                      # Part III 运行入口 dev.py、依赖锁、开发与分工说明
+│   ├── leaseguard/                      # FastAPI 及 A、B、C 业务模块
+│   ├── web/                             # React / TypeScript、浏览器测试
+│   ├── contracts/                       # OpenAPI 契约与合成样例
+│   └── tests/、scripts/、evidence/       # 自动化测试、生成脚本、设计与验证记录
 ├── brand/                               # Logo 与品牌资产
 ├── tools/                               # 构建、渲染、检查、打包脚本
 └── .local/                              # 构建中间物与历史归档（不入库）
@@ -50,6 +55,7 @@
 | 要找 | 去 |
 |---|---|
 | 课程要求原文 | `course/assignments/` |
+| Part III 开发与汇报 | [开发与启动](../IMPLEMENTATION/DEVELOPMENT.md) · [现状评估](../IMPLEMENTATION/README.md) · [三人分工](../IMPLEMENTATION/DIVISION-OF-LABOR.md) · [实验记录](../IMPLEMENTATION/validation.md) |
 | 九项交付物映射 | [`docs/course-map.md`](course-map.md) |
 | 主文档阅读指南 | [`docs/design-doc-map.md`](design-doc-map.md) |
 | 设计正文 | `DESIGN/src/sections/` |
@@ -61,6 +67,6 @@
 ## 5. 约定
 
 - 不把 `node_modules`、虚拟环境、Chrome profile、临时截图提交进仓库。
-- 新增课程材料放 `course/`，不要散在根目录；新增提交件放 `DESIGN/deliverables/` 或 `SRS/`，构建中间物放 `.local/`。
+- 新增课程材料放 `course/`。第三阶段材料放 `IMPLEMENTATION/`，前两阶段的提交件留在 `DESIGN/deliverables/` 或 `SRS/`，构建中间物放 `.local/`。
 - 被替代的 UI 方向与旧稿移动到 `.local/archive/`，不要直接删除；删除前确认没有文档引用。
 - 改完正文先跑 `python3 tools/check_design.py` / `check_srs.py`，再重建 PDF。
