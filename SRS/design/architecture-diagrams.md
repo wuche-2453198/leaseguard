@@ -16,7 +16,7 @@ flowchart LR
     TSA["第三方时间戳<br/>正式接入预留"]
     GOV["12315 / 调解 / 法院<br/>只接收租客自行导出的材料"]
     T -->|"合同审查 / 入住存证 / 押金核算 / 材料下载"| SYS
-    L -->|"复核回填（确认后执行）"| SYS
+    L -->|"复核回填（人工处理）"| SYS
     O -->|"规则发布（确认后执行 / 授权内自动）"| SYS
     SYS -->|"经过出域检查的最小脱敏内容"| LLM
     SYS -->|"提醒（授权内自动）"| NT
@@ -26,7 +26,7 @@ flowchart LR
     LL -.->|"线下交接与扣款主张"| T
 ```
 
-实线表示系统交互，虚线表示线下活动。原件与证件留在私有域；导出须经租客确认。阈值命中时系统自动创建交接任务，顾问处理和租客采纳需要确认。
+实线表示系统交互，虚线表示线下活动。原件与证件留在私有域；导出须经租客确认。阈值命中时系统自动创建交接任务，顾问处理与回填是人工动作，租客采纳需要确认。
 
 ## C4-02 容器图
 
@@ -76,10 +76,10 @@ flowchart LR
     T["租客"]
     subgraph PIPE["编排 Worker：合同审查管线配置"]
         ORCH["Case Orchestrator<br/>确定性状态机"]
-        STEPS["Step Registry<br/>8 步模板 + 有限分支"]
+        STEPS["Step Registry<br/>8 次工具调用模板 + 有限分支"]
         TOOLS["Tool Registry<br/>8 工具 + Schema + 等级"]
         GUARD["GuardrailChain<br/>6 层守卫"]
-        BUDGET["BudgetMeter<br/>不超过 8 步 / 60k token / ¥0.60"]
+        BUDGET["BudgetMeter<br/>不超过 8 次工具调用 / 60k token / ¥0.60"]
         CTX["ContextAssembler<br/>token 预算装配"]
         CKPT["CheckpointStore<br/>每步快照"]
         HT["HandoffTriggerEvaluator<br/>四阈值判定"]
@@ -142,7 +142,7 @@ sequenceDiagram
     ORCH->>DB: RiskCard、成本台账与三版本水印
     ORCH-->>API: 分阶段进度事件
     API-->>T: 返回带完成范围的结果（P95 目标不超过 180 s）
-    Note over ORCH,DB: 工具消息均经 ToolRegistry 的授权、预算、审计包装。BudgetMeter 逐步计量：不超过 8 步、累计 60k token、单次不超过 ¥0.60；预留交接步，第 9 次调用阻断，续跑不重置预算。OCR 或抽取失败只给局部覆盖；只有解释失败且输入完整时才省略解释。
+    Note over ORCH,DB: 工具消息均经 ToolRegistry 的授权、预算、审计包装。BudgetMeter 按调用计量：不超过 8 次工具调用、累计 60k token、单次不超过 ¥0.60；预留交接调用，第 9 次调用阻断，续跑不重置预算。OCR 或抽取失败只给局部覆盖；只有解释失败且输入完整时才省略解释。
 ```
 
 创建任务时，业务记录、冻结规则版本、检查点与发件箱意图落在同一数据库事务中。外部模型只看到经过出域网关的代名化文本，任何阶段失败都要保留已经完成的覆盖范围。
@@ -194,7 +194,7 @@ flowchart TB
     CI -.->|"交付镜像"| COMPOSE
 ```
 
-出域网关统一连接外部服务，通知、LLM 和备份各用独立策略。备份目标与业务主机不共享故障域。恢复目标为 RPO 1 h、RTO 不超过 4 h，需在整机空环境验证；恢复时先核对共同水位和删除台账。备份费用计入月预算。
+出域网关统一连接外部服务，通知、LLM 和备份各用独立策略。备份目标与业务主机不共享故障域。试点期恢复目标为 RPO 1 h、RTO 不超过 4 h，需在整机空环境验证；R1.0 按 SRS 提升到可用性 99.5%、RPO 15 min、RTO 4 h。恢复时先核对共同水位和删除台账。备份费用单独核算，不占用 SRS 规定的模型调用月度 300 元预算。
 
 ## EGR-01 出域数据流
 

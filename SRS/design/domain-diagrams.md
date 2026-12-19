@@ -199,7 +199,6 @@ classDiagram
     class LabeledRegressionSet {
         <<Entity>>
         +String datasetVersion
-        +double kappa
         冻结的标注回归集
     }
     class RegressionReport {
@@ -413,12 +412,12 @@ classDiagram
         <<Entity>>
         +UUID runId
         +String goal
-        +int stepCount
+        +int toolCallCount
         +RuleVersionId ruleVersionId
         +String inputVersion
         +int reservedTokens
         +RunState state
-        不超过 8 步、60k token 的计量
+        不超过 8 次工具调用、60k token 的计量
     }
     class HandoverTask {
         <<AR>>
@@ -538,7 +537,7 @@ sequenceDiagram
     ORCH->>REPO: 事务提交结果、checkpoint、审计，沿用冻结版本
     ORCH-->>CASEAPP: SSE 进度
     CASEAPP-->>T: 风险清单（仅建议）
-    Note over ORCH,REPO: 每次调用共用授权、预算、审计。不超过 8 步，预留交接步，累计 token 不超过 60k。OCR 或抽取失败只给局部结果；只有解释失败且输入完整时才标为 AI 解释缺失。
+    Note over ORCH,REPO: 每次调用共用授权、预算、审计。不超过 8 次白名单工具调用，预留交接调用，累计 token 不超过 60k。OCR 或抽取失败只给局部结果；只有解释失败且输入完整时才标为 AI 解释缺失。
 ```
 
 CaseApp 在创建或复用 TaskRun 时冻结规则版本，并通过 outbox 把投递意图写入同一事务。编排器调用每个工具都经过预算和授权包装，低置信页只影响本页覆盖范围。
@@ -641,7 +640,7 @@ sequenceDiagram
     RELAPP->>LIB: create RuleVersion（Draft 到 Validated）
     ADMINWEB->>RUNNER: runRegression（版本 / 数据集）
     RUNNER->>DATASET: loadFrozenSet
-    DATASET-->>RUNNER: 冻结集（κ ≥ 0.75）
+    DATASET-->>RUNNER: 载入冻结回归集
     RUNNER->>RUNNER: 条款级指标；LLM judge 只判解释
     RUNNER-->>RELAPP: RegressionReport
     RELAPP->>GATE: evaluate(report)
@@ -649,10 +648,13 @@ sequenceDiagram
         GATE-->>ADMINWEB: 阻止发布并列出退化样例
     else 通过
         GATE-->>RELAPP: RegressionPassed
-        RELAPP->>LIB: mark Gray（灰度，授权内自动）
+        RELAPP-->>ADMINWEB: 提交灰度审批
+        ADMIN->>ADMINWEB: 审批灰度发布（确认后执行）
+        ADMINWEB->>RELAPP: approveGray
+        RELAPP->>LIB: mark Gray（按已确认范围启动灰度）
         LIB->>RESOLVER: 灰度快照（部分流量）
-        ADMIN->>ADMINWEB: 审批发布（确认后执行）
-        ADMINWEB->>RELAPP: approve
+        ADMIN->>ADMINWEB: 灰度正常后确认全量发布（确认后执行）
+        ADMINWEB->>RELAPP: approveRelease
         RELAPP->>LIB: mark Released（确认后执行）
         LIB->>RESOLVER: 切换只读快照
     end
@@ -663,7 +665,7 @@ sequenceDiagram
     Note over LIB,RESOLVER: 旧案保留生成时的 ruleVersion（INV-01）
 ```
 
-规则改在隔离分支进行，校验、回归与审批分别留痕。未过门禁不能发布；审批后全量发布需确认，灰度和回滚按授权内自动执行。旧案件继续引用生成时的规则版本。
+规则改在隔离分支进行，校验、回归与审批分别留痕。未过门禁不能发布；管理员先确认灰度范围，灰度正常后再确认全量发布。回滚按授权内自动执行。旧案件继续引用生成时的规则版本。
 
 ## STM-01 案件生命周期
 
@@ -673,10 +675,12 @@ stateDiagram-v2
     state "活动案件 Active" as Active {
         [*] --> Draft
         Draft --> Reviewing : 文件与授权通过，建 TaskRun 事务，冻结 ruleVersionId 并写 outbox
+        Draft --> Evidence : 直接开始入住存证
+        Draft --> DepositReview : 直接开始核算，缺失条款与证据明确标注
         Reviewing --> ReviewDone : 保存完整或局部结果，沿用冻结规则版本
         ReviewDone --> Evidence : 入住存证
-        Evidence --> DepositReview : 押金条款可用，关联存证及缺口
-        ReviewDone --> DepositReview : 押金条款可用，无存证明示缺证
+        ReviewDone --> DepositReview : 押金条款可用
+        Evidence --> DepositReview : 核算时关联存证版本及缺口
         DepositReview --> Dispute : 确认后组装
         Dispute --> DepositReview : 输入有变，待重算
     }
@@ -722,7 +726,7 @@ stateDiagram-v2
     Accepted --> InReview : 顾问开始复核
     InReview --> Returned : 意见越界，退回
     Returned --> InReview : 改写复核意见
-    InReview --> AwaitingAdoption : 结构化回填（确认后执行）
+    InReview --> AwaitingAdoption : 结构化回填（顾问人工处理）
     AwaitingAdoption --> Adopted : 租客采纳（确认后执行）
     AwaitingAdoption --> Rejected : 租客不采纳（确认后执行）
     Adopted --> [*]
@@ -741,8 +745,10 @@ stateDiagram-v2
     Draft --> Validated : 结构或操作符白名单校验通过
     Validated --> RegressionPassed : 标注回归集过门禁
     Validated --> Draft : 校验失败或未过门禁，列出退化样例
-    RegressionPassed --> Gray : 灰度发布（授权内自动）
-    Gray --> Released : 灰度指标达标且管理员审批（确认后执行）
+    state "待灰度审批 GrayApproved" as GrayApproved
+    RegressionPassed --> GrayApproved : 管理员审批灰度（确认后执行）
+    GrayApproved --> Gray : 启动灰度
+    Gray --> Released : 灰度指标达标且管理员确认全量发布（确认后执行）
     Gray --> RolledBack : 灰度异常（授权内自动）
     Released --> Deprecated : 被新版本替代
     Released --> RolledBack : 线上异常，30 min 内授权内自动回滚

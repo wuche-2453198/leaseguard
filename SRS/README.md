@@ -6,22 +6,25 @@
 
 ## 先看什么
 
-如果刚开始实现，可以先读[范围与目标](requirements/01_scope-and-goals.md)，了解产品处理哪四类租房任务。随后对照[用例](requirements/02_use-cases.md)和[功能需求](requirements/06_functional-requirements.md)划出首个版本的范围。
+刚开始实现时，先读[使用场景](requirements/01_scenario.md)和[业务与角色概览](requirements/02_business-and-roles.md)，了解租客从签约前到争议处理会经历什么。随后按要实现的业务阅读合同审查、入住存证、退租押金核算或争议材料文档。每份业务文档已经把流程、用例、功能要求、界面交互和例外放在一起。
 
-确定页面和交互时，阅读[界面设计](design/ui-design.md)、[界面参考](design/interface-reference.md)与[合成案件数据](design/sample-case.md)。需要核对前后端的状态与版本流转时，直接看[领域模型](design/domain-model.md)和[领域模型图](design/domain-diagrams.md)。
+共同界面规则、账户与数据、通知以及 Agent 边界见[跨业务规则与系统控制](requirements/09_shared-behaviors-and-controls.md)。确定页面和交互时，还可以对照[界面设计](design/ui-design.md)、[界面参考](design/interface-reference.md)与[合成案件数据](design/sample-case.md)。需要核对前后端的状态与版本流转时，直接看[领域模型](design/domain-model.md)和[领域模型图](design/domain-diagrams.md)。
 
 ## 文档索引
 
 | 文档 | 内容 |
 |---|---|
-| [范围与目标](requirements/01_scope-and-goals.md) | 产品问题、MVP 边界、用户、运行约束与假设 |
-| [用例与业务流程](requirements/02_use-cases.md) | 16 个用例、7 组详细规格、异常流与需求追溯 |
-| [业务流程与用例图](requirements/03_workflow-diagrams.md) | 12 张 Mermaid 业务图，覆盖上下文、用例、活动流程、交接和规则发布 |
-| [术语表](requirements/04_glossary.md) | 押金、存证、核算、规则版本、自主等级等术语 |
-| [质量与约束](requirements/05_quality-and-constraints.md) | 可用性、性能、可靠性、安全、隐私与 Agent 专项约束 |
-| [功能需求](requirements/06_functional-requirements.md) | 48 条 EARS 功能需求及优先级、关联用例 |
-| [授权记录](requirements/07_agency-record.md) | A0 至 A3 的定义与 13 条委托动作的监督、降级要求 |
-| [界面需求](requirements/08_ui-requirements.md) | 七屏界面的职责、风险卡、存证、核算、交接和文案规则 |
+| [使用场景](requirements/01_scenario.md) | 租客问题、租赁各阶段、MVP 边界与运行前提 |
+| [业务与角色概览](requirements/02_business-and-roles.md) | 四项主要业务、支撑活动、参与者和外部对象 |
+| [合同审查](requirements/03_contract-review.md) | 风险识别、风险卡、条款解释、修订函与相关界面 |
+| [入住存证](requirements/04_move-in-evidence.md) | 核验清单、媒体处理、哈希归档、缺口补拍与导出 |
+| [退租押金核算](requirements/05_deposit-reconciliation.md) | 房东主张、合同与证据对照、参考返还区间及人工复核入口 |
+| [争议材料](requirements/06_dispute-materials.md) | 通道材料、事实时间线、时效日历、确认导出与提交边界 |
+| [人工复核与交接](requirements/07_legal-review-and-handoff.md) | 复核触发、任务状态、顾问工作台与租客采纳 |
+| [规则库运营](requirements/08_rule-operations.md) | 规则编辑、标注回归、审批、灰度与回滚 |
+| [跨业务规则与系统控制](requirements/09_shared-behaviors-and-controls.md) | 账户权限、个人数据、通知、Agent 边界、授权记录与共同界面 |
+| [质量属性与运行约束](requirements/10_quality-and-constraints.md) | 可用性、性能、可靠性、安全、隐私、可维护性与 AI 质量目标 |
+| [术语表](requirements/11_glossary.md) | 押金、存证、核算、规则版本、自主等级等固定称呼 |
 | [系统架构](design/architecture.md) | 逻辑、部署、技术、Agent 边界、质量目标与执行约束 |
 | [架构图](design/architecture-diagrams.md) | 7 张 Mermaid 架构图，覆盖 C4、部署、出域与业务职责 |
 | [领域模型](design/domain-model.md) | 案件、存证、核算、材料与交接对象的职责及生命周期约束 |
