@@ -101,5 +101,5 @@ uv run --locked python scripts/isolated.py frontend
 | 汇报周未定（W15 还是 W16） | 按 W15 准备；T1–T3 是演示主路径，先做完 |
 | 前端页面目前较薄（各 2–3 KB），改动量大 | 优先改真实逻辑与状态，不先做视觉美化 |
 | 后端接口可能变（`api.d.ts` 是生成物） | 改前对齐，生成后同步 mock 与用例 |
-| 视觉风格与 Part II 的 LeaseLine 不同 | 本轮工作台简洁风为主；要"清新"可参考 [`web/UI-REFERENCES.md`](../../web/UI-REFERENCES.md) |
+| 视觉风格 | 已定：采用 **shadcn/ui（Radix + Tailwind）** 作设计系统，页面参考 **Documenso**；见 [UI-DESIGN-CHOICE.md](UI-DESIGN-CHOICE.md)。LeaseLine 的 A1 闸机 / 追溯条作为行为需求保留 |
 | 分工口径不完全一致（`STATUS.md` 仍写"三项职责均待认领"） | 跟团队确认；本计划按「彭浩 = 前端」写 |

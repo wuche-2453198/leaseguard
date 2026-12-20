@@ -3,6 +3,7 @@
 > 目的：给「审查 / 核算与补证 / 材料与确认导出」三页找**可直接看、可对照的成品**。
 > 用法：只借「信息层级、交互模式、状态表达、版式节奏」，**不搬 logo、配色、文案与截图**。
 > 来源：2026-12 全网检索（产品官网、帮助中心、开源仓库、灵感图库）。
+> **2026-12-20 已选定：`shadcn/ui` 作设计系统 + `Documenso` 作页面参考**，见 [UI-DESIGN-CHOICE.md](../evidence/frontend/UI-DESIGN-CHOICE.md)。
 
 ---
 
@@ -28,6 +29,7 @@
 | **Juro** | [juro.com](https://juro.com/learn/online-contracts) | 合同协作编辑器，字段与正文双栏、审批流清晰 | 审查页双栏布局（正文 + 侧栏） |
 | **Contractbook** | [Mobbin 截图](https://mobbin.com/explore/screens/000dc494-ea73-45d1-a7c6-8c2c102430a5) | 有现成真实截图可看（选模板/流程页） | 引导式流程、空状态 |
 | **DocuSign** | [docusign.com](https://www.docusign.com/) | 签署流程与审计轨迹的行业标准 | 材料页的「待确认 → 已确认 → 可下载」状态链条 |
+| **Documenso**（开源 DocuSign 替代） | [GitHub](https://github.com/documenso/documenso) | 现代文档 / 签署 / 审计界面，Next.js + Tailwind + shadcn 同栈 | **本次选定的页面参考**：文档页、状态页、审计列表 |
 | **e签宝 / 法大大** | [esign.cn](https://www.esign.cn/) · [fadada.com](https://www.fadada.com/) | 国内电子签署与存证，中文用户认知一致 | 存证、时间戳、签署记录的中文表达 |
 | **contract-review（开源）** | [xiaodingfeng/contract-review-v2](https://github.com/xiaodingfeng/contract-review-v2) | **中文「合同上传 → AI 预分析 → 审查点 → 在线预览」全链路**，可本地跑起来看界面 | 最贴近国内场景的整站参考，可直接对照审查页 |
 | **AI-Legal-Contract-Management**（开源） | [GitHub](https://github.com/rahulcodes18/AI-Legal-Contract-Management-System) | 上传/审查/修改/版本/审批/角色权限的完整 CRUD 结构 | 材料与版本管理的字段结构 |
