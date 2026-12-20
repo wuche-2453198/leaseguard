@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from .review import Fen, Risk
+from .semantic import SemanticView
 
 
 class PageQuote(BaseModel):
@@ -38,6 +39,7 @@ class ReviewPlan(BaseModel):
     clauseRisk: Risk
     todos: list[ReviewTask]
     steps: list[str]
+    semantic: SemanticView
 
 
 class Unavailable(BaseModel):

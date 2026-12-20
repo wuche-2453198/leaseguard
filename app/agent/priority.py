@@ -1,4 +1,4 @@
-"""Only the synthetic goal can be sent to the configured provider."""
+"""Synthetic goal ranking and shared bounded inference for screened demo inputs."""
 
 from collections.abc import Callable
 from dataclasses import dataclass

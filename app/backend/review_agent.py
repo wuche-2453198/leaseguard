@@ -3,8 +3,10 @@
 from decimal import Decimal
 from uuid import uuid4
 
+from agent.semantic import prepare
 from agent.workflow import advance, start
 from contracts.orchestration import Decision, Event, Rejected, ResolveDeposit
+from contracts.semantic import SemanticView
 
 from .models import ContractReview
 
@@ -60,6 +62,7 @@ def resolve(review: ContractReview, command: ResolveDeposit) -> bool:
         },
     }
     review.agent_state = {
+        **{k: v for k, v in state.items() if k != "semanticLease"},
         "decision": updated.model_dump(mode="json"),
         "receipt": command.model_dump(),
     }
@@ -110,4 +113,12 @@ def public_plan(review: ContractReview) -> dict | None:
         "selectedRefs": [cite(r) for r in agent.selectedRefs or []],
         "todos": todos,
         "steps": agent.steps,
+        "semantic": semantic_view(review).model_dump(),
     }
+
+
+def semantic_view(review: ContractReview) -> SemanticView:
+    stored = (review.agent_state or {}).get("semantic")
+    if stored:
+        return SemanticView.model_validate(stored)
+    return prepare(review.pages)

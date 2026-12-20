@@ -10,16 +10,20 @@ from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, Response, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from agent.priority import Metrics
+from agent.semantic import step as semantic_step
 from contracts.orchestration import Rejected, ResolveDeposit
 from contracts.review_output import ReviewResponse
+from contracts.semantic import AnswerSemantic, StartSemantic
 
 from . import review_agent, storage
+from .semantic_service import reserve, store_result
 from .db import get_db
 from .documents import extract_fields, render_pdf, split_clauses
 from .main import AuthContext, current_auth, require_csrf, require_roles
@@ -462,6 +466,44 @@ def _edit_review(db: Session, user: User, review_id: uuid.UUID, version: str | N
     if version is not None and current != version:
         raise HTTPException(409, "合同或核对进度已变化，请刷新再试。")
     return review
+
+
+@router.post("/contract-reviews/{review_id}/agent/semantic", response_model=ReviewResponse)
+def review_semantics(
+    review_id: uuid.UUID,
+    payload: StartSemantic | AnswerSemantic,
+    request: Request,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    review = _edit_review(db, context.user, review_id)
+    try:
+        reservation = reserve(review, payload)
+    except Rejected as exc:
+        raise HTTPException(409, "复核处理中，或条款和问题已更新，请刷新核对。") from exc
+    if not reservation:
+        return review_payload(review)
+
+    token, view, answer = reservation
+    _audit(db, context.user, "申请条款复核" if answer is None else "回答复核追问",
+           "contract_review", str(review.id), {"revision": review.revision, "action": payload.action})
+    db.commit()
+    db.expire_all()
+    metrics = Metrics()
+    result = semantic_step(view, answer, metrics)
+
+    # During inference another tab can correct, confirm or replace the contract.
+    user = current_auth(request, db).user
+    review = _edit_review(db, user, review_id)
+    try:
+        store_result(review, token, payload, result)
+    except Rejected as exc:
+        raise HTTPException(409, "合同或核对进度已变化，已丢弃旧版复核结果。") from exc
+    _audit(db, user, "保存条款复核进度", "contract_review", str(review.id),
+           {"revision": review.revision, "status": result.status,
+            "provider_outcome": metrics.outcome, "elapsed_ms": metrics.elapsedMs})
+    db.commit()
+    return review_payload(review)
 
 
 @router.post("/contract-reviews/{review_id}/agent/actions", response_model=ReviewResponse)
