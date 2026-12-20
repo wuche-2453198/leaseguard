@@ -83,6 +83,10 @@ def main():
         run_agent([])
         return
     api, ui = 8010 + MODES[mode], 5170 + MODES[mode]
+    if os.getenv("LG_E2E") == "1":
+        offset = int(os.getenv("LG_E2E_OFFSET", "0"))
+        api += offset
+        ui += offset
     ports = (ui,) if mode == "frontend" else (api,) if mode == "backend" else (api, ui)
     for port in ports:
         with socket.socket() as sock:

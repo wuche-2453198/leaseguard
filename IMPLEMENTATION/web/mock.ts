@@ -1,4 +1,5 @@
 /** Development-only UI scenarios. These in-memory results are never used in all mode. */
+import { itemChange, sampleCase, type Sample } from "./mock-items";
 import { replay } from "./mock-agent";
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -11,6 +12,7 @@ const id = () => randomUUID().replaceAll("-", "");
 export function mockApi(): Plugin {
   const samples: Record<string, { text: string; expected: Schema["Review"] }> =
     JSON.parse(read("../contracts/review.json").toString());
+  const itemSamples: Record<string,Sample>=JSON.parse(read("../contracts/item-samples.json").toString());
   const guidance = JSON.parse(read("../contracts/guidance.json").toString());
   const conflict = JSON.parse(read("../contracts/agent-fixture.json").toString());
   samples.conflict = { text: conflict.text, expected: conflict.review };
@@ -20,6 +22,7 @@ export function mockApi(): Plugin {
   const packets = new Map<string, Schema["Packet"]>();
   const releases = new Map<string, Schema["Packet"]>();
   const info: Info = { mode: "all", seeds: [],
+    inventories:Object.fromEntries(Object.entries(itemSamples).map(([key,{text,goal,label}])=>[key,{text,goal,label}])) ,
     examples: Object.fromEntries(Object.entries(samples).map(([key, sample]) => [key, sample.text])) };
 
   return {
@@ -57,6 +60,13 @@ export function mockApi(): Plugin {
         if (!data || typeof data !== "object") return invalid();
         const [resource, caseId, op, token, action] = path.slice("/api/v1/".length).split("/");
         if (resource === "reviews" && req.method === "POST") {
+          if(data.inventory){
+            const sample=itemSamples[data.inventory];
+            if(!sample || sample.text!==data.text) return invalid();
+            const entry=sampleCase(sample);
+            cases.set(entry.review.caseId,entry);
+            return send(entry,201);
+          }
           const sample = Object.values(samples).find(s => s.text === data.text);
           if (!sample) return invalid();
           const review = { ...sample.expected, caseId: id() };
@@ -90,20 +100,27 @@ export function mockApi(): Plugin {
           return send({downloadId: packet.packetId});
         }
         if (req.method !== "POST") return invalid();
-        if (op === "agent" && token === "actions") {
+        if ((op === "agent" && token === "actions") || (op==="evidence" && entry.inventory)) {
           const key = JSON.stringify([caseId,data.requestId]);
-          const body = JSON.stringify(data,Object.keys(data).sort());
+          const body = JSON.stringify(data);
           if (receipts.has(key)) {
             return receipts.get(key) === body ? send(entry) :
               send({code:"request_conflict",message:"此请求号已用于其他操作。"},409);
           }
-          if (!replay(entry,data)) return stale();
+          if (op==="evidence" || data.action==="select_focus"){
+            if(!itemChange(entry,data))return stale();
+          } else if (!replay(entry,data)) return stale();
           receipts.set(key,body);
           return send(entry);
         }
         if (data.inputRev !== s.inputRev) return stale();
         if (op === "calculate" && entry.review.depositFen !== null) {
           s.rangeFen = entry.review.depositFen === 650000 ? [450000,530000] : [...snapshots.v1.rangeFen];
+          if(entry.inventory){
+            const total=(support:string)=>entry.claims.filter(c=>c.support===support).reduce((n,c)=>n+c.amountFen,0);
+            const high=Math.max(0,entry.review.depositFen-total("full"));
+            s.rangeFen=[Math.max(0,high-total("partial")),high];
+          }
           if (s.reconVersion !== s.inputRev && s.agent) {
             s.agent.status = "waiting_user";
             s.agent.reasonCode = "confirm_calculation";
@@ -136,7 +153,7 @@ export function mockApi(): Plugin {
             channel: "人民调解", body: [
               "前端模拟材料 v" + s.confirmedVersion, entry.review.depositRef, s.clauseRef,
               "参考返还区间 " + s.rangeFen?.map(fen => fen / 100).join(" 至 ") + " 元",
-              s.evidenceRefs.join("、") || "未补录旧照",
+              s.evidenceRefs.join("、") || (entry.inventory?"尚未补证":"未补录旧照"),
             ].join("\n"),
           };
           packets.set(packet.packetId, packet);

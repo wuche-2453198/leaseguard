@@ -1,5 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
+import { uiUrl } from "./e2e/urls";
+
 const modes = ["all", "a", "b", "c"];
 export default defineConfig({
   testDir: "./e2e",
@@ -12,7 +14,7 @@ export default defineConfig({
     cwd: "..",
     command: "uv run --locked python dev.py " + mode,
     env: { LG_E2E: "1", LG_PLANNER: "rules" },
-    url: "http://127.0.0.1:" + (5170 + index) + "/api/v1/info",
+    url: uiUrl(index) + "/api/v1/info",
     reuseExistingServer: false,
     timeout: 60000,
     gracefulShutdown: { signal: "SIGTERM" as const, timeout: 6000 },

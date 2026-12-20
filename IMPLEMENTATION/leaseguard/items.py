@@ -57,7 +57,7 @@ def configure(case: Case, inventory: InventoryName | None, text: str):
 
 def sync(case: Case):
     case.snapshot.gaps = [
-        f"{item.location} · {item.name}（{'、'.join(MATERIAL_NAMES[k] for k in item.outstanding())}）"
+        f"{item.label}（{'、'.join(MATERIAL_NAMES[k] for k in item.outstanding())}）"
         for item in case.inventory
         if item.outstanding()
     ]
@@ -101,7 +101,7 @@ def archive(conn, case: Case, item: Item, kind: Material):
     record = Evidence(
         ref=uuid4().hex,
         kind=kind,
-        summary=f"{item.location} · {item.name} · {MATERIAL_NAMES[kind]}（合成记录）· {item.samples[kind]}",
+        summary=f"{item.label} · {MATERIAL_NAMES[kind]}（合成记录）· {item.samples[kind]}",
     )
     raw = body(case.review.caseId, item, record)
     conn.execute(

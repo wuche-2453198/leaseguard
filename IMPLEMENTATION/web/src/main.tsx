@@ -30,7 +30,7 @@ function App() {
     try {
       await job();
     } catch (e) {
-      if (e instanceof ApiError && ["stale", "integrity", "unconfirmed", "not_withdrawable", "invalid_option", "request_conflict"].includes(e.code)) setBlocked(true);
+      if (e instanceof ApiError && ["stale", "integrity", "unconfirmed", "not_withdrawable", "invalid_option", "invalid_focus", "invalid_record", "request_conflict"].includes(e.code)) setBlocked(true);
       setError(e instanceof ApiError ? e.message : "无法读取服务，请确认后端运行后再刷新。");
     } finally {
       setBusy(false);
@@ -105,7 +105,7 @@ function App() {
             <p>每次选择都会生成新的案件编号。复制案件链接即可在本机继续测试。</p>
           </section>}
           {workspace && step === "b" && <Ledger key={s?.caseId} {...workspace}/>}
-          {workspace && step === "c" && <Materials key={s?.caseId} {...workspace}/>}
+          {workspace && step === "c" && <Materials key={s?.caseId + "-" + s?.inputRev} {...workspace}/>}
         </Suspense>
         {all && s && step !== "c" && <div className="next">
           <button onClick={() => { setStep(step === "a" ? "b" : "c"); setError(""); }}

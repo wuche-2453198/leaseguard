@@ -275,7 +275,11 @@ def answer(d: Decision, command: AnswerQuestion):
     a.steps.append("answered_" + current.id)
     if command.answer == "available":
         guide.status = "available"
-        guide.nextTip = TIPS[guide.gap] + "回答仅作记录，尚未提交证明。"
+        guide.nextTip = (
+            "请展开当前项目中的对应材料进行归档。回答仅作记录，尚未提交证明。"
+            if a.itemPlan and a.itemPlan.focus
+            else TIPS[guide.gap] + "回答仅作记录，尚未提交证明。"
+        )
     elif any(q.answer is None for q in guide.questions):
         a.steps.append("ask_" + guide.questions[-1].id)
     else:

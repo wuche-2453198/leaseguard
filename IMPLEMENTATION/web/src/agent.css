@@ -13,3 +13,14 @@
 .agent-goal { margin: 0 0 16px; }
 .agent-goal summary { cursor: pointer; color: #2456c4; font-weight: 600; }
 .agent-goal[open] summary { margin-bottom: 12px; }
+.inventory-chips { margin-top: 8px; }
+.agent-panel .item-panel { margin: 10px 0; padding: 14px 16px; border: 1px solid #c5d7f4; border-radius: 9px; }
+.item-panel .bar { justify-content: space-between; gap: 8px; }
+.item-picker { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.item-picker button[aria-pressed=true] { opacity: 1; background: #2456c4; color: white; }
+.item-panel p { margin: 6px 0; }
+.records { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(255px,100%),1fr)); gap: 10px; margin: 10px 0; align-items: start; }
+.record { padding: 10px 12px; background: #f4f7fc; border-radius: 8px; min-width: 0; }
+.record summary { cursor: pointer; font-weight: 600; }
+.record summary span { font-size: 13px; color: #2456c4; margin-left: 6px; }
+.record small { display: block; font-size: 12px; overflow-wrap: anywhere; }

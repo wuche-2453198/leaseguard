@@ -51,3 +51,45 @@ export async function checkQuestions(page: Page, url: string) {
   await expect(page.getByRole("button",{name:"确认核算 v2"})).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 }
+
+export async function checkItems(page: Page, url:string) {
+  await page.setViewportSize({width:375,height:812});
+  await page.goto(url);
+  const click = (name:string) => page.getByRole("button",{name,exact:true}).click();
+  const items = page.getByRole("region",{name:"按物件核对"});
+  const panel = page.getByRole("region",{name:"材料核对"});
+  await click("换锁与水管维修");
+  await click("审查合同");
+  await expect(items).toContainText("请选择本次要核对的项目");
+  await expect(panel).toHaveCount(0);
+  await click("入户门 · 换锁 ¥360");
+  await expect(panel).toContainText("逐项列出");
+  await expect(panel).not.toContainText("水管");
+  await click("能提供");
+  await expect(panel).toContainText("未");
+  await page.reload();
+  await expect(panel).toContainText("能提供");
+  for (const title of ["费用明细","维修凭证"]){
+    const row=items.locator("details").filter({hasText:title});
+    for(const action of ["归档","模拟人工核对"]){
+      await row.locator("summary").click();
+      const button=row.getByRole("button",{name:action+title,exact:true});
+      await expect(button).toBeDisabled();
+      await row.getByRole("checkbox").check();
+      await button.click();
+      await expect(row.locator("summary")).toContainText(action==="归档"?"已归档":"已核对");
+      if(title==="费用明细")await expect(panel).toContainText("发票或维修凭证");
+    }
+  }
+  await expect(panel).toHaveCount(0);
+  await expect(items).toContainText("本项已核对");
+  await click("卫生间 · 维修水管 ¥720");
+  await expect(panel).toContainText("水管");
+  await expect(panel).not.toContainText("换锁");
+  await click("暂停追问");
+  await expect(panel).toHaveCount(0);
+  await click("前往押金核算 →");
+  await click("按新存证重新核算");
+  await expect(page.getByText("¥2,440 – ¥2,440")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+}

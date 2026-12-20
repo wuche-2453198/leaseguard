@@ -1,3 +1,4 @@
+import { uiUrl } from "./urls";
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -20,7 +21,7 @@ async function save(page: Page, version: number) {
 }
 
 test("A · 编辑合成合同后按实际文本计算", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5171");
+  await page.goto(uiUrl(1));
   await page.getByLabel("合成合同文本").fill("押金 7350 元。乙方无需赔偿自然损耗。");
   await button(page, "审查合同").click();
   await expect(page.getByText("未命中本条规则")).toBeVisible();
@@ -28,7 +29,7 @@ test("A · 编辑合成合同后按实际文本计算", async ({ page }) => {
 });
 
 test("B · 上游字段缺失时暂停，换押金后重算", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5172");
+  await page.goto(uiUrl(2));
   await button(page, "缺少押金").click();
   await expect(button(page, "计算返还区间")).toBeDisabled();
   await button(page, "变更押金").click();
@@ -41,7 +42,7 @@ test("B · 上游字段缺失时暂停，换押金后重算", async ({ page }) =
 
 test("C · 在窄屏切换四种上游状态并核对文件", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("http://127.0.0.1:5173");
+  await page.goto(uiUrl(3));
   await button(page, "首版已确认").click();
   await expect(button(page, "组装材料 v1")).toBeEnabled();
   await button(page, "已补证，待重算").click();
@@ -55,7 +56,7 @@ test("C · 在窄屏切换四种上游状态并核对文件", async ({ page }) =
 });
 
 test("联调 · 补证后拒绝另一页的旧草稿和旧链接，重新确认后导出新版", async ({ page }) => {
-  await page.goto("http://127.0.0.1:5170");
+  await page.goto(uiUrl(0));
   await button(page, "审查合同").click();
   await button(page, "前往押金核算 →").click();
   await button(page, "计算返还区间").click();

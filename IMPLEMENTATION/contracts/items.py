@@ -39,6 +39,12 @@ class Item(Model):
     required: list[Material] = Field(max_length=2)
     records: list[Evidence] = Field(default_factory=list)
 
+    @property
+    def label(self) -> str:
+        return (
+            self.name if self.name.startswith(self.location) else self.location + " · " + self.name
+        )
+
     def outstanding(self):
         checked = {r.kind for r in self.records if r.checked}
         return [k for k in self.required if k not in checked]

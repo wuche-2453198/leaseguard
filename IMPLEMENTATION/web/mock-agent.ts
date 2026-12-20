@@ -7,6 +7,7 @@ export function replay(entry: Case, action: Schema["AnswerQuestion"] | Schema["R
   if (!a || action.runId !== a.runId || action.expectedProgressRev !== s.progressRev ||
       action.inputRev !== s.inputRev) return false;
   if (action.action === "answer_question") {
+    if (action.focus?.itemId!==a.itemPlan?.focus?.itemId || action.focus?.claimId!==a.itemPlan?.focus?.claimId) return false;
     const g=a.guidance;
     const question=g?.questions.find(q=>!q.answer);
     if (!g || g.status!=="asking" || g.sourceInputRev!==s.inputRev ||

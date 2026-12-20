@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { json, money, type Case, type Schema, type Workspace } from "../shared";
+import { itemLabel, json, money, type Case, type Schema, type Workspace } from "../shared";
 
 const labels = { full: "支持", partial: "部分支持", insufficient: "暂不计扣" };
 
@@ -19,24 +19,33 @@ export default function Ledger({ current, run, setCase }: Workspace) {
       <p>{review.depositRef ?? "未获取明确押金，请先补充合同文本。"}</p>
       <table>
         <thead><tr><th>主张</th><th>金额</th><th>人工判断</th></tr></thead>
-        <tbody>{claims.map(c => <tr key={c.name}>
+        <tbody>{claims.map(c => <tr key={c.claimId ?? c.name}>
           <td>{c.name}</td><td>{money(c.amountFen)}</td><td>{labels[c.support]}</td>
         </tr>)}</tbody>
       </table>
-      <p>上限扣除有依据的金额，下限再扣除部分支持的金额。地板项暂不计扣。</p>
+      <p>上限扣除有依据的金额，下限再扣除部分支持的金额。{!current.inventory && "地板项暂不计扣。"}</p>
       {s.rangeFen && <>
         <h3>参考返还区间 · v{reconVersion}</h3>
         <div className="amount">{s.rangeFen.map(money).join(" – ")}</div>
       </>}
       {reconVersion === null ?
-        <button disabled={review.depositFen === null || s.agent?.status === "reconciling" || s.agent?.todos.some(t => t.blocks.includes("calculate"))} onClick={() => update("/calculate", { inputRev })}>
-          {inputRev === 1 ? "计算返还区间" : "按新存证重新核算"}
+        <button disabled={current.inventory?.length === 0 || review.depositFen === null || s.agent?.status === "reconciling" || s.agent?.todos.some(t => t.blocks.includes("calculate"))} onClick={() => update("/calculate", { inputRev })}>
+          {current.inventory?.length === 0 ? "等待本案清单" : inputRev === 1 ? "计算返还区间" : "按新存证重新核算"}
         </button> : s.confirmedVersion === null ?
         <button onClick={() => update("/confirm", { inputRev, reconVersion })}>
           确认核算 v{reconVersion}
         </button> : <strong className="clear">已确认核算 v{reconVersion}</strong>}
     </section>
-    <section>
+    {current.inventory ? <section>
+      <span className="kicker">本案材料 / 存证 v{s.evidenceVersion}</span>
+      <h2>按物件查看进度</h2>
+      {current.inventory.length===0 && <p>本案尚无清单。</p>}
+      {current.inventory.map(i=><p key={i.focus.claimId ?? i.focus.itemId}>
+        <strong>{itemLabel(i)}</strong><br/>
+        {i.required.length===0?"已核对":`已归档 ${i.records?.length??0} / ${i.required.length}，已核对 ${i.records?.filter(r=>r.checked).length??0} 项`}
+      </p>)}
+      <small>在上方案件助手中选择项目，展开对应材料即可归档和模拟核对。</small>
+    </section> : <section>
       <span className="kicker">补充存证 / 入住对照</span>
       <h2>{s.evidenceRefs.length ? "入住旧照已归档" : "地板划痕缺少对照"}</h2>
       <img className="photo" src="/api/v1/sample-photo" alt="合成入住旧照中的地板"/>
@@ -52,6 +61,6 @@ export default function Ledger({ current, run, setCase }: Workspace) {
           归档入住旧照
         </button>
       </>}
-    </section>
+    </section>}
   </div>;
 }

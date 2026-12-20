@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { json, money, type Case, type Schema, type Workspace } from "./shared";
+import ItemPanel from "./ItemPanel";
 import "./agent.css";
 
-type Action = Schema["AnswerQuestion"] | Schema["ResolveDeposit"] | Schema["RequestHandoff"] | Schema["WithdrawHandoff"];
+type Action = Schema["SelectFocus"] | Schema["AnswerQuestion"] | Schema["ResolveDeposit"] | Schema["RequestHandoff"] | Schema["WithdrawHandoff"];
 type Intent = { action: "resolve_deposit"; todoId: string; optionId: string }
+  | Pick<Schema["SelectFocus"],"action"|"focus">
   | Pick<Schema["AnswerQuestion"], "action" | "questionId" | "answer">
   | { action: "request_handoff" } | { action: "withdraw_handoff"; handoffId: string };
 const reason = {
@@ -45,7 +47,8 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
 
   function submit(intent: Intent) {
     if (!agent) return;
-    const command: Action = { ...intent, requestId: crypto.randomUUID(), runId: agent.runId,
+    const action = intent.action === "answer_question" ? {...intent, focus:agent.itemPlan?.focus} : intent;
+    const command: Action = { ...action, requestId: crypto.randomUUID(), runId: agent.runId,
       expectedProgressRev: s.progressRev, inputRev: s.inputRev };
     run(async () => setCase(await json<Case>("/cases/" + s.caseId + "/agent/actions", command)));
   }
@@ -55,6 +58,7 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
     {agent.steps.includes("provider_model") && <p>{agent.steps.includes("planner_fallback") ?
       "服务商模型未返回有效选择，已按默认顺序展示。" : "服务商模型仅调整待办顺序，金额仍需你确认。"}</p>}
     {agent.steps.includes("guidance_skipped_budget") && <p>本次审查的剩余步骤已留给核算和复核，未额外追问。</p>}
+    <ItemPanel workspace={{current, setCase, run}} select={focus=>submit({action:"select_focus",focus})}/>
     {agent.guidance && <Questions guide={agent.guidance} submit={submit}/>}
     {!agent.guidance && agent.steps.includes("guidance_fallback") && <p>模型暂未给出可用建议，原有待办仍可继续。</p>}
     {!agent.guidance && agent.steps.includes("keyword_priority") && <p>已按诉求关键词排列待办。</p>}
@@ -71,7 +75,7 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
           onChange={() => choose("later")}/>暂时无法确定，保留待办</label>
         <button disabled={!task.options.some(o => o.id === selected)}
           onClick={() => submit({action:"resolve_deposit",todoId:task.id,optionId:selected})}>
-          确认金额并核算
+          {current.inventory?.length === 0 ? "确认合同金额" : "确认金额并核算"}
         </button>
       </fieldset>}
     </div>)}

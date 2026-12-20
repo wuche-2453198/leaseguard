@@ -27,7 +27,7 @@ export default function Materials({ current, run }: Workspace) {
       <span className="kicker">03 / 争议材料</span>
       <h2>整理人民调解材料</h2>
       <p>{s.rangeFen ? "参考返还区间 " + s.rangeFen.map(money).join(" – ") : "当前没有可用的核算结果。"}</p>
-      <p>{s.gaps.length ? "待补材料 · " + s.gaps.join("、") : "入住对照已补齐"}</p>
+      <p>{current.inventory?.length === 0 ? "尚无清单" : s.gaps.length ? "待补或待核对 · " + s.gaps.join("、") : current.inventory ? "清单已核对" : "入住对照已补齐"}</p>
       {s.nextAction !== "assemble" ? <blockquote>
         {s.nextAction === "confirm" ? "新版尚未确认，请先确认核算。" : "存证已变化，请先重新核算。"}
         {current.source === "fixture" && import.meta.env.MODE !== "mock" && " 独立开发时可直接载入新版已确认样例。"}

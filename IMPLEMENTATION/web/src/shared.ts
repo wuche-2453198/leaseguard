@@ -3,6 +3,7 @@ import type { components } from "./api";
 export type Schema = components["schemas"];
 export type Case = Schema["Case"];
 export type Info = Schema["Info"];
+export const itemLabel = (i: Schema["Item"]) => i.name.startsWith(i.location) ? i.name : i.location+" · "+i.name;
 export type Step = Exclude<Info["mode"], "all">;
 export type Task = (job: () => Promise<void>) => void;
 export type Workspace = {

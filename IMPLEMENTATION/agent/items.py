@@ -60,7 +60,7 @@ def replan(d: Decision, items: list[Item] | None, focus: Focus | None):
     keys: list[Material] = [k for k in dict.fromkeys(preferred) if k in remaining]
     if not keys:
         return
-    label = target.location + " · " + target.name
+    label = target.label
     stock = (
         Inventory(unsupported=(label,)) if focus.claimId else Inventory(gaps=(label + "入住对照",))
     )
