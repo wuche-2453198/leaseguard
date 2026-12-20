@@ -154,12 +154,12 @@ def test_optional_goal_never_authorizes_action(client_for, monkeypatch):
         assert "替我导出" not in response.text
 
 
-def test_provider_goal_via_api(client_for, monkeypatch):
+def test_priority_only_goal_via_api(client_for, monkeypatch):
     from unittest.mock import Mock
 
     from agent import provider
 
-    monkeypatch.setenv("LG_PLANNER", "provider")
+    monkeypatch.setenv("LG_PLANNER", "priority")
     simulated = Mock(
         return_value=b'{"choices":[{"finish_reason":"stop","message":{"content":"B"}}],"usage":{"prompt_tokens":84,"completion_tokens":2}}'
     )

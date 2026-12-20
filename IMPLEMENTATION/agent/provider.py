@@ -57,7 +57,9 @@ def settings() -> Settings:
     return Settings(base.rstrip("/"), model, key)
 
 
-def complete(prompt: str, goal: str) -> bytes:
+def complete(prompt: str, goal: str, *, max_tokens: int = 8) -> bytes:
+    if not 1 <= max_tokens <= 128:
+        raise ValueError("invalid output limit")
     config = settings()
     body = json.dumps(
         {
@@ -65,7 +67,7 @@ def complete(prompt: str, goal: str) -> bytes:
             "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": goal}],
             "temperature": 0,
             "reasoning_effort": "none",
-            "max_tokens": 8,
+            "max_tokens": max_tokens,
             "stream": False,
         },
         ensure_ascii=False,

@@ -39,6 +39,42 @@ class Todo(Model):
     options: list[Candidate]
 
 
+Gap = Literal["payment", "version", "wear", "condition", "deduction"]
+ReadTool = Literal[
+    "compare_versions", "deposit_refs", "clause_refs", "evidence_gaps", "claim_support"
+]
+QuestionKey = Literal[
+    "receipt",
+    "transfer",
+    "signed",
+    "rider",
+    "wear_text",
+    "wear_addendum",
+    "photo",
+    "checklist",
+    "invoice",
+    "breakdown",
+]
+Answer = Literal["available", "missing"]
+
+
+class Question(Model):
+    id: QuestionKey
+    text: str
+    answer: Answer | None = None
+
+
+class Guidance(Model):
+    source: Literal["provider", "rules", "fallback", "fixture"]
+    sourceInputRev: PositiveInt
+    gap: Gap
+    tool: ReadTool
+    finding: str
+    questions: list[Question] = Field(min_length=1, max_length=2)
+    status: Literal["asking", "available", "unresolved", "outdated"] = "asking"
+    nextTip: str = ""
+
+
 class AgentState(Model):
     runId: Key
     status: Literal["ready", "waiting_user", "reconciling", "completed", "failed"]
@@ -46,6 +82,7 @@ class AgentState(Model):
     todos: list[Todo]
     steps: list[str]
     remainingSteps: int = Field(ge=0, le=8)
+    guidance: Guidance | None = None
     selectedOptionId: Key | None = None
     selectedRefs: list[Citation] | None = None
 
@@ -89,6 +126,12 @@ class ResolveDeposit(ActionBase):
     optionId: Key
 
 
+class AnswerQuestion(ActionBase):
+    action: Literal["answer_question"]
+    questionId: QuestionKey
+    answer: Answer
+
+
 class RequestHandoff(ActionBase):
     action: Literal["request_handoff"]
 
@@ -99,7 +142,8 @@ class WithdrawHandoff(ActionBase):
 
 
 TenantAction = Annotated[
-    ResolveDeposit | RequestHandoff | WithdrawHandoff, Field(discriminator="action")
+    ResolveDeposit | RequestHandoff | WithdrawHandoff | AnswerQuestion,
+    Field(discriminator="action"),
 ]
 
 
@@ -150,6 +194,18 @@ def validate_action(ctx: CaseContext, action: TenantAction):
         ctx.progressRev,
     ):
         raise Rejected("stale")
+    if isinstance(action, AnswerQuestion):
+        guide = ctx.agent.guidance
+        if (
+            not guide
+            or guide.sourceInputRev != ctx.inputRev
+            or guide.status != "asking"
+            or ctx.agent.status in ("failed", "reconciling")
+        ):
+            raise Rejected("stale")
+        current = next((q for q in guide.questions if q.answer is None), None)
+        if current is None or current.id != action.questionId:
+            raise Rejected("stale")
     if isinstance(action, WithdrawHandoff):
         if (
             not ctx.handoff

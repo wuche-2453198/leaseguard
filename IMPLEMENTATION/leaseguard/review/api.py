@@ -19,7 +19,7 @@ class ReviewInput(Model):
         min_length=1,
         max_length=120,
         pattern=r"\S",
-        description="可选合成诉求，仅用于待办排序。启用外部模型时会发送此字段。",
+        description="可选合成诉求，用于识别材料缺口和安排追问。启用外部模型时会发送此字段。",
     )
     facts: Facts | None = None
     text: str = Field(min_length=1, max_length=12000)

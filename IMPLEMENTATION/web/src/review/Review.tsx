@@ -6,7 +6,7 @@ const labels = { hit: "命中赔偿风险", clear: "未命中本条规则", revi
 
 export default function Review({ text, setText, info, run, current, setCase }: Props) {
   const [goal, setGoal] = useState("");
-  const supportsGoal = info.mode === "all" && import.meta.env.MODE !== "mock";
+  const supportsGoal = info.mode === "all";
   const r = current?.review;
   return <div className="columns">
     <section>
@@ -22,8 +22,9 @@ export default function Review({ text, setText, info, run, current, setCase }: P
       {supportsGoal && <details>
         <summary>填写优先诉求（可选）</summary>
         <label htmlFor="goal">有多项待办时，你想先核对什么？</label>
-        <small>若后端启用外部模型，本栏文字会发送给模型服务商。请勿填写真实信息。</small>
-        <textarea id="goal" value={goal} rows={2} maxLength={120} placeholder="例如，先解释自然损耗责任。仅填合成诉求。"
+        <small>{import.meta.env.MODE === "mock" ? "模拟模式下选“押金冲突”并填写诉求，可体验固定的收据追问。" :
+          "用于查找材料缺口、选择核对工具和提问。开启模型时仅本栏文字随指令发给同济平台，请勿填写真实信息。"}</small>
+        <textarea id="goal" value={goal} rows={2} maxLength={120} placeholder="例如，入住前地板就有划痕，先核实当时的照片。"
           onChange={e => setGoal(e.target.value)}/>
       </details>}
       <button disabled={!text.trim()} onClick={() => run(async () => {

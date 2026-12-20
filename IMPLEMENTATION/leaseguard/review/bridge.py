@@ -6,10 +6,12 @@ from uuid import uuid4
 
 from contracts.orchestration import (
     AgentState,
+    AnswerQuestion,
     CaseContext,
     Decision,
     Event,
     Facts,
+    Guidance,
     Handoff,
     Rejected,
     RequestHandoff,
@@ -45,22 +47,30 @@ def create(
                 remainingSteps=6,
                 steps=[],
             )
+        if goal and text == sample["text"]:
+            a.guidance = Guidance.model_validate(fixture("guidance.json"))
         case = new_case(r, sample=True)
         case.snapshot.agent = a
         case.snapshot.facts = facts
         return case
 
-    from agent.priority import for_goal
+    from agent.guidance import Inventory, assist
+    from agent.priority import initial_order
     from agent.workflow import start
 
+    mode = os.getenv("LG_PLANNER", "rules")
     decision = start(
         text,
         case_id,
         run_id,
         Event(kind="review_started", now=int(time()), facts=facts),
-        planner=for_goal(goal, os.getenv("LG_PLANNER", "rules")),
+        planner=initial_order(goal, mode),
     )
     case = new_case(decision.review)
+    inventory = Inventory.from_claims(
+        case.snapshot.gaps, ((c.name, c.support) for c in case.claims)
+    )
+    assist(decision, goal, mode, inventory)
     apply(case, decision)
     return case
 
@@ -100,6 +110,8 @@ def _stub(ctx: CaseContext, event, now: int) -> Decision:
             a.status = "completed"
             a.reasonCode = event.kind
         elif event.kind == "evidence_archived":
+            if a.guidance:
+                a.guidance.status = "outdated"
             if d.handoff:
                 d.handoff.outdated = True
             a.todos = [
@@ -115,7 +127,16 @@ def _stub(ctx: CaseContext, event, now: int) -> Decision:
             a.reasonCode = "evidence_changed"
         return d
     option = validate_action(ctx, event)
-    if isinstance(event, ResolveDeposit):
+    if isinstance(event, AnswerQuestion):
+        guide = a.guidance
+        current = next(q for q in guide.questions if q.answer is None)
+        current.answer = event.answer
+        if event.answer == "available" or guide.questions[-1].answer:
+            guide.status = "available" if event.answer == "available" else "unresolved"
+            guide.nextTip = "模拟回答已保存，未更改核算依据。"
+    elif isinstance(event, ResolveDeposit):
+        if a.guidance:
+            a.guidance.status = "outdated"
         d.review.depositFen, d.review.depositRef = option.amountFen, option.refs[0].text
         d.review.coverage = "complete"
         a.selectedOptionId = option.id

@@ -4,6 +4,7 @@ import re
 
 from contracts.orchestration import (
     AgentState,
+    AnswerQuestion,
     CaseContext,
     Decision,
     Event,
@@ -17,6 +18,7 @@ from contracts.orchestration import (
 )
 from contracts.review import Review
 
+from .guidance import answer
 from .planner import Choice, Planner, RulePlanner, select
 from .policy import refer, update_handoff
 from .tools import extract_candidates
@@ -177,7 +179,9 @@ def advance(context: CaseContext, event: Event | TenantAction, *, now: int = 0) 
     d.progressRev += 1
     if not isinstance(event, Event):
         option = validate_action(context, event)
-        if isinstance(event, RequestHandoff):
+        if isinstance(event, AnswerQuestion):
+            answer(d, event)
+        elif isinstance(event, RequestHandoff):
             refer(d, ["user_request"], now)
         elif isinstance(event, WithdrawHandoff):
             d.handoff.status = "withdrawn"
@@ -188,6 +192,8 @@ def advance(context: CaseContext, event: Event | TenantAction, *, now: int = 0) 
             d.review.depositRef = option.refs[0].text
             d.review.coverage = "complete" if d.review.clauseRef else "partial"
             d.inputRev += 1
+            if a.guidance:
+                a.guidance.status = "outdated"
             a.selectedOptionId = option.id
             a.selectedRefs = option.refs
             a.todos = [t for t in a.todos if t.id != event.todoId]
@@ -208,6 +214,8 @@ def advance(context: CaseContext, event: Event | TenantAction, *, now: int = 0) 
             raise Rejected("missing_facts")
         d.facts = event.facts
     if kind == "evidence_archived":
+        if a.guidance:
+            a.guidance.status = "outdated"
         # The backend has already advanced inputRev and invalidated confirmations.
         a.todos = [t for t in a.todos if t.kind not in ("confirm_calculation", "recalculate")]
         if d.review.depositFen is not None and a.status not in ("failed", "reconciling"):

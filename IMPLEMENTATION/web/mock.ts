@@ -11,6 +11,7 @@ const id = () => randomUUID().replaceAll("-", "");
 export function mockApi(): Plugin {
   const samples: Record<string, { text: string; expected: Schema["Review"] }> =
     JSON.parse(read("../contracts/review.json").toString());
+  const guidance = JSON.parse(read("../contracts/guidance.json").toString());
   const conflict = JSON.parse(read("../contracts/agent-fixture.json").toString());
   samples.conflict = { text: conflict.text, expected: conflict.review };
   const { claims, cases: snapshots } = JSON.parse(read("../contracts/snapshots.json").toString());
@@ -65,7 +66,8 @@ export function mockApi(): Plugin {
           }};
           entry.snapshot.progressRev = 1;
           if (sample === samples.conflict) {
-            entry.snapshot.agent = { ...structuredClone(conflict.agent), runId: id() };
+            entry.snapshot.agent = { ...structuredClone(conflict.agent), runId: id(),
+              guidance: data.goal?.trim() ? structuredClone(guidance) : null };
           }
           cases.set(review.caseId, entry);
           return send(entry, 201);
@@ -123,6 +125,7 @@ export function mockApi(): Plugin {
           if (s.agent) {
             s.agent.status = "ready";
             s.agent.reasonCode = "evidence_changed";
+            if (s.agent.guidance) s.agent.guidance.status = "outdated";
             s.agent.todos = [{id:"calc-"+s.inputRev,kind:"recalculate",message:"依据已更新，请按新存证重算。",
               blocks:["assemble","export"],options:[]}];
             if (s.handoff) s.handoff.outdated = true;

@@ -1,0 +1,13 @@
+{
+  "source": "fixture",
+  "sourceInputRev": 1,
+  "gap": "payment",
+  "tool": "deposit_refs",
+  "finding": "原文有 2 个不同押金金额，共 2 处引用，尚未选定。",
+  "questions": [
+    {"id":"receipt","text":"你手上有注明实收押金的收据吗？","answer":null},
+    {"id":"transfer","text":"能找到交押金时的转账记录吗？","answer":null}
+  ],
+  "status":"asking",
+  "nextTip":""
+}

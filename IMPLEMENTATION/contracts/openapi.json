@@ -4,6 +4,16 @@
       "AgentState": {
         "additionalProperties": false,
         "properties": {
+          "guidance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Guidance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reasonCode": {
             "title": "Reasoncode",
             "type": "string"
@@ -84,6 +94,75 @@
           "remainingSteps"
         ],
         "title": "AgentState",
+        "type": "object"
+      },
+      "AnswerQuestion": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "answer_question",
+            "title": "Action",
+            "type": "string"
+          },
+          "answer": {
+            "enum": [
+              "available",
+              "missing"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "questionId": {
+            "enum": [
+              "receipt",
+              "transfer",
+              "signed",
+              "rider",
+              "wear_text",
+              "wear_addendum",
+              "photo",
+              "checklist",
+              "invoice",
+              "breakdown"
+            ],
+            "title": "Questionid",
+            "type": "string"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action",
+          "questionId",
+          "answer"
+        ],
+        "title": "AnswerQuestion",
         "type": "object"
       },
       "Archive": {
@@ -304,6 +383,87 @@
         "title": "Facts",
         "type": "object"
       },
+      "Guidance": {
+        "additionalProperties": false,
+        "properties": {
+          "finding": {
+            "title": "Finding",
+            "type": "string"
+          },
+          "gap": {
+            "enum": [
+              "payment",
+              "version",
+              "wear",
+              "condition",
+              "deduction"
+            ],
+            "title": "Gap",
+            "type": "string"
+          },
+          "nextTip": {
+            "default": "",
+            "title": "Nexttip",
+            "type": "string"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "source": {
+            "enum": [
+              "provider",
+              "rules",
+              "fallback",
+              "fixture"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "sourceInputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Sourceinputrev",
+            "type": "integer"
+          },
+          "status": {
+            "default": "asking",
+            "enum": [
+              "asking",
+              "available",
+              "unresolved",
+              "outdated"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tool": {
+            "enum": [
+              "compare_versions",
+              "deposit_refs",
+              "clause_refs",
+              "evidence_gaps",
+              "claim_support"
+            ],
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "sourceInputRev",
+          "gap",
+          "tool",
+          "finding",
+          "questions"
+        ],
+        "title": "Guidance",
+        "type": "object"
+      },
       "Handoff": {
         "additionalProperties": false,
         "properties": {
@@ -470,6 +630,52 @@
           "message"
         ],
         "title": "Problem",
+        "type": "object"
+      },
+      "Question": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "available",
+                  "missing"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "id": {
+            "enum": [
+              "receipt",
+              "transfer",
+              "signed",
+              "rider",
+              "wear_text",
+              "wear_addendum",
+              "photo",
+              "checklist",
+              "invoice",
+              "breakdown"
+            ],
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "Question",
         "type": "object"
       },
       "Reference": {
@@ -716,7 +922,7 @@
                 "type": "null"
               }
             ],
-            "description": "可选合成诉求，仅用于待办排序。启用外部模型时会发送此字段。",
+            "description": "可选合成诉求，用于识别材料缺口和安排追问。启用外部模型时会发送此字段。",
             "title": "Goal"
           },
           "text": {
@@ -1075,7 +1281,7 @@
     },
     "/api/v1/cases/{case_id}/agent/actions": {
       "post": {
-        "description": "选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。",
+        "description": "回答当前追问、选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。",
         "operationId": "act_api_v1_cases__case_id__agent_actions_post",
         "parameters": [
           {
@@ -1094,6 +1300,7 @@
               "schema": {
                 "discriminator": {
                   "mapping": {
+                    "answer_question": "#/components/schemas/AnswerQuestion",
                     "request_handoff": "#/components/schemas/RequestHandoff",
                     "resolve_deposit": "#/components/schemas/ResolveDeposit",
                     "withdraw_handoff": "#/components/schemas/WithdrawHandoff"
@@ -1109,6 +1316,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/WithdrawHandoff"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AnswerQuestion"
                   }
                 ],
                 "title": "Payload"

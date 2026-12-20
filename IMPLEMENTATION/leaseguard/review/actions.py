@@ -23,7 +23,7 @@ receipts = Table(
 
 @router.post("/cases/{case_id}/agent/actions")
 def act(case_id: str, payload: TenantAction, request: Request) -> Case:
-    """选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。"""
+    """回答当前追问、选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。"""
     with request.app.state.store.transaction() as conn:
         case = read_case(conn, case_id)
         body = payload.model_dump_json()

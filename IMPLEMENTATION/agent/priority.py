@@ -19,7 +19,7 @@ CODES = {"A": "ask_deposit", "B": "explain_clause"}
 
 class Message(BaseModel):
     model_config = ConfigDict(strict=True)
-    content: str = Field(max_length=16)
+    content: str = Field(max_length=1024)
     tool_calls: None = None
     function_call: None = None
 
@@ -32,7 +32,7 @@ class Completion(BaseModel):
 class Usage(BaseModel):
     model_config = ConfigDict(strict=True)
     prompt_tokens: int = Field(ge=1, le=1024)
-    completion_tokens: int = Field(ge=1, le=8)
+    completion_tokens: int = Field(ge=1, le=128)
 
 
 class Response(BaseModel):
@@ -61,36 +61,51 @@ class ProviderPlanner:
         self.metrics = Metrics()
 
     def choose(self, choices: tuple[Choice, ...]) -> Choice:
-        started = perf_counter()
-        m = self.metrics = Metrics(outcome="invalid")
-        try:
-            raw = provider.complete(PROMPT, self.goal)
-            m.httpStatus = 200
-            if len(raw) > 16384:
-                raise ValueError("oversize")
-            response = Response.model_validate_json(raw)
-            m.inputTokens = response.usage.prompt_tokens
-            m.outputTokens = response.usage.completion_tokens
-            code = response.choices[0].message.content.strip()
+        def decode(code):
             candidate = next((c for c in choices if c.choiceId == CODES.get(code)), None)
             if candidate is None:
                 raise ValueError("invalid choice")
-            m.outcome = "accepted"
             return candidate
-        except provider.MissingConfiguration:
-            m.outcome = "unconfigured"
-        except provider.RequestFailed as exc:
-            m.outcome = "unavailable"
-            m.httpStatus = exc.status
-        except TimeoutError:
-            m.outcome = "timeout"
-        except (OSError, HTTPException):
-            m.outcome = "unavailable"
-        except (ValidationError, ValueError):
-            m.outcome = "invalid"
-        finally:
-            m.elapsedMs = round((perf_counter() - started) * 1000, 2)
-        raise ValueError(m.outcome)
+
+        self.metrics = Metrics()
+        return infer(PROMPT, self.goal, 8, self.metrics, decode)
+
+
+def infer(prompt, goal, limit, m, decode):
+    """One request, bounded output and sanitized telemetry shared by both experiments."""
+    started = perf_counter()
+    m.outcome = "invalid"
+    try:
+        raw = (
+            provider.complete(prompt, goal, max_tokens=limit)
+            if limit != 8
+            else provider.complete(prompt, goal)
+        )
+        m.httpStatus = 200
+        if len(raw) > 16384:
+            raise ValueError("oversize")
+        response = Response.model_validate_json(raw)
+        if response.usage.completion_tokens > limit:
+            raise ValueError("output budget")
+        m.inputTokens = response.usage.prompt_tokens
+        m.outputTokens = response.usage.completion_tokens
+        result = decode(response.choices[0].message.content.strip())
+        m.outcome = "accepted"
+        return result
+    except provider.MissingConfiguration:
+        m.outcome = "unconfigured"
+    except provider.RequestFailed as exc:
+        m.outcome = "unavailable"
+        m.httpStatus = exc.status
+    except TimeoutError:
+        m.outcome = "timeout"
+    except (OSError, HTTPException):
+        m.outcome = "unavailable"
+    except (ValidationError, ValueError):
+        m.outcome = "invalid"
+    finally:
+        m.elapsedMs = round((perf_counter() - started) * 1000, 2)
+    raise ValueError(m.outcome)
 
 
 class KeywordPlanner:
@@ -103,6 +118,15 @@ class KeywordPlanner:
                 if c.choiceId == "explain_clause":
                     return c
         return RulePlanner().choose(choices)
+
+
+def initial_order(goal, mode):
+    # Full guidance uses a single structured request after mandatory checks.
+    if mode == "priority":
+        return for_goal(goal, "provider")
+    if mode == "provider":
+        return RulePlanner()
+    return for_goal(goal)
 
 
 def for_goal(goal: str | None, mode: str = "rules"):

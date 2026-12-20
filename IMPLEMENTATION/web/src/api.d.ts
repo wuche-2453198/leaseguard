@@ -32,7 +32,7 @@ export interface paths {
         put?: never;
         /**
          * Act
-         * @description 选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。
+         * @description 回答当前追问、选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。
          */
         post: operations["act_api_v1_cases__case_id__agent_actions_post"];
         delete?: never;
@@ -241,6 +241,7 @@ export interface components {
     schemas: {
         /** AgentState */
         AgentState: {
+            guidance?: components["schemas"]["Guidance"] | null;
             /** Reasoncode */
             reasonCode: string;
             /** Remainingsteps */
@@ -260,6 +261,32 @@ export interface components {
             steps: string[];
             /** Todos */
             todos: components["schemas"]["Todo"][];
+        };
+        /** AnswerQuestion */
+        AnswerQuestion: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "answer_question";
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "available" | "missing";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            /** Inputrev */
+            inputRev: number;
+            /**
+             * Questionid
+             * @enum {string}
+             */
+            questionId: "receipt" | "transfer" | "signed" | "rider" | "wear_text" | "wear_addendum" | "photo" | "checklist" | "invoice" | "breakdown";
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
         };
         /** Archive */
         Archive: {
@@ -334,6 +361,41 @@ export interface components {
              */
             proceeding: "none" | "litigation" | "arbitration";
         };
+        /** Guidance */
+        Guidance: {
+            /** Finding */
+            finding: string;
+            /**
+             * Gap
+             * @enum {string}
+             */
+            gap: "payment" | "version" | "wear" | "condition" | "deduction";
+            /**
+             * Nexttip
+             * @default
+             */
+            nextTip: string;
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "provider" | "rules" | "fallback" | "fixture";
+            /** Sourceinputrev */
+            sourceInputRev: number;
+            /**
+             * Status
+             * @default asking
+             * @enum {string}
+             */
+            status: "asking" | "available" | "unresolved" | "outdated";
+            /**
+             * Tool
+             * @enum {string}
+             */
+            tool: "compare_versions" | "deposit_refs" | "clause_refs" | "evidence_gaps" | "claim_support";
+        };
         /** Handoff */
         Handoff: {
             /** Createdat */
@@ -401,6 +463,18 @@ export interface components {
             code: string;
             /** Message */
             message: string;
+        };
+        /** Question */
+        Question: {
+            /** Answer */
+            answer?: ("available" | "missing") | null;
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "receipt" | "transfer" | "signed" | "rider" | "wear_text" | "wear_addendum" | "photo" | "checklist" | "invoice" | "breakdown";
+            /** Text */
+            text: string;
         };
         /** Reference */
         Reference: {
@@ -480,7 +554,7 @@ export interface components {
             facts?: components["schemas"]["Facts"] | null;
             /**
              * Goal
-             * @description 可选合成诉求，仅用于待办排序。启用外部模型时会发送此字段。
+             * @description 可选合成诉求，用于识别材料缺口和安排追问。启用外部模型时会发送此字段。
              */
             goal?: string | null;
             /** Text */
@@ -630,7 +704,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResolveDeposit"] | components["schemas"]["RequestHandoff"] | components["schemas"]["WithdrawHandoff"];
+                "application/json": components["schemas"]["ResolveDeposit"] | components["schemas"]["RequestHandoff"] | components["schemas"]["WithdrawHandoff"] | components["schemas"]["AnswerQuestion"];
             };
         };
         responses: {
