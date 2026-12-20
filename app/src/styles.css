@@ -49,7 +49,7 @@ select {
   font: inherit;
 }
 
-button {
+button:not([data-slot="button"]) {
   color: inherit;
 }
 
@@ -1829,9 +1829,13 @@ button.todo-item:hover {
 }
 
 .field-label textarea,
+.field-label input,
+.field-label select,
 .counsel-form textarea,
-.claim-form input {
+.claim-form input,
+.claim-form select {
   width: 100%;
+  min-height: 40px;
   padding: 10px 11px;
   color: var(--ink);
   border: 1px solid var(--line);
@@ -1840,6 +1844,27 @@ button.todo-item:hover {
   font-size: 12px;
   line-height: 1.6;
   resize: vertical;
+}
+
+.field-label select,
+.claim-form select {
+  appearance: none;
+  min-width: 120px;
+  padding-right: 34px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.field-label input[readonly] {
+  color: var(--muted);
+  background: #f4f2ec;
 }
 
 .confirmation-preview {

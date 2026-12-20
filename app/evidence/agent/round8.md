@@ -108,6 +108,23 @@ node scripts/evidence-smoke.mjs
 
 ## 补记：UI 2.0/B2 对齐进度
 
-本轮在真实 API 之上补了租客侧栏的**三步案件进度**（合同审查 / 押金核算 / 争议材料），数据来自 `listContractReviews`、`listReconciliations`、`listMaterials`，不是 mock；现有七项导航、认证、合同审查、材料和版本状态逻辑未删除。frontend 分支的 shadcn/Radix/Tailwind 设计系统依赖（`tailwindcss`、`radix-ui`、`shadcn`、`lucide-react` 等）在当前 `app/node_modules` 中不存在；按“不安装软件或依赖”的约束没有引入，因此**完整 UI 2.0/B2 设计系统迁移仍未完成**，不能把本轮三步 Progress 当作 frontend 分支完整验收。
+在用户批准后，已从 npm 官方 registry（`https://registry.npmjs.org`）仅在 `app/` 项目内安装并接入：`tailwindcss` 4.3.5、`@tailwindcss/vite` 4.3.5、`radix-ui` 1.9.1、`shadcn` 4.24.1（dev）、`lucide-react` 1.94.0、`class-variance-authority` 0.7.1、`@fontsource-variable/geist` 5.3.1、`tw-animate-css` 1.5.0。新增 `app/components.json`、`app/src/index.css`、`app/src/components/ui/*`，并在 Vite 中启用 Tailwind 插件；`src/index.css` 在旧 `styles.css` 之前加载，保留现有认证、合同审查、材料和版本状态逻辑。
 
-补记后的隔离浏览器复跑仍通过 `evidence-smoke.mjs`（两个扣款物件缺口分离 → 回答 → 上传暂存 → Worker 归档 → 用户核对 → 补证重规划 → 旧版本 409 刷新 → 陈述生成原房授权/换房项 → 375px → 刷新恢复）和既有 `browser-smoke.mjs`（租客四项业务 → 顾问授权 → 回填 → 采纳 → 数据管理）。**解除关联后的材料证据目录回归只在后端 pytest/API 层验证，没有在 UI 端到端中验证；真实业务数据、真实 OCR 和 frontend 分支完整 UI 2.0/B2 也不在本轮 E2E 范围。**
+本轮在真实 API 之上补了租客侧栏的**三步案件进度**（合同审查 / 押金核算 / 争议材料），数据来自 `listContractReviews`、`listReconciliations`、`listMaterials`，不是 mock；现有七项导航未删除。新增的 `AdvisorWorkbenchView.tsx` 使用 shadcn `Card/Badge/Button/Textarea` 和 `lucide-react` 重写顾问工作台视图，仍走当前真实登录、案件授权、CSRF 和 `/api/v1/handoffs`，没有移植 frontend 的 `?advisor=1` 无登录入口；租客端仍使用既有 `HandoffView`。
+
+修复的 UI 实际问题：
+
+- 核算页右侧两个数值框与左侧输入框不协调：原因是 `.field-label input`、`.field-label select`、`.claim-form select` 没有共享控件样式；已统一 `min-height`、padding、边框、圆角和背景，并为 select 增加非原生外观、箭头和最小宽度。
+- 入住存证页 API 不可用时一直显示“正在读取入住存证…”：原因是 `EvidenceView` 在 `data` 为空时忽略了 `error`；已改为显示错误信息和“重新读取入住存证”按钮，重试成功后恢复页面。
+- 新增 `ui-regression-smoke.mjs`：检查三步进度数量、核算页右侧数值框与左侧输入框的高度/圆角/宽度、两个 select 的 computed `appearance`，并模拟存证 GET 连接失败后显示错误与重试恢复。
+
+仍存在的缺口：
+
+- 当前 Review/Ledger/Materials 页面仍保留 prototype-ui 的页面实现与自定义 CSS，未整体替换为 frontend 分支的 `Review.tsx`、`Ledger.tsx`、`Materials.tsx` 原组件；B2 的精确文案、布局和部分交互没有全部复刻。
+- `CaseProgress` 已提供三步状态，但没有 frontend `Progress.tsx` 的“另开同案/刷新案件”链接。
+- `AdvisorWorkbenchView` 是保留当前认证的角色工作台，不是 frontend 的无登录 `?advisor=1` 工作台；frontend 的 `mock.ts`/`mock-agent.ts` 没有进入当前运行链路。
+- B2 静态样稿/截图没有移植；旧 `AppHeader`、`Progress.tsx` 等原组件也没有逐文件复制。
+
+**不能把本轮称为 frontend 分支的完整 UI 2.0/B2 验收。** 平台验证范围仅为本机 macOS、Node 26.3.0、Chrome 158、PostgreSQL 16.10；没有进行 Windows 测试，也没有修改现有 Windows 启动脚本。
+
+补记后的隔离浏览器复跑通过 `evidence-smoke.mjs`（两个扣款物件缺口分离 → 回答 → 上传暂存 → Worker 归档 → 用户核对 → 补证重规划 → 旧版本 409 刷新 → 陈述生成原房授权/换房项 → 375px → 刷新恢复）、`browser-smoke.mjs`（租客四项业务 → 顾问授权 → 回填 → 采纳 → 数据管理）和 `ui-regression-smoke.mjs`（三步进度、表单控件、存证 API 连接失败恢复）。**解除关联后的材料证据目录回归只在后端 pytest/API 层验证，没有在 UI 端到端中验证；真实业务数据、真实 OCR 和 frontend 分支完整 UI 2.0/B2 也不在本轮 E2E 范围。**

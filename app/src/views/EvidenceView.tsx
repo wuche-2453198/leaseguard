@@ -90,7 +90,24 @@ export function EvidenceView({ caseId }: { caseId: string }) {
     }
   }
 
-  if (!data) return <div className="content-loading">正在读取入住存证…</div>
+  if (!data) {
+    if (error) {
+      return (
+        <div className="view-stack">
+          <SectionHeader
+            eyebrow="02 · 入住存证"
+            title="先暂存，再确认归档"
+            description="服务端保存原件、SHA-256 和模拟拍摄时间。归档会写入哈希链，导出前重新校验全部文件。"
+          />
+          <div className="form-error" role="alert">
+            {error}
+            <Button variant="ghost" onClick={() => void load()}>重新读取入住存证</Button>
+          </div>
+        </div>
+      )
+    }
+    return <div className="content-loading">正在读取入住存证…</div>
+  }
 
   const archived = data.items.filter((item) => item.status === 'archived')
   const staged = data.items.filter((item) => item.status === 'staging')

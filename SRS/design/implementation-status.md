@@ -215,4 +215,4 @@ backend\.venv\Scripts\python.exe -m backend.cli worker --once
 
 当前范围仅限合成材料；`check` 是页面上的模拟用户核对，不代表真实审核员或法律判断。六类入住存证清单继续保留，物件补证面板与其并存。未接入真实 OCR 准确率评测、真实用户走查或独立人工标注。详见[接口与复现](../../app/contracts/EVIDENCE.md)、[第八轮记录与局限](../../app/evidence/agent/round8.md) 和 [实现状态说明](../../app/evidence/agent/round8.md#脱敏局部图的-ocr-部分验证)。
 
-争议材料证据目录按准入规则组装：六类旧清单的已归档记录保留；物件补证存证必须仍有目标关联、已由用户核对、哈希与关联时一致且文件完整，归档未核对或已解除关联的文件不进入材料；`check`/`detach` 会使旧材料失效。押金核算仍以 `DepositClaim.evidence_item_id` 和合同依据计算，不因物件补证核对自动改变金额。租客侧栏新增读取真实 API 的三步案件进度（审查/核算/材料）。完整 shadcn/Radix/Tailwind UI 2.0/B2 设计系统迁移尚未完成，详见[补记](../../app/evidence/agent/round8.md#补记材料证据目录准入回归)。
+争议材料证据目录按准入规则组装：六类旧清单的已归档记录保留；物件补证存证必须仍有目标关联、已由用户核对、哈希与关联时一致且文件完整，归档未核对或已解除关联的文件不进入材料；`check`/`detach` 会使旧材料失效。押金核算仍以 `DepositClaim.evidence_item_id` 和合同依据计算，不因物件补证核对自动改变金额。租客侧栏新增读取真实 API 的三步案件进度（审查/核算/材料）。按用户授权，已安装并接入 Tailwind v4、shadcn/Radix 组件、lucide-react 与 Geist 字体；新增的顾问工作台视图使用 shadcn 组件但仍走真实登录/案件授权。核算页表单控件样式与存证页 API 失败重试已修复。Review/Ledger/Materials 尚未整体替换为 frontend 分支原页面，完整 UI 2.0/B2 迁移仍未完成，详见[补记](../../app/evidence/agent/round8.md#补记ui-20b2-对齐进度)。

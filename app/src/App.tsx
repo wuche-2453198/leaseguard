@@ -4,6 +4,7 @@ import { Badge, Button } from './components/ui'
 import { CaseProgress } from './components/CaseProgress'
 import type { AppRole, AppView } from './ui-types'
 import { AdminAccountsView } from './views/AdminAccountsView'
+import { AdvisorWorkbenchView } from './views/AdvisorWorkbenchView'
 import { AuthorityView } from './views/AuthorityView'
 import { AuthView } from './views/AuthView'
 import { ContractReviewView } from './views/ContractReviewView'
@@ -292,7 +293,9 @@ function Workspace({
       case 'dispute':
         return <DisputeView key={caseId} caseId={caseId!} onNavigate={navigate} />
       case 'handoff':
-        return <HandoffView key={caseId} caseId={caseId} role={role} />
+        return role === 'counsel'
+          ? <AdvisorWorkbenchView key={caseId} caseId={caseId} />
+          : <HandoffView key={caseId} caseId={caseId} role={role} />
       case 'authority':
         return <AuthorityView key={caseId} caseId={caseId} user={user} onLoggedOut={onLoggedOut} />
       case 'rules':
