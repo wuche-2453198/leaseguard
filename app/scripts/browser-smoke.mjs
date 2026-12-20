@@ -108,28 +108,33 @@ try {
   const contractInput = await page.$('.content input[type="file"]')
   if (!contractInput) throw new Error('合同页缺少上传入口')
   await contractInput.uploadFile(contractFile)
+  await waitForText('确认当前审查结果', 60000)
+  await clickText('展开押金核对')
   await waitForText('哪一笔是本次合同押金', 60000)
   await page.setViewport({ width: 375, height: 812, deviceScaleFactor: 1 })
   await page.waitForSelector('.agent-options')
   if (await page.evaluate(() => document.documentElement.scrollWidth > 375)) {
     throw new Error('候选页横向溢出')
   }
+  await clickText('展开模型建议')
   await waitForText('开始语义复核')
+  const modelCopy = await page.$eval('.semantic-panel', element => element.textContent ?? '')
+  if (modelCopy.includes('同济') || !modelCopy.includes('模型建议')) {
+    throw new Error('模型建议文案仍显示供应商名称或缺少统一称呼')
+  }
   await page.evaluate(() => {
-    const buttons = [...document.querySelectorAll('.risk-row')].filter(b => b.textContent.includes('R-DEMO-02'))
-    if (buttons.length !== 2) throw new Error('同页自然损耗风险数量错误')
-    buttons[1].click()
+    const buttons = [...document.querySelectorAll('.risk-row')].filter(b => b.textContent.includes('R-LEASE-02'))
+    if (buttons.length !== 1) throw new Error('同页自然损耗风险数量错误')
+    buttons[0].click()
   })
-  await page.waitForFunction(() => document.querySelector('.risk-card blockquote')?.textContent.includes('不得从押金'))
+  await page.waitForFunction(() => document.querySelector('.risk-card blockquote')?.textContent.includes('可从押金'))
   if (!await page.$eval('.semantic-panel > button', button => button.disabled)) {
     throw new Error('没有同意时模型调用应被禁用')
   }
   if (process.env.LG_SEMANTIC_LIVE === '1') {
     await page.locator('.semantic-panel .confirm-check').click()
     await clickText('开始语义复核')
-    await page.waitForSelector('.semantic-alert', { timeout: 18000 })
-    await waitForText('与规则 R-DEMO-02 的风险提示可能不一致')
-    await page.waitForSelector('.semantic-ask')
+    await page.waitForSelector('.semantic-ask', { timeout: 18000 })
     await clickText('否', true)
     await waitForText('回答仅记录为线索', 18000)
     if (await page.$('.semantic-ask')) await clickText('暂不确定', true)
@@ -138,14 +143,20 @@ try {
       throw new Error('语义复核窄屏溢出')
     }
   }
+  await clickText('展开押金核对')
+  await page.waitForSelector('.agent-options')
   await clickText('选择 ¥3,500')
   await waitForText('已选押金 ¥3,500')
   await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 })
   await page.reload()
   await waitForText('最近的处理结果')
   await clickText('合同审查')
+  await clickText('展开押金核对')
   await waitForText('已选押金 ¥3,500')
-  if (process.env.LG_SEMANTIC_LIVE === '1') await waitForText('本轮追问已结束')
+  if (process.env.LG_SEMANTIC_LIVE === '1') {
+    await clickText('展开模型建议')
+    await waitForText('本轮追问已结束')
+  }
   await clickText('确认当前审查结果')
   await waitForText('当前审查结果已确认')
   await clickText('导出修订函 PDF')

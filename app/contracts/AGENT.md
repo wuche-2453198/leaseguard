@@ -58,3 +58,43 @@
 - 最新接口模型可通过运行中的 FastAPI /docs 和 /openapi.json 查看。内部 agent_state 和请求回执不直接返回给页面。
 
 本轮仅对合成数据验证。未把上传原文发送给外部模型，未授权 Agent 自行选择金额、确认、提交顾问意见或导出材料。
+
+## 下一步建议与追问（旧 Agent 编排接入）
+
+`POST /api/v1/contract-reviews/{review_id}/agent/guidance` 复用 `agent.guidance.assist` 与 `agent.engine.advance` 的 `AnswerQuestion` 分支，返回整份 `ReviewResponse`，其中 `agent.guidance` 可能为 null。
+
+请求一：生成建议
+
+```json
+{
+  "action": "request_guidance",
+  "requestId": "unique-guide-01",
+  "runId": "replace-with-current-run-id",
+  "inputRev": 1,
+  "expectedProgressRev": 1,
+  "goal": "先核对押金是否实际支付",
+  "syntheticConsent": false
+}
+```
+
+请求二：回答当前追问
+
+```json
+{
+  "action": "answer_question",
+  "requestId": "unique-guide-02",
+  "runId": "replace-with-current-run-id",
+  "inputRev": 1,
+  "expectedProgressRev": 2,
+  "focus": null,
+  "questionId": "receipt",
+  "answer": "available"
+}
+```
+
+- `goal` 1 至 120 字。`syntheticConsent` 必须为布尔值；只有 `true` 才尝试模型服务，未配置、超时或非法响应会回退本地规则。默认 `false` 不调用 provider。
+- 当前合同审查支持合同内三类事项：押金与付款凭据（payment）、签署版本（version）、自然损耗责任（wear，仅 `clauseRisk=review` 时）；照片、交接清单和扣款凭据会返回 422，请到入住存证页处理。
+- 生成与每次回答都会推进 `progressRev` 并写请求回执；同一请求号相同内容重放返回当前记录，改内容复用请求号返回 409。`asking` 状态的新生成请求返回 409，须先回答；`available/unresolved/outdated` 可重新生成。
+- 选押金后旧 guidance 自动变为 `outdated`，旧回答返回 409；修正页面后 runId 改变、旧建议和同意状态失效。已确认审查、待核对页、未保存文字修改或非最新审查不能生成建议。
+- `guidance.source` 为 `provider/rules/fallback/fixture`；界面分别显示“模型建议/本地规则/已回退本地/辅助建议”，不显示供应商名称。回答只记录线索，不改变押金、字段、风险结果或核算状态。
+- 预算随旧 `assist` 自然递减，不因重生成重置；预算耗尽返回 422 专用提示，但不会阻止后续选押金。规则模式无结果不消耗预算、不持久化；真实 provider 已调用但未生成问题时保存回执与步骤，返回 200 且 `guidance=null`，防止重放重复外呼。

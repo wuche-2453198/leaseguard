@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, ApiError, setCsrfToken, type AuthPayload, type AuthUser, type ServerCase } from './api'
 import { Badge, Button, Modal } from './components/ui'
-import { CaseProgress } from './components/CaseProgress'
 import type { AppRole, AppView } from './ui-types'
 import { AdminAccountsView } from './views/AdminAccountsView'
-import { AdvisorWorkbenchView } from './views/AdvisorWorkbenchView'
 import { AuthorityView } from './views/AuthorityView'
 import { AuthView } from './views/AuthView'
 import { ContractReviewView } from './views/ContractReviewView'
@@ -280,9 +278,7 @@ function Workspace({
       case 'dispute':
         return <DisputeView key={caseId} caseId={caseId!} onNavigate={navigate} />
       case 'handoff':
-        return role === 'counsel'
-          ? <AdvisorWorkbenchView key={caseId} caseId={caseId} />
-          : <HandoffView key={caseId} caseId={caseId} role={role} />
+        return <HandoffView key={caseId} caseId={caseId} role={role} />
       case 'authority':
         return <AuthorityView key={caseId} caseId={caseId} user={user} onLoggedOut={onLoggedOut} />
       case 'rules':
@@ -319,9 +315,6 @@ function Workspace({
           </strong>
           <small>{user.display_name} · {user.role_label}</small>
         </div>
-        {role === 'tenant' && caseId && (
-          <CaseProgress key={caseId} caseId={caseId} view={view} onNavigate={navigate} />
-        )}
         {(role === 'tenant' || role === 'counsel') && (
           <div className="case-history">
             <span className="nav-group-label">案件记录</span>

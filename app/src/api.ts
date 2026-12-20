@@ -172,6 +172,35 @@ export const api = {
         inputRev: plan.inputRev, expectedProgressRev: plan.progressRev, todoId, optionId,
       }),
     }),
+  requestGuidance: (
+    reviewId: string,
+    plan: ReviewPlan,
+    goal: string,
+    syntheticConsent: boolean,
+    requestId: string = crypto.randomUUID(),
+  ) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/guidance`, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'request_guidance', requestId, runId: plan.runId,
+        inputRev: plan.inputRev, expectedProgressRev: plan.progressRev, goal, syntheticConsent,
+      }),
+    }),
+  answerGuidance: (
+    reviewId: string,
+    plan: ReviewPlan,
+    questionId: string,
+    answer: GuidanceAnswer,
+    requestId: string = crypto.randomUUID(),
+  ) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/guidance`, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'answer_question', requestId, runId: plan.runId,
+        inputRev: plan.inputRev, expectedProgressRev: plan.progressRev,
+        questionId, answer, focus: null,
+      }),
+    }),
   confirmReview: (review: ContractReview) =>
     request<ContractReview>(`/api/v1/contract-reviews/${review.id}/confirm`, { method: 'POST', headers: reviewHeaders(review) }),
   exportRevisionLetter: (reviewId: string) =>
@@ -434,8 +463,30 @@ export interface SemanticView {
   calls: number
 }
 
+export type GuidanceSource = 'provider' | 'rules' | 'fallback' | 'fixture'
+export type GuidanceStatus = 'asking' | 'available' | 'unresolved' | 'outdated'
+export type GuidanceAnswer = 'available' | 'missing'
+
+export interface ReviewGuidanceQuestion {
+  id: string
+  text: string
+  answer: GuidanceAnswer | null
+}
+
+export interface ReviewGuidance {
+  source: GuidanceSource
+  sourceInputRev: number
+  gap: 'payment' | 'version' | 'wear' | 'condition' | 'deduction'
+  tool: 'compare_versions' | 'deposit_refs' | 'clause_refs' | 'evidence_gaps' | 'claim_support'
+  finding: string
+  questions: ReviewGuidanceQuestion[]
+  status: GuidanceStatus
+  nextTip: string
+}
+
 export interface ReviewPlan {
   semantic: SemanticView
+  guidance?: ReviewGuidance | null
   status: 'ready' | 'waiting_user' | 'failed'
   reason: string
   runId: string

@@ -14,6 +14,8 @@
     "test:api": "backend\\.venv\\Scripts\\python.exe -m pytest backend\\tests -q",
     "smoke": "node scripts/browser-smoke.mjs",
     "evidence:smoke": "node scripts/evidence-smoke.mjs",
+    "guidance:smoke": "node scripts/guidance-smoke.mjs",
+    "rules:smoke": "node scripts/rules-v02-smoke.mjs",
     "ui:regression": "node scripts/ui-regression-smoke.mjs",
     "db:init": "powershell -ExecutionPolicy Bypass -File scripts/db.ps1 init",
     "db:start": "powershell -ExecutionPolicy Bypass -File scripts/db.ps1 start",

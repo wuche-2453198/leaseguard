@@ -69,6 +69,10 @@ async function waitForText(text, timeout = 15000) {
 try {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
   await waitForText('登录租安')
+  const primaryColor = await page.$eval('.button-primary', element => getComputedStyle(element).color)
+  if (primaryColor !== 'rgb(255, 255, 255)') {
+    throw new Error(`主按钮应为蓝底白字，实际文字颜色：${primaryColor}`)
+  }
   await clickButton('注册', true)
   await page.type('input[placeholder="13800138000"]', phone)
   await page.type('input[placeholder^="例如：林小姐"]', '回归检查租客')
@@ -86,8 +90,9 @@ try {
   await clickButton('保存名称', true)
   await page.waitForFunction(() => document.querySelector('.case-history-item.active strong')?.textContent.endsWith('回归检查'))
 
-  const progressCount = await page.$$eval('.case-progress-step', (rows) => rows.length)
-  if (progressCount !== 3) throw new Error(`三步进度数量错误：${progressCount}`)
+  if (await page.$('.sidebar .case-progress')) {
+    throw new Error('prototype 侧栏不应再插入重复的三步进度卡')
+  }
 
   await clickButton('合同审查')
   await waitForText('从合同照片或 PDF 开始')
@@ -144,8 +149,9 @@ try {
   await waitForText('无法连接服务端', 15000)
   await waitForText('重新读取入住存证', 15000)
   await clickButton('重新读取入住存证', true)
-  await waitForText('按物件和材料类型核对缺口', 15000)
   await waitForText('最近归档')
+  await clickButton('Agent 物件补证', true)
+  await waitForText('按物件和材料类型核对缺口', 15000)
 
   const photoInput = await page.$('.area-list input[type="file"]')
   await photoInput.uploadFile(path.resolve('demo/evidence-01-entry.png'), path.resolve('demo/evidence-02-living.png'))
@@ -168,7 +174,7 @@ try {
     throw new Error(`浏览器控制台出现错误:\n${consoleErrors.join('\n')}`)
   }
   console.log(
-    'ui regression smoke passed: 三步进度；核算页右侧输入框与左侧一致（高度/圆角/宽度）；两个 select 非原生外观；存证 API 连接失败时显示错误与重试并能恢复；改名、多图预览归档与批删、删除测试案件',
+    'ui regression smoke passed: prototype 侧栏无重复进度卡；核算页右侧输入框与左侧一致（高度/圆角/宽度）；两个 select 非原生外观；存证 API 连接失败时显示错误与重试并能恢复；按需展开 Agent 补证；改名、多图预览归档与批删、删除测试案件',
   )
 } finally {
   await browser.close()

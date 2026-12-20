@@ -157,7 +157,7 @@ export function RulesView({ role }: { role: AppRole }) {
               {role === 'operator' && active.status === 'validated' && <Button disabled={busy} onClick={() => void run(() => api.runRuleRegression(active.id), '标注回归已完成。')}>运行回归</Button>}
               {role === 'admin' && active.status === 'regression_passed' && <Button disabled={busy} onClick={() => void run(() => api.grayRuleVersion(active.id), '该版本已进入灰度。')}>启动灰度</Button>}
               {role === 'admin' && active.status === 'gray' && <Button disabled={busy} onClick={() => void run(() => api.releaseRuleVersion(active.id), '该版本已正式发布。')}>确认全量发布</Button>}
-              {role === 'admin' && ['gray', 'released'].includes(active.status) && active.version !== 'v0.1-demo' && <Button variant="danger" disabled={busy} onClick={() => void run(() => api.rollbackRuleVersion(active.id), '该版本已回滚，上一有效版本恢复生效。')}>回滚版本</Button>}
+              {role === 'admin' && ['gray', 'released'].includes(active.status) && !['v0.1-demo', 'v0.2'].includes(active.version) && <Button variant="danger" disabled={busy} onClick={() => void run(() => api.rollbackRuleVersion(active.id), '该版本已回滚，上一有效版本恢复生效。')}>回滚版本</Button>}
             </div>
             {active.metrics && (
               <div className="metric-cards">

@@ -1,6 +1,7 @@
 """PostgreSQL integration, with fixed structured model replies. No live requests."""
 
 import json
+from types import SimpleNamespace
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 
@@ -11,6 +12,7 @@ from agent import provider
 from agent.priority import Metrics
 from agent.semantic import prepare, step
 from backend.main import app
+from backend.review_agent import semantic_view
 from backend.tests.test_review_agent import DEMO, _create_case, _register, submit
 
 SAMPLE = (DEMO / "contract-semantic.txt").read_text(encoding="utf-8")
@@ -80,7 +82,7 @@ def test_dialogue_dedup_restore_and_deposit(flow, client, answer, expected):
         None,
         None,
         None,
-        "R-DEMO-02",
+        None,
     ]
     assert not any(s in str(calls) for s in ["6200", "6500", review["case_id"], "合成演示"])
     assert client.post(route, headers=headers, json=cmd).json() == first
@@ -294,8 +296,32 @@ def test_two_numbered_clauses_on_same_line_keep_distinct_quotes(client):
     first = "第四条 退租时自然损耗可从押金中扣除。"
     second = "第五条 补充协议约定退租时自然损耗不得从押金中扣除。"
     _, review = submit(client, headers, case, first + second)
-    assert [f["quote"] for f in review["findings"] if f["rule_id"] == "R-DEMO-02"] == [
-        first,
-        second,
-    ]
+    assert [f["quote"] for f in review["findings"] if f["rule_id"] == "R-LEASE-02"] == [first]
+    assert second not in {f["quote"] for f in review["findings"]}
     assert review["pages"][0]["text"] == first + second
+
+
+def test_rule_mismatch_matches_redacted_amount_snippet(monkeypatch):
+    def complete(prompt, goal, *, max_tokens):
+        return response({"labels": ["exempt"], "pairs": [], "ask": "none"})
+
+    monkeypatch.setattr(provider, "complete", complete)
+    text = "第一条 押金为3500元，退租时自然损耗可从押金中扣除。"
+    pages = [{"page": 1, "text": text, "needs_review": False, "confidence": 1.0}]
+    view = prepare(pages)
+    assert view.status == "ready"
+    view = step(view, None, Metrics())
+    review = SimpleNamespace(
+        agent_state={"semantic": view.model_dump()},
+        pages=pages,
+        findings=[
+            {
+                "rule_version": "v0.2",
+                "rule_id": "R-LEASE-02",
+                "page": 1,
+                "quote": text,
+            }
+        ],
+    )
+    result = semantic_view(review)
+    assert result.readings[0].ruleMismatch == "R-LEASE-02"

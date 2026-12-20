@@ -53,7 +53,7 @@ select {
   cursor: pointer;
 }
 
-button:not([data-slot="button"]) {
+button {
   color: inherit;
 }
 
@@ -4403,8 +4403,31 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   word-break: break-word;
 }
 
+/* 联调功能保持可用，但不再占据 prototype 主流程的首屏。 */
+.assistant-dock {
+  min-width: 0;
+  padding: 14px 16px;
+}
+.assistant-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.assistant-dock-copy { display: grid; gap: 4px; min-width: 0; }
+.assistant-dock-copy p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.assistant-dock-copy strong { color: var(--ink); font-weight: 650; }
+.assistant-dock-sep { color: var(--line); }
+.assistant-dock-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.assistant-dock-actions .button { min-height: 36px; padding: 8px 12px; white-space: nowrap; }
+.assistant-dock-body {
+  min-width: 0;
+  margin-top: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
 .agent-review {
-  border-inline-start: 4px solid var(--blue);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -4430,7 +4453,6 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   display: grid;
   gap: 12px;
   min-width: 0;
-  border-inline-start: 4px solid var(--purple);
   font-size: 14px;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -4444,12 +4466,86 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
 .semantic-ask { background: var(--soft-purple); }
 .semantic-ask .button-row { margin-top: 8px; flex-wrap: wrap; }
 
+/* 下一步建议：与押金核对、模型建议共用同一张辅助核对卡片，保持普通白底。 */
+.guidance-panel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.guidance-panel .panel-head,
+.guidance-panel p { margin: 0; }
+.guidance-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.guidance-finding { color: var(--ink); font-weight: 500; }
+.guidance-error { margin-top: 0; font-size: 12px; }
+.guidance-blocked-note {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--soft-gold);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.guidance-answered { display: grid; }
+.guidance-answered.is-stale { opacity: 0.62; }
+.guidance-answered .block-label { margin-bottom: 2px; }
+.guidance-answered ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.guidance-answered li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--paper);
+}
+.guidance-ask,
+.guidance-outdated,
+.guidance-tip {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+.guidance-ask { background: var(--soft-blue); }
+.guidance-ask strong { color: var(--navy); font-weight: 650; }
+.guidance-ask small { color: var(--muted); font-size: 12px; }
+.guidance-ask .button-row { margin-top: 2px; }
+.guidance-outdated { background: var(--soft-gold); }
+.guidance-outdated p { color: var(--muted); font-size: 13px; }
+.guidance-tip { background: var(--soft-green); }
+.guidance-tip p { color: var(--ink); }
+.guidance-ask .block-label,
+.guidance-tip .block-label { margin-bottom: 0; }
+.guidance-form { display: grid; gap: 8px; }
+.guidance-form-label { color: var(--muted); font-size: 12px; font-weight: 650; }
+.guidance-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+}
+.guidance-form input:focus { outline: 3px solid rgba(36, 86, 196, 0.22); border-color: #b9b19f; background: #fff; }
+.guidance-form input:disabled { color: var(--muted); background: #f4f2ec; }
+.guidance-form .confirm-check { margin: 0; }
+.guidance-form .confirm-check input { inset: 0 auto auto 0; width: 1px; height: 1px; }
+.guidance-form-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: var(--muted); font-size: 12px; }
+.guidance-form-meta small,
+.guidance-consent-note { color: var(--muted); font-size: 12px; line-height: 1.55; }
+.guidance-form .button-row { margin-top: 2px; }
+
 /* 第八轮：物件 + 材料类型的补证计划。状态由服务端存证与归档任务推导。 */
 .evidence-agent {
   display: grid;
   gap: 14px;
   min-width: 0;
-  border-inline-start: 4px solid var(--green);
   overflow-wrap: anywhere;
 }
 .evidence-agent .panel-head { margin: 0; }
@@ -4544,6 +4640,8 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
 @media (max-width: 760px) {
   .evidence-agent-item-head { flex-direction: column; }
   .evidence-agent-tools { width: 100%; justify-content: space-between; }
+  .assistant-dock-head { flex-direction: column; align-items: stretch; }
+  .assistant-dock-actions .button { flex: 1; }
 }
 
 /* 三步案件进度（租客侧栏）。状态来自真实 API，不替代现有七项导航。 */

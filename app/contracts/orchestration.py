@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import Field, PositiveInt, model_validator
+from pydantic import Field, PositiveInt, StrictBool, model_validator
 
 from .items import Focus, ItemPlan, Key
 from .review import Fen, Model, Review
@@ -119,6 +119,14 @@ class ActionBase(Model):
     runId: Key
     inputRev: PositiveInt
     expectedProgressRev: PositiveInt
+
+
+class RequestGuidance(ActionBase):
+    """Ask for one bounded next-step proposal. Never consumed by engine.advance."""
+
+    action: Literal["request_guidance"]
+    goal: str = Field(min_length=1, max_length=120)
+    syntheticConsent: StrictBool
 
 
 class ResolveDeposit(ActionBase):

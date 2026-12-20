@@ -186,7 +186,7 @@ def test_missing_duplicate_and_oversized(client, text, fen, reason):
         )
 
 
-def test_demo_rules_and_agent_are_distinct(client):
+def test_rules_and_agent_are_distinct(client):
     headers = _register(client)
     case = _create_case(client, headers)
     text = (DEMO / "contract-3500.txt").read_text(encoding="utf-8")
@@ -195,9 +195,10 @@ def test_demo_rules_and_agent_are_distinct(client):
         assert review["agent"]["depositFen"] == 350000
         assert review["agent"]["clauseRisk"] == "review"
         assert any(t["kind"] == "check_clause" for t in review["agent"]["todos"])
-        assert "R-DEMO-02" in {
-            item["rule_id"] for item in review["findings"]
-        }  # Known demo limitation.
+    _, positive = submit(client, headers, case, text)
+    assert "R-LEASE-02" in {item["rule_id"] for item in positive["findings"]}
+    _, negated = submit(client, headers, case, text.replace("自然损耗可从", "自然损耗不得从"))
+    assert "R-LEASE-02" not in {item["rule_id"] for item in negated["findings"]}
 
 
 def test_page_reference_and_low_confidence_block(client, monkeypatch):

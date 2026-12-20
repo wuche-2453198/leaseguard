@@ -9,10 +9,10 @@ const reasons: Record<string, string> = {
   screened: '相关片段可能含身份信息、未替换的数字或不支持的内容，已停止外发。',
   no_scope: '没有找到适合复核的自然损耗、维修或押金条款。',
   over_limit: '相关条款超过 6 条或共 360 字，请人工核对完整合同。',
-  unconfigured: '服务端尚未配置同济模型。',
-  unavailable: '同济服务暂时不可用。',
+  unconfigured: '模型服务尚未配置。',
+  unavailable: '模型服务暂时不可用。',
   invalid: '模型答复未通过格式或原文引用校验。',
-  timeout: '等待同济服务超时。',
+  timeout: '等待模型服务超时。',
 }
 
 export function SemanticPanel({ view, disabled, working, confirmed, onSubmit }: {
@@ -26,9 +26,9 @@ export function SemanticPanel({ view, disabled, working, confirmed, onSubmit }: 
   const question = view.question
   const preview = view.status === 'ready'
   if (confirmed && (preview || view.status === 'blocked')) return null
-  return <section className="panel semantic-panel" aria-label="同济模型语义复核" aria-busy={working}>
+  return <section className="semantic-panel" aria-label="模型建议复核" aria-busy={working}>
     <div className="panel-head">
-      <div><span className="eyebrow">同济模型 · 可选复核</span>
+      <div><span className="eyebrow">模型建议 · 可选复核</span>
         <h2>{preview ? '复核条款中的否定与矛盾' : view.conflicts.length ?
           '发现 ' + view.conflicts.length + ' 组待核对的约定' : '条款语义复核'}</h2>
       </div>
@@ -52,7 +52,7 @@ export function SemanticPanel({ view, disabled, working, confirmed, onSubmit }: 
     })}
     {preview && <>
       <ConfirmCheck disabled={disabled} checked={consent} onChange={setConsent}>
-        我确认仅含合成信息，同意将以上片段及后续选项回答交给同济模型复核。
+        我确认仅含合成信息，同意将以上片段及后续选项回答交给模型服务复核。
       </ConfirmCheck>
       <Button disabled={disabled || !consent} onClick={() => onSubmit({ action: 'review_semantics', syntheticConsent: true })}>
         {working ? '正在复核…' : '开始语义复核'}

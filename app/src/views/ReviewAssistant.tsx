@@ -12,12 +12,12 @@ export function ReviewAssistant({ review, disabled, onChoose }: {
   if (plan.status === 'unavailable' || plan.status === 'failed') {
     const reason = plan.reason === 'too_long' ? '合同超过 12,000 字，自动核对已暂停。请保留完整合同并申请人工复核。'
       : '当前无法可靠识别押金。请核对原文，修正识别错误或申请人工复核。'
-    return <section className="panel agent-review"><strong>Agent 暂停核对</strong><p>{reason}</p></section>
+    return <section className="agent-review"><strong>Agent 暂停核对</strong><p>{reason}</p></section>
   }
   const needsPage = review.pages.some(p => p.needs_review)
   const conflict = plan.todos.find(t => t.kind === 'resolve_deposit')
   return (
-    <section className="panel agent-review" aria-label="Agent 合同核对">
+    <section className="agent-review" aria-label="Agent 合同核对">
       <div className="panel-head">
         <div>
           <span className="eyebrow">Agent 合同核对 · 本地分析</span>

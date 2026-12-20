@@ -7,7 +7,7 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Request, Response, UploadFile
@@ -19,7 +19,13 @@ from sqlalchemy.orm import Session
 from contracts.evidence import Command, Plan
 from agent.priority import Metrics
 from agent.semantic import step as semantic_step
-from contracts.orchestration import Rejected, ResolveDeposit
+from contracts.orchestration import (
+    AnswerQuestion,
+    Decision,
+    Rejected,
+    RequestGuidance,
+    ResolveDeposit,
+)
 from contracts.review_output import ReviewResponse
 from contracts.semantic import AnswerSemantic, StartSemantic
 
@@ -54,7 +60,9 @@ from .mvp_service import (
     review_payload,
 )
 from .rules import (
+    CURRENT_VERSION,
     RuleDocumentError,
+    ensure_current_rule,
     evaluate_regression,
     parse_rule_document,
     review_contract,
@@ -78,6 +86,17 @@ CHANNELS = {
     "mediation": ["调解申请书", "租赁合同", "押金核算表", "入住存证包", "双方沟通记录"],
     "small-claims": ["起诉状草稿", "证据目录", "事实时间线", "押金核算表", "入住存证包", "身份证明"],
 }
+GuidanceAction = Annotated[RequestGuidance | AnswerQuestion, Field(discriminator="action")]
+GUIDANCE_NO_RESULT = (
+    "暂时无法根据这条诉求生成下一步建议。下一步建议只在当前审查仍存在对应缺口时提供"
+    "（例如押金或付款凭据待核对、签署版本待确认、自然损耗责任待核实）；"
+    "入住照片、交接清单或扣款凭据请前往入住存证页处理。"
+)
+GUIDANCE_NO_BUDGET = (
+    "本次审查的步骤预算已用尽，暂时无法生成新的下一步建议。"
+    "请先处理当前待办，或修正合同后重新发起审查。"
+)
+GUIDANCE_STALE = "合同或核对进度已变化，请刷新后再试。"
 
 
 class ApiModel(BaseModel):
@@ -500,8 +519,13 @@ def signed_download(token: str, inline: bool = False, db: Session = Depends(get_
 
 
 def _latest_review(db: Session, case_id: uuid.UUID) -> ContractReview | None:
-    return db.scalar(select(ContractReview).where(ContractReview.case_id == case_id)
-                     .order_by(ContractReview.created_at.desc(), ContractReview.id.desc()).limit(1))
+    return db.scalar(
+        select(ContractReview)
+        .where(ContractReview.case_id == case_id)
+        .execution_options(populate_existing=True)
+        .order_by(ContractReview.created_at.desc(), ContractReview.id.desc())
+        .limit(1)
+    )
 
 
 def _edit_review(db: Session, user: User, review_id: uuid.UUID, version: str | None = None) -> ContractReview:
@@ -509,7 +533,7 @@ def _edit_review(db: Session, user: User, review_id: uuid.UUID, version: str | N
     if not case_id:
         raise HTTPException(404, "审查记录不存在")
     _own_case(db, user, case_id)
-    db.get(Case, case_id, with_for_update=True)
+    db.get(Case, case_id, with_for_update=True, populate_existing=True)
     review = _latest_review(db, case_id)
     if not review or review.id != review_id or review.status != "completed":
         raise HTTPException(409, "请在最新一份已完成的合同审查中操作。")
@@ -575,6 +599,139 @@ def agent_action(
         _audit(db, context.user, "核对合同押金候选", "contract_review", str(review.id),
                {"revision": review.revision, "option_id": payload.optionId, "request_id": payload.requestId})
         db.commit()
+    return review_payload(review)
+
+
+@router.post("/contract-reviews/{review_id}/agent/guidance", response_model=ReviewResponse)
+def review_guidance(
+    review_id: uuid.UUID,
+    payload: GuidanceAction,
+    request: Request,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    review = _edit_review(db, context.user, review_id)
+    if isinstance(payload, AnswerQuestion):
+        try:
+            changed = review_agent.answer_guidance(review, payload)
+        except Rejected as exc:
+            if str(exc) == "request_conflict":
+                raise HTTPException(
+                    409, "该请求号已用于不同的请求，请换用新的请求号。"
+                ) from exc
+            raise HTTPException(
+                409, "当前追问已过期、已作答或与请求不匹配，请刷新后再试。"
+            ) from exc
+        if changed:
+            _audit(
+                db,
+                context.user,
+                "回答下一步建议追问",
+                "contract_review",
+                str(review.id),
+                {"questionId": payload.questionId, "answer": payload.answer},
+            )
+            db.commit()
+        return review_payload(review)
+
+    if not payload.goal.strip():
+        raise HTTPException(422, "请填写 1 至 120 字的合成诉求。")
+    try:
+        ticket = review_agent.reserve_guidance(review, payload)
+    except Rejected as exc:
+        detail = {
+            "guidance_asking": "已有待回答的下一步建议，请先回答当前问题后再重新生成。",
+            "guidance_busy": "下一步建议正在生成，请稍后刷新后再试。",
+            "request_conflict": "该请求号已用于不同的请求，请换用新的请求号。",
+        }.get(str(exc), GUIDANCE_STALE)
+        raise HTTPException(409, detail) from exc
+    if ticket is None:
+        return review_payload(review)
+
+    metrics = Metrics()
+    updated: Decision | None = None
+    if ticket.mode == "rules":
+        # Local rules never call the provider, so they stay inside the short locked transaction.
+        try:
+            updated, metrics = review_agent.generate_guidance(
+                ticket, (review.agent_state or {})["decision"]
+            )
+            stored = review_agent.store_guidance(review, ticket, updated, metrics)
+        except Rejected as exc:
+            db.rollback()
+            raise HTTPException(409, GUIDANCE_STALE) from exc
+        if stored == "none":
+            # No guidance, no budget change and no receipt: leave the checkpoint untouched.
+            db.rollback()
+            exhausted = "guidance_skipped_budget" in updated.agent.steps
+            raise HTTPException(422, GUIDANCE_NO_BUDGET if exhausted else GUIDANCE_NO_RESULT)
+        _audit(
+            db,
+            context.user,
+            "生成下一步建议",
+            "contract_review",
+            str(review.id),
+            review_agent.guidance_audit(ticket, updated, metrics),
+        )
+        db.commit()
+        return review_payload(review)
+
+    # Provider mode: commit only the short lease so no row lock or transaction spans the call.
+    db.commit()
+    db.expire_all()
+    try:
+        current = db.get(ContractReview, review_id)
+        state = current.agent_state or {} if current is not None else {}
+        if (
+            current is None
+            or "decision" not in state
+            or state.get("guidanceLease", {}).get("token") != ticket.token
+        ):
+            raise Rejected("replaced")
+        # Release the read transaction before the remote call; no lock or stale identity-map
+        # instance survives across it. The fresh check happens again after the call returns.
+        db.rollback()
+        updated, metrics = review_agent.generate_guidance(ticket, state["decision"])
+        user = current_auth(request, db).user
+        # Another tab may have confirmed, corrected or resolved while the model was running.
+        db.expire_all()
+        review = _edit_review(db, user, review_id)
+        stored = review_agent.store_guidance(review, ticket, updated, metrics)
+    except Rejected as exc:
+        db.rollback()
+        fresh = db.get(ContractReview, review_id, populate_existing=True)
+        if fresh is not None and review_agent.release_guidance(fresh, ticket.token):
+            db.commit()
+        raise HTTPException(409, GUIDANCE_STALE) from exc
+    except HTTPException:
+        db.rollback()
+        fresh = db.get(ContractReview, review_id, populate_existing=True)
+        if fresh is not None and review_agent.release_guidance(fresh, ticket.token):
+            db.commit()
+        raise
+    except Exception:
+        # Unexpected provider/agent failures must not keep the lease for its full lifetime.
+        db.rollback()
+        fresh = db.get(ContractReview, review_id, populate_existing=True)
+        if fresh is not None and review_agent.release_guidance(fresh, ticket.token):
+            db.commit()
+        raise
+
+    if stored == "none":
+        # Release the lease only: no decision, receipt, budget or audit change.
+        db.commit()
+        exhausted = "guidance_skipped_budget" in updated.agent.steps
+        raise HTTPException(422, GUIDANCE_NO_BUDGET if exhausted else GUIDANCE_NO_RESULT)
+
+    _audit(
+        db,
+        context.user,
+        "生成下一步建议",
+        "contract_review",
+        str(review.id),
+        review_agent.guidance_audit(ticket, updated, metrics),
+    )
+    db.commit()
     return review_payload(review)
 
 
@@ -1417,6 +1574,8 @@ def list_rules(
     context: AuthContext = Depends(require_roles("operator", "admin", csrf=False)),
     db: Session = Depends(get_db),
 ) -> list[dict[str, Any]]:
+    ensure_current_rule(db)
+    db.commit()
     rows = db.scalars(select(RuleVersion).order_by(RuleVersion.created_at.desc())).all()
     return [_rule_view(row) for row in rows]
 
@@ -1567,8 +1726,8 @@ def rollback_rule(
         raise HTTPException(404, "规则版本不存在")
     if row.status not in {"gray", "released"}:
         raise HTTPException(409, "当前版本不能回滚")
-    if row.version == "v0.1-demo":
-        raise HTTPException(409, "内置演示规则不能回滚")
+    if row.version in {"v0.1-demo", CURRENT_VERSION}:
+        raise HTTPException(409, "内置规则版本不能回滚，请发布新的版本")
     row.status = "rolled_back"
     row.rolled_back_at = utcnow()
     previous = db.scalar(

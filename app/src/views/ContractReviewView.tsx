@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, ApiError, type ContractReview, type ProcessingJob, type SemanticCommand } from '../api'
+import { api, ApiError, type ContractReview, type GuidanceAnswer, type ProcessingJob, type SemanticCommand } from '../api'
 import { Badge, Button, ConfirmCheck, PageActions } from '../components/ui'
 import { SemanticPanel } from './SemanticPanel'
 import { ReviewAssistant } from './ReviewAssistant'
+import { ReviewGuidancePanel } from './ReviewGuidancePanel'
 import { fullDate, money, openDownload } from '../lib/files'
 import type { AppView } from '../ui-types'
 
@@ -28,7 +29,11 @@ export function ContractReviewView({
   const [amountsReviewed, setAmountsReviewed] = useState(false)
   const [pageText, setPageText] = useState('')
   const [editingPage, setEditingPage] = useState(1)
+  const [assistantPanel, setAssistantPanel] = useState<'agent' | 'semantic' | 'guidance' | null>(null)
+  const [guidanceBusy, setGuidanceBusy] = useState(false)
+  const [guidanceError, setGuidanceError] = useState('')
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const guidanceRequestRef = useRef<{ key: string; requestId: string } | null>(null)
 
   const load = async (preferred?: string) => {
     try {
@@ -61,6 +66,15 @@ export function ContractReviewView({
       setPageText(page.text)
     }
   }, [active?.id, active?.revision, active?.updated_at])
+
+  useEffect(() => {
+    setAssistantPanel(null)
+    setGuidanceError('')
+  }, [active?.id, active?.revision])
+
+  useEffect(() => {
+    if (assistantPanel !== 'guidance') setGuidanceError('')
+  }, [assistantPanel])
 
   const waitForReview = async (reviewId: string, firstJob?: ProcessingJob) => {
     if (firstJob) setJob(firstJob)
@@ -110,6 +124,49 @@ export function ContractReviewView({
   useEffect(() => setAmountsReviewed(false), [editingPage, active?.id, active?.revision, pageText])
   const dirty = pageText !== (active?.pages.find(p => p.page === editingPage)?.text ?? '')
   const plan = active?.agent
+  const semanticView = plan && plan.status !== 'unavailable' && plan.status !== 'failed' ? plan.semantic : null
+  const planRunId = plan && plan.status !== 'unavailable' ? plan.runId : null
+  useEffect(() => {
+    setGuidanceError('')
+  }, [active?.id, planRunId])
+  const depositConflict = plan && plan.status !== 'unavailable'
+    ? plan.todos.find(todo => todo.kind === 'resolve_deposit')
+    : undefined
+  const pendingPages = active?.pages.filter(page => page.needs_review).length ?? 0
+  const agentSummary = !plan ? '未生成核对计划'
+    : plan.status === 'unavailable' || plan.status === 'failed' ? '自动核对暂停'
+      : pendingPages > 0 ? `先修正 ${pendingPages} 个待核对页面`
+        : depositConflict ? `押金有 ${depositConflict.options.length} 个候选，需选择`
+          : plan.depositFen === null ? '押金金额待补充'
+            : plan.selectedOptionId ? `已选押金 ${money(plan.depositFen / 100)}`
+              : `合同押金 ${money(plan.depositFen / 100)}`
+  const semanticSummary = semanticView
+    ? ({
+        ready: '待你决定是否复核',
+        blocked: '当前资料不满足外发条件',
+        asking: '有 1 个追问待回答',
+        done: '本轮复核已结束',
+        fallback: '已降级为本地核对',
+      } as const)[semanticView.status]
+    : '不适用'
+  const guidanceAvailable = !!plan && plan.status !== 'unavailable' && plan.status !== 'failed'
+  const guidanceView = plan && plan.status !== 'unavailable' && plan.status !== 'failed' ? plan.guidance ?? null : null
+  const guidanceSummary = !guidanceAvailable ? '不适用'
+    : !guidanceView ? '未生成'
+      : ({
+          asking: '有 1 个追问待回答',
+          available: '已记录可提供',
+          unresolved: '暂未找到相关材料',
+          outdated: '建议已过期，可重新生成',
+        } as const)[guidanceView.status] ?? '待核对'
+  const guidanceBlocked = pendingPages > 0 || dirty || active?.status !== 'completed'
+  const guidanceBlockNote = pendingPages > 0
+    ? '当前有页面待核对，请先修正并保存合同文字，再生成下一步建议。'
+    : dirty
+      ? '文字已修改，请先保存修正，再生成下一步建议。'
+      : active && active.status !== 'completed'
+        ? '审查尚未完成，完成后再生成下一步建议。'
+        : ''
   const blocked = historical || dirty || active?.status !== 'completed' ||
     plan?.status === 'unavailable' || plan?.status === 'failed' ||
     plan?.reason === 'deposit_conflict' || active?.pages.some(p => p.needs_review)
@@ -146,6 +203,83 @@ export function ContractReviewView({
     } finally {
       setBusy(false)
       setReviewing(false)
+    }
+  }
+
+  const guidanceRequestId = (key: string) => {
+    if (guidanceRequestRef.current?.key !== key) {
+      guidanceRequestRef.current = { key, requestId: crypto.randomUUID() }
+    }
+    return guidanceRequestRef.current.requestId
+  }
+
+  const requestGuidance = async (goal: string, syntheticConsent: boolean) => {
+    if (!active || !plan || plan.status === 'unavailable' || plan.status === 'failed' || busy || historical || dirty || pendingPages > 0 || active.status !== 'completed' || active.confirmed_at) return false
+    const text = goal.trim()
+    if (!text) return false
+    const requestId = guidanceRequestId(['request_guidance', active.id, plan.runId, plan.inputRev, plan.progressRev, text, syntheticConsent].join('|'))
+    setBusy(true)
+    setGuidanceBusy(true)
+    setError('')
+    setNotice('')
+    setGuidanceError('')
+    try {
+      const updated = await api.requestGuidance(active.id, plan, text, syntheticConsent, requestId)
+      guidanceRequestRef.current = null
+      setReviews(rows => rows.map(row => row.id === updated.id ? updated : row))
+      const next = updated.agent && updated.agent.status !== 'unavailable' && updated.agent.status !== 'failed'
+        ? updated.agent.guidance ?? null
+        : null
+      if (!next) {
+        setGuidanceError('当前目标没有生成可执行的下一步建议，请换一种说法，例如核对押金、签署版本或自然损耗责任')
+        return false
+      }
+      setNotice('已更新下一步建议。')
+      return true
+    } catch (reason) {
+      const message = reason instanceof ApiError ? reason.message : '下一步建议未生成，请稍后重试。'
+      if (reason instanceof ApiError && reason.status === 409) await load()
+      setError(message)
+      setGuidanceError(message)
+      return false
+    } finally {
+      setBusy(false)
+      setGuidanceBusy(false)
+    }
+  }
+
+  const answerGuidance = async (questionId: string, answer: GuidanceAnswer) => {
+    if (!active || !plan || plan.status === 'unavailable' || plan.status === 'failed' || busy || historical || dirty || pendingPages > 0 || active.status !== 'completed' || active.confirmed_at) return false
+    const requestId = guidanceRequestId(['answer_question', active.id, plan.runId, plan.inputRev, plan.progressRev, questionId, answer].join('|'))
+    setBusy(true)
+    setGuidanceBusy(true)
+    setError('')
+    setNotice('')
+    setGuidanceError('')
+    try {
+      const updated = await api.answerGuidance(active.id, plan, questionId, answer, requestId)
+      guidanceRequestRef.current = null
+      setReviews(rows => rows.map(row => row.id === updated.id ? updated : row))
+      const next = updated.agent && updated.agent.status !== 'unavailable' && updated.agent.status !== 'failed'
+        ? updated.agent.guidance ?? null
+        : null
+      setNotice(
+        !next ? '回答已记录，但当前没有可执行的下一步建议。'
+          : next.status === 'asking' ? '已记录回答，请继续回答下一个问题。'
+            : next.status === 'available' ? '已记录回答，请按下一步提示归档对应材料。'
+              : next.status === 'unresolved' ? '已记录回答，请查看下一步提示。'
+                : '已记录回答，但建议已过期，请重新生成。',
+      )
+      return true
+    } catch (reason) {
+      const message = reason instanceof ApiError ? reason.message : '回答未保存，请稍后重试。'
+      if (reason instanceof ApiError && reason.status === 409) await load()
+      setError(message)
+      setGuidanceError(message)
+      return false
+    } finally {
+      setBusy(false)
+      setGuidanceBusy(false)
     }
   }
 
@@ -252,11 +386,69 @@ export function ContractReviewView({
             </div>
           )}
 
-          {historical ? <div className="binding-note">这是历史合同，请切换到最新合同进行核对。</div> :
-            <ReviewAssistant review={active} disabled={busy || dirty} onChoose={choose} />}
-          {!historical && plan && plan.status !== 'unavailable' && plan.status !== 'failed' &&
-            <SemanticPanel key={plan.runId} view={plan.semantic} confirmed={!!active.confirmed_at}
-              working={reviewing} disabled={busy || dirty} onSubmit={semantic} />}
+          {historical ? <div className="binding-note">这是历史合同，请切换到最新合同进行核对。</div> : null}
+          {!historical && !active.confirmed_at && plan && (
+            <section className="panel assistant-dock" aria-label="辅助核对">
+              <div className="assistant-dock-head">
+                <div className="assistant-dock-copy">
+                  <span className="eyebrow">辅助核对 · 按需展开</span>
+                  <p><strong>Agent：</strong>{agentSummary}<span className="assistant-dock-sep"> · </span><strong>模型建议：</strong>{semanticSummary}<span className="assistant-dock-sep"> · </span><strong>下一步建议：</strong>{guidanceSummary}</p>
+                </div>
+                <div className="assistant-dock-actions">
+                  <Button
+                    variant={assistantPanel === 'agent' ? 'secondary' : 'ghost'}
+                    aria-expanded={assistantPanel === 'agent'}
+                    onClick={() => setAssistantPanel(assistantPanel === 'agent' ? null : 'agent')}
+                  >
+                    {assistantPanel === 'agent' ? '收起押金核对' : '展开押金核对'}
+                  </Button>
+                  {semanticView && (
+                    <Button
+                      variant={assistantPanel === 'semantic' ? 'secondary' : 'ghost'}
+                      aria-expanded={assistantPanel === 'semantic'}
+                      onClick={() => setAssistantPanel(assistantPanel === 'semantic' ? null : 'semantic')}
+                    >
+                      {assistantPanel === 'semantic' ? '收起模型建议' : '展开模型建议'}
+                    </Button>
+                  )}
+                  {guidanceAvailable && (
+                    <Button
+                      variant={assistantPanel === 'guidance' ? 'secondary' : 'ghost'}
+                      aria-expanded={assistantPanel === 'guidance'}
+                      onClick={() => setAssistantPanel(assistantPanel === 'guidance' ? null : 'guidance')}
+                    >
+                      {assistantPanel === 'guidance' ? '收起下一步建议' : '展开下一步建议'}
+                    </Button>
+                  )}
+                </div>
+              </div>
+              {assistantPanel === 'agent' && (
+                <div className="assistant-dock-body">
+                  <ReviewAssistant review={active} disabled={busy || dirty} onChoose={choose} />
+                </div>
+              )}
+              {assistantPanel === 'semantic' && semanticView && (
+                <div className="assistant-dock-body">
+                  <SemanticPanel key={planRunId ?? undefined} view={semanticView} confirmed={false}
+                    working={reviewing} disabled={busy || dirty} onSubmit={semantic} />
+                </div>
+              )}
+              {assistantPanel === 'guidance' && guidanceAvailable && (
+                <div className="assistant-dock-body">
+                  <ReviewGuidancePanel
+                    key={`${active.id}:${planRunId ?? 'none'}`}
+                    review={active}
+                    disabled={busy || guidanceBlocked}
+                    working={guidanceBusy}
+                    blockedNote={guidanceBlockNote}
+                    error={guidanceError}
+                    onRequest={requestGuidance}
+                    onAnswer={answerGuidance}
+                  />
+                </div>
+              )}
+            </section>
+          )}
           {dirty && <div className="binding-note">文字已修改，请保存修正后再选择金额或确认审查。</div>}
 
           <div className="doc-desk">

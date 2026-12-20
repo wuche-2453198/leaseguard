@@ -1,16 +1,14 @@
-import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   server: {
     host: '127.0.0.1',
     port: 5173,
     proxy: {
       '/api': {
-        target: loadEnv('development', '.', 'LEASE_GUARD_API').LEASE_GUARD_API ?? 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
     },

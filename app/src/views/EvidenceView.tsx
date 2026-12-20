@@ -17,6 +17,7 @@ export function EvidenceView({ caseId }: { caseId: string }) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const [deleteIds, setDeleteIds] = useState<string[]>([])
   const [preview, setPreview] = useState<{ url: string; alt: string; mediaType: string } | null>(null)
+  const [agentOpen, setAgentOpen] = useState(false)
   const inputs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const load = async () => {
@@ -187,6 +188,13 @@ export function EvidenceView({ caseId }: { caseId: string }) {
   return (
     <div className="view-stack">
       <PageActions>
+        <Button
+          variant="ghost"
+          aria-expanded={agentOpen}
+          onClick={() => setAgentOpen(open => !open)}
+        >
+          {agentOpen ? '收起 Agent 补证' : 'Agent 物件补证'}
+        </Button>
         <Button variant="secondary" disabled={busyKey === 'export' || archived.length === 0} onClick={exportPack}>
           {busyKey === 'export' ? '正在校验…' : '导出存证包'}
         </Button>
@@ -243,10 +251,12 @@ export function EvidenceView({ caseId }: { caseId: string }) {
         </div>
       )}
 
-      <EvidenceAgentPanel caseId={caseId} onFilesChanged={() => {
-        setExports([])
-        void load()
-      }} />
+      {agentOpen && (
+        <EvidenceAgentPanel caseId={caseId} onFilesChanged={() => {
+          setExports([])
+          void load()
+        }} />
+      )}
 
       <section className="area-list" aria-label="六类归档清单">
         {grouped.map(({ area, items }, areaIndex) => {

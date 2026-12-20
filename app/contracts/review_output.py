@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from .orchestration import Guidance
 from .review import Fen, Risk
 from .semantic import SemanticView
 
@@ -39,6 +40,7 @@ class ReviewPlan(BaseModel):
     clauseRisk: Risk
     todos: list[ReviewTask]
     steps: list[str]
+    guidance: Guidance | None = None
     semantic: SemanticView
 
 

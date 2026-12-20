@@ -224,6 +224,7 @@ try {
 
   await clickButton('入住存证')
   await waitForText('最近归档')
+  await clickButton('Agent 物件补证', true)
   await waitForText('按物件和材料类型核对缺口')
 
   await addTarget('换锁')
@@ -337,6 +338,8 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' })
   await waitForText('最近的处理结果')
   await clickButton('入住存证')
+  await waitForText('最近归档')
+  await clickButton('Agent 物件补证', true)
   await waitForText('按物件和材料类型核对缺口')
   await waitForItem('换锁')
   await waitForItem('原房出租权限')

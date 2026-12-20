@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
+import re
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import yaml
@@ -8,6 +11,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .models import RuleVersion
+
+
+RULES_DIR = Path(__file__).resolve().parents[1] / "rules"
+CURRENT_VERSION = "v0.2"
+LEASE_RULES = (RULES_DIR / "lease-v0.2.yaml").read_text(encoding="utf-8")
+LEASE_REGRESSION = json.loads((RULES_DIR / "regression-v0.2.json").read_text(encoding="utf-8"))
 
 
 DEMO_RULES = """version: v0.1-demo
@@ -57,6 +66,16 @@ class RuleDocumentError(ValueError):
     pass
 
 
+_MATCH_KEYS = {
+    "any_keywords",
+    "all_keywords",
+    "require_keywords",
+    "require_any_keywords",
+    "exclude_keywords",
+}
+_SENTENCE_SPLIT = re.compile(r"[。；;！!？?\n]+")
+
+
 def parse_rule_document(yaml_text: str) -> dict[str, Any]:
     try:
         document = yaml.safe_load(yaml_text)
@@ -85,26 +104,58 @@ def parse_rule_document(yaml_text: str) -> dict[str, Any]:
             raise RuleDocumentError(f"规则 {rule_id} 的风险等级无效")
         if not isinstance(rule["match"], dict):
             raise RuleDocumentError(f"规则 {rule_id} 的 match 必须是对象")
+        unknown = sorted(set(rule["match"]) - _MATCH_KEYS)
+        if unknown:
+            raise RuleDocumentError(f"规则 {rule_id} 的 match 含未知字段：{', '.join(unknown)}")
         if not any(key in rule["match"] for key in ("any_keywords", "all_keywords")):
             raise RuleDocumentError(f"规则 {rule_id} 需要 any_keywords 或 all_keywords")
-        for key in ("any_keywords", "all_keywords", "require_keywords"):
+        for key in (
+            "any_keywords",
+            "all_keywords",
+            "require_keywords",
+            "require_any_keywords",
+            "exclude_keywords",
+        ):
             if key in rule["match"] and not isinstance(rule["match"][key], list):
                 raise RuleDocumentError(f"规则 {rule_id} 的 {key} 必须是列表")
+        for key in _MATCH_KEYS & set(rule["match"]):
+            values = rule["match"][key]
+            if not values:
+                raise RuleDocumentError(f"规则 {rule_id} 的 {key} 不能为空")
+            if any(not isinstance(item, str) or not item.strip() for item in values):
+                raise RuleDocumentError(f"规则 {rule_id} 的 {key} 必须是非空字符串列表")
     return document
 
 
-def _matches(text: str, match: dict[str, Any]) -> bool:
+def _matches_sentence(text: str, match: dict[str, Any]) -> bool:
     lowered = text.lower()
     any_words = [str(item).lower() for item in match.get("any_keywords", [])]
     all_words = [str(item).lower() for item in match.get("all_keywords", [])]
     required_words = [str(item).lower() for item in match.get("require_keywords", [])]
+    required_any_words = [str(item).lower() for item in match.get("require_any_keywords", [])]
+    excluded_words = [str(item).lower() for item in match.get("exclude_keywords", [])]
+    if excluded_words and any(word in lowered for word in excluded_words):
+        return False
     if any_words and not any(word in lowered for word in any_words):
         return False
     if all_words and not all(word in lowered for word in all_words):
         return False
     if required_words and not all(word in lowered for word in required_words):
         return False
+    if required_any_words and not any(word in lowered for word in required_any_words):
+        return False
     return True
+
+
+def _matches(text: str, match: dict[str, Any]) -> bool:
+    """Apply exclusions to the same sentence that contains a positive match.
+
+    A clause can contain several numbered or punctuated sentences. Applying an
+    exclusion from an unrelated sentence would hide a real risk, so each
+    sentence is evaluated independently and any matching sentence fires.
+    """
+    sentences = [part.strip() for part in _SENTENCE_SPLIT.split(text) if part.strip()]
+    return any(_matches_sentence(sentence, match) for sentence in (sentences or [text]))
 
 
 def review_contract(
@@ -232,6 +283,7 @@ def evaluate_regression(version: RuleVersion, db: Session) -> None:
 
 def applicable_rule(db: Session, city: str = "上海", effective_on: str | None = None) -> RuleVersion:
     ensure_demo_rule(db)
+    ensure_current_rule(db)
     day = effective_on or date.today().isoformat()
 
     def pick(status: str) -> RuleVersion | None:
@@ -284,6 +336,55 @@ def ensure_demo_rule(db: Session) -> RuleVersion:
     )
     db.add(version)
     db.flush()
+    return version
+
+
+def ensure_current_rule(db: Session) -> RuleVersion:
+    """Seed the source-backed built-in version once; keep the old demo row intact."""
+    existing = db.scalar(
+        select(RuleVersion).where(RuleVersion.version == CURRENT_VERSION, RuleVersion.city == "上海")
+    )
+    if existing:
+        if existing.created_by_id is not None or existing.yaml_text != LEASE_RULES:
+            raise RuleDocumentError(
+                f"内置规则版本 {CURRENT_VERSION} 已被其他内容占用，请使用新的版本号"
+            )
+        return existing
+    ensure_demo_rule(db)
+    document = parse_rule_document(LEASE_RULES)
+    day = str(document.get("effective_date", date.today().isoformat()))
+    older = db.scalars(
+        select(RuleVersion).where(
+            RuleVersion.city == "上海",
+            RuleVersion.status == "released",
+            RuleVersion.effective_date <= day,
+        )
+    ).all()
+    for row in older:
+        row.status = "superseded"
+    version = RuleVersion(
+        version=document["version"],
+        city=document.get("city", "上海"),
+        effective_date=day,
+        status="validated",
+        yaml_text=LEASE_RULES,
+        change_note="补充有法规依据的正式内置规则：维修、押金、正常损耗、提前解约、腾退、单方调整、催告、转租、非居住空间和进入房屋，并支持否定/例外排除。",
+        legal_basis=(
+            "《住房租赁条例》（国务院令第812号）第7、9、10、12条；"
+            "《中华人民共和国民法典》第543、584、585、591、710、711、712、713、714、716、722条。"
+            "仅作规则整理与风险提示，不构成法律意见。"
+        ),
+        regression_set=LEASE_REGRESSION,
+    )
+    db.add(version)
+    db.flush()
+    evaluate_regression(version, db)
+    if version.status != "regression_passed":
+        raise RuleDocumentError("内置规则回归未通过，拒绝播种")
+    for row in older:
+        row.status = "superseded"
+    version.status = "released"
+    version.activated_at = version_now()
     return version
 
 

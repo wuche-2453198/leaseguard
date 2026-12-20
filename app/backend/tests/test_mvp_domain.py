@@ -78,7 +78,7 @@ def test_contract_evidence_reconciliation_and_material_flow():
         _drain_jobs()
         review = client.get(f"/api/v1/contract-reviews/{review_id}").json()
         assert review["status"] == "completed"
-        assert {item["rule_id"] for item in review["findings"]} == {"R-DEMO-01", "R-DEMO-02"}
+        assert {item["rule_id"] for item in review["findings"]} == {"R-LEASE-01", "R-LEASE-02"}
         assert review["fields"]["deposit"]["value"] == 3500
 
         corrected = client.post(
