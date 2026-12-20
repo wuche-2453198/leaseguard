@@ -71,7 +71,7 @@ export function ContractReviewView({
       setReviews((rows) => [current, ...rows.filter((item) => item.id !== current.id)])
       if (current.status === 'completed') {
         setActiveId(current.id)
-        if (current.pages.some(p => p.needs_review)) setNotice('审查完成，仍有低置信页面需要核对。')
+        if (current.pages.some(p => p.needs_review)) setNotice('审查完成，有页面需核对识别结果，请特别检查金额和日期。')
         else if (current.agent?.reason === 'deposit_conflict') setNotice('发现多笔押金，请先核对原文。')
         else if (current.agent?.status === 'unavailable' || current.agent?.status === 'failed') setNotice('规则审查已完成，自动核对暂停。')
         else setNotice('审查完成，可以查看风险并确认。')
@@ -200,7 +200,7 @@ export function ContractReviewView({
       <SectionHeader
         eyebrow="01 · 合同审查"
         title="每一条风险都能回到原文"
-        description="上传合同后由后台 Worker 完成文字提取、字段识别和规则匹配。低置信页面先人工核对，再确认当前版本。"
+        description="上传合同后由后台 Worker 完成文字提取、字段识别和规则匹配。低置信或金额异常的页面先人工核对，再确认当前版本。"
         action={
           <div className="header-actions">
             <input ref={inputRef} className="visually-hidden" type="file" accept=".pdf,.txt,.md,image/*" onChange={(event) => void uploadAndReview(event.target.files?.[0])} />
@@ -236,7 +236,7 @@ export function ContractReviewView({
             </div>
             <div className="meta-strip">
               <span>识别页面 {active.pages.length}</span>
-              <span>低置信 {active.pages.filter((page) => page.needs_review).length}</span>
+              <span>待核对 {active.pages.filter((page) => page.needs_review).length}</span>
               <span>规则 {active.findings[0]?.rule_version ?? '服务端规则'}</span>
               <span>{fullDate(active.updated_at)}</span>
             </div>
@@ -268,7 +268,7 @@ export function ContractReviewView({
                   <h2>逐页识别结果</h2>
                 </div>
                 <Badge tone={(active.pages.find((page) => page.page === editingPage) ?? active.pages[0])?.needs_review ? 'medium' : 'neutral'}>
-                  低置信页面可以修正
+                  请对照原件核对金额和日期
                 </Badge>
               </div>
               <div className="page-chips" role="tablist" aria-label="合同页面">

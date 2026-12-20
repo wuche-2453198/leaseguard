@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:api": "backend\\.venv\\Scripts\\python.exe -m pytest backend\\tests -q",
     "smoke": "node scripts/browser-smoke.mjs",
+    "evidence:smoke": "node scripts/evidence-smoke.mjs",
     "db:init": "powershell -ExecutionPolicy Bypass -File scripts/db.ps1 init",
     "db:start": "powershell -ExecutionPolicy Bypass -File scripts/db.ps1 start",
     "db:stop": "powershell -ExecutionPolicy Bypass -File scripts/db.ps1 stop",

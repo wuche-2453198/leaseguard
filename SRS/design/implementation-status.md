@@ -1,6 +1,6 @@
 # 当前软件版本与实现状态
 
-本文以 `prototype` 为基线，第 12 节记录界面移植，第 13、14 节分别记录 `agent-integration` 的第六轮与第七轮联调，更新时间为 2026-12-20。`requirements/` 描述产品要求和后续目标；要确认某个能力是否已经写进当前软件，以本文和代码为准。
+本文以 `prototype` 为基线，第 12 节记录界面移植，第 13、14、15 节分别记录 `agent-integration` 的第六轮、第七轮与第八轮联调，更新时间为 2026-12-20。`requirements/` 描述产品要求和后续目标；要确认某个能力是否已经写进当前软件，以本文和代码为准。
 
 ## 1. 版本基线
 
@@ -64,7 +64,7 @@ API 和 Worker 运行同一套 Python 代码，是两个独立进程。API 把�
 
 ## 5. 数据库表
 
-当前模型有 17 张表，基线迁移为 `c4e8f2a1b7d9`，第六轮迁移至 `af6100de0001`。原规则演示用的 `system_state` 表已在迁移中删除。
+当前模型有 17 张表，基线迁移为 `c4e8f2a1b7d9`，第六轮迁移至 `af6100de0001`，第八轮迁移至 `b8100de00002`（`cases.item_context` JSONB 列）。原规则演示用的 `system_state` 表已在迁移中删除。
 
 | 表 | 保存内容 |
 |---|---|
@@ -208,3 +208,9 @@ backend\.venv\Scripts\python.exe -m backend.cli worker --once
 第七轮通过新增的 POST /api/v1/contract-reviews/{review_id}/agent/semantic 接入同济 DeepSeek-V4.1-Flash。仅在租客核对合成片段并授权后发送，已有本地审查和押金校验仍生效。模型按片段标注语义、提出冲突对并选择下一问，用户决定如何核实。回复保存在既有审查状态中。筛选仅为演示用途，尚未实现生产级个人信息识别和出域管理。
 
 [配置与接口](../../app/contracts/SEMANTIC.md) · [实验记录与已知失败](../../app/evidence/agent/round7.md)
+
+## 15. 物件与材料补证（第八轮）
+
+第八轮在 `agent-integration` 的 `app/` 中接入物件级补证：新增 `GET/POST /api/v1/cases/{case_id}/agent/items`，按 `itemId`（必要时加 `claimId`）和材料类型分别维护缺口、回答与存证引用。用户可手动添加扣款项或从合成陈述生成核对项；原房授权与换房权属是两个独立核对项。每份材料先上传暂存，由既有 `evidence_archive` Worker 归档并写入哈希链，最后由用户核对；归档/核对后服务端重新推导当前项缺口与追问，另一项保持原缺口。同一 SHA-256 文件内容不能同时关联两个核对项；旧版本操作返回 409 并由页面重新读取计划。`cases.item_context` 与可编辑的 `Case.state` 分开，迁移为 `b8100de00002`。
+
+当前范围仅限合成材料；`check` 是页面上的模拟用户核对，不代表真实审核员或法律判断。六类入住存证清单继续保留，物件补证面板与其并存。未接入真实 OCR 准确率评测、真实用户走查或独立人工标注。详见[接口与复现](../../app/contracts/EVIDENCE.md)、[第八轮记录与局限](../../app/evidence/agent/round8.md) 和 [实现状态说明](../../app/evidence/agent/round8.md#脱敏局部图的-ocr-部分验证)。

@@ -9,7 +9,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import review_agent, storage
+from . import evidence_agent, review_agent, storage
 from .documents import extract_fields, extract_pages, split_clauses
 from .models import (
     Case,
@@ -174,8 +174,9 @@ def _run_contract_review(db: Session, job: ProcessingJob) -> dict[str, Any]:
 
 
 def _run_evidence_archive(db: Session, job: ProcessingJob) -> dict[str, Any]:
-    item = db.get(EvidenceItem, uuid.UUID(str(job.payload["evidence_id"])))
-    if not item:
+    case = evidence_agent.lock(db, job.case_id)
+    item = db.get(EvidenceItem, uuid.UUID(str(job.payload["evidence_id"])), populate_existing=True)
+    if not item or not case or item.case_id != case.id:
         raise ValueError("存证项不存在")
     file = db.get(StoredFile, item.file_id)
     if not file or not storage.verify_file(file.storage_key, file.sha256):
@@ -196,6 +197,7 @@ def _run_evidence_archive(db: Session, job: ProcessingJob) -> dict[str, Any]:
     item.chain_hash = hashlib.sha256(material.encode()).hexdigest()
     item.status = "archived"
     item.archived_at = utcnow()
+    evidence_agent.on_archive(case, item)
     invalidate_reconciliations(db, item.case_id)
     result = {"evidence_id": str(item.id), "status": "archived", "chain_hash": item.chain_hash}
     job.result = result
@@ -251,6 +253,7 @@ def execute_job(db: Session, job: ProcessingJob) -> dict[str, Any]:
         db.commit()
         return result
     except Exception as exc:
+        db.rollback()
         job.error = str(exc)[:1000]
         if job.attempts < 3:
             job.status = "queued"

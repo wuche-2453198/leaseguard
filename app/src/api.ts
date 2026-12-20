@@ -184,6 +184,13 @@ export const api = {
       `/api/v1/evidence/${evidenceId}/archive`,
       { method: 'POST' },
     ),
+  getItemPlan: (caseId: string) =>
+    request<EvidencePlan>(`/api/v1/cases/${caseId}/agent/items`),
+  sendItemCommand: (caseId: string, payload: EvidenceCommand) =>
+    request<EvidencePlan>(`/api/v1/cases/${caseId}/agent/items`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   exportEvidence: (caseId: string) =>
     request<{ files: ServerFile[] }>(`/api/v1/cases/${caseId}/evidence/export`, {
       method: 'POST',
@@ -464,6 +471,75 @@ export interface EvidenceResponse {
   checklist: EvidenceChecklistItem[]
   items: EvidenceItem[]
 }
+
+export type EvidenceTopic =
+  | 'condition'
+  | 'deduction'
+  | 'payment'
+  | 'authority'
+  | 'access'
+  | 'relocation'
+
+export type EvidenceKind =
+  | 'photo'
+  | 'checklist'
+  | 'invoice'
+  | 'breakdown'
+  | 'transfer'
+  | 'signed'
+  | 'upstream'
+  | 'authorization'
+  | 'ownership'
+  | 'notice'
+  | 'messages'
+  | 'rider'
+  | 'handover'
+
+export type EvidenceAnswer = 'available' | 'missing'
+export type EvidenceReferenceStatus = 'staging' | 'pending' | 'checked' | 'invalid'
+
+export interface EvidenceReference {
+  evidenceId: string
+  kind: EvidenceKind
+  status: EvidenceReferenceStatus
+  simulated: boolean
+}
+
+export interface EvidenceItemView {
+  focus: { itemId: string; claimId: string | null }
+  label: string
+  topic: EvidenceTopic
+  status: 'missing' | 'pending' | 'checked'
+  required: EvidenceKind[]
+  missing: EvidenceKind[]
+  pending: EvidenceKind[]
+  answers: Partial<Record<EvidenceKind, EvidenceAnswer>>
+  refs: EvidenceReference[]
+}
+
+export interface EvidencePlan {
+  revision: number
+  focusId: string | null
+  items: EvidenceItemView[]
+  statements: string[]
+  question: string | null
+  nextKind: EvidenceKind | null
+  lastEvent: string | null
+  names: Record<EvidenceKind, string>
+  topics: Record<EvidenceTopic, string>
+}
+
+type EvidenceWrite = { expectedRev: number; requestId: string }
+
+export type EvidenceCommand = EvidenceWrite &
+  (
+    | { action: 'add'; label: string; topic: EvidenceTopic; claimId?: string | null }
+    | { action: 'statement'; text: string }
+    | { action: 'focus'; itemId: string | null }
+    | { action: 'answer'; itemId: string; kind: EvidenceKind; answer: EvidenceAnswer }
+    | { action: 'bind'; itemId: string; kind: EvidenceKind; evidenceId: string }
+    | { action: 'check' | 'detach'; itemId: string; evidenceId: string }
+  )
 
 export interface DepositClaim {
   id: string

@@ -25,6 +25,13 @@ def remember(d: Decision, command: AnswerQuestion):
         plan.answers.setdefault(key, {})[command.questionId] = command.answer
 
 
+def progress(required, archived, checked):
+    """The same rule for fixtures and server-validated archive references."""
+    missing = [k for k in required if k not in archived]
+    pending = [k for k in required if k in archived and k not in checked]
+    return ("missing" if missing else "pending" if pending else "checked"), missing, pending
+
+
 def replan(d: Decision, items: list[Item] | None, focus: Focus | None):
     """One bounded local lookup per accepted event. Do not restart the intake planner."""
     a = d.agent
@@ -46,14 +53,11 @@ def replan(d: Decision, items: list[Item] | None, focus: Focus | None):
     plan.refs = [r.ref for r in target.records]
     plan.sourceInputRev = d.inputRev
     a.guidance = None
-    if not target.outstanding():
-        plan.inventoryStatus = "checked"
-        return
-    remaining = set(target.outstanding()) - {r.kind for r in target.records}
+    plan.inventoryStatus, remaining, _ = progress(
+        target.required, {r.kind for r in target.records}, {r.kind for r in target.records if r.checked}
+    )
     if not remaining:
-        plan.inventoryStatus = "pending"
         return
-    plan.inventoryStatus = "missing"
     topic = "deduction" if focus.claimId else "condition"
     tool, first, second = POLICY[topic]
     # A user can explicitly switch to another subject. Never carry a negative

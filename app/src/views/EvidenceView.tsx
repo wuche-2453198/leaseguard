@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type EvidenceResponse, type ServerFile } from '../api'
 import { Badge, Button, SectionHeader } from '../components/ui'
 import { fullDate, openDownload, shortDate } from '../lib/files'
+import { EvidenceAgentPanel } from './EvidenceAgentPanel'
 
 export function EvidenceView({ caseId }: { caseId: string }) {
   const [data, setData] = useState<EvidenceResponse | null>(null)
@@ -93,7 +94,10 @@ export function EvidenceView({ caseId }: { caseId: string }) {
 
   const archived = data.items.filter((item) => item.status === 'archived')
   const staged = data.items.filter((item) => item.status === 'staging')
-  const archivedKeys = new Set(archived.map((item) => item.checklist_key))
+  const checklistKeys = new Set(data.checklist.map((item) => item.key))
+  const archivedKeys = new Set(
+    archived.map((item) => item.checklist_key).filter((key) => checklistKeys.has(key)),
+  )
   const missing = data.checklist.filter((item) => item.required && !archivedKeys.has(item.key))
 
   return (
@@ -131,6 +135,8 @@ export function EvidenceView({ caseId }: { caseId: string }) {
           <div><strong>入住存证还有 {missing.length} 项必拍缺口</strong><p>缺少：{missing.map((item) => item.label).join('、')}。可以先拍照上传，再逐项确认归档。</p></div>
         </div>
       )}
+
+      <EvidenceAgentPanel caseId={caseId} />
 
       <section className="area-grid">
         {grouped.map(({ area, items }, areaIndex) => (

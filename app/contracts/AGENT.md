@@ -2,6 +2,8 @@
 
 [运行环境](../README.md) · [请求类型](orchestration.py) · [响应类型](review_output.py) · [前端调用](../src/api.ts) · [PoC 与复测](../evidence/agent/round6.md)
 
+第八轮的物件、材料类型、真实归档与用户核对接口见 [EVIDENCE.md](EVIDENCE.md)。
+
 ## 先跑通一个案件
 
 1. 在 app 目录按 README 准备数据库和依赖。已有数据库先备份，执行 npm run db:migrate。迁移 af6100de0001 在 contract_reviews 上增加可空 JSONB 列 agent_state。API 和 Worker 都要重启到同一版。沿用原数据库，无需另建 Agent 服务或配置模型密钥。

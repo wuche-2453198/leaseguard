@@ -34,6 +34,18 @@ def _ocr_engine():
     return _OCR
 
 
+def ocr_needs_review(text: str, confidence: float) -> bool:
+    """A high page mean cannot clear a missing deposit or a damaged currency span."""
+    if confidence < 0.75:
+        return True
+    if re.search(r"押金|保证金", text) and "deposit" not in extract_fields([{"text": text}]):
+        return True
+    amounts = re.findall(
+        r"(?:人民币|[¥￥]|月租金|租金|押金|保证金)[ \t:：为￥¥]*([^。\n元]{1,18})元", text
+    )
+    return any(not re.fullmatch(r"\d+(?:,\d{3})*(?:\.\d{1,2})?", value.strip()) for value in amounts)
+
+
 def extract_pages(data: bytes, media_type: str, filename: str) -> list[dict[str, Any]]:
     suffix = filename.lower().rsplit(".", 1)[-1] if "." in filename else ""
     if media_type == "application/pdf" or suffix == "pdf":
@@ -44,6 +56,7 @@ def extract_pages(data: bytes, media_type: str, filename: str) -> list[dict[str,
         for index, page in enumerate(reader.pages, start=1):
             text = (page.extract_text() or "").strip()
             confidence = 0.99 if text else 0.0
+            used_ocr = False
             if len(text) < 20:
                 try:
                     import fitz
@@ -53,6 +66,7 @@ def extract_pages(data: bytes, media_type: str, filename: str) -> list[dict[str,
                     ocr_text, confidence = _ocr_bytes(pixmap.tobytes("png"))
                     document.close()
                     if ocr_text:
+                        used_ocr = True
                         text = ocr_text
                 except Exception:
                     pass
@@ -61,7 +75,7 @@ def extract_pages(data: bytes, media_type: str, filename: str) -> list[dict[str,
                     "page": index,
                     "text": text,
                     "confidence": round(confidence, 4),
-                    "needs_review": confidence < 0.75,
+                    "needs_review": ocr_needs_review(text, confidence) if used_ocr else confidence < 0.75,
                 }
             )
         return pages
@@ -72,7 +86,7 @@ def extract_pages(data: bytes, media_type: str, filename: str) -> list[dict[str,
                 "page": 1,
                 "text": text,
                 "confidence": round(confidence, 4),
-                "needs_review": confidence < 0.75,
+                "needs_review": ocr_needs_review(text, confidence),
             }
         ]
     if media_type.startswith("text/") or suffix in {"txt", "md"}:
@@ -105,7 +119,7 @@ def extract_fields(pages: list[dict[str, Any]]) -> dict[str, Any]:
     return_at = re.search(r"(?:[0-9一二三四五六七八九十]+(?:个工作日|日|天)内)[^。\n]{0,30}?返还[^。\n]{0,20}", text)
     if return_at:
         fields["deposit_return_time"] = {"value": return_at.group(0), "raw": return_at.group(0)}
-    if re.search(r"维修|修缮", text):
+    if re.search(r"维修|修缮|修复", text):
         fields["repair"] = {"value": True, "raw": "发现维修条款"}
     if re.search(r"违约金|赔偿", text):
         fields["penalty"] = {"value": True, "raw": "发现违约金或赔偿条款"}

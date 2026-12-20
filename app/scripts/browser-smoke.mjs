@@ -26,7 +26,9 @@ writeFileSync(evidenceFile, 'smoke evidence content')
 const browser = await puppeteer.launch({
   executablePath: chromePath,
   headless: true,
-  args: ['--disable-gpu'],
+  // macOS headless Chrome in this environment closes the page without the
+  // sandbox flag; the round-8 evidence smoke uses the same launch arguments.
+  args: ['--disable-gpu', '--no-sandbox'],
 })
 
 const page = await browser.newPage()

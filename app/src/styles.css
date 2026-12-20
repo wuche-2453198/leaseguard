@@ -4552,3 +4552,105 @@ button.todo-item:hover {
 .semantic-alert, .semantic-ask { padding: 12px 16px; border-radius: 10px; background: var(--soft-gold); }
 .semantic-ask { background: var(--soft-purple); }
 .semantic-ask .button-row { margin-top: 8px; flex-wrap: wrap; }
+
+/* 第八轮：物件 + 材料类型的补证计划。状态由服务端存证与归档任务推导。 */
+.evidence-agent {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border-inline-start: 4px solid var(--green);
+  overflow-wrap: anywhere;
+}
+.evidence-agent .panel-head { margin: 0; }
+.evidence-agent-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.evidence-agent-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+.evidence-agent-question {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--soft-green);
+}
+.evidence-agent-question small { color: var(--muted); }
+.evidence-agent-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+.evidence-agent-list { display: grid; gap: 12px; min-width: 0; }
+.evidence-agent-item {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+.evidence-agent-item.is-active { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.evidence-agent-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.evidence-agent-item-head small { display: block; margin-top: 4px; color: var(--muted); }
+.evidence-agent-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.evidence-agent-gaps,
+.evidence-agent-answers,
+.evidence-agent-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.evidence-agent-refs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.evidence-agent-refs > li {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--soft-blue);
+}
+.evidence-agent-ref-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.evidence-agent-refs small { color: var(--muted); overflow-wrap: anywhere; }
+.evidence-agent-upload-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.evidence-agent-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--navy);
+  border-radius: 9px;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.evidence-agent-upload:focus-within { outline: 3px solid rgba(36, 86, 196, 0.35); outline-offset: 2px; }
+.evidence-agent-side { display: grid; gap: 14px; min-width: 0; }
+.evidence-agent-form { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: var(--paper); }
+.evidence-agent-form label { color: var(--muted); font-size: 12px; font-weight: 650; }
+.evidence-agent-form input,
+.evidence-agent-form textarea,
+.evidence-agent-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  font-size: 14px;
+}
+.evidence-agent-form textarea { min-height: 84px; resize: vertical; }
+.evidence-agent-statements { color: var(--muted); font-size: 13px; }
+.evidence-agent-statements ul { margin: 8px 0 0; padding-left: 18px; }
+.evidence-agent-help { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+
+@media (max-width: 980px) {
+  .evidence-agent-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .evidence-agent-item-head { flex-direction: column; }
+  .evidence-agent-tools { width: 100%; justify-content: space-between; }
+}

@@ -16,13 +16,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from contracts.evidence import Command, Plan
 from agent.priority import Metrics
 from agent.semantic import step as semantic_step
 from contracts.orchestration import Rejected, ResolveDeposit
 from contracts.review_output import ReviewResponse
 from contracts.semantic import AnswerSemantic, StartSemantic
 
-from . import review_agent, storage
+from . import evidence_agent, review_agent, storage
 from .db import get_db
 from .documents import extract_fields, render_pdf, split_clauses
 from .main import AuthContext, current_auth, require_csrf, require_roles
@@ -657,7 +658,7 @@ def confirm_review(
     if plan and (plan["reason"] == "deposit_conflict" or plan["status"] in ("unavailable", "failed")):
         raise HTTPException(409, "请先核对押金候选或修正合同原文。")
     if any(item.get("needs_review") for item in review.pages):
-        raise HTTPException(409, "仍有低置信页面需要人工确认")
+        raise HTTPException(409, "仍有识别结果需要人工核对")
     review.confirmed_at = utcnow()
     review.confirmed_by_id = context.user.id
     _audit(db, context.user, "确认合同审查", "contract_review", str(review.id), {"revision": review.revision})
@@ -683,6 +684,32 @@ def export_revision_letter(
     _audit(db, context.user, "导出修订函", "contract_review", str(review.id))
     db.commit()
     return _file_view(file)
+
+
+@router.get("/cases/{case_id}/agent/items", response_model=Plan)
+def item_plan(
+    case_id: uuid.UUID,
+    context: AuthContext = Depends(current_auth),
+    db: Session = Depends(get_db),
+) -> Plan:
+    return evidence_agent.view(db, _own_case(db, context.user, case_id))
+
+
+@router.post("/cases/{case_id}/agent/items", response_model=Plan)
+def item_action(
+    case_id: uuid.UUID,
+    payload: Command,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> Plan:
+    _own_case(db, context.user, case_id)
+    case = evidence_agent.lock(db, case_id)
+    plan, changed = evidence_agent.apply(db, case, payload)
+    if changed:
+        _audit(db, context.user, "更新补证计划", "case", str(case.id),
+               {"action": payload.action, "revision": plan.revision, "focusId": plan.focusId})
+        db.commit()
+    return plan
 
 
 @router.get("/cases/{case_id}/evidence")
@@ -773,6 +800,8 @@ def export_evidence(
     ).all()
     if not items:
         raise HTTPException(409, "没有已归档的存证项")
+    if any(item.checklist_key == "simulation" for item in items):
+        raise HTTPException(409, "含模拟补证的实验案件不能导出存证包")
     manifest = []
     previous = "GENESIS"
     for item in items:
@@ -848,6 +877,8 @@ def create_claim(
         evidence = db.get(EvidenceItem, payload.evidence_item_id)
         if not evidence or evidence.case_id != case.id or evidence.status != "archived":
             raise HTTPException(422, "证据必须是本案已归档的存证项")
+    if payload.evidence_item_id and evidence.checklist_key == "simulation":
+        raise HTTPException(422, "模拟材料不能用于扣款")
     claim = DepositClaim(case_id=case.id, **payload.model_dump())
     db.add(claim)
     db.flush()
@@ -867,6 +898,7 @@ def delete_claim(
     if not claim:
         raise HTTPException(404, "主张不存在")
     _own_case(db, context.user, claim.case_id)
+    evidence_agent.drop_claim(evidence_agent.lock(db, claim.case_id), claim.id)
     invalidate_reconciliations(db, claim.case_id)
     db.delete(claim)
     db.commit()
@@ -1338,7 +1370,7 @@ def assemble_material(
     )
     if not reconciliation:
         raise HTTPException(409, "请先确认当前押金核算结果")
-    evidence = db.scalars(select(EvidenceItem).where(EvidenceItem.case_id == case.id, EvidenceItem.status == "archived")).all()
+    evidence = db.scalars(select(EvidenceItem).where(EvidenceItem.case_id == case.id, EvidenceItem.status == "archived", EvidenceItem.checklist_key != "simulation")).all()
     files = [db.get(StoredFile, item.file_id) for item in evidence]
     content = {
         "title": case.title,
