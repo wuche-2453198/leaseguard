@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type EvidenceResponse, type ServerFile } from '../api'
-import { Badge, Button, SectionHeader } from '../components/ui'
+import { Badge, Button, Modal, PageActions } from '../components/ui'
 import { fullDate, openDownload, shortDate } from '../lib/files'
+
+function inlinePreviewUrl(url: string) {
+  return `${url}${url.includes('?') ? '&' : '?'}inline=1`
+}
 
 export function EvidenceView({ caseId }: { caseId: string }) {
   const [data, setData] = useState<EvidenceResponse | null>(null)
@@ -9,6 +13,9 @@ export function EvidenceView({ caseId }: { caseId: string }) {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [exports, setExports] = useState<ServerFile[]>([])
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
+  const [deleteIds, setDeleteIds] = useState<string[]>([])
+  const [preview, setPreview] = useState<{ url: string; alt: string; mediaType: string } | null>(null)
   const inputs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const load = async () => {
@@ -30,21 +37,48 @@ export function EvidenceView({ caseId }: { caseId: string }) {
     return areas.map((area) => ({ area, items: data.checklist.filter((item) => item.area === area) }))
   }, [data])
 
-  const upload = async (checklistKey: string, file?: File) => {
-    if (!file) return
-    setBusyKey(checklistKey)
+  const toggleSelected = (evidenceId: string, checked: boolean) => {
+    setSelectedIds((previous) => {
+      const next = new Set(previous)
+      if (checked) next.add(evidenceId)
+      else next.delete(evidenceId)
+      return next
+    })
+  }
+
+  const selectMany = (evidenceIds: string[], checked: boolean) => {
+    setSelectedIds((previous) => {
+      const next = new Set(previous)
+      for (const evidenceId of evidenceIds) {
+        if (checked) next.add(evidenceId)
+        else next.delete(evidenceId)
+      }
+      return next
+    })
+  }
+
+  const upload = async (checklistKey: string, files: File[]) => {
+    if (files.length === 0) return
+    setBusyKey(`upload:${checklistKey}`)
     setError('')
     setNotice('')
     try {
-      const stored = await api.uploadFile(caseId, 'evidence', file)
-      await api.addEvidence(caseId, {
-        file_id: stored.id,
-        checklist_key: checklistKey,
-        captured_at: new Date().toISOString(),
-      })
-      setNotice(`${file.name} 已暂存，核对后点击确认归档。`)
+      for (const file of files) {
+        const stored = await api.uploadFile(caseId, 'evidence', file)
+        await api.addEvidence(caseId, {
+          file_id: stored.id,
+          checklist_key: checklistKey,
+          captured_at: new Date().toISOString(),
+        })
+      }
       await load()
+      setNotice(
+        files.length === 1
+          ? `${files[0].name} 已暂存，核对后点击归档。`
+          : `${files.length} 张照片已暂存，核对后点击归档。`,
+      )
     } catch (reason) {
+      await load()
       setError(reason instanceof ApiError ? reason.message : '文件上传失败')
     } finally {
       setBusyKey(null)
@@ -53,23 +87,59 @@ export function EvidenceView({ caseId }: { caseId: string }) {
     }
   }
 
-  const archive = async (evidenceId: string) => {
-    setBusyKey(evidenceId)
+  const archiveAll = async (checklistKey: string, area: string, evidenceIds: string[]) => {
+    if (evidenceIds.length === 0) return
+    setBusyKey(`archive:${checklistKey}`)
     setError('')
+    setNotice('')
     try {
-      await api.archiveEvidence(evidenceId)
-      for (let attempt = 0; attempt < 15; attempt += 1) {
+      for (const evidenceId of evidenceIds) {
+        await api.archiveEvidence(evidenceId)
+      }
+      for (let attempt = 0; attempt < 30; attempt += 1) {
         await new Promise((resolve) => window.setTimeout(resolve, 1000))
         const latest = await api.listEvidence(caseId)
         setData(latest)
-        if (latest.items.find((item) => item.id === evidenceId)?.status === 'archived') {
-          setNotice('存证已归档并写入哈希链。核算与争议材料需要按新证据重新确认。')
+        if (
+          evidenceIds.every(
+            (evidenceId) => latest.items.find((item) => item.id === evidenceId)?.status === 'archived',
+          )
+        ) {
+          selectMany(evidenceIds, false)
+          setNotice(
+            evidenceIds.length === 1
+              ? `${area}照片已归档并写入哈希链。核算与争议材料需要按新证据重新确认。`
+              : `${area}的 ${evidenceIds.length} 张照片已全部归档。核算与争议材料需要按新证据重新确认。`,
+          )
           return
         }
       }
       throw new Error('归档仍在处理中，请稍后刷新页面')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '归档失败')
+    } finally {
+      setBusyKey(null)
+    }
+  }
+
+  const deleteSelected = async () => {
+    if (deleteIds.length === 0) return
+    const ids = [...deleteIds]
+    setBusyKey('delete')
+    setError('')
+    setNotice('')
+    try {
+      const result = await api.deleteEvidence(caseId, ids)
+      await load()
+      selectMany(ids, false)
+      setDeleteIds([])
+      setNotice(
+        result.invalidated
+          ? `已删除 ${ids.length} 张照片，相关押金核算与争议材料已失效，需要重新生成并确认。`
+          : `已删除 ${ids.length} 张照片。`,
+      )
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '删除照片失败')
     } finally {
       setBusyKey(null)
     }
@@ -98,74 +168,235 @@ export function EvidenceView({ caseId }: { caseId: string }) {
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="02 · 入住存证"
-        title="先暂存，再确认归档"
-        description="服务端保存原件、SHA-256 和模拟拍摄时间。归档会写入哈希链，导出前重新校验全部文件。"
-        action={
-          <div className="header-actions">
-            <Button variant="secondary" disabled={busyKey === 'export' || archived.length === 0} onClick={exportPack}>{busyKey === 'export' ? '正在校验…' : '导出存证包'}</Button>
-          </div>
-        }
-      />
+      <PageActions>
+        <Button variant="secondary" disabled={busyKey === 'export' || archived.length === 0} onClick={exportPack}>
+          {busyKey === 'export' ? '正在校验…' : '导出存证包'}
+        </Button>
+      </PageActions>
 
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
       {exports.length > 0 && (
         <div className="notice-banner notice-blue">
           <div className="notice-symbol">✓</div>
-          <div><strong>存证包文件已就绪</strong><p>{exports.map((file) => <button key={file.id} className="text-link" onClick={() => openDownload(file.download_url)}>{file.original_name}</button>)}</p></div>
+          <div>
+            <strong>存证包文件已就绪</strong>
+            <p>
+              {exports.map((file) => (
+                <button key={file.id} className="text-link" onClick={() => openDownload(file.download_url)}>
+                  {file.original_name}
+                </button>
+              ))}
+            </p>
+          </div>
         </div>
       )}
 
       <section className="evidence-summary">
-        <div className="evidence-stat evidence-stat-main"><span>最近归档</span><strong>{archived.length}</strong><small>{archived.at(-1)?.archived_at ? fullDate(archived.at(-1)!.archived_at!) : '尚未归档'}</small></div>
-        <div className="evidence-stat"><span>已归档</span><strong>{archived.length}</strong><small>{archivedKeys.size} / {data.checklist.length} 类已覆盖</small></div>
-        <div className="evidence-stat"><span>必拍缺口</span><strong>{missing.length}</strong><small>{missing.length ? missing.map((item) => item.label).join('、') : '必拍项已覆盖'}</small></div>
-        <div className="evidence-stat"><span>暂存待归档</span><strong>{staged.length}</strong><small>归档后旧核算确认失效</small></div>
+        <div className="evidence-stat evidence-stat-main">
+          <span>最近归档</span>
+          <strong>{archived.length}</strong>
+          <small>{archived.at(-1)?.archived_at ? fullDate(archived.at(-1)!.archived_at!) : '尚未归档'}</small>
+        </div>
+        <div className="evidence-stat">
+          <span>已归档</span>
+          <strong>{archived.length}</strong>
+          <small>{archivedKeys.size} / {data.checklist.length} 类已覆盖</small>
+        </div>
+        <div className="evidence-stat">
+          <span>必拍缺口</span>
+          <strong>{missing.length}</strong>
+          <small>{missing.length ? missing.map((item) => item.label).join('、') : '必拍项已覆盖'}</small>
+        </div>
+        <div className="evidence-stat">
+          <span>暂存待归档</span>
+          <strong>{staged.length}</strong>
+          <small>归档后旧核算确认失效</small>
+        </div>
       </section>
 
       {missing.length > 0 && (
         <div className="notice-banner notice-warm">
           <div className="notice-symbol">!</div>
-          <div><strong>入住存证还有 {missing.length} 项必拍缺口</strong><p>缺少：{missing.map((item) => item.label).join('、')}。可以先拍照上传，再逐项确认归档。</p></div>
+          <div>
+            <strong>入住存证还有 {missing.length} 项必拍缺口</strong>
+            <p>缺少：{missing.map((item) => item.label).join('、')}。可以先拍照上传，再归档。</p>
+          </div>
         </div>
       )}
 
-      <section className="area-grid">
-        {grouped.map(({ area, items }, areaIndex) => (
-          <article className="area-card panel" key={area}>
-            <div className="area-head"><span>{String(areaIndex + 1).padStart(2, '0')}</span><div><h2>{area}</h2><small>{items.filter((item) => archivedKeys.has(item.key)).length} / {items.length} 类已归档</small></div></div>
-            <div className="checklist">
-              {items.map((item) => {
-                const records = data.items.filter((record) => record.checklist_key === item.key)
-                const latest = records.at(-1)
-                const status = latest?.status === 'archived' ? 'archived' : latest ? 'staged' : 'missing'
-                return (
-                  <div className={`check-item check-${status}`} key={item.key}>
-                    <span className={`check-indicator ${item.required ? 'is-required' : ''}`} />
-                    <div className="check-copy">
-                      <div><strong>{item.label}</strong><Badge tone={status === 'archived' ? 'ok' : status === 'staged' ? 'medium' : 'neutral'}>{status === 'archived' ? '已归档' : status === 'staged' ? '已暂存' : item.required ? '必拍缺口' : '选拍缺口'}</Badge></div>
-                      <p>{item.hint}</p>
-                      {latest && (
-                        <div className="hash-line">
-                          <code title={latest.file.sha256}>{latest.file.sha256.slice(0, 20)}…</code>
-                          <span>{latest.file.original_name} · {shortDate(latest.captured_at)} · 模拟时间</span>
-                        </div>
-                      )}
-                    </div>
-                    <input ref={(element) => { inputs.current[item.key] = element }} className="visually-hidden" type="file" accept="image/*,video/*" onChange={(event) => void upload(item.key, event.target.files?.[0])} />
-                    <div className="button-row">
-                      <Button variant="ghost" disabled={busyKey === item.key} onClick={() => inputs.current[item.key]?.click()}>{busyKey === item.key ? '上传中…' : latest ? '重新选择' : '补录文件'}</Button>
-                      {latest?.status === 'staging' && <Button disabled={busyKey === latest.id} onClick={() => archive(latest.id)}>{busyKey === latest.id ? '归档中…' : '确认归档'}</Button>}
-                    </div>
+      <section className="area-list" aria-label="六类归档清单">
+        {grouped.map(({ area, items }, areaIndex) => {
+          const primaryItem = items[0]
+          if (!primaryItem) return null
+          const areaKeys = new Set(items.map((item) => item.key))
+          const areaRecords = data.items.filter((record) => areaKeys.has(record.checklist_key))
+          const areaMedia = areaRecords
+            .filter(
+              (record) =>
+                record.file.media_type.startsWith('image/') || record.file.media_type.startsWith('video/'),
+            )
+            .sort((left, right) => new Date(right.captured_at).getTime() - new Date(left.captured_at).getTime())
+          const stagedIds = areaRecords.filter((record) => record.status === 'staging').map((record) => record.id)
+          const selectedInArea = areaMedia.filter((record) => selectedIds.has(record.id)).map((record) => record.id)
+          const allSelected = areaMedia.length > 0 && selectedInArea.length === areaMedia.length
+          const hasArchived = areaRecords.some((record) => record.status === 'archived')
+          const statusLabel = stagedIds.length ? '待归档' : hasArchived ? '已归档' : primaryItem.required ? '必拍缺口' : '选拍缺口'
+          const statusTone = stagedIds.length ? 'medium' : hasArchived ? 'ok' : 'neutral'
+          const uploadBusy = busyKey === `upload:${primaryItem.key}`
+          const archiveBusy = busyKey === `archive:${primaryItem.key}`
+
+          return (
+            <article className="area-block panel" key={area}>
+              <div className="area-head">
+                <div className="area-title">
+                  <span>{String(areaIndex + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h2>{area}</h2>
+                    <small>{items.map((item) => item.label).join(' / ')}</small>
                   </div>
-                )
-              })}
-            </div>
-          </article>
-        ))}
+                  <Badge tone={statusTone}>{statusLabel}</Badge>
+                </div>
+                <div className="area-actions">
+                  {areaMedia.length > 0 && (
+                    <label className="area-select-all">
+                      <input
+                        type="checkbox"
+                        checked={allSelected}
+                        onChange={(event) => selectMany(areaMedia.map((record) => record.id), event.target.checked)}
+                      />
+                      <span>全选</span>
+                    </label>
+                  )}
+                  <input
+                    ref={(element) => {
+                      inputs.current[primaryItem.key] = element
+                    }}
+                    className="visually-hidden"
+                    type="file"
+                    accept="image/*,video/*"
+                    multiple
+                    onChange={(event) => {
+                      const files = Array.from(event.target.files ?? [])
+                      if (files.length > 0) void upload(primaryItem.key, files)
+                    }}
+                  />
+                  <Button
+                    variant="secondary"
+                    disabled={uploadBusy}
+                    onClick={() => inputs.current[primaryItem.key]?.click()}
+                  >
+                    {uploadBusy ? '上传中…' : areaMedia.length ? '继续上传' : '上传照片'}
+                  </Button>
+                  <Button
+                    disabled={archiveBusy || busyKey === 'delete' || stagedIds.length === 0}
+                    onClick={() => void archiveAll(primaryItem.key, area, stagedIds)}
+                  >
+                    {archiveBusy ? '归档中…' : '归档'}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    disabled={busyKey === 'delete' || selectedInArea.length === 0}
+                    onClick={() => setDeleteIds(selectedInArea)}
+                  >
+                    删除所选{selectedInArea.length ? ` (${selectedInArea.length})` : ''}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="area-body">
+                {areaMedia.length > 0 ? (
+                  <div className="evidence-photo-grid">
+                    {areaMedia.map((record) => {
+                      const selected = selectedIds.has(record.id)
+                      const isVideo = record.file.media_type.startsWith('video/')
+                      const previewItem = {
+                        url: inlinePreviewUrl(record.file.download_url),
+                        alt: `${area}存证照片`,
+                        mediaType: record.file.media_type,
+                      }
+                      return (
+                        <figure
+                          className={`evidence-photo-card ${selected ? 'is-selected' : ''}`}
+                          key={record.id}
+                        >
+                          <label className="evidence-photo-select">
+                            <input
+                              type="checkbox"
+                              checked={selected}
+                              onChange={(event) => toggleSelected(record.id, event.target.checked)}
+                            />
+                            <span>选择</span>
+                          </label>
+                          <button
+                            type="button"
+                            className="evidence-photo-open"
+                            aria-label={`放大查看${record.file.original_name}`}
+                            onClick={() => setPreview(previewItem)}
+                          >
+                            {isVideo ? (
+                              <video src={previewItem.url} muted playsInline preload="metadata" />
+                            ) : (
+                              <img src={previewItem.url} alt={previewItem.alt} loading="lazy" />
+                            )}
+                          </button>
+                          <div className="evidence-photo-meta">
+                            <Badge tone={record.status === 'archived' ? 'ok' : 'medium'}>
+                              {record.status === 'archived' ? '已归档' : '已暂存'}
+                            </Badge>
+                            <small title={record.file.original_name}>
+                              {record.file.original_name} · {shortDate(record.captured_at)}
+                            </small>
+                          </div>
+                        </figure>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <p className="area-photo-empty">这一栏还没有提交照片。</p>
+                )}
+              </div>
+            </article>
+          )
+        })}
       </section>
+
+      <Modal
+        open={deleteIds.length > 0}
+        onClose={() => {
+          if (busyKey !== 'delete') setDeleteIds([])
+        }}
+        title="确认删除照片"
+        footer={
+          <>
+            <Button variant="ghost" disabled={busyKey === 'delete'} onClick={() => setDeleteIds([])}>
+              取消
+            </Button>
+            <Button variant="danger" disabled={busyKey === 'delete'} onClick={() => void deleteSelected()}>
+              {busyKey === 'delete' ? '正在删除…' : '确认删除'}
+            </Button>
+          </>
+        }
+      >
+        <div className="confirmation-summary">
+          <strong>将删除 {deleteIds.length} 张照片</strong>
+          <span>删除后无法恢复。若所选包含已归档照片，相关押金核算与争议材料会失效，需要重新生成并确认。</span>
+        </div>
+      </Modal>
+
+      <Modal
+        open={preview !== null}
+        onClose={() => setPreview(null)}
+        title="查看照片"
+        className="evidence-preview-modal"
+      >
+        {preview &&
+          (preview.mediaType.startsWith('video/') ? (
+            <video className="evidence-preview-media" src={preview.url} controls autoPlay playsInline />
+          ) : (
+            <img className="evidence-preview-media" src={preview.url} alt={preview.alt} />
+          ))}
+      </Modal>
     </div>
   )
 }

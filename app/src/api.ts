@@ -162,6 +162,11 @@ export const api = {
       `/api/v1/evidence/${evidenceId}/archive`,
       { method: 'POST' },
     ),
+  deleteEvidence: (caseId: string, evidenceIds: string[]) =>
+    request<{ deleted_ids: string[]; invalidated: boolean }>(`/api/v1/cases/${caseId}/evidence`, {
+      method: 'DELETE',
+      body: JSON.stringify({ evidence_ids: evidenceIds }),
+    }),
   exportEvidence: (caseId: string) =>
     request<{ files: ServerFile[] }>(`/api/v1/cases/${caseId}/evidence/export`, {
       method: 'POST',

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import uuid
 
 from fastapi.testclient import TestClient
@@ -113,6 +114,10 @@ def test_contract_evidence_reconciliation_and_material_flow():
         )
         assert added.status_code == 201, added.text
         evidence_id = added.json()["id"]
+        attachment = client.get(evidence_file["download_url"])
+        assert attachment.headers["content-disposition"].startswith("attachment;")
+        inline_preview = client.get(f"{evidence_file['download_url']}?inline=1")
+        assert inline_preview.headers["content-disposition"].startswith("inline;")
         archive = client.post(f"/api/v1/evidence/{evidence_id}/archive", headers=csrf)
         assert archive.status_code == 202
         _drain_jobs()
@@ -350,6 +355,71 @@ def test_archiving_evidence_invalidates_confirmed_reconciliation_and_materials()
             old_material = db.get(DisputeMaterial, uuid.UUID(material_id))
             assert old_reconciliation.status == "superseded"
             assert old_material.status == "invalidated"
+
+
+def test_multiple_evidence_photos_archive_and_batch_delete_rebuilds_chain():
+    with TestClient(app) as client:
+        csrf = _register(client)
+        case_id = _create_case(client, csrf)
+        uploads = []
+        evidence_ids = []
+        for index in range(3):
+            uploaded = client.post(
+                f"/api/v1/cases/{case_id}/files",
+                headers=csrf,
+                data={"kind": "evidence"},
+                files={"file": (f"entry-{index}.png", f"photo-{index}".encode(), "image/png")},
+            )
+            assert uploaded.status_code == 201
+            uploads.append(uploaded.json())
+            added = client.post(
+                f"/api/v1/cases/{case_id}/evidence",
+                headers=csrf,
+                json={
+                    "file_id": uploaded.json()["id"],
+                    "checklist_key": "entry",
+                    "captured_at": f"2026-03-01T08:0{index}:00+08:00",
+                },
+            )
+            assert added.status_code == 201
+            evidence_ids.append(added.json()["id"])
+
+        for evidence_id in evidence_ids:
+            archived = client.post(f"/api/v1/evidence/{evidence_id}/archive", headers=csrf)
+            assert archived.status_code == 202
+        _drain_jobs()
+        listed = client.get(f"/api/v1/cases/{case_id}/evidence").json()["items"]
+        assert len(listed) == 3
+        assert all(item["status"] == "archived" for item in listed)
+        assert len({item["chain_hash"] for item in listed}) == 3
+
+        reconciliation = client.post(
+            f"/api/v1/cases/{case_id}/reconciliations",
+            headers=csrf,
+            json={"deposit_amount": 3500, "disputed_amount": 0},
+        )
+        assert reconciliation.status_code == 201
+        reconciliation_id = reconciliation.json()["id"]
+
+        deleted = client.request(
+            "DELETE",
+            f"/api/v1/cases/{case_id}/evidence",
+            headers=csrf,
+            json={"evidence_ids": evidence_ids[:2]},
+        )
+        assert deleted.status_code == 200, deleted.text
+        assert deleted.json()["invalidated"] is True
+        assert set(deleted.json()["deleted_ids"]) == set(evidence_ids[:2])
+
+        remaining = client.get(f"/api/v1/cases/{case_id}/evidence").json()["items"]
+        assert [item["id"] for item in remaining] == [evidence_ids[2]]
+        expected_chain = hashlib.sha256(
+            f"GENESIS:{evidence_ids[2]}:{uploads[2]['sha256']}".encode()
+        ).hexdigest()
+        assert remaining[0]["chain_hash"] == expected_chain
+        assert client.get(uploads[0]["download_url"]).status_code == 404
+        with SessionLocal() as db:
+            assert db.get(Reconciliation, uuid.UUID(reconciliation_id)).status == "superseded"
 
 
 def test_repeated_wrong_passwords_temporarily_lock_account():

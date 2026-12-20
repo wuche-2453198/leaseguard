@@ -1,4 +1,5 @@
-import type { ButtonHTMLAttributes, PropsWithChildren, ReactNode } from 'react'
+import { useEffect, type ButtonHTMLAttributes, type PropsWithChildren, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 export function Badge({
   tone = 'neutral',
@@ -17,27 +18,8 @@ export function Button({
   return <button className={`button button-${variant} ${className}`} {...props} />
 }
 
-export function SectionHeader({
-  eyebrow,
-  title,
-  description,
-  action,
-}: {
-  eyebrow: string
-  title: string
-  description?: string
-  action?: ReactNode
-}) {
-  return (
-    <header className="section-header">
-      <div>
-        <span className="eyebrow">{eyebrow}</span>
-        <h1>{title}</h1>
-        {description && <p>{description}</p>}
-      </div>
-      {action && <div className="section-action">{action}</div>}
-    </header>
-  )
+export function PageActions({ children }: PropsWithChildren) {
+  return <div className="page-actions">{children}</div>
 }
 
 export function Modal({
@@ -46,17 +28,40 @@ export function Modal({
   title,
   children,
   footer,
+  className = '',
 }: PropsWithChildren<{
   open: boolean
   onClose: () => void
   title: string
   footer?: ReactNode
+  className?: string
 }>) {
+  useEffect(() => {
+    if (!open) return
+    const root = document.getElementById('root')
+    const previousInert = root?.inert ?? false
+    const previousOverflow = document.body.style.overflow
+    const previousPaddingRight = document.body.style.paddingRight
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
+    if (root) root.inert = true
+    document.body.style.overflow = 'hidden'
+    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`
+    return () => {
+      if (root) root.inert = previousInert
+      document.body.style.overflow = previousOverflow
+      document.body.style.paddingRight = previousPaddingRight
+    }
+  }, [open])
+
   if (!open) return null
-  return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={onClose}>
+  const content = (
+    <div
+      className="modal-backdrop"
+      role="presentation"
+      onMouseDown={onClose}
+    >
       <section
-        className="modal"
+        className={`modal ${className}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
@@ -73,6 +78,7 @@ export function Modal({
       </section>
     </div>
   )
+  return createPortal(content, document.body)
 }
 
 export function ConfirmCheck({

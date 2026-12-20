@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { api, ApiError, setCsrfToken, type AuthPayload, type AuthUser, type ServerCase } from './api'
 import { Badge, Button } from './components/ui'
 import type { AppRole, AppView } from './ui-types'
@@ -8,7 +8,6 @@ import { AuthView } from './views/AuthView'
 import { ContractReviewView } from './views/ContractReviewView'
 import { DepositView } from './views/DepositView'
 import { DisputeView } from './views/DisputeView'
-import { EntryView } from './views/EntryView'
 import { EvidenceView } from './views/EvidenceView'
 import { HandoffView } from './views/HandoffView'
 import { OverviewView } from './views/OverviewView'
@@ -36,17 +35,7 @@ const navItems: Record<
   ],
 }
 
-const ENTRY_KEY = 'lg-entry-seen'
 const caseBootPromises = new Map<string, Promise<ServerCase[]>>()
-
-// 首次进入先展示介绍页；同一浏览器会话内不再重复（刷新/退出登录都直接到登录或工作台）。
-function entrySeen() {
-  try {
-    return sessionStorage.getItem(ENTRY_KEY) === '1'
-  } catch {
-    return false
-  }
-}
 
 function bootstrapTenantCases(userId: string) {
   const existing = caseBootPromises.get(userId)
@@ -68,9 +57,6 @@ function bootstrapTenantCases(userId: string) {
 
 export function App() {
   const [auth, setAuth] = useState<AuthPayload | null | undefined>(undefined)
-  const [phase, setPhase] = useState<'entry' | 'leaving' | 'ready'>(() => (entrySeen() ? 'ready' : 'entry'))
-  const [curtain, setCurtain] = useState<'' | 'on' | 'out'>('')
-  const timers = useRef<number[]>([])
 
   useEffect(() => {
     void api
@@ -86,94 +72,33 @@ export function App() {
       .catch(() => setAuth(null))
   }, [])
 
-  useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), [])
-
   const authenticated = (payload: AuthPayload) => {
     setCsrfToken(payload.csrf_token)
     setAuth(payload)
   }
 
-  const remember = (ms: number, work: () => void) => {
-    timers.current.push(window.setTimeout(work, ms))
-  }
-
-  const enter = () => {
-    if (phase !== 'entry') return
-    setPhase('leaving')
-    setCurtain('on')
-    remember(560, () => {
-      try {
-        sessionStorage.setItem(ENTRY_KEY, '1')
-      } catch {
-        /* 会话存储不可用时仍允许进入 */
-      }
-      setPhase('ready')
-      window.scrollTo(0, 0)
-    })
-    remember(1000, () => setCurtain('out'))
-    remember(1600, () => setCurtain(''))
-  }
-
-  const replay = () => {
-    timers.current.forEach((timer) => window.clearTimeout(timer))
-    timers.current = []
-    setCurtain('')
-    setPhase('entry')
-    window.scrollTo(0, 0)
-  }
-
-  const curtainEl = (
-    <div className={`entry-curtain ${curtain}`} data-testid="entry-curtain" aria-hidden="true">
-      <div className="entry-curtain-inner">
-        <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
-        <strong>租安 LeaseGuard</strong>
-        <div className="entry-bar"><i /></div>
-        <small>正在进入案件工作台…</small>
-      </div>
-    </div>
-  )
-
-  if (phase === 'entry' || phase === 'leaving') {
-    return (
-      <>
-        <EntryView onEnter={enter} />
-        {curtainEl}
-      </>
-    )
-  }
-
   if (auth === undefined) {
     return (
-      <>
-        <div className="auth-loading">
-          <span className="brand-mark"><i /><i /><i /><i /></span>
-          <p>正在检查登录会话…</p>
-        </div>
-        {curtainEl}
-      </>
+      <div className="auth-loading">
+        <span className="brand-mark"><i /><i /><i /><i /></span>
+        <p>正在检查登录会话…</p>
+      </div>
     )
   }
 
-  return (
-    <>
-      {auth ? (
-        <Workspace user={auth.user} onLoggedOut={() => setAuth(null)} onReplayEntry={replay} />
-      ) : (
-        <AuthView onAuthenticated={authenticated} />
-      )}
-      {curtainEl}
-    </>
+  return auth ? (
+    <Workspace user={auth.user} onLoggedOut={() => setAuth(null)} />
+  ) : (
+    <AuthView onAuthenticated={authenticated} />
   )
 }
 
 function Workspace({
   user,
   onLoggedOut,
-  onReplayEntry,
 }: {
   user: AuthUser
   onLoggedOut: () => void
-  onReplayEntry: () => void
 }) {
   const [view, setView] = useState<AppView>(navItems[user.role][0].id)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -351,29 +276,32 @@ function Workspace({
           {items.map((item) => (
             <button key={item.id} className={`nav-item ${item.color} ${view === item.id ? 'active' : ''}`} onClick={() => navigate(item.id)}>
               <span className="nav-line" />
-              <span><strong>{item.label}</strong><small>{item.sub}</small></span>
+              <span><strong>{item.label}</strong>{role !== 'tenant' && <small>{item.sub}</small>}</span>
             </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="rule-chip">
-            <span className="rule-chip-dot" />
-            <div><small>业务状态</small><strong>服务端记录</strong></div>
-            <span>统一身份认证</span>
+        {role !== 'tenant' && (
+          <div className="sidebar-bottom">
+            <div className="rule-chip">
+              <span className="rule-chip-dot" />
+              <div><small>业务状态</small><strong>服务端记录</strong></div>
+              <span>统一身份认证</span>
+            </div>
+            <button className="reset-button" onClick={logout}>退出当前账号</button>
           </div>
-          <button className="reset-button" onClick={onReplayEntry}>重播进入介绍</button>
-          <button className="reset-button" onClick={logout}>退出当前账号</button>
-        </div>
+        )}
       </aside>
 
       <div className="app-main">
         <header className="topbar">
           <div className="topbar-left">
             <button className="mobile-menu" aria-label="打开导航" onClick={() => setMobileNavOpen((open) => !open)}><span /><span /><span /></button>
-            <div className="breadcrumb"><span>租安工作台</span><i>/</i><strong>{currentItem?.label}</strong></div>
+            {role !== 'tenant' && (
+              <div className="breadcrumb"><span>租安工作台</span><i>/</i><strong>{currentItem?.label}</strong></div>
+            )}
           </div>
           <div className="topbar-right">
-            <span className="save-badge save-saved"><i />服务端业务状态</span>
+            {role !== 'tenant' && <span className="save-badge save-saved"><i />服务端业务状态</span>}
             <div className="user-menu">
               <span className="user-avatar">{user.display_name.slice(0, 1)}</span>
               <div><strong>{user.display_name}</strong><small>{user.role_label}</small></div>
@@ -384,8 +312,12 @@ function Workspace({
         {bootError && <div className="global-error">{bootError}<button onClick={() => setBootError('')}>关闭</button></div>}
         <main className="content">{!ready ? <div className="content-loading">正在从服务端加载…</div> : renderView()}</main>
         <footer className="app-footer">
-          <span>本工具提供信息整理与风险提示，不构成法律意见。</span>
-          <span>账户、会话与业务记录保存在本机 PostgreSQL 16。</span>
+          {role !== 'tenant' && (
+            <>
+              <span>本工具提供信息整理与风险提示，不构成法律意见。</span>
+              <span>账户、会话与业务记录保存在本机 PostgreSQL 16。</span>
+            </>
+          )}
           {items.some((item) => item.id === 'authority') && <Button variant="ghost" onClick={() => navigate('authority')}>查看授权边界</Button>}
         </footer>
       </div>

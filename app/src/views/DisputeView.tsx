@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type DisputeMaterial, type Reconciliation, type ServerFile } from '../api'
-import { Badge, Button, ConfirmCheck, SectionHeader } from '../components/ui'
+import { Badge, Button, ConfirmCheck } from '../components/ui'
 import { money, openDownload, shortDate } from '../lib/files'
 import type { AppView } from '../ui-types'
 
@@ -94,12 +94,6 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="04 · 争议材料"
-        title="按通道整理，由租客确认并提交"
-        description="服务端只使用当前有效的核算确认组装材料。切换通道后重新组装，导出的 PDF 带版本水印和免责声明。"
-      />
-
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
 
@@ -153,18 +147,13 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
 
           {current && (
             <section className="panel timeline-panel">
-              <div className="panel-head"><div><span className="eyebrow">事实时间线</span><h2>每一项事实都有来源</h2></div></div>
+              <div className="panel-head"><h2>事实时间线</h2></div>
               <div className="timeline">{current.content.timeline.length ? current.content.timeline.map((item) => <div key={`${item.at}-${item.event}`}><span>{shortDate(item.at)}</span><strong>{item.event}</strong><p>来自已归档存证</p></div>) : <div><span>当前</span><strong>暂未归档存证</strong><p>时间线保留证据缺口。</p></div>}</div>
             </section>
           )}
         </div>
 
         <aside className="dispute-side">
-          <section className="panel checklist-panel">
-            <div className="panel-head"><div><span className="eyebrow">通道要求</span><h2>{info.name}</h2></div></div>
-            <p className="modal-paragraph small">{info.description} 组装后会列出该通道需要的全部材料。</p>
-          </section>
-
           <section className="material-confirm panel">
             <span className="eyebrow">确认当前材料</span>
             <h2>{current?.status === 'confirmed' ? '当前版本已确认' : current ? '核对后确认' : '等待组装'}</h2>

@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, type AuthUser } from '../api'
-import { Badge, Button, SectionHeader } from '../components/ui'
-import { fullDate } from '../lib/files'
+import { Badge, Button } from '../components/ui'
 
 export function AdminAccountsView() {
   const [accounts, setAccounts] = useState<AuthUser[]>([])
@@ -55,17 +54,11 @@ export function AdminAccountsView() {
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="系统管理 · 工作人员账号"
-        title="账号由系统发放，不在网页公开注册"
-        description="创建后立即生效。管理员设置至少 12 位初始密码，系统只保存密码哈希。"
-      />
       {success && <div className="form-success">{success}</div>}
       {error && <div className="form-error">{error}</div>}
       <div className="accounts-layout">
         <section className="panel issue-account">
-          <span className="eyebrow">发放新账号</span>
-          <h2>选择固定角色</h2>
+          <h2>发放工作人员账号</h2>
           <form onSubmit={create}>
             <label>用户名<input value={username} onChange={(event) => setUsername(event.target.value)} placeholder="例如 counsel.lin" /></label>
             <label>显示名称<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="例如 林顾问" /></label>
@@ -82,10 +75,10 @@ export function AdminAccountsView() {
               {busy ? '正在创建…' : '创建账号'}
             </Button>
           </form>
-          <p className="account-rule">这里不能创建租客账号。租客账号只能由本人通过手机号和密码注册。初始密码需要由管理员告知对应工作人员。</p>
+          <p className="account-rule">租客账号只能由本人注册；初始密码由管理员告知对应工作人员。</p>
         </section>
         <section className="panel staff-list">
-          <div className="panel-head"><div><span className="eyebrow">已发放账号</span><h2>{accounts.length} 个工作人员账号</h2></div></div>
+          <div className="panel-head"><h2>{accounts.length} 个工作人员账号</h2></div>
           <div className="staff-rows">
             {accounts.map((account) => (
               <div className="staff-row" key={account.id}>
@@ -98,7 +91,6 @@ export function AdminAccountsView() {
               </div>
             ))}
           </div>
-          <small className="loaded-at">最近刷新：{fullDate(new Date().toISOString())}</small>
         </section>
       </div>
     </div>

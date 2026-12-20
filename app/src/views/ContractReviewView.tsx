@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type ContractReview, type ProcessingJob } from '../api'
-import { Badge, Button, SectionHeader } from '../components/ui'
+import { Badge, Button, PageActions } from '../components/ui'
 import { fullDate, openDownload } from '../lib/files'
 import type { AppView } from '../ui-types'
 
@@ -143,17 +143,12 @@ export function ContractReviewView({
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="01 · 合同审查"
-        title="每一条风险都能回到原文"
-        description="上传合同后由后台 Worker 完成文字提取、字段识别和规则匹配。低置信页面先人工核对，再确认当前版本。"
-        action={
-          <div className="header-actions">
-            <input ref={inputRef} className="visually-hidden" type="file" accept=".pdf,.txt,.md,image/*" onChange={(event) => void uploadAndReview(event.target.files?.[0])} />
-            <Button disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? '处理中…' : active ? '上传新版合同' : '上传合同'}</Button>
-          </div>
-        }
-      />
+      <input ref={inputRef} className="visually-hidden" type="file" accept=".pdf,.txt,.md,image/*" onChange={(event) => void uploadAndReview(event.target.files?.[0])} />
+      {active && (
+        <PageActions>
+          <Button disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? '处理中…' : '上传新版合同'}</Button>
+        </PageActions>
+      )}
 
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
@@ -175,7 +170,7 @@ export function ContractReviewView({
         </section>
       ) : (
         <>
-          <section className="panel">
+          <section className="panel review-summary-panel">
             <div className="panel-head">
               <div><span className="eyebrow">当前审查 · 修订号 {active.revision}</span><h2>{active.findings.length} 处风险 · {active.missing_terms.length} 项缺失条款</h2></div>
               <Badge tone={active.confirmed_at ? 'ok' : active.status === 'completed' ? 'medium' : 'info'}>{active.confirmed_at ? '已确认' : active.status === 'completed' ? '待核对' : active.status}</Badge>
@@ -202,13 +197,7 @@ export function ContractReviewView({
           <div className="doc-desk">
             <section className="doc-sheet panel">
               <div className="doc-sheet-head">
-                <div>
-                  <span className="eyebrow">合同原文 · 第 {editingPage} / {active.pages.length} 页</span>
-                  <h2>逐页识别结果</h2>
-                </div>
-                <Badge tone={(active.pages.find((page) => page.page === editingPage) ?? active.pages[0])?.needs_review ? 'medium' : 'neutral'}>
-                  低置信页面可以修正
-                </Badge>
+                <h2>合同原文</h2>
               </div>
               <div className="page-chips" role="tablist" aria-label="合同页面">
                 {active.pages.map((page) => (
@@ -230,7 +219,6 @@ export function ContractReviewView({
               </label>
               <div className="doc-sheet-actions">
                 <Button disabled={busy || !pageText.trim()} onClick={correctPage}>保存修正并重新分析</Button>
-                <span className="doc-sheet-note">保存后按当前文本重新识别风险；规则结果只覆盖当前规则库。</span>
               </div>
             </section>
 
@@ -254,7 +242,7 @@ export function ContractReviewView({
                   ))}
                 </div>
                 <div className="missing-terms">
-                  <div className="missing-title"><span className="missing-station" /><div><strong>合同没有写清的内容</strong><small>与已匹配风险分开列出</small></div></div>
+                  <div className="missing-title"><span className="missing-station" /><div><strong>合同没有写清的内容</strong></div></div>
                   {active.missing_terms.map((item) => <div className="missing-row" key={item.key}><span>{item.label}</span><Badge tone="low">建议补谈</Badge></div>)}
                 </div>
               </section>
