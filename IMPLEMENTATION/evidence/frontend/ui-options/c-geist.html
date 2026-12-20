@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root{--bg:#fff;--ink:#0a0a0a;--muted:#666;--dim:#999;--line:#e5e5e5;--line2:#d4d4d4;--soft:#fafafa;--blue:#0068ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Geist","Segoe UI","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:14px}
+  .nav{height:56px;display:flex;align-items:center;padding:0 32px;border-bottom:1px solid var(--line);gap:26px}
+  .brand{font-weight:600;letter-spacing:-.02em;font-size:15px;display:flex;align-items:center;gap:8px}
+  .brand i{width:20px;height:20px;border:1.5px solid var(--ink);border-radius:5px;display:inline-block;position:relative}
+  .brand i:after{content:"";position:absolute;left:5px;top:4px;width:7px;height:9px;border:1.5px solid var(--ink);border-top:0;border-left:0;transform:rotate(40deg)}
+  .nav .links{display:flex;gap:22px;margin-left:16px}
+  .nav a{color:var(--muted);text-decoration:none;font-size:13px}
+  .nav a.on{color:var(--ink);font-weight:500}
+  .nav .grow{flex:1}
+  .nav .ghost{color:var(--muted);font-size:12.5px}
+  .page{max-width:1120px;margin:0 auto;padding:56px 32px 40px}
+  .kicker{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:10px}
+  .kicker:before{content:"";width:22px;height:1px;background:var(--ink);display:inline-block}
+  h1{font-size:44px;font-weight:600;letter-spacing:-.045em;line-height:1.05;margin:18px 0 12px}
+  .lede{color:var(--muted);font-size:14.5px;line-height:1.7;max-width:560px}
+  .rule{height:1px;background:var(--line);margin:36px 0}
+  .grid{display:grid;grid-template-columns:1fr 420px;gap:56px;align-items:start}
+  .step{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--dim);letter-spacing:.08em;margin-bottom:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .chip{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:6px 11px;font-size:12.5px;color:var(--muted)}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .editor{width:100%;min-height:190px;border:1px solid var(--ink);border-radius:8px;padding:18px 20px;font-size:15px;line-height:2.1;color:#222;background:#fff}
+  .editor span{background:#ffe4e0;box-shadow:0 0 0 1px #ffb3a8 inset;border-radius:2px;padding:1px 2px}
+  .row{display:flex;align-items:center;gap:14px;margin-top:14px}
+  .btn{height:44px;border-radius:8px;padding:0 20px;font-size:14px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:500}
+  .btn.link{border:0;background:transparent;color:var(--muted);padding:0;font-weight:400}
+  .cap{font-size:12px;color:var(--dim);margin-top:12px}
+  .result{border-top:1px solid var(--ink);padding-top:16px}
+  .risk{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+  .risk .tri{font-size:11px;color:var(--blue)}
+  .risk .code{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dim);font-weight:400;margin-left:auto}
+  .meaning{color:var(--muted);font-size:13.5px;line-height:1.85;margin-top:10px}
+  .quote{border-left:2px solid var(--ink);padding:2px 0 2px 14px;margin-top:18px;font-size:14px;line-height:1.95;color:#222}
+  .qcap{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;letter-spacing:.08em;color:var(--dim);margin:18px 0 8px}
+  .money{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);margin-top:26px;padding-top:14px}
+  .money .lab{font-size:12.5px;color:var(--muted)}
+  .money b{font-size:46px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+  .money b sup{font-size:18px;font-weight:500;vertical-align:super;letter-spacing:0;margin-right:2px;color:var(--muted)}
+  .gridlines{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px}
+  .cell{background:#fff;padding:20px 22px}
+  .cell .n{font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+  .cell b{display:block;margin-top:8px;font-size:14px;font-weight:600}
+  .cell p{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:4px}
+  .foot{display:flex;justify-content:space-between;margin-top:28px;color:var(--dim);font-size:11.5px}
+</style>
+</head>
+<body>
+  <div class="nav">
+    <div class="brand"><i></i> LeaseGuard</div>
+    <div class="links"><a class="on" href="#">审查</a><a href="#">核算</a><a href="#">材料</a></div>
+    <div class="grow"></div>
+    <a class="ghost" href="#">人工复核工作台 ↗</a>
+    <a class="ghost" href="#">接口文档 ↗</a>
+  </div>
+  <div class="page">
+    <div class="kicker">Case Review · 合成样例</div>
+    <h1>合同审查</h1>
+    <p class="lede">先看押金金额，再看自然损耗责任。结果只作风险提示，最终以合同原文与法律意见为准。</p>
+    <div class="rule"></div>
+    <div class="grid">
+      <div>
+        <div class="step">01 / CONTRACT</div>
+        <div class="chips">
+          <span class="chip on">标准合同</span><span class="chip">变更押金</span><span class="chip">缺少押金</span>
+          <span class="chip">明确免责</span><span class="chip">责任待议</span><span class="chip">押金冲突</span>
+        </div>
+        <div class="editor">
+          <p>第一条 每月租金 6,200 元。</p>
+          <p>第二条 押金为 6,200 元。</p>
+          <p><span>第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。</span></p>
+        </div>
+        <div class="row">
+          <button class="btn">审查合同 <span style="font-weight:400">→</span></button>
+          <button class="btn link">回到文本输入</button>
+        </div>
+        <p class="cap">仅使用合成文本，不要输入真实合同或个人信息。</p>
+      </div>
+      <div class="result">
+        <div class="step" style="margin-bottom:14px">02 / RESULT</div>
+        <div class="risk"><span class="tri">▲</span> 命中赔偿风险 <span class="code">RULE demo-2</span></div>
+        <p class="meaning">合同把自然损耗的修复责任写在了租客（乙方）身上。签约前可以争取改为「正常损耗由出租人承担」。</p>
+        <div class="qcap">QUOTE</div>
+        <div class="quote">第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。</div>
+        <div class="money">
+          <div><div class="lab">合同押金</div><div class="cap" style="margin-top:4px">只看「押金」条款</div></div>
+          <b><sup>¥</sup>6,200</b>
+        </div>
+        <div class="qcap" style="margin-top:22px">NEXT</div>
+        <div class="row" style="margin-top:0">
+          <button class="btn" style="background:#fff;color:var(--ink)">前往押金核算 →</button>
+        </div>
+      </div>
+    </div>
+    <div class="gridlines">
+      <div class="cell"><span class="n">01</span><b>定位押金</b><p>保留原句，区分每月租金和合同押金。</p></div>
+      <div class="cell"><span class="n">02</span><b>风险判断</b><p>命中、未命中、待复核三类结果。</p></div>
+      <div class="cell"><span class="n">03</span><b>内部复核</b><p>人工复核结果不会自动生效，由你采纳。</p></div>
+    </div>
+    <div class="foot"><span>LeaseGuard · 第三阶段原型</span><span>合成数据 · 不构成法律意见</span></div>
+  </div>
+</body>
+</html>

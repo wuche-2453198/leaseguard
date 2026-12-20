@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root{
+    --bg:#0f1115; --panel:#15171d; --panel2:#1a1c24; --line:#24262e; --line2:#2e313b;
+    --text:#e8e9ee; --muted:#8b8e9c; --dim:#5f6270; --accent:#7c8cff; --accent-soft:rgba(124,140,255,.14);
+    --red:#ff6b6b; --red-soft:rgba(255,107,107,.12); --amber:#ffb454; --green:#4ade80;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:13px;display:flex;overflow:hidden}
+  .side{width:236px;flex:none;border-right:1px solid var(--line);background:var(--panel);padding:14px 10px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:9px;padding:6px 8px 16px}
+  .brand .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#8b9aff,#5a66d6);display:flex;align-items:center;justify-content:center;color:#10121a;font-weight:800}
+  .brand b{font-size:13.5px;letter-spacing:-.01em}
+  .brand small{display:block;color:var(--dim);font-size:10px;font-weight:400;margin-top:2px}
+  .side-label{color:var(--dim);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:8px 10px 6px}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;color:var(--muted);text-decoration:none}
+  .nav a .num{font-family:Consolas,monospace;font-size:10.5px;color:var(--dim);width:16px}
+  .nav a small{display:block;color:var(--dim);font-size:10.5px;font-weight:400}
+  .nav a.on{background:var(--accent-soft);color:var(--text)}
+  .nav a.on .num{color:var(--accent)}
+  .nav a.done .num{color:var(--green)}
+  .side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+  .side-foot a{display:flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:7px;font-size:12px}
+  .side-foot a:hover{background:var(--panel2)}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .top{height:48px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 22px;background:#0d0f13}
+  .crumb{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px}
+  .crumb b{color:var(--text);font-weight:500}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:3px 9px;font-size:10.5px;color:var(--muted)}
+  .pill i{width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .top .grow{flex:1}
+  .kbd{color:var(--dim);font-size:11px;display:flex;gap:6px;align-items:center}
+  .kbd span{border:1px solid var(--line2);border-radius:5px;padding:1px 6px;font-family:Consolas,monospace;font-size:10px}
+  .avatar{width:26px;height:26px;border-radius:50%;background:#262a36;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:10px}
+  .content{flex:1;overflow:hidden;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px}
+  .hrow{display:flex;align-items:flex-end;justify-content:space-between}
+  h1{font-size:19px;font-weight:600;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:11.5px;margin-top:4px}
+  .casebox{display:flex;gap:8px;align-items:center}
+  .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;flex:1;min-height:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
+  .card-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .card-h .t{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12.5px}
+  .tag{font-family:Consolas,monospace;font-size:9.5px;color:var(--dim);letter-spacing:.08em}
+  .card-b{padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line2);border-radius:6px;padding:4px 9px;font-size:11px;color:var(--muted);background:var(--panel2)}
+  .chip.on{border-color:rgba(124,140,255,.5);background:var(--accent-soft);color:#c3caff}
+  .editor{flex:1;background:#101217;border:1px solid var(--line);border-radius:8px;padding:12px 13px;font-size:12.5px;line-height:1.95;color:#cfd1da;overflow:hidden}
+  .editor p{margin-bottom:2px}
+  .editor .cl{color:#ffb1b1;background:rgba(255,107,107,.09);border-bottom:1px dashed rgba(255,107,107,.45);padding:1px 2px}
+  .actions{display:flex;gap:8px;align-items:center}
+  .btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-size:12px;display:inline-flex;align-items:center;gap:6px}
+  .btn.primary{background:var(--accent);border-color:transparent;color:#0d0f16;font-weight:600}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+  .risk{border:1px solid rgba(255,107,107,.25);background:var(--red-soft);border-radius:9px;padding:12px 13px}
+  .risk .r-top{display:flex;align-items:center;gap:8px;font-weight:600;color:#ffc9c9;font-size:12.5px}
+  .risk .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
+  .risk .rv{margin-left:auto;font-family:Consolas,monospace;font-size:10px;color:#b98d8d;border:1px solid rgba(255,107,107,.25);border-radius:999px;padding:2px 8px}
+  .risk p{color:#d9b6b6;font-size:11.5px;line-height:1.8;margin-top:6px}
+  .quote{border-left:2px solid #3a4152;padding:2px 0 2px 11px;color:#b9bcc8;font-size:12px;line-height:1.8}
+  .metric{display:flex;align-items:baseline;justify-content:space-between;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#101217}
+  .metric small{color:var(--muted);font-size:11px}
+  .metric b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .field{margin-top:4px}
+  .field label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}
+  .meter{height:4px;border-radius:999px;background:#20232c;position:relative;overflow:hidden}
+  .meter i{position:absolute;top:0;bottom:0;left:0;width:72%;background:linear-gradient(90deg,#5a66d6,#8b9aff);border-radius:999px}
+  .hint{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:10.5px}
+  .hint kbd{border:1px solid var(--line2);border-radius:4px;padding:0 5px;font-family:Consolas,monospace;font-size:9.5px}
+  .footer-note{color:var(--dim);font-size:10.5px}
+  .panel-right{width:250px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:16px 14px;display:flex;flex-direction:column;gap:14px;display:none}
+</style>
+</head>
+<body>
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">守</div>
+      <div><b>租安 LeaseGuard</b><small>案件工作台 · 联调</small></div>
+    </div>
+    <div class="side-label">案件流程</div>
+    <nav class="nav">
+      <a class="on" href="#"><span class="num">01</span><span>合同审查<small>定位押金与风险条款</small></span></a>
+      <a href="#"><span class="num">02</span><span>押金核算<small>逐项核对扣款区间</small></span></a>
+      <a href="#"><span class="num">03</span><span>争议材料<small>组装并导出材料</small></span></a>
+    </nav>
+    <div class="side-label" style="margin-top:14px">案件</div>
+    <nav class="nav">
+      <a href="#"><span class="num">#</span><span>样例 #a41f9c2e<small>存证 v1 · 待确认</small></span></a>
+    </nav>
+    <div class="side-foot">
+      <a href="#">◫ 人工复核工作台</a>
+      <a href="#">↻ 新建案件</a>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <div class="crumb">案件 <span>/</span> <b>合同审查</b></div>
+      <span class="pill"><i></i> 合成数据 · 未对外分享</span>
+      <div class="grow"></div>
+      <div class="kbd"><span>⌘K</span> 跳转操作</div>
+      <div class="avatar">租</div>
+    </div>
+    <div class="content">
+      <div class="hrow">
+        <div>
+          <h1>合同审查</h1>
+          <div class="sub">核对押金金额与自然损耗责任，结果只作风险提示。</div>
+        </div>
+        <div class="casebox">
+          <button class="btn ghost">重新读取案件</button>
+          <button class="btn">刷新</button>
+        </div>
+      </div>
+      <div class="grid">
+        <section class="card">
+          <div class="card-h"><div class="t">合同文本 <span class="tag">INPUT</span></div><span class="tag">合成样例</span></div>
+          <div class="card-b">
+            <div class="chips">
+              <span class="chip on">标准合同</span><span class="chip">变更押金</span><span class="chip">缺少押金</span>
+              <span class="chip">明确免责</span><span class="chip">责任待议</span><span class="chip">押金冲突</span>
+            </div>
+            <div class="editor">
+              <p>第一条 每月租金 6,200 元。</p>
+              <p>第二条 押金为 6,200 元。</p>
+              <p><span class="cl">第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。</span></p>
+            </div>
+            <div class="actions">
+              <button class="btn primary">⏎ 审查合同</button>
+              <button class="btn ghost">回到文本输入</button>
+              <div class="grow"></div>
+              <span class="hint"><kbd>⌘</kbd><kbd>↵</kbd> 运行审查</span>
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <div class="card-h"><div class="t">审查结果 <span class="tag">RESULT</span></div><span class="tag">自然损耗</span></div>
+          <div class="card-b">
+            <div class="risk">
+              <div class="r-top"><span class="dot"></span> 命中赔偿风险 <span class="rv">规则 demo-2</span></div>
+              <p>合同把自然损耗的修复责任写在了租客（乙方）身上。签约前可以争取改为「正常损耗由出租人承担」。</p>
+            </div>
+            <div>
+              <div class="field"><label>触发原句</label>
+                <div class="quote">第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。</div>
+              </div>
+            </div>
+            <div class="metric">
+              <div><small>合同押金</small><br><span class="hint">只看「押金」条款，月租不计入</span></div>
+              <b>¥6,200</b>
+            </div>
+            <div class="field">
+              <label>押金定位</label>
+              <div class="quote" style="border-left-color:#2f3340">第二条 押金为 6,200 元。</div>
+            </div>
+            <div class="field">
+              <label>下一步</label>
+              <div class="meter"><i></i></div>
+              <div class="hint" style="margin-top:7px;justify-content:space-between"><span>审查完成</span><span>押金核算 →</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="hint"><kbd>1</kbd> 选样例 <kbd>2</kbd> 审查 <kbd>3</kbd> 前往押金核算</div>
+    </div>
+  </div>
+</body>
+</html>

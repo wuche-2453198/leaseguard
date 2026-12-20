@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root{
+    --paper:#f4f1ea; --sheet:#fffdf8; --ink:#20211f; --muted:#6f6b62; --dim:#9a958a;
+    --line:#e4dfd3; --line2:#d3ccbd; --accent:#2f5d50; --accent-soft:#e8f0ec;
+    --red:#b3412f; --red-soft:#fbeee8; --amber:#9a6b1f; --amber-soft:#fbf3e2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:13px;min-height:100vh}
+  .bar{height:52px;border-bottom:1px solid var(--line);background:rgba(255,253,248,.85);display:flex;align-items:center;gap:18px;padding:0 26px;position:sticky;top:0}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px}
+  .brand .mark{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+  .tabs{display:flex;gap:4px;margin-left:6px}
+  .tabs a{display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--muted);padding:7px 12px;border-radius:8px;font-size:12px}
+  .tabs a .n{font-family:Georgia,serif;font-size:10.5px;color:var(--dim)}
+  .tabs a.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  .tabs a.on .n{color:var(--accent)}
+  .grow{flex:1}
+  .meta{color:var(--muted);font-size:11.5px}
+  .doc-link{color:var(--muted);text-decoration:none;font-size:12px}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;padding:28px 34px 20px;max-width:1400px;margin:0 auto;align-items:start}
+  .doc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .doc-head .l{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+  .doc-head .l b{font-size:15px;color:var(--ink);font-weight:600}
+  .tool{display:flex;gap:6px}
+  .tool span{border:1px solid var(--line2);border-radius:6px;padding:4px 9px;font-size:11px;color:var(--muted);background:#fffdf8}
+  .tool span.on{background:#20211f;color:#fff;border-color:#20211f}
+  .sheet{background:var(--sheet);border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 40px -28px rgba(50,40,20,.35);padding:52px 64px 64px;min-height:640px;position:relative;font-family:"Songti SC","SimSun",Georgia,serif;color:#2b2a26;line-height:2.1}
+  .sheet .page-no{position:absolute;top:22px;right:28px;font-family:"Segoe UI",sans-serif;font-size:10px;color:var(--dim);letter-spacing:.14em}
+  .sheet h2{font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:19px;font-weight:600;letter-spacing:.04em;margin-bottom:26px}
+  .sheet p{font-size:14.5px;margin-bottom:12px}
+  .sheet mark{background:var(--red-soft);color:#8f382b;border-bottom:1px solid rgba(179,65,47,.35);padding:2px 1px}
+  .sheet .note{font-family:"Segoe UI",sans-serif;font-size:10.5px;color:var(--dim);line-height:1.8;border-top:1px solid var(--line);margin-top:34px;padding-top:12px}
+  .side{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
+  .side-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 2px}
+  .side-title b{color:var(--ink);font-size:13px}
+  .review{background:var(--sheet);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .rev-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:12.5px}
+  .rev-head .flag{width:8px;height:8px;border-radius:2px;background:var(--red)}
+  .rev-head .rv{margin-left:auto;font-family:Consolas,monospace;font-size:10px;color:var(--dim)}
+  .rev-body{padding:14px}
+  .risk-line{display:flex;gap:10px;padding:11px 12px;border-left:3px solid var(--red);background:var(--red-soft);border-radius:0 8px 8px 0;font-size:12px;line-height:1.85;color:#6d342a}
+  .risk-line b{display:block;color:#8f382b;font-size:12.5px;margin-bottom:2px}
+  .qbox{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fdfbf6}
+  .qbox small{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .qbox div{font-family:"Songti SC","SimSun",serif;font-size:13px;line-height:1.9}
+  .extract{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 13px;border:1px solid var(--line);border-radius:8px}
+  .extract small{font-size:11px;color:var(--muted);display:block}
+  .extract b{font-size:25px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .side-actions{display:flex;gap:8px;margin-top:12px}
+  .btn{height:36px;border-radius:8px;border:1px solid var(--line2);background:var(--sheet);padding:0 14px;font-size:12px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;flex:1;font-weight:600}
+  .next-hint{font-size:11px;color:var(--muted);text-align:center;padding-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chip{border:1px solid var(--line2);border-radius:999px;padding:4px 11px;font-size:11px;color:var(--muted);background:var(--sheet)}
+  .chip.on{background:var(--accent-soft);border-color:rgba(47,93,80,.35);color:var(--accent)}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="brand"><span class="mark">守</span> 租安 LeaseGuard</div>
+    <nav class="tabs">
+      <a class="on" href="#"><span class="n">01</span> 合同审查</a>
+      <a href="#"><span class="n">02</span> 押金核算</a>
+      <a href="#"><span class="n">03</span> 争议材料</a>
+    </nav>
+    <div class="grow"></div>
+    <span class="meta">样例 #a41f9c2e · 存证 v1</span>
+    <a class="doc-link" href="#">人工复核工作台 →</a>
+  </div>
+  <div class="wrap">
+    <main>
+      <div class="doc-head">
+        <div class="l"><b>租赁合同</b> <span>合成样例 · 6,200 元/月</span></div>
+        <div class="tool"><span class="on">风险标注</span><span>押金提取</span><span>原因</span></div>
+      </div>
+      <article class="sheet">
+        <div class="page-no">PAGE 1 / 1 · SYNTHETIC</div>
+        <h2>住房租赁合同</h2>
+        <p>第一条　承租人应于每月 5 日前支付当月租金人民币 6,200 元。</p>
+        <p>第二条　承租人应于签约时支付押金人民币 6,200 元。</p>
+        <p><mark>第三条　房屋及设施的自然损耗亦由乙方承担赔偿责任。</mark></p>
+        <p>第四条　本合同一式两份，双方各执一份，自签字之日起生效。</p>
+        <div class="note">合成合同，仅用于风险审查演示；不构成法律意见。标注与右侧审阅意见对应。</div>
+      </article>
+    </main>
+    <aside class="side">
+      <div class="side-title"><b>审阅意见</b><span>1 条 · 自然损耗</span></div>
+      <section class="review">
+        <div class="rev-head"><span class="flag"></span> 合同审查 <span class="rv">规则 demo-2</span></div>
+        <div class="rev-body">
+          <div class="risk-line"><span style="font-size:15px">▲</span><div><b>命中赔偿风险</b>合同把自然损耗的修复责任写在了租客（乙方）身上。签约前可以争取改为「正常损耗由出租人承担」。</div></div>
+          <div class="qbox"><small>触发原句</small><div>第三条　房屋及设施的自然损耗亦由乙方承担赔偿责任。</div></div>
+          <div class="extract">
+            <div><small>合同押金</small><span style="font-size:11px;color:var(--dim)">只看「押金」条款</span></div>
+            <b>¥6,200</b>
+          </div>
+          <div class="qbox" style="margin-top:8px"><small>押金原句</small><div>第二条　承租人应于签约时支付押金人民币 6,200 元。</div></div>
+          <div class="side-actions">
+            <button class="btn primary">确认并进入押金核算 →</button>
+          </div>
+          <div class="next-hint" style="margin-top:8px">下一步：核对 3 笔扣款与返还区间</div>
+          <div class="chips">
+            <span class="chip on">标准合同</span><span class="chip">缺少押金</span><span class="chip">明确免责</span><span class="chip">责任待议</span>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</body>
+</html>
