@@ -8,6 +8,8 @@
 
 默认开发和测试不需要 API 密钥。启用[同济模型](contracts/AGENT.md#可选的诉求排序)可识别材料缺口、选择只读工具并按回答继续追问。运行 `LG_PLANNER=provider uv run --locked python dev.py all`，选择“押金冲突”，在“填写优先诉求”中输入“入住时地板已划伤，想先核对当时的照片。”点击审查后依次答“暂时没有”和“能提供”。金额仍需租客自行核对。详见[第三轮实测](evidence/agent/guidance.md)。
 
+**复跑公开案例改写实验。** 在完整仓库的 `IMPLEMENTATION/` 中执行 `uv run --locked python -m scripts.dispute_poc --replay`。无需模型密钥，使用临时数据库。也可直接打开[离线逐案对照](evidence/agent/dispute-replay.html)。按案材料仅由实验脚本提供，日常联调仍使用默认示例。详见[方法与限制](evidence/agent/disputes.md)。
+
 ## 第一次启动
 
 ```sh
