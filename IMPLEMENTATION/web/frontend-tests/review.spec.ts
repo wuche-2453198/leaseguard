@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { enter } from "../enter";
 
 test("缺押金：保留风险与原句，可回到文本输入", async ({ page }) => {
   await page.goto("/");
+  await enter(page);
   await page.getByRole("button", { name: "缺少押金" }).click();
   await page.getByText("审查合同", { exact: true }).click();
 
@@ -15,6 +17,7 @@ test("缺押金：保留风险与原句，可回到文本输入", async ({ page 
 
 test("待复核：明确提示不等于没有风险", async ({ page }) => {
   await page.goto("/");
+  await enter(page);
   await page.getByRole("button", { name: "责任待议" }).click();
   await page.getByText("审查合同", { exact: true }).click();
 

@@ -1,8 +1,10 @@
 import { expect, type Page } from "@playwright/test";
+import { enter } from "./enter";
 
 export async function checkAgent(page: Page, url: string) {
   await page.setViewportSize({width:375, height:812});
   await page.goto(url);
+  await enter(page);
   const click = (name:string) => page.getByRole("button",{name,exact:true}).click();
   await click("押金冲突");
   await click("审查合同");

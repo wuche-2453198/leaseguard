@@ -118,3 +118,4 @@ uv run --locked python scripts/isolated.py frontend
 - **2026-12-20 · 增补：申请人工复核对所有样例可用**：`web/mock.ts` 为普通样例也补 `AgentState`，与 `all` 模式对齐；新增 `handoff.spec.ts`；14 前端用例 / 5 e2e / 14 isolated 全过。详见 [2026-12-20-handoff-all-cases.md](2026-12-20-handoff-all-cases.md)。
 - **2026-12-20 · 增补：人工复核工作台闭环**（跨模块）：契约加入 `answer/adoption` 与 `AdoptHandoff`；后端 `/advisor/handoffs|accept|answer`；前端 `/?advisor=1` 工作台 + 租客端采纳；pytest 78、frontend 15、e2e 6 通过。详见 [2026-12-20-advisor-workbench.md](../2026-12-20-advisor-workbench.md)。
 - **2026-12-20 · 增补：UI 2.0「纸墨 · 薄荷」重新设计**：新设计 token、浅色顶栏、三步骤卡、图标化卡片、区间条、顾问工作台两列布局；删除旧 `style.css`/`agent.css`；15 前端用例 + 6 e2e + isolated 15 全过。详见 [2026-12-20-ui-redesign.md](2026-12-20-ui-redesign.md)。
+- **2026-12-20 · 增补：B2 文档审阅台落地**：进入界面+幕布过渡（每会话首次）、三步骤迁入左栏、三页改「文档纸 + 右侧意见栏」、案件助手进右栏顶部、Pexels 配图入 `web/public/media/`；16 前端 / 6 e2e / isolated frontend 16 全过。详见 [2026-12-20-b2-doc-workbench.md](2026-12-20-b2-doc-workbench.md)。

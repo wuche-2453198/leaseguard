@@ -1,10 +1,12 @@
 import { test, expect, type Page } from "@playwright/test";
+import { enter } from "../enter";
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 test("案件链接可分享：刷新与另开同案读到同一最新状态", async ({ page, context }) => {
   await page.goto("/");
+  await enter(page);
   await page.getByRole("button", { name: "标准合同" }).click();
   await page.getByText("审查合同", { exact: true }).click();
   await expect(page).toHaveURL(/step=a/);
@@ -30,6 +32,7 @@ test("案件链接可分享：刷新与另开同案读到同一最新状态", as
 test("375 窄屏走完全流程：三页均无横向溢出，主按钮不小于 44px", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
+  await enter(page);
 
   await page.getByRole("button", { name: "标准合同" }).click();
   await page.getByText("审查合同", { exact: true }).click();

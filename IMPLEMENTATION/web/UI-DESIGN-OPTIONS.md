@@ -115,3 +115,14 @@
 ![B2 工作区 · 审查](../evidence/frontend/screenshots/options/b2-workspace.png)
 
 ![B2 工作区 · 核算](../evidence/frontend/screenshots/options/b2-ledger.png)
+
+### B2 已实现（2026-12-20）
+
+用户确认后已按 B2 落到真实前端（`web/`）：
+
+- 进入界面 + 幕布过渡：每会话首次打开 `/` 出现（`sessionStorage: lg-entered`）；`?case=` 与 `?advisor=1` 直接进工作区；「重播进入动画」「返回入口页」可重放。
+- 三步骤移入左侧固定栏（仅 `mode === "all"` 显示步骤；`a/b/c` 单模式保留品牌/案件卡/底部入口）。
+- 合同审查 / 押金核算 / 争议材料改为「左侧文档纸 + 右侧意见栏」；案件助手放在右栏最上方（`AgentPanel` 作为 `agent` 传入三视图）。
+- 配图进 `web/public/media/`（钥匙主图、客厅小贴士，Pexels 来源与署名见 `CREDITS.md`）；存证仍用项目合成样例。
+- 测试：新增 `web/enter.ts`（统一通过进入界面）与 `frontend-tests/entry.spec.ts`；结果 **16 前端 / 6 e2e / isolated frontend 16**，构建通过。
+- 记录见 [`evidence/frontend/2026-12-20-b2-doc-workbench.md`](../evidence/frontend/2026-12-20-b2-doc-workbench.md)，真实前端截图：`screenshots/b3-*.png`。

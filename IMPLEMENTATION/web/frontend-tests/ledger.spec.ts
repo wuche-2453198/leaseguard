@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { enter } from "../enter";
 
 async function reviewAndGoToLedger(page: import("@playwright/test").Page, sample: string) {
   await page.goto("/");
+  await enter(page);
   await page.getByRole("button", { name: sample }).click();
   await page.getByText("审查合同", { exact: true }).click();
   await page.getByText("前往押金核算").click();

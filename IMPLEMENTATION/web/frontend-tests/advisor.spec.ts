@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { enter } from "../enter";
 
 test("人工复核闭环：申请 → 顾问接单 → 回填 → 租客采纳", async ({ page, context }) => {
   await page.goto("/");
+  await enter(page);
   await page.getByRole("button", { name: "标准合同" }).click();
   await page.getByText("审查合同", { exact: true }).click();
   await page.getByRole("button", { name: "申请人工复核" }).click();

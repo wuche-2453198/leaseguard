@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { enter } from "../enter";
 
 test("独立前端只模拟内置文本，缺失押金时停止核算", async ({ page }) => {
   await page.goto("/");
+  await enter(page);
   await expect(page.getByText("前端独立开发 · 模拟接口")).toBeVisible();
   await page.getByLabel("合成合同文本").fill("非样例");
   await page.getByText("审查合同", { exact:true }).click();
@@ -15,6 +17,7 @@ test("独立前端只模拟内置文本，缺失押金时停止核算", async ({
 
 test("模拟两页补证冲突并恢复下载", async ({ page, context }) => {
   await page.goto("/");
+  await enter(page);
   await page.getByText("变更押金").click();
   await page.getByText("审查合同", { exact:true }).click();
   await page.getByText("前往押金核算").click();

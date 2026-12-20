@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { enter } from "../enter";
 
 async function toMaterials(page: import("@playwright/test").Page) {
   await page.goto("/");
+  await enter(page);
   await page.getByRole("button", { name: "标准合同" }).click();
   await page.getByText("审查合同", { exact: true }).click();
   await page.getByText("前往押金核算").click();

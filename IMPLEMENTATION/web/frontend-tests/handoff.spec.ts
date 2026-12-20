@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { enter } from "../enter";
 
 test("普通样例也可申请人工复核，并可撤回", async ({ page }) => {
   await page.goto("/");
+  await enter(page);
   await page.getByRole("button", { name: "标准合同" }).click();
   await page.getByText("审查合同", { exact: true }).click();
 
