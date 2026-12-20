@@ -110,7 +110,7 @@ backend\.venv\Scripts\python.exe -m backend.cli reset-password --username counse
 
 ## 演示文件
 
-[`demo/`](demo/README.md) 里放了一整套浏览器演示用的**合成输入文件**：`contract-3500.txt` / `.pdf` / `.png`（合成租赁合同，命中 3 条演示规则：2 条高风险 + 1 条中风险）和 `evidence-01-entry.png` 至 `evidence-06-balcony.png`（对应玄关/客厅/卧室/厨房/卫生间/阳台六个存证区域，图上带「合成样例 · 非真实证据」标识）。在页面上传时直接选择 `app/demo/` 下的文件即可，推荐路线见 [`demo/README.md`](demo/README.md)。
+[`demo/`](demo/README.md) 里放了一整套浏览器演示用的**合成输入文件**：`contract-3500.txt` / `.pdf` / `.png`（合成租赁合同，命中 3 条演示规则：2 条高风险 + 1 条中风险）和 `evidence-01-entry.png` 至 `evidence-06-balcony.png`（对应玄关/客厅/卧室/厨房/卫生间/阳台六个存证区域，图上带「合成样例 · 非真实证据」标识）；另有 `rule-v0.2-demo.yaml` 与 `regression-v0.2-demo.json` 供「规则运营」页粘贴演示。在页面上传时直接选择 `app/demo/` 下的文件即可，推荐路线见 [`demo/README.md`](demo/README.md)。
 
 ## 测试
 
