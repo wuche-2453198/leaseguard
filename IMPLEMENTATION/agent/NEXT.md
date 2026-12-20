@@ -1,6 +1,6 @@
 # 第五轮提案｜让追问指向用户选中的那笔扣款
 
-依据为[第四轮对照](../evidence/agent/disputes.md)。以下是待实施方案，当前接口仍以[三方约定](../contracts/AGENT.md)为准。
+依据为[第四轮对照](../evidence/agent/disputes.md)。下文保留编码前的提案。现已完成手选物件、同案补证和重新规划，见[实际接口](../contracts/ITEMS.md)及[实测记录](../evidence/agent/items.md)。自动选择物件、独立标注和时间线尚未实施。
 
 ## 首个验收场景
 

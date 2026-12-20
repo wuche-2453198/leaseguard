@@ -2,9 +2,13 @@
 
 [启动指南](../DEVELOPMENT.md) · [OpenAPI 3.1](openapi.json) · [前端类型](../web/src/api.d.ts) · [服务端公共模型](../leaseguard/schema.py)
 
+## 物件核对与重新规划
+
+新样例和命令详见[第五轮物件接口](ITEMS.md)。`GET /info` 新增 `inventories`，`POST /reviews` 可用 `inventory` 指定服务端清单。`agent/actions` 新增 `select_focus`，物件问题的回答携带同一 `focus`。`evidence` 扩展 `archive_item` 和 `check_item`。原有合同样例和旧案件兼容下表的单张照片流程。
+
 ## 当前技术分工与模式
 
-[Agent 联调约定](AGENT.md)列出完整字段、样例、异常和恢复步骤。`frontend` 用 Vite 模拟页面请求。`backend` 提供下表全部 all 路由，使用六份固定输入和模拟编排，返回 `source=fixture`，任意其他文本返回 422。`agent` 可单独运行。`all` 调用 `agent.workflow.start/advance`，返回 `source=text`。旧场景 a 保留 `review_text`。
+[Agent 联调约定](AGENT.md)列出完整字段、样例、异常和恢复步骤。`frontend` 用 Vite 模拟页面请求。`backend` 提供下表全部 all 路由，使用六份原有固定输入、四组物件输入和模拟编排，返回 `source=fixture`，任意其他文本返回 422。`agent` 可单独运行。`all` 调用 `agent.workflow.start/advance`，返回 `source=text`。旧场景 a 保留 `review_text`。
 
 表中 a、b、c 是保留的审查、核算、材料三个场景开关，仅用于兼容旧版测试。前端模拟范围见[开发指南](../DEVELOPMENT.md)。
 
@@ -34,7 +38,7 @@
 - `Case` 包含 `review`、`snapshot`、`claims`、`source`。`source=text` 表示服务端实际读了输入文本，`fixture` 表示用上游样例建案。三笔扣款、人工判断和时间线在各模式均使用合成数据。
 - `*Fen` 用整数分，区间从低到高。押金缺失或有歧义时 `depositFen=null`，禁止用 0 或默认值代填。`depositRef` 与 `clauseRef` 是原句。`risk` 取 `hit`、`clear`、`review`，分别表示命中、未命中该条规则、待复核。`coverage=complete` 只表示已定位押金和条款。
 - `inputRev` 表示核算依据版本，`evidenceVersion` 表示存证版本。`reconVersion`、`confirmedVersion` 和 `rangeFen` 在归档时同时清空。当前 PoC 令核算版本等于对应输入版本。传递时保留两个字段，不用金额或页面缓存推断版本。
-- `nextAction` 从 `recalculate` 到 `confirm` 再到 `assemble`。补证后回到 `recalculate`。已确认的同一版重复计算不撤销确认。重新组装后需重新逐项核对。当前原型只支持一次合成旧照归档、一个材料通道。
+- `nextAction` 从 `recalculate` 到 `confirm` 再到 `assemble`。补证后回到 `recalculate`。已确认的同一版重复计算不撤销确认。重新组装后需重新逐项核对。原有演示案只支持一次合成旧照归档。物件案可分项归档和核对，目前共用一个材料通道。
 - 声明的请求体严格校验字段和类型。应用错误统一为 `{"code":"stale","message":"核算依据已更新，请刷新案件并重新确认。"}` 这类结构。404 表示找不到案件、材料或样例。422 表示入参不合法。409 表示不满足当前业务条件。
 - 409 的 `stale` 要重新读取案件，`unconfirmed` 要先确认核算，`unchecked` 要完成逐项核对，`integrity` 要停下并复核原件。`missing_deposit` 提示补齐押金，`not_calculated` 要先核算首版，`duplicate` 表示样例旧照已归档。
 

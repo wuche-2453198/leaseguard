@@ -1,0 +1,184 @@
+{
+  "live": {
+    "F1-F2": {
+      "actions": {
+        "intake": {
+          "inputRev": 1,
+          "progressRev": 1,
+          "status": "choose",
+          "refs": 0,
+          "source": null,
+          "tool": null,
+          "finding": "",
+          "questions": [],
+          "answerState": null,
+          "support": [
+            "partial",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": null
+        },
+        "selected": {
+          "inputRev": 1,
+          "progressRev": 2,
+          "status": "missing",
+          "refs": 0,
+          "source": "provider",
+          "tool": "claim_support",
+          "finding": "当前依据不完整的扣款项有入户门 · 换锁。",
+          "questions": [
+            "breakdown",
+            "invoice"
+          ],
+          "answerState": "asking",
+          "support": [
+            "partial",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": null
+        },
+        "available": {
+          "inputRev": 1,
+          "progressRev": 3,
+          "status": "missing",
+          "refs": 0,
+          "source": "provider",
+          "tool": "claim_support",
+          "finding": "当前依据不完整的扣款项有入户门 · 换锁。",
+          "questions": [
+            "breakdown",
+            "invoice"
+          ],
+          "answerState": "available",
+          "support": [
+            "partial",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": null
+        },
+        "v1": {
+          "inputRev": 1,
+          "progressRev": 5,
+          "status": "missing",
+          "refs": 0,
+          "source": "provider",
+          "tool": "claim_support",
+          "finding": "当前依据不完整的扣款项有入户门 · 换锁。",
+          "questions": [
+            "breakdown",
+            "invoice"
+          ],
+          "answerState": "available",
+          "support": [
+            "partial",
+            "insufficient"
+          ],
+          "confirmed": 1,
+          "rangeFen": [
+            244000,
+            280000
+          ]
+        },
+        "archive1": {
+          "inputRev": 2,
+          "progressRev": 6,
+          "status": "missing",
+          "refs": 1,
+          "source": "provider",
+          "tool": "claim_support",
+          "finding": "当前依据不完整的扣款项有入户门 · 换锁。",
+          "questions": [
+            "invoice"
+          ],
+          "answerState": "asking",
+          "support": [
+            "partial",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": null
+        },
+        "check1": {
+          "inputRev": 3,
+          "progressRev": 7,
+          "status": "missing",
+          "refs": 1,
+          "source": "provider",
+          "tool": "claim_support",
+          "finding": "当前依据不完整的扣款项有入户门 · 换锁。",
+          "questions": [
+            "invoice"
+          ],
+          "answerState": "asking",
+          "support": [
+            "partial",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": null
+        },
+        "archive2": {
+          "inputRev": 4,
+          "progressRev": 8,
+          "status": "pending",
+          "refs": 2,
+          "source": null,
+          "tool": null,
+          "finding": "",
+          "questions": [],
+          "answerState": null,
+          "support": [
+            "partial",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": null
+        },
+        "check2": {
+          "inputRev": 5,
+          "progressRev": 9,
+          "status": "checked",
+          "refs": 2,
+          "source": null,
+          "tool": null,
+          "finding": "",
+          "questions": [],
+          "answerState": null,
+          "support": [
+            "full",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": null
+        },
+        "recalculated": {
+          "inputRev": 5,
+          "progressRev": 10,
+          "status": "checked",
+          "refs": 2,
+          "source": null,
+          "tool": null,
+          "finding": "",
+          "questions": [],
+          "answerState": null,
+          "support": [
+            "full",
+            "insufficient"
+          ],
+          "confirmed": null,
+          "rangeFen": [
+            244000,
+            244000
+          ]
+        }
+      },
+      "staleHttpStatus": 409,
+      "remaining": [
+        "卫生间 · 维修水管（维修凭证、费用明细）"
+      ]
+    }
+  }
+}
