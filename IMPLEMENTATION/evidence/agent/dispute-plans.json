@@ -1,0 +1,107 @@
+{
+  "model": "DeepSeek-V4.1-Flash",
+  "promptSha256": "d2a3d55a7fb2a03fb06cbba93e704937fdfbefa2268f738e6046bcbca20cb45d",
+  "attempts": {
+    "保洁那笔已经对完了。厨房修砖还要扣八百多，我想先查这笔维修的发票。": {
+      "plan": {
+        "gap": "deduction",
+        "tool": "claim_support",
+        "ask": "invoice",
+        "ifMissing": "breakdown"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 484.72,
+      "inputTokens": 388,
+      "outputTokens": 23
+    },
+    "厨房瓷砖的角搬来那天就是缺的。我想先翻入住照片，看能不能找到那一处。": {
+      "plan": {
+        "gap": "condition",
+        "tool": "evidence_gaps",
+        "ask": "photo",
+        "ifMissing": "checklist"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 423.93,
+      "inputTokens": 388,
+      "outputTokens": 22
+    },
+    "南窗下的壁纸晒了两年，颜色比旁边浅了。想先查合同里正常使用的损耗该谁承担。": {
+      "plan": {
+        "gap": "wear",
+        "tool": "clause_refs",
+        "ask": "wear_text",
+        "ifMissing": "wear_addendum"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 437.97,
+      "inputTokens": 392,
+      "outputTokens": 25
+    },
+    "续租没再交钱，原来那张押金收据丢了。我想核对头一年实际转了多少钱。": {
+      "plan": {
+        "gap": "payment",
+        "tool": "deposit_refs",
+        "ask": "transfer",
+        "ifMissing": "receipt"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 501.99,
+      "inputTokens": 388,
+      "outputTokens": 23
+    },
+    "续租时没再交钱，前后两份却写得不一样。我想先比较两个版本，先翻补充协议。": {
+      "plan": {
+        "gap": "version",
+        "tool": "compare_versions",
+        "ask": "rider",
+        "ifMissing": "signed"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 526.2,
+      "inputTokens": 390,
+      "outputTokens": 23
+    },
+    "空调换管后墙面开始渗水，我催了三次也没人来。想先理清报修时间和维修方的回复。": {
+      "plan": {
+        "gap": "none"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 411.83,
+      "inputTokens": 392,
+      "outputTokens": 6
+    },
+    "押金数额没争议。房东一直没来收钥匙，我只想核对提前退租的通知日和交还日。": {
+      "plan": {
+        "gap": "version",
+        "tool": "deposit_refs",
+        "ask": "signed",
+        "ifMissing": "rider"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 597.52,
+      "inputTokens": 390,
+      "outputTokens": 24
+    },
+    "水管那笔稍后再看。现在只想看换锁的分项费用明细，算算锁芯和上门费各是多少。": {
+      "plan": {
+        "gap": "deduction",
+        "tool": "claim_support",
+        "ask": "breakdown",
+        "ifMissing": "invoice"
+      },
+      "outcome": "accepted",
+      "httpStatus": 200,
+      "elapsedMs": 464.28,
+      "inputTokens": 392,
+      "outputTokens": 23
+    }
+  }
+}
