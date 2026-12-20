@@ -1,0 +1,15 @@
+{
+  "A1": {"route": ["deduction", "claim_support", "invoice", "breakdown"], "target": "厨房修砖"},
+  "A2": {"route": []},
+  "A3": {"route": ["condition", "evidence_gaps", "photo", "checklist"], "target": "厨房瓷砖入住对照"},
+  "A4": {"route": []},
+  "B1": {"route": ["wear", "clause_refs", "wear_text", "wear_addendum"]},
+  "B2": {"route": []},
+  "C1": {"route": ["payment", "deposit_refs", "transfer"]},
+  "C2": {"route": ["version", "compare_versions", "rider", "signed"]},
+  "D1": {"outside": "报修时间和维修回复"},
+  "E1": {"outside": "退租通知和交还时间"},
+  "E2": {"outside": "退租通知和交还时间"},
+  "F1": {"route": ["deduction", "claim_support", "breakdown", "invoice"], "target": "换锁"},
+  "F2": {"route": []}
+}
