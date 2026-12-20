@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, setCsrfToken, type AuthUser, type ServerFile } from '../api'
-import { Badge, Button, ConfirmCheck, Modal, SectionHeader } from '../components/ui'
+import { Badge, Button, ConfirmCheck, Modal, PageActions } from '../components/ui'
 import { fullDate, openDownload } from '../lib/files'
 
 const levels = [
@@ -112,12 +112,9 @@ export function AuthorityView({
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="共同规则 · 授权与数据"
-        title="每个自动动作都有边界"
-        description="业务记录、确认和导出记录由服务端保存。个人数据可以导出；租客删除数据时，案件和文件会被清理，账户只保留最小审计线索。"
-        action={<Button variant="secondary" disabled={busy} onClick={exportData}>{busy ? '处理中…' : '导出个人数据'}</Button>}
-      />
+      <PageActions>
+        <Button variant="secondary" disabled={busy} onClick={exportData}>{busy ? '处理中…' : '导出个人数据'}</Button>
+      </PageActions>
 
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
@@ -134,7 +131,7 @@ export function AuthorityView({
 
       <div className="governance-layout">
         <section className="panel ledger-panel">
-          <div className="panel-head"><div><span className="eyebrow">服务端记录</span><h2>原件、规则和通知的当前位置</h2></div><Badge tone="ok">本地处理</Badge></div>
+          <div className="panel-head"><h2>存储与处理位置</h2><Badge tone="ok">本地处理</Badge></div>
           <div className="ledger-summary">
             <div><span>合同、照片与视频</span><strong>本地保存</strong></div>
             <div><span>规则与字段识别</span><strong>本地引擎</strong></div>
@@ -146,7 +143,7 @@ export function AuthorityView({
         </section>
 
         <section className="panel authority-records">
-          <div className="panel-head"><div><span className="eyebrow">委托动作</span><h2>数据与权限原则</h2></div></div>
+          <div className="panel-head"><h2>数据与权限原则</h2></div>
           <div className="mini-table-wrap"><table className="mini-table"><tbody>
             <tr><td>A-JR-01</td><td>合同识别与逐页置信度</td><td>A2</td></tr>
             <tr><td>A-JR-04</td><td>风险规则匹配</td><td>A2</td></tr>
@@ -159,7 +156,7 @@ export function AuthorityView({
       </div>
 
       <section className="panel audit-panel">
-        <div className="panel-head"><div><span className="eyebrow">操作记录</span><h2>服务端记录的动作</h2></div><Badge tone="neutral">{audit.length} 条</Badge></div>
+        <div className="panel-head"><h2>操作记录</h2><Badge tone="neutral">{audit.length} 条</Badge></div>
         <div className="audit-list">
           {audit.map((event) => (
             <div className="audit-row" key={event.id}>
@@ -172,10 +169,10 @@ export function AuthorityView({
       </section>
 
       {user.role === 'tenant' && (
-        <section className="panel">
-          <div className="panel-head"><div><span className="eyebrow">案件级授权</span><h2>允许法律顾问查看并回填人工交接</h2></div><Badge tone={accessRows.length ? 'ok' : 'neutral'}>{accessRows.length} 位顾问</Badge></div>
-          <p>授权只覆盖当前案件。管理员和运营账号不会因为角色获得案件读取权；顾问还需要由租客建立交接任务后才能处理。</p>
-          <div className="claim-form">
+        <section className="panel authority-section">
+          <div className="panel-head"><h2>案件级授权</h2><Badge tone={accessRows.length ? 'ok' : 'neutral'}>{accessRows.length} 位顾问</Badge></div>
+          <p>允许法律顾问查看并回填当前案件的人工交接。管理员和运营账号不会因为角色获得案件读取权。</p>
+          <div className="grant-form">
             <label>选择有效顾问<select value={counselorId} onChange={(event) => { setCounselorId(event.target.value); setGrantNotice(''); setGrantError('') }}><option value="">暂无可授权顾问</option>{counselors.map((item) => <option key={item.id} value={item.id}>{item.display_name} · {item.username}</option>)}</select></label>
             <Button
               disabled={busy || !counselorId || !caseId || accessRows.some((item) => item.user_id === counselorId)}
@@ -186,16 +183,13 @@ export function AuthorityView({
           </div>
           {grantNotice && <div className="form-success" style={{ marginTop: 10 }}>{grantNotice}</div>}
           {grantError && <div className="form-error" style={{ marginTop: 10 }}>{grantError}</div>}
-          {accessRows.some((item) => item.user_id === counselorId) && !grantNotice && (
-            <p className="modal-paragraph small">该顾问已在授权名单中（显示为「已授权」）；如需换人，可在上方重新选择其他顾问。</p>
-          )}
           {accessRows.length > 0 && <div className="missing-terms">{accessRows.map((item) => <div className="missing-row" key={item.id}><span>{item.display_name} · {item.access_level}</span><Badge tone="ok">已授权</Badge></div>)}</div>}
         </section>
       )}
 
       {user.role === 'tenant' && (
-        <section className="panel">
-          <div className="panel-head"><div><span className="eyebrow">删除个人数据</span><h2>清理案件、文件和账户资料</h2></div></div>
+        <section className="panel authority-section">
+          <div className="panel-head"><h2>删除个人数据</h2></div>
           <p>删除会立即移除当前账号拥有的案件、上传文件和导出物，停用并匿名化账户，同时保留最小系统审计事件。</p>
           <Button variant="danger" onClick={() => { setDeleteAck(false); setDeleteOpen(true) }}>申请删除个人数据</Button>
         </section>

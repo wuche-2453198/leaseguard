@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type DepositClaim, type EvidenceResponse, type Reconciliation } from '../api'
-import { Badge, Button, ConfirmCheck, SectionHeader } from '../components/ui'
+import { Badge, Button, ConfirmCheck, PageActions } from '../components/ui'
 import { money, shortDate } from '../lib/files'
 import type { AppView } from '../ui-types'
 
@@ -146,12 +146,9 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="03 · 退租押金核算"
-        title="把每一项扣款放回合同和证据里"
-        description="服务端比较主张、合同依据和已归档证据，给出参考返还区间。区间只整理事实与依据，不判断责任归属。"
-        action={<div className="revision-chip"><span>核算版本</span><strong>v{latest?.revision ?? 0}</strong><Badge tone={confirmed ? 'ok' : 'medium'}>{confirmed ? '已确认' : latest ? '待确认' : '未核算'}</Badge></div>}
-      />
+      <PageActions>
+        <div className="revision-chip"><span>核算版本</span><strong>v{latest?.revision ?? 0}</strong><Badge tone={confirmed ? 'ok' : 'medium'}>{confirmed ? '已确认' : latest ? '待确认' : '未核算'}</Badge></div>
+      </PageActions>
 
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
@@ -170,7 +167,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
 
       {latest && (
         <section className="claims-section">
-          <div className="section-title-row"><div><span className="eyebrow">逐项对照</span><h2>房东主张、合同依据与存证证据</h2></div><Badge tone="neutral">{latest.result.claims.length} 条主张</Badge></div>
+          <div className="section-title-row"><h2>逐项对照</h2><Badge tone="neutral">{latest.result.claims.length} 条主张</Badge></div>
           <div className="claim-list">
             {latest.result.claims.map((item, index) => (
               <article className={`claim-card support-border-${item.support}`} key={item.claim_id}>
@@ -191,8 +188,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
 
       <div className="deposit-lower-grid">
         <section className="panel add-claim-panel">
-          <span className="eyebrow">补录主张</span>
-          <h2>房东又提出了一项扣款？</h2>
+          <h2>补录主张</h2>
           <div className="claim-form">
             <label>扣款项目<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例如：窗帘清洗费" /></label>
             <label>金额<input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="300" /></label>
@@ -206,8 +202,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
         </section>
 
         <aside className="panel confirm-deposit-panel">
-          <span className="eyebrow">生成并确认</span>
-          <h2>{confirmed ? `当前版本 v${latest?.revision} 已确认` : '按当前输入重新核算'}</h2>
+          <h2>{confirmed ? `当前版本 v${latest?.revision} 已确认` : '押金核算与确认'}</h2>
           {reviewGate === 'blocked' && <div className="binding-note">请先核对最新合同的押金并确认审查。
             <Button variant="ghost" onClick={() => onNavigate('review')}>前往合同审查</Button></div>}
           <label className="field-label">{reviewGate === 'bound' ? '已确认合同押金（元）' : '押金金额（元）'}<input readOnly={reviewGate !== 'manual'} inputMode="decimal" value={depositAmount} onChange={(event) => setDepositAmount(event.target.value)} /></label>

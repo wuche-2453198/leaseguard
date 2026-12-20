@@ -28,7 +28,7 @@ function requestId() {
   return crypto.randomUUID()
 }
 
-export function EvidenceAgentPanel({ caseId }: { caseId: string }) {
+export function EvidenceAgentPanel({ caseId, onFilesChanged }: { caseId: string; onFilesChanged: () => void }) {
   const [plan, setPlan] = useState<EvidencePlan | null>(null)
   const [claims, setClaims] = useState<DepositClaim[]>([])
   const [busy, setBusy] = useState<string | null>(null)
@@ -167,6 +167,7 @@ export function EvidenceAgentPanel({ caseId }: { caseId: string }) {
         checklist_key: `item:${kind}`,
         captured_at: new Date().toISOString(),
       })
+      onFilesChanged()
       const next = await api.sendItemCommand(caseId, {
         action: 'bind',
         expectedRev: plan.revision,
@@ -203,6 +204,7 @@ export function EvidenceAgentPanel({ caseId }: { caseId: string }) {
         job = await api.getProcessingJob(job.id)
       }
       if (job.status === 'completed') {
+        onFilesChanged()
         await load(true)
         setNotice('归档成功并写入哈希链。当前文件等待用户核对，请点击“核对为相符”。')
       } else if (job.status === 'failed') {

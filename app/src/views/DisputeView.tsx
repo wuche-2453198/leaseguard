@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type DisputeMaterial, type Reconciliation, type ServerFile } from '../api'
-import { Badge, Button, ConfirmCheck, SectionHeader } from '../components/ui'
+import { Badge, Button, ConfirmCheck } from '../components/ui'
 import { money, openDownload, shortDate } from '../lib/files'
 import type { AppView } from '../ui-types'
 
@@ -94,12 +94,6 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="04 · 争议材料"
-        title="按通道整理，由租客确认并提交"
-        description="服务端只使用当前有效的核算确认组装材料。切换通道后重新组装，导出的 PDF 带版本水印和免责声明。"
-      />
-
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
 
@@ -120,65 +114,56 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
       </section>
 
       <div className="dispute-layout">
-        <div className="dispute-main">
-          <section className="panel material-preview">
-            <div className="panel-head">
-              <div><span className="eyebrow">当前文书</span><h2>{info.title}</h2></div>
-              <Badge tone={current?.status === 'confirmed' ? 'ok' : current?.status === 'invalidated' ? 'high' : current ? 'medium' : 'neutral'}>
-                {current?.status === 'confirmed' ? '已确认' : current ? '草稿' : '尚未组装'}
-              </Badge>
+        <section className="panel material-preview">
+          <div className="panel-head">
+            <div><span className="eyebrow">当前文书</span><h2>{info.title}</h2></div>
+            <Badge tone={current?.status === 'confirmed' ? 'ok' : current?.status === 'invalidated' ? 'high' : current ? 'medium' : 'neutral'}>
+              {current?.status === 'confirmed' ? '已确认' : current ? '草稿' : '尚未组装'}
+            </Badge>
+          </div>
+          {current ? (
+            <div className="document-paper">
+              <p className="document-kicker">提交对象 · {info.name}</p>
+              <h3>{current.content.title}</h3>
+              <p>{current.content.draft}</p>
+              {reconciliation && <p>参考返还区间为 <strong>{money(reconciliation.result.refund_low)} 至 {money(reconciliation.result.refund_high)}</strong>。该区间为参考值，非结论。</p>}
+              <h4>所需材料</h4>
+              <div className="submission-list">{current.content.requirements.map((item) => <div key={item}><span className="check-circle done">✓</span><p><strong>{item}</strong><small>来自当前案件版本</small></p></div>)}</div>
+              <h4>已归档证据</h4>
+              <p>{current.content.evidence_directory.length ? current.content.evidence_directory.join('、') : '当前没有已归档证据，材料会保留证据缺口。'}</p>
+              <p className="document-watermark">草稿 · 核算 v{reconciliation?.revision ?? '未绑定'} · 材料 {current.id.slice(0, 8)}</p>
             </div>
-            {current ? (
-              <div className="document-paper">
-                <p className="document-kicker">提交对象 · {info.name}</p>
-                <h3>{current.content.title}</h3>
-                <p>{current.content.draft}</p>
-                {reconciliation && <p>参考返还区间为 <strong>{money(reconciliation.result.refund_low)} 至 {money(reconciliation.result.refund_high)}</strong>。该区间为参考值，非结论。</p>}
-                <h4>所需材料</h4>
-                <div className="submission-list">{current.content.requirements.map((item) => <div key={item}><span className="check-circle done">✓</span><p><strong>{item}</strong><small>来自当前案件版本</small></p></div>)}</div>
-                <h4>已归档证据</h4>
-                <p>{current.content.evidence_directory.length ? current.content.evidence_directory.join('、') : '当前没有已归档证据，材料会保留证据缺口。'}</p>
-                <p className="document-watermark">草稿 · 核算 v{reconciliation?.revision ?? '未绑定'} · 材料 {current.id.slice(0, 8)}</p>
-              </div>
-            ) : (
-              <div className="empty-state">
-                <img className="empty-photo" src="/media/materials-review.jpg" alt="整理核对文件的装饰示意图" />
-                <p className="empty-photo-cap">装饰示意图，非案件材料</p>
-                <strong>还没有 {info.name} 草稿</strong>
-                <p>使用当前已确认核算生成材料，之后仍可以重新组装。</p>
-                <Button disabled={!reconciliation || busy} onClick={assemble}>按此通道组装材料</Button>
-              </div>
-            )}
-          </section>
-
-          {current && (
-            <section className="panel timeline-panel">
-              <div className="panel-head"><div><span className="eyebrow">事实时间线</span><h2>每一项事实都有来源</h2></div></div>
-              <div className="timeline">{current.content.timeline.length ? current.content.timeline.map((item) => <div key={`${item.at}-${item.event}`}><span>{shortDate(item.at)}</span><strong>{item.event}</strong><p>来自已归档存证</p></div>) : <div><span>当前</span><strong>暂未归档存证</strong><p>时间线保留证据缺口。</p></div>}</div>
-            </section>
+          ) : (
+            <div className="empty-state">
+              <img className="empty-photo" src="/media/materials-review.jpg" alt="整理核对文件的装饰示意图" />
+              <p className="empty-photo-cap">装饰示意图，非案件材料</p>
+              <strong>还没有 {info.name} 草稿</strong>
+              <p>使用当前已确认核算生成材料，之后仍可以重新组装。</p>
+              <Button disabled={!reconciliation || busy} onClick={assemble}>按此通道组装材料</Button>
+            </div>
           )}
-        </div>
+        </section>
 
-        <aside className="dispute-side">
-          <section className="panel checklist-panel">
-            <div className="panel-head"><div><span className="eyebrow">通道要求</span><h2>{info.name}</h2></div></div>
-            <p className="modal-paragraph small">{info.description} 组装后会列出该通道需要的全部材料。</p>
-          </section>
+        <section className="material-confirm panel">
+          <span className="eyebrow">确认当前材料</span>
+          <h2>{current?.status === 'confirmed' ? '当前版本已确认' : current ? '核对后确认' : '等待组装'}</h2>
+          {confirmations.map((label, index) => <ConfirmCheck key={label} checked={checks[index]} disabled={!current} onChange={(checked) => setChecks((rows) => rows.map((item, itemIndex) => itemIndex === index ? checked : item))}>{label}</ConfirmCheck>)}
+          <div className="confirm-actions">
+            <Button className="full-width" disabled={busy || !current || current.status === 'confirmed' || !allChecked} onClick={confirm}>确认当前材料</Button>
+            <Button className="full-width" disabled={busy || !current || current.status !== 'confirmed'} onClick={exportPdf}>导出带水印 PDF</Button>
+            <Button variant="ghost" disabled={busy || !reconciliation} onClick={assemble}>重新组装当前通道</Button>
+          </div>
+          {current?.confirmed_at && <p className="success-note">已于 {shortDate(current.confirmed_at)} 确认。</p>}
+          {exported && <button className="text-link" onClick={() => openDownload(exported.download_url)}>再次下载 {exported.original_name}</button>}
+          <p className="modal-paragraph small">材料变化或核算重新确认后，旧材料会自动失效。</p>
+        </section>
 
-          <section className="material-confirm panel">
-            <span className="eyebrow">确认当前材料</span>
-            <h2>{current?.status === 'confirmed' ? '当前版本已确认' : current ? '核对后确认' : '等待组装'}</h2>
-            {confirmations.map((label, index) => <ConfirmCheck key={label} checked={checks[index]} disabled={!current} onChange={(checked) => setChecks((rows) => rows.map((item, itemIndex) => itemIndex === index ? checked : item))}>{label}</ConfirmCheck>)}
-            <div className="confirm-actions">
-              <Button className="full-width" disabled={busy || !current || current.status === 'confirmed' || !allChecked} onClick={confirm}>确认当前材料</Button>
-              <Button className="full-width" disabled={busy || !current || current.status !== 'confirmed'} onClick={exportPdf}>导出带水印 PDF</Button>
-              <Button variant="ghost" disabled={busy || !reconciliation} onClick={assemble}>重新组装当前通道</Button>
-            </div>
-            {current?.confirmed_at && <p className="success-note">已于 {shortDate(current.confirmed_at)} 确认。</p>}
-            {exported && <button className="text-link" onClick={() => openDownload(exported.download_url)}>再次下载 {exported.original_name}</button>}
-            <p className="modal-paragraph small">材料变化或核算重新确认后，旧材料会自动失效。</p>
+        {current && (
+          <section className="panel timeline-panel">
+            <div className="panel-head"><h2>事实时间线</h2></div>
+            <div className="timeline">{current.content.timeline.length ? current.content.timeline.map((item) => <div key={`${item.at}-${item.event}`}><span>{shortDate(item.at)}</span><strong>{item.event}</strong><p>来自已归档存证</p></div>) : <div><span>当前</span><strong>暂未归档存证</strong><p>时间线保留证据缺口。</p></div>}</div>
           </section>
-        </aside>
+        )}
       </div>
     </div>
   )

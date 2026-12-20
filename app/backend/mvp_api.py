@@ -98,6 +98,10 @@ class EvidenceCreate(ApiModel):
     captured_at: datetime
 
 
+class EvidenceDelete(ApiModel):
+    evidence_ids: list[uuid.UUID] = Field(min_length=1, max_length=100)
+
+
 class ClaimCreate(ApiModel):
     title: str = Field(min_length=2, max_length=160)
     amount: float = Field(gt=0, le=100_000_000)
@@ -428,10 +432,10 @@ async def upload_file(
 
 
 @router.get("/downloads/{token}")
-def signed_download(token: str, db: Session = Depends(get_db)) -> StreamingResponse:
+def signed_download(token: str, inline: bool = False, db: Session = Depends(get_db)) -> StreamingResponse:
     try:
         file_id = uuid.UUID(storage.verify_download_token(token))
-    except (ValueError, uuid.UUIDError) as exc:
+    except ValueError as exc:
         raise HTTPException(403, "下载链接无效或已过期") from exc
     stored = db.get(StoredFile, file_id)
     if not stored:
@@ -439,11 +443,17 @@ def signed_download(token: str, db: Session = Depends(get_db)) -> StreamingRespo
     data = storage.read_bytes(stored.storage_key)
     filename = (stored.original_name or f"{stored.id}.bin").replace("\r", "").replace("\n", "")
     ascii_name = "".join(ch if 32 <= ord(ch) < 127 and ch not in '"\\' else "_" for ch in filename) or f"{stored.id}.bin"
+    previewable = stored.media_type in {
+        "image/jpeg", "image/png", "image/gif", "image/bmp", "image/webp",
+        "text/plain", "application/pdf", "image/avif", "video/mp4", "video/quicktime", "video/webm",
+    }
+    disposition = "inline" if inline and previewable else "attachment"
     return StreamingResponse(
         iter([data]),
         media_type=stored.media_type,
         headers={
-            "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Disposition": f"{disposition}; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}",
         },
     )
 
@@ -790,6 +800,96 @@ def archive_evidence(
     )
     db.commit()
     return {"evidence_id": str(item.id), "job": job_payload(job)}
+
+
+@router.delete("/cases/{case_id}/evidence")
+def delete_evidence(
+    case_id: uuid.UUID,
+    payload: EvidenceDelete,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    _own_case(db, context.user, case_id)
+    case = evidence_agent.lock(db, case_id)
+    requested_ids = list(dict.fromkeys(payload.evidence_ids))
+    items = db.scalars(
+        select(EvidenceItem)
+        .where(EvidenceItem.case_id == case.id, EvidenceItem.id.in_(requested_ids))
+        .with_for_update()
+    ).all()
+    if len(items) != len(requested_ids):
+        raise HTTPException(404, "部分存证照片不存在或不属于当前案件")
+
+    keys = [f"archive:{item.id}" for item in items]
+    jobs = db.scalars(
+        select(ProcessingJob).where(
+            ProcessingJob.kind == "evidence_archive",
+            ProcessingJob.idempotency_key.in_(keys),
+            ProcessingJob.status.in_(("queued", "running")),
+        )
+    ).all()
+    if any(job.status == "running" for job in jobs):
+        raise HTTPException(409, "有照片正在归档，请稍后再删除")
+    for job in jobs:
+        job.status = "cancelled"
+        job.stage = "cancelled"
+        job.finished_at = utcnow()
+
+    evidence_agent.on_delete(case, requested_ids)
+    invalidated = any(item.status == "archived" for item in items)
+    file_ids = {item.file_id for item in items}
+    for item in items:
+        db.delete(item)
+    db.flush()
+
+    storage_keys: set[str] = set()
+    for file_id in file_ids:
+        remaining = db.scalar(select(func.count(EvidenceItem.id)).where(EvidenceItem.file_id == file_id))
+        if int(remaining or 0) > 0:
+            continue
+        stored = db.get(StoredFile, file_id)
+        if stored and stored.kind == "evidence":
+            storage_keys.add(stored.storage_key)
+            db.delete(stored)
+    db.flush()
+
+    if invalidated:
+        archived_items = db.scalars(
+            select(EvidenceItem)
+            .where(EvidenceItem.case_id == case.id, EvidenceItem.status == "archived")
+            .order_by(EvidenceItem.archived_at, EvidenceItem.created_at)
+        ).all()
+        previous = "GENESIS"
+        for archived_item in archived_items:
+            stored = db.get(StoredFile, archived_item.file_id)
+            if not stored:
+                continue
+            expected = hashlib.sha256(f"{previous}:{archived_item.id}:{stored.sha256}".encode()).hexdigest()
+            archived_item.chain_hash = expected
+            previous = expected
+        invalidate_reconciliations(db, case.id)
+
+    _audit(
+        db,
+        context.user,
+        "删除存证照片",
+        "case",
+        str(case.id),
+        {"evidence_ids": [str(item_id) for item_id in requested_ids]},
+    )
+    db.commit()
+
+    if storage_keys:
+        remaining_keys = set(
+            db.scalars(select(StoredFile.storage_key).where(StoredFile.storage_key.in_(storage_keys))).all()
+        )
+        for key in storage_keys - remaining_keys:
+            try:
+                storage.delete_file(key)
+            except OSError:
+                pass
+
+    return {"deleted_ids": [str(item_id) for item_id in requested_ids], "invalidated": invalidated}
 
 
 @router.post("/cases/{case_id}/evidence/export")
@@ -1488,25 +1588,10 @@ def list_notifications(
             "case_id": str(row.case_id) if row.case_id else None,
             "kind": row.kind,
             "message": row.message,
-            "read_at": row.read_at.isoformat() if row.read_at else None,
             "created_at": row.created_at.isoformat(),
         }
         for row in rows
     ]
-
-
-@router.post("/notifications/{notification_id}/read")
-def read_notification(
-    notification_id: uuid.UUID,
-    context: AuthContext = Depends(require_csrf),
-    db: Session = Depends(get_db),
-) -> dict[str, Any]:
-    row = db.get(Notification, notification_id)
-    if not row or row.user_id != context.user.id:
-        raise HTTPException(404, "通知不存在")
-    row.read_at = utcnow()
-    db.commit()
-    return {"read": True}
 
 
 def _json_default(value: Any) -> str:

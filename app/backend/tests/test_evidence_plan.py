@@ -761,3 +761,35 @@ def test_checked_item_evidence_and_legacy_archive_are_listed_in_material():
         ).raise_for_status().json()
         assert "receipt.txt" in material["content"]["evidence_directory"]
         assert "legacy-entry.txt" in material["content"]["evidence_directory"]
+
+
+def test_batch_deletion_reopens_only_linked_gaps_and_invalidates_old_commands(client):
+    headers = _register(client)
+    case = _create_case(client, headers)
+    url = f"/api/v1/cases/{case}"
+    item = _post(client, headers, case, _command(
+        "add", 0, "create", label="门锁", topic="condition"
+    ))["focusId"]
+    photo, _ = _upload_evidence(client, headers, case, "door.txt", b"synthetic photo")
+    staged, _ = _upload_evidence(client, headers, case, "list.txt", b"synthetic list", "item:checklist")
+    for revision, kind, eid in [(1, "photo", photo), (2, "checklist", staged)]:
+        _post(client, headers, case, _command(
+            "bind", revision, kind, itemId=item, kind=kind, evidenceId=eid
+        ))
+    client.post(f"/api/v1/evidence/{photo}/archive", headers=headers).raise_for_status()
+    _drain_jobs()
+    _post(client, headers, case, _command("check", 4, "checked", itemId=item, evidenceId=photo))
+    result = client.request("DELETE", url + "/evidence", headers=headers,
+                            json={"evidence_ids": [photo, staged]}).raise_for_status()
+    assert result.json()["invalidated"]
+    plan = _plan(client, headers, case)
+    assert plan["revision"] == 6 and plan["lastEvent"] == "delete_evidence"
+    assert plan["focusId"] == item and plan["nextKind"] == "photo"
+    assert _item(plan, item)["missing"] == ["photo", "checklist"]
+    assert not _item(plan, item)["refs"]
+    _post(client, headers, case, _command("focus", 5, "stale", itemId=None), status=409)
+    # Re-adding the same content must no longer hit the old digest binding.
+    new, _ = _upload_evidence(client, headers, case, "again.txt", b"synthetic photo")
+    _post(client, headers, case, _command(
+        "bind", 6, "again", itemId=item, kind="photo", evidenceId=new
+    ))

@@ -103,6 +103,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ title, state }),
     }),
+  updateCase: (caseId: string, payload: { title: string; state: unknown; revision: number }) =>
+    request<ServerCase>(`/api/cases/${caseId}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteCase: (caseId: string) =>
+    request<{ deleted: boolean; case_id: string }>(`/api/cases/${caseId}`, {
+      method: 'DELETE',
+    }),
   listStaff: () =>
     request<AuthUser[]>('/api/admin/staff-accounts'),
   createStaff: (payload: {
@@ -190,6 +199,11 @@ export const api = {
     request<EvidencePlan>(`/api/v1/cases/${caseId}/agent/items`, {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+  deleteEvidence: (caseId: string, evidenceIds: string[]) =>
+    request<{ deleted_ids: string[]; invalidated: boolean }>(`/api/v1/cases/${caseId}/evidence`, {
+      method: 'DELETE',
+      body: JSON.stringify({ evidence_ids: evidenceIds }),
     }),
   exportEvidence: (caseId: string) =>
     request<{ files: ServerFile[] }>(`/api/v1/cases/${caseId}/evidence/export`, {
@@ -302,13 +316,9 @@ export const api = {
       }>
     >('/api/audit'),
   listNotifications: () =>
-    request<Array<{ id: string; case_id: string | null; kind: string; message: string; read_at: string | null; created_at: string }>>(
+    request<Array<{ id: string; case_id: string | null; kind: string; message: string; created_at: string }>>(
       '/api/v1/notifications',
     ),
-  readNotification: (notificationId: string) =>
-    request<{ read: boolean }>(`/api/v1/notifications/${notificationId}/read`, {
-      method: 'POST',
-    }),
   listCounselors: () =>
     request<Array<{ id: string; username: string | null; display_name: string }>>(
       '/api/v1/counselors',

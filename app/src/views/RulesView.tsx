@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type RuleVersion } from '../api'
-import { Badge, Button, InfoStrip, SectionHeader } from '../components/ui'
+import { Badge, Button, InfoStrip } from '../components/ui'
 import { fullDate } from '../lib/files'
 import type { AppRole } from '../ui-types'
 
@@ -131,19 +131,12 @@ export function RulesView({ role }: { role: AppRole }) {
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow="运营管理 · 规则发布"
-        title="规则先审批灰度，再确认全量"
-        description="草稿保存在隔离版本中。结构校验、回归、灰度和发布由服务端校验角色与阶段，旧案件继续引用创建时的规则版本。"
-        action={active && <div className="revision-chip"><span>当前查看</span><strong>{active.version}</strong><Badge tone={tone(active.status)}>{statusLabel[active.status] ?? active.status}</Badge></div>}
-      />
-
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
 
       <div className="rules-lower">
-        <section className="panel">
-          <div className="panel-head"><div><span className="eyebrow">版本记录</span><h2>{rules.length} 个规则版本</h2></div><InfoStrip label="线上生效" value={released?.version ?? '无'} tone="blue" /></div>
+        <section className="panel rule-list-panel">
+          <div className="panel-head"><h2>{rules.length} 个规则版本</h2><InfoStrip label="线上生效" value={released?.version ?? '无'} tone="blue" /></div>
           <div className="staff-rows">
             {rules.map((item) => (
               <button key={item.id} className={`staff-row ${active?.id === item.id ? 'active' : ''}`} onClick={() => setActiveId(item.id)}>
@@ -156,8 +149,8 @@ export function RulesView({ role }: { role: AppRole }) {
         </section>
 
         {active && (
-          <section className="panel">
-            <div className="panel-head"><div><span className="eyebrow">所选版本</span><h2>{active.version}</h2></div><Badge tone={tone(active.status)}>{statusLabel[active.status] ?? active.status}</Badge></div>
+          <section className="panel rule-detail-panel">
+            <div className="panel-head"><h2>{active.version}</h2><Badge tone={tone(active.status)}>{statusLabel[active.status] ?? active.status}</Badge></div>
             <div className="meta-strip"><span>{active.city}</span><span>生效 {active.effective_date}</span><span>{active.activated_at ? `发布于 ${fullDate(active.activated_at)}` : '尚未发布'}</span></div>
             <div className="button-row">
               {role === 'operator' && active.status === 'draft' && <Button disabled={busy} onClick={() => void run(() => api.validateRuleVersion(active.id), 'YAML 结构校验通过。')}>校验结构</Button>}
@@ -180,9 +173,9 @@ export function RulesView({ role }: { role: AppRole }) {
       </div>
 
       {role === 'operator' && (
-        <section className="panel">
-          <div className="panel-head"><div><span className="eyebrow">创建隔离版本</span><h2>提交 YAML 草稿与回归集</h2></div></div>
-          <div className="claim-form">
+        <section className="panel rule-editor-panel">
+          <div className="panel-head"><h2>新建规则版本</h2></div>
+          <div className="claim-form rule-meta-form">
             <label>城市<input value={city} onChange={(event) => setCity(event.target.value)} /></label>
             <label>生效日期<input type="date" value={effectiveDate} onChange={(event) => setEffectiveDate(event.target.value)} /></label>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type HandoffTask } from '../api'
-import { Badge, Button, SectionHeader } from '../components/ui'
-import { fullDate, shortDate } from '../lib/files'
+import { Badge, Button, PageActions } from '../components/ui'
+import { shortDate } from '../lib/files'
 import type { AppRole } from '../ui-types'
 
 const labels: Record<string, string> = {
@@ -115,12 +115,11 @@ export function HandoffView({
 
   return (
     <div className="view-stack">
-      <SectionHeader
-        eyebrow={role === 'counsel' ? '顾问工作台' : '支撑业务 · 人工交接'}
-        title={role === 'counsel' ? '只处理被授权的任务快照' : '建单不等于已受理'}
-        description="任务由服务端保存快照并独立推进。顾问接单和填写意见属于人工处理，租客自行决定是否采纳。"
-        action={role === 'tenant' ? <Button disabled={busy || !caseId} onClick={create}>请求人工复核</Button> : undefined}
-      />
+      {role === 'tenant' && (
+        <PageActions>
+          <Button disabled={busy || !caseId} onClick={create}>请求人工复核</Button>
+        </PageActions>
+      )}
 
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
@@ -155,16 +154,16 @@ export function HandoffView({
 
               {role === 'counsel' && active.status === 'pending' && (
                 <section className="counsel-ticket panel">
-                  <div className="counsel-ticket-head"><div><span className="eyebrow">待接单</span><h2>{active.trigger}</h2></div><Badge tone="medium">等待接单</Badge></div>
+                  <div className="counsel-ticket-head"><h2>{active.trigger}</h2><Badge tone="medium">等待接单</Badge></div>
                   <div className="counsel-actions"><Button disabled={busy} onClick={() => void perform(() => api.acceptHandoff(active.id), '已接单，可以查看快照并填写意见。')}>接单并查看快照</Button><span>接单只获得当前任务所需材料，不会继承其他案件权限。</span></div>
                 </section>
               )}
 
               {role === 'counsel' && active.status === 'accepted' && (
                 <div className="counsel-layout">
-                  <section className="panel counsel-snapshot"><span className="eyebrow">任务快照</span><h2>审查与核算摘要</h2><pre className="document-paper">{JSON.stringify(active.snapshot, null, 2)}</pre></section>
+                  <section className="panel counsel-snapshot"><h2>审查与核算摘要</h2><pre className="document-paper">{JSON.stringify(active.snapshot, null, 2)}</pre></section>
                   <section className="panel counsel-form">
-                    <span className="eyebrow">结构化回填</span><h2>填写复核意见</h2>
+                    <h2>填写复核意见</h2>
                     <label>复核意见<textarea rows={5} value={opinion} onChange={(event) => { setOpinion(event.target.value); setFormError('') }} /><small style={{ color: 'var(--muted)', fontSize: 10 }}>{opinion.trim().length} / 至少 10 字</small></label>
                     <label>依据与材料来源<textarea rows={3} value={basis} onChange={(event) => { setBasis(event.target.value); setFormError('') }} /><small style={{ color: 'var(--muted)', fontSize: 10 }}>{basis.trim().length} / 至少 2 字</small></label>
                     <label>建议下一步<textarea rows={3} value={nextAction} onChange={(event) => { setNextAction(event.target.value); setFormError('') }} /><small style={{ color: 'var(--muted)', fontSize: 10 }}>{nextAction.trim().length} / 至少 2 字</small></label>
@@ -193,11 +192,10 @@ export function HandoffView({
                 </section>
               )}
 
-              {(role === 'tenant' || active.status === 'accepted') && (
+              {role === 'tenant' && (
                 <section className="handoff-snapshot panel">
-                  <div><span className="eyebrow">服务端快照</span><h2>建单时冻结的最小必要材料</h2></div>
+                  <div><h2>任务快照</h2></div>
                   <pre className="document-paper">{JSON.stringify(active.snapshot, null, 2)}</pre>
-                  <small>查看时间：{fullDate(new Date().toISOString())}</small>
                 </section>
               )}
             </>

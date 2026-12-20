@@ -76,7 +76,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
         <div className="auth-story-copy">
           <span className="eyebrow">住房租赁证据与押金核算</span>
           <h1>一份案件，四条可以回查的线路。</h1>
-          <p>合同审查、入住存证、退租核算和争议材料通过同一账号保存。每一步确认、版本和证据来源都留在数据库里。</p>
+          <p>每一步确认、版本和证据来源都保存在同一案件里。</p>
         </div>
         <div className="auth-lines" aria-hidden="true">
           <div className="auth-line red"><span>01</span><i /><b>合同审查</b></div>
@@ -106,9 +106,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
 
           {tab === 'login' && (
             <form className="auth-form-wrap" onSubmit={loginAccount}>
-              <span className="eyebrow">账号登录</span>
               <h2>登录租安</h2>
-              <p className="auth-intro">输入账号和密码。系统读取用户记录中的角色，并进入对应工作台。</p>
               <label>账号<input value={account} onChange={(event) => setAccount(event.target.value)} placeholder="手机号或用户名" autoComplete="username" /></label>
               <label>密码<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="输入登录密码" autoComplete="current-password" /></label>
               <Button className="full-width" disabled={busy || !account.trim() || !password}>{busy ? '正在登录…' : '登录'}</Button>
@@ -117,9 +115,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
 
           {tab === 'register' && (
             <form className="auth-form-wrap" onSubmit={tenantRegister}>
-              <span className="eyebrow">网页自助注册</span>
-              <h2>用手机号和密码建立租客账号</h2>
-              <p className="auth-intro">网页只能注册租客账号。密码至少 8 位，由服务端使用 Argon2id 哈希后保存。</p>
+              <h2>注册租客账号</h2>
               <label>手机号<input value={phone} onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 11))} placeholder="13800138000" inputMode="tel" autoComplete="tel" /></label>
               <label>怎么称呼你<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="例如：林小姐" maxLength={40} /></label>
               <label>设置密码<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="至少 8 位" autoComplete="new-password" /></label>
@@ -133,7 +129,6 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
           )}
 
           {error && <div className="auth-message error" role="alert">{error}</div>}
-          <div className="auth-database"><i /> PostgreSQL 会话认证 · 密码使用 Argon2id 哈希</div>
         </div>
       </main>
     </div>

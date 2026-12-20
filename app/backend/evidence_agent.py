@@ -136,6 +136,21 @@ def on_archive(case, item):
         touch(case, ctx, "archive")
 
 
+def on_delete(case, evidence_ids):
+    """Remove deleted references atomically, retaining answers and the selected item."""
+    if not case.item_context:
+        return
+    ctx = read(case)
+    removed = {str(eid) for eid in evidence_ids}
+    changed = False
+    for target in ctx.targets:
+        for eid in removed.intersection(target.links):
+            del target.links[eid]
+            changed = True
+    if changed:
+        touch(case, ctx, "delete_evidence")
+
+
 def drop_claim(case, claim_id):
     ctx = read(case)
     for target in ctx.targets:

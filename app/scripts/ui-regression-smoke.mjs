@@ -68,15 +68,6 @@ async function waitForText(text, timeout = 15000) {
 
 try {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
-  await waitForText('进入案件工作台')
-  await clickButton('进入案件工作台', true)
-  await page.waitForFunction(
-    () => {
-      const curtain = document.querySelector('[data-testid="entry-curtain"]')
-      return !curtain || (!curtain.classList.contains('on') && !curtain.classList.contains('out'))
-    },
-    { timeout: 6000 },
-  )
   await waitForText('登录租安')
   await clickButton('注册', true)
   await page.type('input[placeholder="13800138000"]', phone)
@@ -85,14 +76,22 @@ try {
   await page.type('input[placeholder="两次密码保持一致"]', 'TenantSmoke!2026')
   await page.click('.auth-consent input')
   await clickButton('注册并登录')
-  await waitForText('从合同到争议材料')
+  await waitForText('还没有租赁案件')
+  await clickButton('新建案件', true)
+  await waitForText('最近的处理结果')
+
+  await clickButton('改名', true)
+  await page.waitForSelector('.case-rename-field input')
+  await page.type('.case-rename-field input', '回归检查')
+  await clickButton('保存名称', true)
+  await page.waitForFunction(() => document.querySelector('.case-history-item.active strong')?.textContent.endsWith('回归检查'))
 
   const progressCount = await page.$$eval('.case-progress-step', (rows) => rows.length)
   if (progressCount !== 3) throw new Error(`三步进度数量错误：${progressCount}`)
 
   await clickButton('合同审查')
-  await waitForText('每一条风险都能回到原文')
-  const input = await page.$('.section-action input[type="file"]')
+  await waitForText('从合同照片或 PDF 开始')
+  const input = await page.$('.content input[type="file"]')
   if (!input) throw new Error('找不到合同上传入口')
   await input.uploadFile(contractFile)
   await waitForText('确认当前审查结果', 60000)
@@ -100,7 +99,7 @@ try {
   await waitForText('当前审查结果已确认')
 
   await clickButton('押金核算')
-  await waitForText('把每一项扣款放回合同和证据里')
+  await waitForText('先录入房东主张，再生成核算')
   const metrics = await page.evaluate(() => {
     const measure = (element) => {
       const style = getComputedStyle(element)
@@ -146,13 +145,30 @@ try {
   await waitForText('重新读取入住存证', 15000)
   await clickButton('重新读取入住存证', true)
   await waitForText('按物件和材料类型核对缺口', 15000)
-  await waitForText('先暂存，再确认归档')
+  await waitForText('最近归档')
+
+  const photoInput = await page.$('.area-list input[type="file"]')
+  await photoInput.uploadFile(path.resolve('demo/evidence-01-entry.png'), path.resolve('demo/evidence-02-living.png'))
+  await waitForText('2 张照片已暂存')
+  await page.click('.evidence-photo-open')
+  await page.waitForFunction(() => document.querySelector('.evidence-preview-media')?.naturalWidth > 0)
+  await page.click('.evidence-preview-modal .icon-button')
+  await clickButton('归档', true)
+  await waitForText('2 张照片已全部归档', 30000)
+  await page.click('.area-select-all input')
+  await clickButton('删除所选 (2)', true)
+  await clickButton('确认删除', true)
+  await waitForText('已删除 2 张照片')
+  await page.waitForFunction(() => !document.querySelector('.evidence-photo-card'))
+  await page.click('.case-history-item.active .case-history-delete')
+  await clickButton('确认删除', true)
+  await waitForText('还没有租赁案件')
 
   if (consoleErrors.length) {
     throw new Error(`浏览器控制台出现错误:\n${consoleErrors.join('\n')}`)
   }
   console.log(
-    'ui regression smoke passed: 三步进度；核算页右侧输入框与左侧一致（高度/圆角/宽度）；两个 select 非原生外观；存证 API 连接失败时显示错误与重试并能恢复',
+    'ui regression smoke passed: 三步进度；核算页右侧输入框与左侧一致（高度/圆角/宽度）；两个 select 非原生外观；存证 API 连接失败时显示错误与重试并能恢复；改名、多图预览归档与批删、删除测试案件',
   )
 } finally {
   await browser.close()

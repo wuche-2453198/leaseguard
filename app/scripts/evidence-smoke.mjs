@@ -210,15 +210,6 @@ async function archiveAndCheck(itemLabel, kindLabel) {
 
 try {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
-  await waitForText('进入案件工作台')
-  await clickButton('进入案件工作台', true)
-  await page.waitForFunction(
-    () => {
-      const curtain = document.querySelector('[data-testid="entry-curtain"]')
-      return !curtain || (!curtain.classList.contains('on') && !curtain.classList.contains('out'))
-    },
-    { timeout: 6000 },
-  )
   await waitForText('登录租安')
   await clickButton('注册', true)
   await page.type('input[placeholder="13800138000"]', phone)
@@ -227,10 +218,12 @@ try {
   await page.type('input[placeholder="两次密码保持一致"]', 'TenantSmoke!2026')
   await page.click('.auth-consent input')
   await clickButton('注册并登录')
-  await waitForText('从合同到争议材料')
+  await waitForText('还没有租赁案件')
+  await clickButton('新建案件', true)
+  await waitForText('最近的处理结果')
 
   await clickButton('入住存证')
-  await waitForText('先暂存，再确认归档')
+  await waitForText('最近归档')
   await waitForText('按物件和材料类型核对缺口')
 
   await addTarget('换锁')
@@ -342,7 +335,7 @@ try {
   await page.setViewport({ width: 1440, height: 1100, deviceScaleFactor: 1 })
 
   await page.reload({ waitUntil: 'domcontentloaded' })
-  await waitForText('从合同到争议材料')
+  await waitForText('最近的处理结果')
   await clickButton('入住存证')
   await waitForText('按物件和材料类型核对缺口')
   await waitForItem('换锁')
