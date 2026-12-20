@@ -98,6 +98,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ title, state }),
     }),
+  updateCase: (caseId: string, payload: { title: string; state: unknown; revision: number }) =>
+    request<ServerCase>(`/api/cases/${caseId}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+  deleteCase: (caseId: string) =>
+    request<{ deleted: boolean; case_id: string }>(`/api/cases/${caseId}`, {
+      method: 'DELETE',
+    }),
   listStaff: () =>
     request<AuthUser[]>('/api/admin/staff-accounts'),
   createStaff: (payload: {

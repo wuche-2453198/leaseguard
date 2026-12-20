@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from . import storage
 from .config import settings
 from .db import get_db
 from .models import (
@@ -21,6 +22,7 @@ from .models import (
     Case,
     CaseAccess,
     ConsentRecord,
+    StoredFile,
     User,
     UserSession,
 )
@@ -584,6 +586,42 @@ def update_case(
     db.commit()
     db.refresh(case)
     return case_payload(case)
+
+
+@app.delete("/api/cases/{case_id}")
+def delete_case(
+    case_id: uuid.UUID,
+    context: AuthContext = Depends(require_roles("tenant")),
+    db: Session = Depends(get_db),
+) -> dict:
+    case = db.get(Case, case_id)
+    if not case or case.owner_id != context.user.id:
+        raise HTTPException(status_code=404, detail="案件不存在")
+    files = db.scalars(select(StoredFile).where(StoredFile.case_id == case.id)).all()
+    storage_keys = {file.storage_key for file in files}
+    audit(
+        db,
+        context.user,
+        context.user.role,
+        "删除案件",
+        "case",
+        str(case.id),
+        {"title": case.title},
+    )
+    db.delete(case)
+    db.flush()
+    remaining_keys = (
+        set(db.scalars(select(StoredFile.storage_key).where(StoredFile.storage_key.in_(storage_keys))).all())
+        if storage_keys
+        else set()
+    )
+    db.commit()
+    for key in storage_keys - remaining_keys:
+        try:
+            storage.delete_file(key)
+        except OSError:
+            pass
+    return {"deleted": True, "case_id": str(case_id)}
 
 
 @app.get("/api/audit")

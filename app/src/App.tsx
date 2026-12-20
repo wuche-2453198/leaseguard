@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, ApiError, setCsrfToken, type AuthPayload, type AuthUser, type ServerCase } from './api'
-import { Badge, Button } from './components/ui'
+import { Badge, Button, Modal } from './components/ui'
 import type { AppRole, AppView } from './ui-types'
 import { AdminAccountsView } from './views/AdminAccountsView'
 import { AuthorityView } from './views/AuthorityView'
@@ -33,26 +33,6 @@ const navItems: Record<
     { id: 'rules', label: '规则发布', sub: '回归与审批', color: 'nav-slate' },
     { id: 'authority', label: '审计与边界', sub: '记录与导出', color: 'nav-blue' },
   ],
-}
-
-const caseBootPromises = new Map<string, Promise<ServerCase[]>>()
-
-function bootstrapTenantCases(userId: string) {
-  const existing = caseBootPromises.get(userId)
-  if (existing) return existing
-  const pending = (async () => {
-    const cases = await api.listCases()
-    if (cases[0]) return cases
-    const created = await api.createCase('我的租赁案件', { schemaVersion: 2 })
-    return [created]
-  })()
-  caseBootPromises.set(userId, pending)
-  void pending
-    .finally(() => {
-      if (caseBootPromises.get(userId) === pending) caseBootPromises.delete(userId)
-    })
-    .catch(() => undefined)
-  return pending
 }
 
 export function App() {
@@ -104,33 +84,38 @@ function Workspace({
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [ready, setReady] = useState(false)
   const [caseId, setCaseId] = useState<string | null>(null)
-  const [caseTitle, setCaseTitle] = useState('我的租赁案件')
+  const [caseTitle, setCaseTitle] = useState('')
   const [caseList, setCaseList] = useState<ServerCase[]>([])
   const [caseBusy, setCaseBusy] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<ServerCase | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [renameTitle, setRenameTitle] = useState('')
+  const [renameBusy, setRenameBusy] = useState(false)
+  const [renameError, setRenameError] = useState('')
   const [bootError, setBootError] = useState('')
   const role = user.role
   const items = navItems[role]
   const currentItem = useMemo(() => items.find((item) => item.id === view) ?? items[0], [items, view])
+  const currentCase = useMemo(
+    () => caseList.find((item) => item.id === caseId) ?? null,
+    [caseId, caseList],
+  )
 
   useEffect(() => {
     let active = true
     const boot = async () => {
       try {
-        if (role === 'tenant') {
-          const cases = await bootstrapTenantCases(user.id)
-          if (!active) return
-          setCaseList(cases)
-          if (cases[0]) {
-            setCaseId(cases[0].id)
-            setCaseTitle(cases[0].title)
-          }
-        } else if (role === 'counsel') {
+        if (role === 'tenant' || role === 'counsel') {
           const cases = await api.listCases()
           if (!active) return
           setCaseList(cases)
           if (cases[0]) {
             setCaseId(cases[0].id)
             setCaseTitle(cases[0].title)
+          } else {
+            setCaseId(null)
+            setCaseTitle('')
           }
         }
         if (active) setReady(true)
@@ -167,7 +152,7 @@ function Workspace({
     setCaseBusy(true)
     setBootError('')
     void api
-      .createCase(`租赁案件 ${caseList.length + 1}`, { schemaVersion: 2 })
+      .createCase(caseList.length === 0 ? '我的租赁案件' : `租赁案件 ${caseList.length + 1}`, { schemaVersion: 2 })
       .then((created) => {
         setCaseList((rows) => [...rows, created])
         setCaseId(created.id)
@@ -182,6 +167,73 @@ function Workspace({
       .finally(() => setCaseBusy(false))
   }
 
+  const openRenameCase = () => {
+    if (!currentCase) return
+    setRenameTitle(currentCase.title)
+    setRenameError('')
+    setRenameOpen(true)
+  }
+
+  const confirmRenameCase = () => {
+    if (!currentCase || renameBusy) return
+    const title = renameTitle.trim()
+    if (title.length < 2) {
+      setRenameError('案件名称至少需要 2 个字符')
+      return
+    }
+    if (title.length > 160) {
+      setRenameError('案件名称不能超过 160 个字符')
+      return
+    }
+    if (title === currentCase.title) {
+      setRenameOpen(false)
+      return
+    }
+    setRenameBusy(true)
+    setRenameError('')
+    void api
+      .updateCase(currentCase.id, {
+        title,
+        state: currentCase.state,
+        revision: currentCase.revision,
+      })
+      .then((updated) => {
+        setCaseList((rows) => rows.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)))
+        if (caseId === updated.id) setCaseTitle(updated.title)
+        setRenameOpen(false)
+        setRenameTitle('')
+      })
+      .catch((reason) => {
+        setRenameError(reason instanceof ApiError ? reason.message : '案件改名失败')
+      })
+      .finally(() => setRenameBusy(false))
+  }
+
+  const confirmDeleteCase = () => {
+    if (!deleteTarget || deleting) return
+    const target = deleteTarget
+    setDeleting(true)
+    setBootError('')
+    void api
+      .deleteCase(target.id)
+      .then(() => {
+        const remaining = caseList.filter((item) => item.id !== target.id)
+        setCaseList(remaining)
+        setDeleteTarget(null)
+        if (caseId === target.id) {
+          const next = remaining[0] ?? null
+          setCaseId(next?.id ?? null)
+          setCaseTitle(next?.title ?? '')
+          setView(items[0].id)
+          window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+      })
+      .catch((reason) => {
+        setBootError(reason instanceof ApiError ? reason.message : '删除案件失败')
+      })
+      .finally(() => setDeleting(false))
+  }
+
   const logout = () => {
     void api
       .logout()
@@ -193,6 +245,16 @@ function Workspace({
   }
 
   const renderView = () => {
+    if (role === 'tenant' && !caseId) {
+      return (
+        <div className="empty-state panel">
+          <Badge tone="neutral">暂无案件</Badge>
+          <strong>还没有租赁案件</strong>
+          <p>新建案件后，可以整理合同、入住存证、押金核算和争议材料。</p>
+          <Button disabled={caseBusy} onClick={createNewCase}>{caseBusy ? '正在创建…' : '新建案件'}</Button>
+        </div>
+      )
+    }
     if (role === 'counsel' && !caseId) {
       return (
         <div className="empty-state panel">
@@ -236,8 +298,21 @@ function Workspace({
           <span><strong>租安</strong><small>LeaseGuard</small></span>
         </button>
         <div className="case-chip">
-          <span>{role === 'tenant' || role === 'counsel' ? '当前案件' : '工作空间'}</span>
-          <strong>{role === 'tenant' || role === 'counsel' ? caseTitle : 'LeaseGuard 后台'}</strong>
+          <div className="case-chip-head">
+            <span>{role === 'tenant' || role === 'counsel' ? '当前案件' : '工作空间'}</span>
+            {role === 'tenant' && caseId && (
+              <button type="button" className="case-chip-action" onClick={openRenameCase}>改名</button>
+            )}
+          </div>
+          <strong>
+            {role === 'tenant' || role === 'counsel'
+              ? caseId
+                ? caseTitle
+                : role === 'tenant'
+                  ? '暂无案件'
+                  : '尚无获授权案件'
+              : 'LeaseGuard 后台'}
+          </strong>
           <small>{user.display_name} · {user.role_label}</small>
         </div>
         {(role === 'tenant' || role === 'counsel') && (
@@ -248,19 +323,29 @@ function Workspace({
             ) : (
               <div className="case-history-list" aria-label="案件记录">
                 {caseList.map((item) => (
-                  <button
+                  <div
                     key={item.id}
-                    type="button"
                     className={`case-history-item ${caseId === item.id ? 'active' : ''}`}
-                    onClick={() => selectCase(item)}
-                    title={item.id}
                   >
-                    <span className="case-history-dot" aria-hidden="true" />
-                    <span>
-                      <strong>{item.title}</strong>
-                      <small>案件 #{item.id.slice(0, 8)}</small>
-                    </span>
-                  </button>
+                    <button type="button" className="case-history-select" onClick={() => selectCase(item)} title={item.id}>
+                      <span className="case-history-dot" aria-hidden="true" />
+                      <span>
+                        <strong>{item.title}</strong>
+                        <small>案件 #{item.id.slice(0, 8)}</small>
+                      </span>
+                    </button>
+                    {role === 'tenant' && (
+                      <button
+                        type="button"
+                        className="case-history-delete"
+                        aria-label={`删除案件 ${item.title}`}
+                        disabled={deleting && deleteTarget?.id === item.id}
+                        onClick={() => setDeleteTarget(item)}
+                      >
+                        删除
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
             )}
@@ -321,6 +406,67 @@ function Workspace({
           {items.some((item) => item.id === 'authority') && <Button variant="ghost" onClick={() => navigate('authority')}>查看授权边界</Button>}
         </footer>
       </div>
+      <Modal
+        open={renameOpen}
+        onClose={() => {
+          if (!renameBusy) setRenameOpen(false)
+        }}
+        title="案件改名"
+        footer={
+          <>
+            <Button variant="ghost" disabled={renameBusy} onClick={() => setRenameOpen(false)}>取消</Button>
+            <Button
+              disabled={
+                renameBusy ||
+                renameTitle.trim().length < 2 ||
+                renameTitle.trim().length > 160 ||
+                renameTitle.trim() === currentCase?.title
+              }
+              onClick={confirmRenameCase}
+            >
+              {renameBusy ? '正在保存…' : '保存名称'}
+            </Button>
+          </>
+        }
+      >
+        <label className="case-rename-field">
+          案件名称
+          <input
+            autoFocus
+            value={renameTitle}
+            maxLength={160}
+            onChange={(event) => {
+              setRenameTitle(event.target.value)
+              setRenameError('')
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                confirmRenameCase()
+              }
+            }}
+          />
+        </label>
+        {renameError && <div className="form-error">{renameError}</div>}
+      </Modal>
+      <Modal
+        open={deleteTarget !== null}
+        onClose={() => {
+          if (!deleting) setDeleteTarget(null)
+        }}
+        title="确认删除案件"
+        footer={
+          <>
+            <Button variant="ghost" disabled={deleting} onClick={() => setDeleteTarget(null)}>取消</Button>
+            <Button variant="danger" disabled={deleting} onClick={confirmDeleteCase}>{deleting ? '正在删除…' : '确认删除'}</Button>
+          </>
+        }
+      >
+        <div className="confirmation-summary">
+          <strong>将删除“{deleteTarget?.title}”</strong>
+          <span>案件中的合同、存证、核算、争议材料、人工交接和授权记录都会一并删除，无法恢复。</span>
+        </div>
+      </Modal>
       {mobileNavOpen && <button className="mobile-scrim" aria-label="关闭导航" onClick={() => setMobileNavOpen(false)} />}
     </div>
   )

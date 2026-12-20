@@ -422,6 +422,69 @@ def test_multiple_evidence_photos_archive_and_batch_delete_rebuilds_chain():
             assert db.get(Reconciliation, uuid.UUID(reconciliation_id)).status == "superseded"
 
 
+def test_delete_case_removes_owned_files_and_keeps_shared_content():
+    with TestClient(app) as client:
+        csrf = _register(client)
+        first_case_id = _create_case(client, csrf)
+        second_case_id = _create_case(client, csrf)
+        first_upload = client.post(
+            f"/api/v1/cases/{first_case_id}/files",
+            headers=csrf,
+            data={"kind": "attachment"},
+            files={"file": ("note.txt", b"shared note", "text/plain")},
+        )
+        second_upload = client.post(
+            f"/api/v1/cases/{second_case_id}/files",
+            headers=csrf,
+            data={"kind": "attachment"},
+            files={"file": ("note-copy.txt", b"shared note", "text/plain")},
+        )
+        assert first_upload.status_code == 201
+        assert second_upload.status_code == 201
+
+        other = TestClient(client.app)
+        other_csrf = _register(other, "13900139000")
+        assert other.delete(f"/api/cases/{first_case_id}", headers=other_csrf).status_code == 404
+
+        deleted = client.delete(f"/api/cases/{first_case_id}", headers=csrf)
+        assert deleted.status_code == 200, deleted.text
+        assert deleted.json() == {"deleted": True, "case_id": first_case_id}
+        assert [item["id"] for item in client.get("/api/cases").json()] == [second_case_id]
+        assert client.get(first_upload.json()["download_url"]).status_code == 404
+        shared_file = client.get(second_upload.json()["download_url"])
+        assert shared_file.status_code == 200
+        assert shared_file.content == b"shared note"
+
+
+def test_tenant_renames_case_with_revision_check():
+    with TestClient(app) as client:
+        csrf = _register(client)
+        case_id = _create_case(client, csrf)
+        renamed = client.put(
+            f"/api/cases/{case_id}",
+            headers=csrf,
+            json={"title": "浦东新名称", "state": {"schemaVersion": 2}, "revision": 1},
+        )
+        assert renamed.status_code == 200, renamed.text
+        assert renamed.json()["title"] == "浦东新名称"
+        assert renamed.json()["revision"] == 2
+        stale = client.put(
+            f"/api/cases/{case_id}",
+            headers=csrf,
+            json={"title": "过期修改", "state": {"schemaVersion": 2}, "revision": 1},
+        )
+        assert stale.status_code == 409
+
+        other = TestClient(client.app)
+        other_csrf = _register(other, "13900139000")
+        forbidden = other.put(
+            f"/api/cases/{case_id}",
+            headers=other_csrf,
+            json={"title": "他人修改", "state": {"schemaVersion": 2}, "revision": 2},
+        )
+        assert forbidden.status_code == 403
+
+
 def test_repeated_wrong_passwords_temporarily_lock_account():
     with TestClient(app) as client:
         _register(client)
