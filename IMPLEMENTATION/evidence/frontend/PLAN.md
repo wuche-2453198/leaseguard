@@ -110,4 +110,5 @@ uv run --locked python scripts/isolated.py frontend
 
 - **2026-12-20 · T1 完成**：审查页改为 shadcn/ui 两栏卡片；风险卡五要素；缺押金告警 + 回到文本输入；待复核 ≠ 无风险。详见 [2026-12-20-t1-review.md](2026-12-20-t1-review.md)。
 - **2026-12-20 · 设计系统落地**：Tailwind v4 + shadcn/ui（Nova/radix），品牌色板回填；旧样式隔离在 `legacy` 层。详见 [UI-DESIGN-CHOICE.md](UI-DESIGN-CHOICE.md)。
-- 下一步：T2 核算与补证页。
+- **2026-12-20 · T2 完成**：核算与补证页改为 shadcn/ui 两栏；三笔扣款表 + 计算明细（上限/下限逐项公式）+ 地板项暂不计扣说明；补证后旧确认失效告警与重算引导。详见 [2026-12-20-t2-ledger.md](2026-12-20-t2-ledger.md)。
+- 下一步：T3 材料与恢复。

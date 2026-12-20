@@ -135,7 +135,8 @@
 /* 旧样式（style.css，legacy 层）里有 button / textarea 等全局规则；
    这里给 shadcn 组件加一层复位，让 utilities 层的类最终说了算。 */
 @layer lg-reset {
-  [data-slot="button"] {
+  [data-slot="button"],
+  [data-slot="checkbox"] {
     background-color: transparent;
     color: inherit;
     border: 0;
