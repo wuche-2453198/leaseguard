@@ -1,6 +1,6 @@
 # 领域模型图
 
-本页把设计模型中的类图、时序图和状态机改写为 Markdown 内的 Mermaid 代码。对象职责与业务解释见[领域模型](domain-model.md)，界面和接口的约束仍以需求及架构正文为准。
+本页用 Mermaid 保存概念类图、时序图和状态机，用来解释领域约束。图中的 `TaskRun`、outbox、SSE 和后台自动重算属于目标设计，不是当前数据库结构。当前原型用 `processing_jobs` 表、独立 Worker、接口轮询和确认失效实现相关流程，实际表与接口见[当前软件版本与实现状态](implementation-status.md)。对象职责说明见[领域模型](domain-model.md)。
 
 ## CLS-01 案件与存证
 
@@ -370,7 +370,6 @@ classDiagram
         <<AR>>
         +UserId accountId
         +AccountState state
-        +boolean mfaEnabled
         账户与授权基线
     }
     class RoleAssignment {

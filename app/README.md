@@ -1,0 +1,142 @@
+# 租安 LeaseGuard MVP
+
+这是基于 `SRS/` 文档实现的浏览器端原型。React 前端通过 FastAPI 接口访问本机 PostgreSQL 16。案件、账号、会话、确认记录与审计保存在数据库中，浏览器不使用 `localStorage` 作为权威存储。
+
+当前锁定版本为 React 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Python 3.12、FastAPI 0.128.0、SQLAlchemy 2.0.46、Alembic 1.18.4 和 PostgreSQL 16.10。文档处理使用 pypdf、PyMuPDF、RapidOCR 和 reportlab，规则使用 PyYAML。完整对照、接口清单和未实现项见 [当前软件版本与实现状态](../SRS/design/implementation-status.md)。
+
+## 首次准备
+
+需要 Node.js 20 或更高版本、Python 3.12，以及 PostgreSQL 16 Windows 便携版。当前工作机已经安装到 `%LOCALAPPDATA%\LeaseGuard\pgsql-16`。
+
+```powershell
+cd app
+npm install
+python -m venv --without-pip backend\.venv
+python -m pip --python backend\.venv\Scripts\python.exe install -r backend\requirements.txt
+npm run db:init
+npm run db:migrate
+```
+
+`db:init` 在 `%LOCALAPPDATA%\LeaseGuard\data\pg16` 建立 PostgreSQL 集群，只监听 `127.0.0.1:55432`，并创建 `leaseguard_dev`、`leaseguard_test` 和普通应用账号 `leaseguard_app`。随机密码与应用密钥保存在被 Git 忽略的 `backend/.env.local`。不要把该文件提交到仓库。
+
+数据库管理命令：
+
+```powershell
+npm run db:start
+npm run db:stop
+npm run db:migrate
+npm run db:backup
+```
+
+## 启动
+
+在 `app/` 目录执行以下命令，启动脚本会检查 PostgreSQL、应用数据库迁移，再启动 API、Worker 和前端：
+
+```powershell
+npm run start:all
+```
+
+也可以直接运行 PowerShell 脚本：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-all.ps1
+```
+
+脚本就绪后会显示网页、API 和接口文档地址。按 `Ctrl+C` 会停止 API、Worker 和前端，PostgreSQL 保持运行；需要停止数据库时执行 `npm run db:stop`。
+
+需要分别查看日志时，可以在三个终端中运行：
+
+三个终端都位于 `app/`：
+
+```powershell
+npm run dev:api
+```
+
+```powershell
+npm run dev:worker
+```
+
+```powershell
+npm run dev
+```
+
+前端默认地址是 `http://127.0.0.1:5173/`。Vite 把 `/api` 请求代理到 `127.0.0.1:8000` 的 FastAPI。浏览器不能直接连接 PostgreSQL。
+
+## 账号
+
+网页只允许注册租客账号。租客提交中国大陆手机号、称呼、至少 8 位密码和个人信息处理同意说明。密码使用 Argon2id 哈希保存。之后使用手机号和密码登录。
+
+登录页只有“登录”和“注册”两个主选项。所有用户通过同一登录框提交账号和密码。租客使用手机号，工作人员使用用户名，系统读取用户记录中的角色并进入对应工作台。
+
+法律顾问、运营标注员和系统管理员账号由系统发放。第一个管理员通过命令行建立：
+
+```powershell
+backend\.venv\Scripts\python.exe -m backend.cli bootstrap-admin --username admin.one --display-name 管理员
+```
+
+命令会隐藏输入并确认密码，密码至少 12 位，管理员创建后立即可用。自动化脚本可以使用 `--password-stdin` 从标准输入读取一次密码。管理员进入“账号发放”页面后可以创建其他工作人员账号、设置初始密码、停用账号和查看状态。
+
+系统运维可以按用户名重置工作人员密码：
+
+```powershell
+backend\.venv\Scripts\python.exe -m backend.cli reset-password --username counsel.lin
+```
+
+命令会隐藏输入并确认至少 12 位的新密码，自动化脚本同样可以使用 `--password-stdin`。重置后旧密码立即失效，该账号的全部有效会话被撤销；已停用的账号仍保持停用。
+
+后端保留了未来的管理接口 `POST /api/admin/staff-accounts/{user_id}/reset-password`。管理员会话和 CSRF 令牌校验通过后，请求体提交 `{ "password": "至少12位的新密码" }`，响应返回重置结果和账号信息。当前前端不提供重置密码按钮或表单。
+
+## 功能
+
+- 租客案件写入 PostgreSQL，包含修订函、入住存证、押金核算、争议材料、人工交接和授权记录。
+- 案件版本使用乐观锁。旧页面提交过期版本时服务端返回 `409`。
+- 所有角色共用同一个登录入口，系统按用户记录中的角色进入对应工作台。
+- 管理员创建工作人员时设置初始密码，角色改变或停用账号写入审计。
+- 顾问只能读取被授权的案件，并且只能回填人工交接内容；系统管理员不能仅凭角色读取案件。
+- 规则发布由后端校验阶段和角色。运营标注员创建草稿、校验结构并运行回归；管理员启动灰度、确认全量发布和回滚。
+- 修改数据的请求同时校验登录会话和 CSRF 令牌。
+
+## 测试
+
+```powershell
+npm test
+npm run test:api
+npm run build
+npm run smoke
+```
+
+`npm test` 检查当前前端的金额格式和时间格式。`npm run test:api` 连接真实 `leaseguard_test` 数据库，覆盖统一登录入口、密码注册固定为租客、错误密码、账号锁定、管理员创建工作人员与初始密码登录、管理员接口和命令行重置密码、会话撤销、角色越权、案件隔离、四项主要业务、人工交接、规则发布和个人数据请求。`npm run smoke` 需要 API、Worker、前端和 PostgreSQL 正在运行，并使用本机 Chrome 检查登录页只有两个主选项、租客案件流程、管理员创建工作人员，以及工作人员通过同一登录页进入工作台。该脚本会向开发库写入测试账号和案件。
+
+## 原型边界
+
+短信登录、微信登录、找回密码和管理界面重置密码尚未实现。登录页统一使用账号和密码，租客使用手机号，工作人员使用用户名。连续 5 次密码错误会锁定账号 15 分钟。管理员创建工作人员时需要设置初始密码并告知对方，系统不保存明文密码。
+
+前端页面已经接入后端领域接口，包括合同审查、入住存证、押金核算、争议材料、人工交接、案件授权、规则运营和个人数据请求。运行中的页面使用服务端任务状态与文件下载链接。当前没有接入外部模型、Redis、Celery、MinIO、短信、邮件或可信时间戳服务，通知只写入站内消息。OCR、规则匹配、哈希计算和 PDF 生成都在本机完成。
+
+## 后端领域模块
+
+当前后端已补充以下领域接口，统一位于 `/api/v1/`：
+
+- 合同审查：文件上传、PostgreSQL 任务队列、PDF 文字提取与本地 OCR、演示 YAML 规则匹配、逐页修正、确认和修订函 PDF。
+- 入住存证：六类清单、原件 SHA-256、模拟拍摄时间、归档哈希链、完整性复验和 PDF/JSON/哈希清单导出。新归档会使当前核算与争议材料失效。
+- 押金核算：房东主张、条款与证据引用、参考返还区间、版本确认和输入变化后的失效处理。
+- 人工交接：自动触发条件、顾问接单、意见回填、租客采纳或拒绝，以及 48 小时未接单升级。
+- 争议材料：按通道组装、绑定有效核算版本、确认及带水印的 PDF 导出。
+- 规则运营：YAML 草稿、结构校验、回归指标比较、灰度、发布和回滚。运营标注员负责草稿到回归，管理员负责灰度、发布和回滚。
+- 数据请求：个人数据 JSON 导出和租客自助删除。删除只清理该用户记录和无引用的本机文件，不处理历史备份。
+
+一键启动脚本会同时运行 API、后台 Worker 和前端。分别调试时可以运行：
+
+```powershell
+npm run dev:api
+npm run dev:worker
+npm run dev
+```
+
+也可以手动执行一次排队任务：
+
+```powershell
+backend\.venv\Scripts\python.exe -m backend.cli worker --once
+```
+
+上传文件与导出物保存在 `backend/.data/sha256/`，该目录已被 Git 忽略。API 使用 `processing_jobs` 表和独立 Worker 处理异步任务，没有使用 Redis 或 Celery。演示规则只用于验证流程，不构成法律意见。

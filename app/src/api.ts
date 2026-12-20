@@ -1,0 +1,493 @@
+export type UserRole = 'tenant' | 'counsel' | 'operator' | 'admin'
+
+export interface AuthUser {
+  id: string
+  phone: string | null
+  username: string | null
+  display_name: string
+  role: UserRole
+  role_label: string
+  status: 'pending' | 'active' | 'disabled'
+}
+
+export interface AuthPayload {
+  authenticated: true
+  user: AuthUser
+  csrf_token: string
+}
+
+export interface ServerCase {
+  id: string
+  title: string
+  state: Record<string, unknown>
+  revision: number
+  access: string
+  created_at: string
+  updated_at: string
+}
+
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+let csrfToken = ''
+
+export function setCsrfToken(value: string) {
+  csrfToken = value
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers)
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+  if (csrfToken && init.method && !['GET', 'HEAD'].includes(init.method.toUpperCase())) {
+    headers.set('X-CSRF-Token', csrfToken)
+  }
+  let response: Response
+  try {
+    response = await fetch(path, {
+      ...init,
+      headers,
+      credentials: 'include',
+    })
+  } catch {
+    throw new ApiError(0, '无法连接服务端，请确认 FastAPI 已启动')
+  }
+  const contentType = response.headers.get('content-type') ?? ''
+  const payload = contentType.includes('application/json') ? await response.json() : null
+  if (!response.ok) {
+    const detail = payload?.detail
+    const message =
+      typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map((item) => item.msg).join('；')
+          : `请求失败（${response.status}）`
+    throw new ApiError(response.status, message)
+  }
+  return payload as T
+}
+
+export const api = {
+  me: () =>
+    request<AuthPayload | { authenticated: false; user: null; csrf_token: null }>('/api/auth/me'),
+  register: (payload: {
+    phone: string
+    display_name: string
+    password: string
+    consent_version: string
+  }) =>
+    request<AuthPayload>('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (account: string, password: string) =>
+    request<AuthPayload>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ account, password }),
+    }),
+  logout: () => request<{ logged_out: boolean }>('/api/auth/logout', { method: 'POST' }),
+  listCases: () => request<ServerCase[]>('/api/cases'),
+  createCase: (title: string, state: unknown) =>
+    request<ServerCase>('/api/cases', {
+      method: 'POST',
+      body: JSON.stringify({ title, state }),
+    }),
+  listStaff: () =>
+    request<AuthUser[]>('/api/admin/staff-accounts'),
+  createStaff: (payload: {
+    username: string
+    display_name: string
+    role: 'counsel' | 'operator' | 'admin'
+    password: string
+  }) =>
+    request<{ user: AuthUser }>(
+      '/api/admin/staff-accounts',
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+  patchStaff: (id: string, payload: { role?: string; status?: string }) =>
+    request<{ user: AuthUser }>(`/api/admin/staff-accounts/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  uploadFile: (caseId: string, kind: 'contract' | 'evidence' | 'attachment', file: File) => {
+    const body = new FormData()
+    body.append('kind', kind)
+    body.append('file', file)
+    return request<ServerFile>(`/api/v1/cases/${caseId}/files`, { method: 'POST', body })
+  },
+  listContractReviews: (caseId: string) =>
+    request<ContractReview[]>(`/api/v1/cases/${caseId}/contract-reviews`),
+  startContractReview: (caseId: string, fileId: string, idempotencyKey: string) =>
+    request<{ review: ContractReview; job: ProcessingJob }>(
+      `/api/v1/cases/${caseId}/contract-reviews`,
+      {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify({ file_id: fileId }),
+      },
+    ),
+  getContractReview: (reviewId: string) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}`),
+  getProcessingJob: (jobId: string) =>
+    request<ProcessingJob>(`/api/v1/jobs/${jobId}`),
+  correctReviewPage: (reviewId: string, page: number, text: string) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/pages/${page}/correct`, {
+      method: 'POST',
+      body: JSON.stringify({ text }),
+    }),
+  confirmReview: (reviewId: string) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/confirm`, { method: 'POST' }),
+  exportRevisionLetter: (reviewId: string) =>
+    request<ServerFile>(`/api/v1/contract-reviews/${reviewId}/revision-letter`, {
+      method: 'POST',
+    }),
+  listEvidence: (caseId: string) =>
+    request<EvidenceResponse>(`/api/v1/cases/${caseId}/evidence`),
+  addEvidence: (
+    caseId: string,
+    payload: { file_id: string; checklist_key: string; captured_at: string },
+  ) =>
+    request<{ id: string; status: string; chain_hash: string | null }>(
+      `/api/v1/cases/${caseId}/evidence`,
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+  archiveEvidence: (evidenceId: string) =>
+    request<{ evidence_id: string; job: ProcessingJob }>(
+      `/api/v1/evidence/${evidenceId}/archive`,
+      { method: 'POST' },
+    ),
+  exportEvidence: (caseId: string) =>
+    request<{ files: ServerFile[] }>(`/api/v1/cases/${caseId}/evidence/export`, {
+      method: 'POST',
+    }),
+  listClaims: (caseId: string) => request<DepositClaim[]>(`/api/v1/cases/${caseId}/claims`),
+  createClaim: (
+    caseId: string,
+    payload: {
+      title: string
+      amount: number
+      category: string
+      description: string
+      contract_basis: string | null
+      evidence_item_id: string | null
+    },
+  ) =>
+    request<DepositClaim>(`/api/v1/cases/${caseId}/claims`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  deleteClaim: (claimId: string) =>
+    request<void>(`/api/v1/claims/${claimId}`, { method: 'DELETE' }),
+  listReconciliations: (caseId: string) =>
+    request<Reconciliation[]>(`/api/v1/cases/${caseId}/reconciliations`),
+  createReconciliation: (
+    caseId: string,
+    payload: {
+      deposit_amount: number
+      disputed_amount: number
+      litigation: boolean
+      manual_handoff: boolean
+    },
+  ) =>
+    request<Reconciliation>(`/api/v1/cases/${caseId}/reconciliations`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  confirmReconciliation: (reconciliationId: string) =>
+    request<Reconciliation>(`/api/v1/reconciliations/${reconciliationId}/confirm`, {
+      method: 'POST',
+    }),
+  listHandoffs: () => request<HandoffTask[]>('/api/v1/handoffs'),
+  createHandoff: (caseId: string, trigger: string) =>
+    request<HandoffTask>(`/api/v1/cases/${caseId}/handoffs`, {
+      method: 'POST',
+      body: JSON.stringify({ trigger }),
+    }),
+  acceptHandoff: (handoffId: string) =>
+    request<HandoffTask>(`/api/v1/handoffs/${handoffId}/accept`, { method: 'POST' }),
+  submitHandoffOpinion: (
+    handoffId: string,
+    payload: { opinion: string; basis: string; next_action: string },
+  ) =>
+    request<HandoffTask>(`/api/v1/handoffs/${handoffId}/opinion`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  decideHandoff: (handoffId: string, decision: 'adopted' | 'declined') =>
+    request<HandoffTask>(`/api/v1/handoffs/${handoffId}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    }),
+  withdrawHandoff: (handoffId: string) =>
+    request<HandoffTask>(`/api/v1/handoffs/${handoffId}/withdraw`, { method: 'POST' }),
+  listRuleVersions: () => request<RuleVersion[]>('/api/v1/rule-versions'),
+  createRuleVersion: (payload: {
+    yaml_text: string
+    city: string
+    effective_date: string
+    change_note: string
+    legal_basis: string
+    regression_set: Array<{ text: string; expected_rule_ids: string[] }>
+  }) =>
+    request<RuleVersion>('/api/v1/rule-versions', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  validateRuleVersion: (ruleId: string) =>
+    request<RuleVersion>(`/api/v1/rule-versions/${ruleId}/validate`, { method: 'POST' }),
+  runRuleRegression: (ruleId: string) =>
+    request<RuleVersion>(`/api/v1/rule-versions/${ruleId}/regression`, { method: 'POST' }),
+  grayRuleVersion: (ruleId: string) =>
+    request<RuleVersion>(`/api/v1/rule-versions/${ruleId}/gray`, { method: 'POST' }),
+  releaseRuleVersion: (ruleId: string) =>
+    request<RuleVersion>(`/api/v1/rule-versions/${ruleId}/release`, { method: 'POST' }),
+  rollbackRuleVersion: (ruleId: string) =>
+    request<RuleVersion>(`/api/v1/rule-versions/${ruleId}/rollback`, { method: 'POST' }),
+  listMaterials: (caseId: string) =>
+    request<DisputeMaterial[]>(`/api/v1/cases/${caseId}/materials`),
+  assembleMaterial: (caseId: string, channel: '12315' | 'mediation' | 'small-claims') =>
+    request<DisputeMaterial>(`/api/v1/cases/${caseId}/materials`, {
+      method: 'POST',
+      body: JSON.stringify({ channel }),
+    }),
+  confirmMaterial: (materialId: string) =>
+    request<DisputeMaterial>(`/api/v1/materials/${materialId}/confirm`, { method: 'POST' }),
+  exportMaterial: (materialId: string) =>
+    request<ServerFile>(`/api/v1/materials/${materialId}/export`, { method: 'POST' }),
+  listAudit: () =>
+    request<
+      Array<{
+        id: number
+        actor_role: string
+        action: string
+        resource_type: string | null
+        resource_id: string | null
+        detail: Record<string, unknown>
+        created_at: string
+      }>
+    >('/api/audit'),
+  listNotifications: () =>
+    request<Array<{ id: string; case_id: string | null; kind: string; message: string; read_at: string | null; created_at: string }>>(
+      '/api/v1/notifications',
+    ),
+  readNotification: (notificationId: string) =>
+    request<{ read: boolean }>(`/api/v1/notifications/${notificationId}/read`, {
+      method: 'POST',
+    }),
+  listCounselors: () =>
+    request<Array<{ id: string; username: string | null; display_name: string }>>(
+      '/api/v1/counselors',
+    ),
+  listCaseAccess: (caseId: string) =>
+    request<
+      Array<{
+        id: string
+        user_id: string
+        display_name: string
+        access_level: string
+        created_at: string
+      }>
+    >(`/api/v1/cases/${caseId}/access`),
+  grantCaseAccess: (caseId: string, userId: string) =>
+    request<{ id: string; user_id: string; display_name: string; access_level: string }>(
+      `/api/v1/cases/${caseId}/access`,
+      { method: 'POST', body: JSON.stringify({ user_id: userId }) },
+    ),
+  exportPersonalData: () =>
+    request<{ request_id: string; file: ServerFile }>('/api/v1/me/export', { method: 'POST' }),
+  deletePersonalData: () =>
+    request<{ request_id: string; status: string; deleted_cases: number }>(
+      '/api/v1/me/deletion',
+      { method: 'POST' },
+    ),
+}
+
+export interface ServerFile {
+  id: string
+  case_id: string | null
+  kind: string
+  original_name: string
+  media_type: string
+  size_bytes: number
+  sha256: string
+  status: string
+  page_count: number
+  created_at: string
+  download_url: string
+  expires_in: number
+}
+
+export interface ProcessingJob {
+  id: string
+  kind: string
+  status: 'queued' | 'running' | 'completed' | 'failed'
+  stage: string
+  progress: number
+  result: Record<string, unknown> | null
+  error: string | null
+  attempts: number
+}
+
+export interface ReviewPage {
+  page: number
+  text: string
+  confidence: number
+  needs_review: boolean
+  corrected?: boolean
+}
+
+export interface RiskFinding {
+  rule_id: string
+  title: string
+  risk_level: 'high' | 'medium' | 'low'
+  locator: string
+  page: number
+  quote: string
+  confidence: number
+  why: string
+  suggestion: string
+  evidence: string[]
+  basis: string
+  rule_version: string
+  explanation_kind: string
+}
+
+export interface ContractReview {
+  id: string
+  case_id: string
+  file_id: string
+  rule_version_id: string | null
+  status: string
+  revision: number
+  pages: ReviewPage[]
+  fields: Record<string, { value: unknown; raw: string }>
+  findings: RiskFinding[]
+  missing_terms: Array<{ key: string; label: string; suggestion: string }>
+  revision_letter: string
+  confirmed_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface EvidenceChecklistItem {
+  key: string
+  area: string
+  label: string
+  required: boolean
+  hint: string
+}
+
+export interface EvidenceItem {
+  id: string
+  file_id: string
+  file: ServerFile
+  checklist_key: string
+  captured_at: string
+  timestamp_kind: string
+  status: 'staging' | 'archived'
+  chain_hash: string | null
+  archived_at: string | null
+}
+
+export interface EvidenceResponse {
+  checklist: EvidenceChecklistItem[]
+  items: EvidenceItem[]
+}
+
+export interface DepositClaim {
+  id: string
+  title: string
+  amount: number
+  category: string
+  description: string
+  contract_basis: string | null
+  evidence_item_id: string | null
+  created_at: string
+}
+
+export interface ClaimAssessment {
+  claim_id: string
+  title: string
+  amount: number
+  support: 'supported' | 'partial' | 'insufficient' | 'excluded'
+  contract_basis: string | null
+  evidence_item_id: string | null
+  deduction_low: number
+  deduction_high: number
+}
+
+export interface Reconciliation {
+  id: string
+  case_id: string
+  revision: number
+  deposit_amount: number
+  status: 'draft' | 'confirmed' | 'superseded'
+  result: {
+    claims: ClaimAssessment[]
+    total_claims: number
+    refund_low: number
+    refund_high: number
+    disputed_amount: number
+    litigation: boolean
+    manual_handoff: boolean
+    disclaimer: string
+  }
+  input_hash: string
+  confirmed_at: string | null
+  created_at: string
+}
+
+export interface HandoffTask {
+  id: string
+  case_id: string
+  trigger: string
+  status: 'pending' | 'withdrawn' | 'accepted' | 'opinion_returned' | 'adopted' | 'declined'
+  snapshot: Record<string, unknown>
+  assigned_to_id: string | null
+  opinion: { opinion: string; basis: string; next_action: string; submitted_at: string } | null
+  escalated_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface RuleVersion {
+  id: string
+  version: string
+  city: string
+  effective_date: string
+  status: string
+  yaml_text: string
+  change_note: string
+  legal_basis: string
+  regression_set: Array<{ text: string; expected_rule_ids: string[] }>
+  metrics: { precision: number; recall: number; f1: number } | null
+  regression_detail: { samples: number; failures: unknown[]; passed: boolean; regressed_metrics: string[] } | null
+  activated_at: string | null
+  rolled_back_at: string | null
+}
+
+export interface DisputeMaterial {
+  id: string
+  case_id: string
+  reconciliation_id: string
+  channel: '12315' | 'mediation' | 'small-claims'
+  status: 'draft' | 'confirmed' | 'invalidated'
+  content: {
+    title: string
+    channel: string
+    requirements: string[]
+    evidence_directory: string[]
+    timeline: Array<{ at: string; event: string }>
+    reconciliation: Record<string, unknown>
+    draft: string
+  }
+  confirmed_at: string | null
+  exported_file_id: string | null
+  created_at: string
+}

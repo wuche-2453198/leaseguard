@@ -1,0 +1,266 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import process from 'node:process'
+import puppeteer from 'puppeteer-core'
+
+const baseUrl = process.env.LEASE_GUARD_URL ?? 'http://127.0.0.1:5173/'
+const chromePath =
+  process.env.CHROME_PATH ?? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+const suffix = String(Date.now()).slice(-8)
+const phone = `138${suffix}`
+const adminUsername = `smoke.admin.${suffix}`
+const staffUsername = `smoke.counsel.${suffix}`
+const adminPassword = 'AdminSmoke!2026'
+const staffPassword = 'CounselSmoke!2026'
+const tempDir = mkdtempSync(path.join(tmpdir(), 'leaseguard-smoke-'))
+const contractFile = path.join(tempDir, 'contract.txt')
+const evidenceFile = path.join(tempDir, 'evidence.png')
+writeFileSync(
+  contractFile,
+  '第一条 月租金为3500元，押金为3500元。\n第二条 租赁期限一年，押金在退租后七日内返还。\n第三条 房屋的一切维修费用均由乙方承担。\n第四条 退租时自然损耗可从押金中扣除。',
+)
+writeFileSync(evidenceFile, 'smoke evidence content')
+
+const browser = await puppeteer.launch({
+  executablePath: chromePath,
+  headless: true,
+  args: ['--no-sandbox', '--disable-gpu'],
+})
+
+const page = await browser.newPage()
+await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 })
+const consoleErrors = []
+page.on('console', (message) => {
+  if (message.type() === 'error') consoleErrors.push(message.text())
+})
+page.on('pageerror', (error) => consoleErrors.push(error.message))
+
+async function clickText(text, exact = false) {
+  try {
+    await page.waitForFunction(
+      ({ text, exact }) => {
+        const elements = [...document.querySelectorAll('button')]
+        return elements.some((element) => {
+          const content = element.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+          return (exact ? content === text : content.includes(text)) && !element.disabled
+        })
+      },
+      { timeout: 10000 },
+      { text, exact },
+    )
+  } catch {
+    throw new Error(`找不到可点击按钮: ${text}`)
+  }
+  await page.evaluate(
+    ({ text, exact }) => {
+      const elements = [...document.querySelectorAll('button')]
+      const target = elements.find((element) => {
+        const content = element.textContent?.replace(/\s+/g, ' ').trim() ?? ''
+        return (exact ? content === text : content.includes(text)) && !element.disabled
+      })
+      target?.click()
+    },
+    { text, exact },
+  )
+}
+
+async function waitForText(text, timeout = 15000) {
+  await page.waitForFunction(
+    (value) => document.body.innerText.includes(value),
+    { timeout },
+    text,
+  )
+}
+
+async function clickChecks(selector) {
+  for (const check of await page.$$(`${selector} input[type="checkbox"]`)) {
+    await check.click()
+  }
+}
+
+try {
+  await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
+  await waitForText('登录租安')
+  const tabLabels = await page.$$eval('.auth-tabs button', (buttons) =>
+    buttons.map((button) => button.textContent?.trim()),
+  )
+  if (tabLabels.join('|') !== '登录|注册') {
+    throw new Error(`登录页主选项应为登录和注册，实际为 ${tabLabels.join('、')}`)
+  }
+
+  await clickText('注册', true)
+  await page.type('input[placeholder="13800138000"]', phone)
+  await page.type('input[placeholder^="例如：林小姐"]', '接口回放租客')
+  await page.type('input[placeholder="至少 8 位"]', 'TenantSmoke!2026')
+  await page.type('input[placeholder="两次密码保持一致"]', 'TenantSmoke!2026')
+  await page.click('.auth-consent input')
+  await clickText('注册并登录')
+  await waitForText('从合同到争议材料')
+
+  await clickText('合同审查')
+  await waitForText('每一条风险都能回到原文')
+  const contractInput = await page.$('.section-action input[type="file"]')
+  if (!contractInput) throw new Error('合同页缺少上传入口')
+  await contractInput.uploadFile(contractFile)
+  await waitForText('审查完成，可以查看风险并确认', 60000)
+  await clickText('确认当前审查结果')
+  await waitForText('当前审查结果已确认')
+  await clickText('导出修订函 PDF')
+  await waitForText('修订函 PDF 已生成')
+
+  await clickText('入住存证')
+  await waitForText('先暂存，再确认归档')
+  const evidenceInput = await page.$('.area-card input[type="file"]')
+  if (!evidenceInput) throw new Error('存证页缺少上传入口')
+  await evidenceInput.uploadFile(evidenceFile)
+  await waitForText('已暂存')
+  await clickText('确认归档', true)
+  await waitForText('存证已归档并写入哈希链', 30000)
+
+  await clickText('押金核算')
+  await waitForText('把每一项扣款放回合同和证据里')
+  const claimInputs = await page.$$('.add-claim-panel input')
+  await claimInputs[0].type('墙面清洁费')
+  await claimInputs[1].type('800')
+  const claimTextareas = await page.$$('.add-claim-panel textarea')
+  await claimTextareas[0].type('房东提出整面墙清洁')
+  await claimTextareas[1].type('第四条押金可以抵扣人为损坏')
+  const claimSelects = await page.$$('.add-claim-panel select')
+  const evidenceOptions = await claimSelects[1].$$eval('option', (options) =>
+    options.map((option) => option.value).filter(Boolean),
+  )
+  if (evidenceOptions.length === 0) throw new Error('核算表单没有可关联的已归档证据')
+  await claimSelects[1].select(evidenceOptions[0])
+  await clickText('加入核算', true)
+  await waitForText('主张已保存')
+  await clickText('生成新核算版本', true)
+  await waitForText('新核算版本已生成')
+  await clickChecks('.confirm-deposit-panel')
+  await clickText('确认核算 v1', true)
+  await waitForText('当前核算版本已确认')
+
+  await clickText('争议材料')
+  await waitForText('按通道整理，由租客确认并提交')
+  await clickText('按此通道组装材料', true)
+  await waitForText('材料草稿已根据当前有效核算重新组装')
+  await clickChecks('.material-confirm')
+  await clickText('确认当前材料', true)
+  await waitForText('当前材料已确认')
+  await clickText('导出带水印 PDF', true)
+  await waitForText('材料 PDF 已生成')
+
+  await clickText('人工交接')
+  await waitForText('建单不等于已受理')
+  await clickText('请求人工复核', true)
+  await waitForText('人工复核任务已创建')
+
+  await clickText('授权与数据')
+  await waitForText('每个自动动作都有边界')
+  await clickText('导出个人数据', true)
+  await waitForText('个人数据 JSON 已生成')
+
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await waitForText('从合同到争议材料')
+  await clickText('合同审查')
+  await waitForText('当前审查 · 修订号')
+
+  await clickText('退出当前账号')
+  await waitForText('登录租安')
+  await page.type('input[placeholder="手机号或用户名"]', phone)
+  await page.type('input[placeholder="输入登录密码"]', 'TenantSmoke!2026')
+  await page.click('.auth-form-wrap .button-primary')
+  await waitForText('从合同到争议材料')
+
+  await clickText('退出当前账号')
+  await waitForText('登录租安')
+  execFileSync(
+    path.resolve('backend', '.venv', 'Scripts', 'python.exe'),
+    [
+      '-m',
+      'backend.cli',
+      'bootstrap-admin',
+      '--username',
+      adminUsername,
+      '--display-name',
+      'Smoke Admin',
+      '--password-stdin',
+    ],
+    { cwd: process.cwd(), encoding: 'utf8', input: `${adminPassword}\n` },
+  )
+  await page.type('input[placeholder="手机号或用户名"]', adminUsername)
+  await page.type('input[placeholder="输入登录密码"]', adminPassword)
+  await page.click('.auth-form-wrap .button-primary')
+  await waitForText('账号发放')
+  await waitForText(adminUsername)
+
+  await page.type('input[placeholder="例如 counsel.lin"]', staffUsername)
+  await page.type('input[placeholder="例如 林顾问"]', 'Smoke Counsel')
+  await page.type('input[placeholder="至少 12 位"]', staffPassword)
+  await page.type('input[placeholder="再次输入初始密码"]', staffPassword)
+  await clickText('创建账号', true)
+  await waitForText(staffUsername)
+
+  await clickText('退出当前账号')
+  await waitForText('登录租安')
+  await page.type('input[placeholder="手机号或用户名"]', staffUsername)
+  await page.type('input[placeholder="输入登录密码"]', staffPassword)
+  await page.click('.auth-form-wrap .button-primary')
+  await waitForText('尚无获授权案件')
+
+  await clickText('退出当前账号')
+  await waitForText('登录租安')
+  await page.type('input[placeholder="手机号或用户名"]', phone)
+  await page.type('input[placeholder="输入登录密码"]', 'TenantSmoke!2026')
+  await page.click('.auth-form-wrap .button-primary')
+  await waitForText('从合同到争议材料')
+  await clickText('授权与数据')
+  await waitForText('允许法律顾问查看并回填人工交接')
+  const counselValue = await page.evaluate((username) => {
+    const select = [...document.querySelectorAll('select')].find((element) =>
+      [...element.options].some((option) => option.textContent?.includes(username)),
+    )
+    return [...(select?.options ?? [])].find((option) => option.textContent?.includes(username))?.value ?? ''
+  }, staffUsername)
+  if (!counselValue) throw new Error('授权页面没有列出新创建的顾问账号')
+  await page.select('select', counselValue)
+  await clickText('授权该顾问', true)
+  await waitForText('已获得本案的人工复核权限')
+
+  await clickText('退出当前账号')
+  await waitForText('登录租安')
+  await page.type('input[placeholder="手机号或用户名"]', staffUsername)
+  await page.type('input[placeholder="输入登录密码"]', staffPassword)
+  await page.click('.auth-form-wrap .button-primary')
+  await waitForText('只处理被授权的任务快照')
+  await clickText('接单并查看快照', true)
+  await waitForText('填写复核意见')
+  const opinionInputs = await page.$$('.counsel-form textarea')
+  await opinionInputs[0].type('请补充退租当日的房屋状态照片，并与入住记录逐项核对。')
+  await opinionInputs[1].type('当前存证只覆盖入住时的部分区域。')
+  await opinionInputs[2].type('补充退租照片后重新核算并确认。')
+  await clickText('提交复核意见', true)
+  await waitForText('复核意见已提交')
+
+  await clickText('退出当前账号')
+  await waitForText('登录租安')
+  await page.type('input[placeholder="手机号或用户名"]', phone)
+  await page.type('input[placeholder="输入登录密码"]', 'TenantSmoke!2026')
+  await page.click('.auth-form-wrap .button-primary')
+  await waitForText('从合同到争议材料')
+  await clickText('人工交接')
+  await waitForText('意见待查看')
+  await clickText('采纳这份意见', true)
+  await waitForText('已采纳该意见')
+
+  if (consoleErrors.length) {
+    throw new Error(`浏览器控制台出现错误:\n${consoleErrors.join('\n')}`)
+  }
+  console.log(
+    'browser smoke passed: tenant workflow → counsel grant → opinion → adoption → data management',
+  )
+} finally {
+  await browser.close()
+  rmSync(tempDir, { recursive: true, force: true })
+}

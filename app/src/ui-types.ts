@@ -1,0 +1,11 @@
+export type AppRole = 'tenant' | 'counsel' | 'operator' | 'admin'
+export type AppView =
+  | 'overview'
+  | 'review'
+  | 'evidence'
+  | 'deposit'
+  | 'dispute'
+  | 'handoff'
+  | 'authority'
+  | 'rules'
+  | 'accounts'

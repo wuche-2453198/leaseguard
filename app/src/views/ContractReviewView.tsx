@@ -1,0 +1,251 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { api, ApiError, type ContractReview, type ProcessingJob } from '../api'
+import { Badge, Button, SectionHeader } from '../components/ui'
+import { fullDate, openDownload } from '../lib/files'
+import type { AppView } from '../ui-types'
+
+const riskLabels = { high: '高风险', medium: '中风险', low: '低风险' } as const
+const tone = { high: 'high', medium: 'medium', low: 'low' } as const
+
+export function ContractReviewView({
+  caseId,
+  onNavigate,
+}: {
+  caseId: string
+  onNavigate: (view: AppView) => void
+}) {
+  const [reviews, setReviews] = useState<ContractReview[]>([])
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [findingId, setFindingId] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [job, setJob] = useState<ProcessingJob | null>(null)
+  const [pageText, setPageText] = useState('')
+  const [editingPage, setEditingPage] = useState(1)
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
+  const load = async (preferred?: string) => {
+    try {
+      const rows = await api.listContractReviews(caseId)
+      setReviews(rows)
+      setActiveId((current) => preferred ?? current ?? rows[0]?.id ?? null)
+      setError('')
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '无法读取合同审查记录')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    void load()
+  }, [caseId])
+
+  const active = reviews.find((item) => item.id === activeId) ?? reviews[0] ?? null
+  const finding = useMemo(
+    () => active?.findings.find((item) => `${item.rule_id}-${item.page}` === findingId) ?? active?.findings[0] ?? null,
+    [active, findingId],
+  )
+
+  useEffect(() => {
+    if (!active) return
+    const page = active.pages.find((item) => item.page === editingPage) ?? active.pages[0]
+    if (page) {
+      setEditingPage(page.page)
+      setPageText(page.text)
+    }
+  }, [active?.id, active?.revision])
+
+  const waitForReview = async (reviewId: string, firstJob?: ProcessingJob) => {
+    if (firstJob) setJob(firstJob)
+    for (let attempt = 0; attempt < 150; attempt += 1) {
+      await new Promise((resolve) => window.setTimeout(resolve, 1200))
+      const currentJob = firstJob ? await api.getProcessingJob(firstJob.id) : null
+      setJob(currentJob)
+      const current = await api.getContractReview(reviewId)
+      setReviews((rows) => [current, ...rows.filter((item) => item.id !== current.id)])
+      if (current.status === 'completed') {
+        setActiveId(current.id)
+        setNotice(current.pages.some((page) => page.needs_review) ? '审查完成，仍有低置信页面需要核对。' : '审查完成，可以查看风险并确认。')
+        return
+      }
+      if (current.status === 'failed' || currentJob?.status === 'failed') {
+        throw new Error(currentJob?.error || '合同处理失败')
+      }
+    }
+    throw new Error('任务仍在处理中，请稍后重新进入页面查看')
+  }
+
+  const uploadAndReview = async (file?: File) => {
+    if (!file) return
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const stored = await api.uploadFile(caseId, 'contract', file)
+      const started = await api.startContractReview(caseId, stored.id, crypto.randomUUID())
+      setReviews((rows) => [started.review, ...rows.filter((item) => item.id !== started.review.id)])
+      setActiveId(started.review.id)
+      await waitForReview(started.review.id, started.job)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '合同上传失败')
+    } finally {
+      setBusy(false)
+      if (inputRef.current) inputRef.current.value = ''
+    }
+  }
+
+  const correctPage = async () => {
+    if (!active || !pageText.trim()) return
+    setBusy(true)
+    try {
+      const updated = await api.correctReviewPage(active.id, editingPage, pageText)
+      setReviews((rows) => rows.map((item) => (item.id === updated.id ? updated : item)))
+      setNotice('页面文字已更新，风险结果已按当前文本重新计算。')
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '页面文字保存失败')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const confirm = async () => {
+    if (!active) return
+    setBusy(true)
+    try {
+      const updated = await api.confirmReview(active.id)
+      setReviews((rows) => rows.map((item) => (item.id === updated.id ? updated : item)))
+      setNotice('当前审查结果已确认，可以导出修订函。')
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '确认失败')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const exportLetter = async () => {
+    if (!active) return
+    setBusy(true)
+    try {
+      const file = await api.exportRevisionLetter(active.id)
+      openDownload(file.download_url)
+      setNotice('修订函 PDF 已生成，下载链接十分钟内有效。')
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '导出失败')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (loading) return <div className="content-loading">正在读取合同审查…</div>
+
+  return (
+    <div className="view-stack">
+      <SectionHeader
+        eyebrow="01 · 合同审查"
+        title="每一条风险都能回到原文"
+        description="上传合同后由后台 Worker 完成文字提取、字段识别和规则匹配。低置信页面先人工核对，再确认当前版本。"
+        action={
+          <div className="header-actions">
+            <input ref={inputRef} className="visually-hidden" type="file" accept=".pdf,.txt,.md,image/*" onChange={(event) => void uploadAndReview(event.target.files?.[0])} />
+            <Button disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? '处理中…' : active ? '上传新版合同' : '上传合同'}</Button>
+          </div>
+        }
+      />
+
+      {error && <div className="form-error">{error}</div>}
+      {notice && <div className="form-success">{notice}</div>}
+      {job && job.status !== 'completed' && job.status !== 'failed' && (
+        <div className="notice-banner notice-blue">
+          <div className="notice-symbol">{job.progress}%</div>
+          <div><strong>后台正在处理合同</strong><p>当前阶段：{job.stage}。可以离开页面，Worker 会继续执行。</p></div>
+        </div>
+      )}
+
+      {!active ? (
+        <section className="empty-state panel">
+          <Badge tone="neutral">尚未上传合同</Badge>
+          <strong>从合同照片或 PDF 开始</strong>
+          <p>支持 PDF、图片和文本，单份合同最多 20 页，单个文件不超过 25 MB。</p>
+          <Button disabled={busy} onClick={() => inputRef.current?.click()}>选择合同文件</Button>
+        </section>
+      ) : (
+        <>
+          <section className="panel">
+            <div className="panel-head">
+              <div><span className="eyebrow">当前审查 · 修订号 {active.revision}</span><h2>{active.findings.length} 处风险 · {active.missing_terms.length} 项缺失条款</h2></div>
+              <Badge tone={active.confirmed_at ? 'ok' : active.status === 'completed' ? 'medium' : 'info'}>{active.confirmed_at ? '已确认' : active.status === 'completed' ? '待核对' : active.status}</Badge>
+            </div>
+            <div className="meta-strip">
+              <span>识别页面 {active.pages.length}</span>
+              <span>低置信 {active.pages.filter((page) => page.needs_review).length}</span>
+              <span>规则 {active.findings[0]?.rule_version ?? '服务端规则'}</span>
+              <span>{fullDate(active.updated_at)}</span>
+            </div>
+            <div className="button-row">
+              <Button variant="secondary" disabled={busy} onClick={confirm}>确认当前审查结果</Button>
+              <Button disabled={busy || !active.confirmed_at} onClick={exportLetter}>导出修订函 PDF</Button>
+              <Button variant="ghost" disabled={busy} onClick={() => { void api.createHandoff(caseId, 'tenant_request').then(() => onNavigate('handoff')).catch((reason) => setError(reason instanceof ApiError ? reason.message : '创建交接失败')) }}>请求人工复核</Button>
+            </div>
+          </section>
+
+          {reviews.length > 1 && (
+            <div className="segmented">
+              {reviews.map((item) => <button key={item.id} className={item.id === active.id ? 'active' : ''} onClick={() => setActiveId(item.id)}>修订 r{item.revision} · {item.status}</button>)}
+            </div>
+          )}
+
+          <div className="review-layout">
+            <section className="risk-rail panel">
+              <div className="summary-ribbon">
+                <div><strong>{active.findings.length} 处风险</strong><span>按高风险优先排列</span></div>
+                <div className="risk-counts">
+                  <span className="count-high">高 {active.findings.filter((item) => item.risk_level === 'high').length}</span>
+                  <span className="count-medium">中 {active.findings.filter((item) => item.risk_level === 'medium').length}</span>
+                  <span className="count-low">低 {active.findings.filter((item) => item.risk_level === 'low').length}</span>
+                </div>
+              </div>
+              <div className="risk-list">
+                {active.findings.map((item) => (
+                  <button key={`${item.rule_id}-${item.page}`} className={`risk-row ${finding === item ? 'active' : ''}`} onClick={() => setFindingId(`${item.rule_id}-${item.page}`)}>
+                    <span className={`risk-station risk-${item.risk_level}`} />
+                    <span className="risk-row-copy"><small>{item.rule_id} · {item.locator} · 第 {item.page} 页</small><strong>{item.title}</strong><span>置信度 {item.confidence.toFixed(2)}</span></span>
+                    <span className="risk-row-level">{riskLabels[item.risk_level]}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="missing-terms">
+                <div className="missing-title"><span className="missing-station" /><div><strong>合同没有写清的内容</strong><small>与已匹配风险分开列出</small></div></div>
+                {active.missing_terms.map((item) => <div className="missing-row" key={item.key}><span>{item.label}</span><Badge tone="low">建议补谈</Badge></div>)}
+              </div>
+            </section>
+
+            <section className="risk-card panel">
+              {finding ? (
+                <>
+                  <div className="risk-card-head"><div><span className="eyebrow">{finding.rule_id} · {riskLabels[finding.risk_level]}</span><h2>{finding.title}</h2></div><Badge tone={tone[finding.risk_level]}>置信度 {finding.confidence.toFixed(2)}</Badge></div>
+                  <div className="meta-strip"><span>{finding.locator}</span><span>第 {finding.page} 页</span><span>规则 {finding.rule_version}</span></div>
+                  <div className="evidence-block"><span className="block-label">合同原文</span><blockquote>{finding.quote}</blockquote></div>
+                  <div className="card-grid"><article><span className="block-label">为什么是风险</span><p>{finding.why}</p></article><article><span className="block-label">依据与边界</span><p>{finding.basis}</p><small>规则引用，不构成法律意见</small></article></div>
+                  <div className="suggestion-box"><span className="block-label">建议表述</span><p>{finding.suggestion}</p><button className="copy-button" onClick={() => navigator.clipboard?.writeText(finding.suggestion)}>复制建议表述</button></div>
+                  <div className="keep-evidence"><span className="block-label">应留证据</span><div className="chip-row">{finding.evidence.map((item) => <span className="evidence-chip" key={item}>{item}</span>)}</div></div>
+                </>
+              ) : <div className="empty-state"><strong>规则没有命中风险条款</strong><p>仍需核对缺失条款和全部合同原文，规则结果只覆盖当前规则库。</p></div>}
+            </section>
+          </div>
+
+          <section className="panel">
+            <div className="panel-head"><div><span className="eyebrow">逐页识别结果</span><h2>低置信页面可以修正</h2></div></div>
+            <div className="button-row">
+              {active.pages.map((page) => <Button key={page.page} variant={editingPage === page.page ? 'primary' : 'ghost'} onClick={() => { setEditingPage(page.page); setPageText(page.text) }}>第 {page.page} 页 {page.needs_review ? '· 待核对' : ''}</Button>)}
+            </div>
+            <label className="field-label">第 {editingPage} 页文本<textarea rows={8} value={pageText} onChange={(event) => setPageText(event.target.value)} /></label>
+            <Button disabled={busy || !pageText.trim()} onClick={correctPage}>保存修正并重新分析</Button>
+          </section>
+        </>
+      )}
+    </div>
+  )
+}
