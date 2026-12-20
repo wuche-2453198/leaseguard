@@ -108,6 +108,10 @@ backend\.venv\Scripts\python.exe -m backend.cli reset-password --username counse
 - **合同审查文档工作台**：合同审查页调整为「左侧合同纸 + 右侧意见栏」——左侧为逐页识别原文（页签 chips、衬线体文本域、保存修正按钮），右侧为风险清单与当前风险卡；保持原有确认、修订函导出与逐页修正逻辑不变。
 - 同时修复了「上传后审查完成但原文文本域为空」的更新时序问题（`active.updated_at` 进入同步依赖），以及冒烟脚本在窄屏/非 ASCII 环境下等待进入过渡、等待顾问账号列表的竞态。
 
+## 演示文件
+
+[`demo/`](demo/README.md) 里放了一整套浏览器演示用的**合成输入文件**：`contract-3500.txt` / `.pdf` / `.png`（合成租赁合同，命中 3 条演示规则：2 条高风险 + 1 条中风险）和 `evidence-01-entry.png` 至 `evidence-06-balcony.png`（对应玄关/客厅/卧室/厨房/卫生间/阳台六个存证区域，图上带「合成样例 · 非真实证据」标识）。在页面上传时直接选择 `app/demo/` 下的文件即可，推荐路线见 [`demo/README.md`](demo/README.md)。
+
 ## 测试
 
 ```powershell

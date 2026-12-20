@@ -193,5 +193,6 @@ backend\.venv\Scripts\python.exe -m backend.cli worker --once
 | 左侧案件记录 | 租客/顾问侧栏显示服务端案件列表（`GET /api/cases`），可点击切换（视图以 `caseId` 重新挂载）；租客可「＋ 新建案件」（`POST /api/cases`）。不使用 `localStorage` 存案件，删除案件未移植（无删除接口） |
 | 合同审查文档工作台 | 合同审查页改为「左侧合同纸 + 右侧意见栏」：左侧逐页原文（页签、衬线文本域、保存修正），右侧风险清单与风险卡；确认、修订函导出与逐页修正逻辑不变 |
 | 顺带修复 | 上传完成后原文文本域未同步（依赖加入 `active.updated_at`）；冒烟脚本等待进入过渡结束、等待顾问账号列表出现的竞态；`scripts/db.ps1` 支持 `LEASE_GUARD_HOME` 以兼容非 ASCII Windows 用户名/安装路径 |
+| 演示输入文件 | `app/demo/` 提供一套合成演示文件：合同 `contract-3500.txt/.pdf/.png`（命中 3 条演示规则：2 高 1 中）与六类存证图 `evidence-01..06`（玄关/客厅/卧室/厨房/卫生间/阳台），另附 `generate_demo.py` 与使用说明 `demo/README.md` |
 
 当前验证：`npm run build` 通过；`npm test` 3 passed；`npm run test:api` 13 passed；`npm run smoke` 通过（覆盖进入介绍 → 注册登录 → 四业务 → 顾问授权/意见/采纳 → 数据管理）；375px 下进入页/登录页/案件总览/合同审查均无横向溢出。本次移植不改变 SRS 需求基线；新增图片与界面说明已同步在 `app/README.md` 与 `SRS/README.md`。
