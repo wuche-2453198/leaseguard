@@ -93,7 +93,17 @@ function App() {
           </button>)}
       </nav>}
       {current && <Progress current={current} url={url}/>}
-      {error && <p className="error" role="alert">{error} <a href={s ? url : "/"}>{s ? "重新读取案件" : "重新开始"}</a></p>}
+      {error && (
+        <div className="error" role="alert">
+          <span>{error}</span>{" "}
+          <a href={s ? url : "/"}>{s ? "重新读取案件" : "重新开始"}</a>
+          {blocked && (
+            <p className="mt-1 text-sm">
+              旧操作已停用。下一步：点上方链接载入最新案件，再重新组装、核对并下载。
+            </p>
+          )}
+        </div>
+      )}
       {!info && !error && <p>正在连接本机服务…</p>}
       {info && <fieldset disabled={busy || blocked} aria-busy={busy}>
         {workspace && s?.agent && <AgentPanel key={s.agent.runId} {...workspace}/>}
