@@ -165,6 +165,7 @@ def test_concurrent_choices_commit_once(client, conflict):
         ("合同保证金为2,500.50元。押金为2500.50元。", 250050, "unclear_clause"),
         ("甲" * 12001 + "押金为3500元。", None, "too_long"),
     ],
+    ids=("missing_deposit", "unclear_clause", "too_long"),
 )
 def test_missing_duplicate_and_oversized(client, text, fen, reason):
     headers = _register(client)
