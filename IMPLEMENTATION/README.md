@@ -8,6 +8,8 @@
 
 前端维护租客全流程，后端维护接口、存证、核算和导出，Agent 编排维护审查工具、预算和评测。彭浩负责前端，苏黄罡负责后端，Agent 编排已认领。
 
+**本轮 Agent 开发**　[缺口识别与工具选择](evidence/agent/guidance.md) · [真实追问与恢复记录](evidence/agent/guidance-flow.json) · [前后端联调字段](contracts/AGENT.md#材料缺口与追问)
+
 **押金冲突联调**　[三方接口与请求顺序](contracts/AGENT.md) · [编排实验和开发过程](evidence/agent/README.md) · [逐项输出](evidence/agent/offline.json)
 
 **先解决一个具体问题。租客补了入住旧照，押金参考区间没变，先前确认的材料还能下载吗？** Part II 原型在补证页会拦截，在另一个标签页仍可下载。新版已在本机拦截旧请求。第三阶段最有说服力的演示，是把同一宗案件从合同依据、证据变化、重新核算一直做到旧请求被拒、新版可以下载，并拿出改动前后的证据。

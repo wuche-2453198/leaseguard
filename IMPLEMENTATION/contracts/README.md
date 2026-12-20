@@ -20,7 +20,7 @@
 | `POST /reviews` | a、all | `{"text":"押金为6200元。乙方无需赔偿自然损耗。"}` | 201，`Case`，按文本新建 |
 | `POST /samples/{name}` | b、c | 无必填请求体 | 201，`Case`，用指定上游输入新建 |
 | `GET /cases/{id}` | 全部 | 无 | `Case`，服务端最新状态 |
-| `POST /cases/{id}/agent/actions` | all | [选择候选、申请或撤回内部复核](agent-actions.json) | `Case`，含更新的待办、进度及复核状态 |
+| `POST /cases/{id}/agent/actions` | all | [回答追问](AGENT.md#材料缺口与追问)、[选择候选、申请或撤回内部复核](agent-actions.json) | `Case`，含更新的待办、进度及复核状态 |
 | `GET /sample-photo` | b、all | 无 | 仓库自带的合成 JPEG |
 | `POST /cases/{id}/calculate` | b、all | `{"inputRev":1}` | `Case`，含返还区间 |
 | `POST /cases/{id}/confirm` | b、all | `{"inputRev":1,"reconVersion":1}` | `Case`，已确认当前核算 |

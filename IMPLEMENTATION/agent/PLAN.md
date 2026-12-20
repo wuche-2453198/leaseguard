@@ -1,5 +1,7 @@
 # 租安 Agent 编排实施方案（首轮设计底稿）
 
+当前进展见[第二轮模型排序](../evidence/agent/priority.md)与[第三轮材料核对](../evidence/agent/guidance.md)。下文保留首轮约定，调用方式以[当前接口](../contracts/AGENT.md)为准。
+
 > **2026-12-20 实现说明**　以下保留编码前的方案与样例供对照。当前开发采用[三方联调约定](../contracts/AGENT.md)和[实际命令](../contracts/agent-actions.json)。第一轮已实现 `start/advance`、受限排序、内部交接、主动撤回、冲突续办及版本校验。模拟用例见[实验记录](../evidence/agent/README.md)。线上模型、顾问工作台、材料授权、通知与异步队列仍在设计阶段。
 
 基线为 `206b051`。本文和[八个合成联调样例](planning-examples.json)是开发提案。除明确标为现有的部分，接口、状态、指标和文件名均待实现。项目采用主动案件管理、受约束的动态编排和分级人工复核。你维护 Agent，苏黄罡维护后端，彭浩维护前端。

@@ -28,7 +28,7 @@
 }
 ```
 
-同一接口也接受 `request_handoff` 和 `withdraw_handoff`。申请只传前五个公共字段，撤回再传当前 `handoffId`。若先申请再撤回，第三步选金额时进度为 3，核算后为 5。[顺序样例](agent-actions.json)中替换运行编号，每次都从最新响应读版本和对象编号。新操作用新请求号，网络重试复用原请求号和原参数。
+同一接口也接受 `answer_question`、`request_handoff` 和 `withdraw_handoff`。申请只传前五个公共字段，撤回再传当前 `handoffId`。若先申请再撤回，第三步选金额时进度为 3，核算后为 5。[顺序样例](agent-actions.json)中替换运行编号，每次都从最新响应读版本和对象编号。新操作用新请求号，网络重试复用原请求号和原参数。
 
 | 字段 | 取值和使用约定 |
 |---|---|
@@ -55,15 +55,47 @@
 - 后端在单一事务中读取案件、核对请求号、执行变更、按需调用核算、写回状态和回执。归档由后端先增加输入版本并撤销旧确认，再发送 evidence_archived。Agent 不操作数据库、外部通知、授权和下载。
 - [隔离样例测试](../tests/backend/test_actions.py)与[实案模拟测试](../tests/test_agent_flow.py)分别验证替代输入和完整联调。设计阶段的局部快照仅保留作变更记录，当前以本页和生成类型为准。
 
+## 材料缺口与追问
+
+建案时可传 `goal`，例如“入住时地板已划伤，想先核对当时的照片。”即使押金已明确，服务端也可以发现另一个材料缺口。回复位于 `snapshot.agent.guidance`，没有问题时可为空。历史案件与未填诉求的流程继续可用。
+
+| 缺口 | 允许的只读工具 | 可问的两类材料 |
+|---|---|---|
+| 实付押金 payment | deposit_refs 查看押金原句 | receipt 收据、transfer 转账记录 |
+| 签署版本 version | deposit_refs 或 compare_versions 比较变更表述 | signed 签字合同、rider 补充协议 |
+| 自然损耗责任 wear | clause_refs 查看条款定位结果 | wear_text 条款原文、wear_addendum 补充约定 |
+| 入住状况 condition | evidence_gaps 检查当前存证缺口 | photo 入住照片、checklist 交接清单 |
+| 扣款依据 deduction | claim_support 查询依据不完整的扣款 | invoice 维修票据、breakdown 分项清单 |
+
+**彭浩**　用 `source` 标明模型、规则、回退或固定样例，展示 `gap/tool/finding`。状态为 asking 时只显示 `questions` 中首个未回答的问题。用户可先不答，不产生操作。选择“能提供”或“暂时没有”时，向原 `POST /api/v1/cases/{caseId}/agent/actions` 发送以下结构，编号取自当前响应。
+
+```json
+{
+  "action": "answer_question",
+  "requestId": "answer-1",
+  "runId": "example",
+  "inputRev": 1,
+  "expectedProgressRev": 1,
+  "questionId": "photo",
+  "answer": "missing"
+}
+```
+
+missing 且有备选问题时继续 asking。材料都没有时进入 unresolved。available 立即结束提问。结束后展示 `nextTip`，不得提示已上传、已归档或已核实。outdated 表示原输入失效，停止显示旧问题的操作按钮。独立模式选“押金冲突”并填写诉求即可回放[收据和转账样例](guidance.json)，模拟模式不根据文本改变问题。
+
+**苏黄罡**　先对 `runId/inputRev/expectedProgressRev` 和问题编号做校验。回答只推进 `progressRev`，不会改变 `inputRev`、候选、存证或复核。不同请求号重复回答、跳答和过期提交返回 409，未知编号、附带工具名或金额返回 422。复用同一请求号和相同参数返回当前最新快照。确认候选或补证后将旧问题置为 outdated。复现见[完整流程](../scripts/guidance_flow.py)。
+
+**Agent**　建案时在写事务前调用 `assist`，只给同济平台发送合成诉求和指令。规划器选一个缺口、一个只读工具、首问和可选备选问题，工具输入由本机从当前案件构造。回答由 `advance` 消费，不会再次请求模型。一次规划和一次工具调用各占一步，保留核算、交接预算。详见[设计和实测](../evidence/agent/guidance.md)。
+
 ## 可选的诉求排序
 
-全流程建案支持可选的 `goal`，例如 `{"text":"押金6200元。押金6500元。自然损耗责任另议。","goal":"先看维修责任。"}`。限 1 至 120 字的非空合成文本。省略时保持原顺序。出现两项待办且填写诉求时，默认按关键词排序。前后端独立模式不调模型。
+全流程建案支持可选的 `goal`，例如 `{"text":"押金6200元。押金6500元。自然损耗责任另议。","goal":"先看维修责任。"}`。限 1 至 120 字的非空合成文本。省略时保持原流程。联调默认使用本地关键词规则。`LG_PLANNER=provider` 启用材料核对和条件追问，`LG_PLANNER=priority` 只复现上轮两项待办排序。前后端独立模式不调模型。
 
 [同济平台](https://agi.tongji.edu.cn/models/hub/125)接入使用服务端配置。将 [tongji.env.example](tongji.env.example) 复制为 `IMPLEMENTATION/.env`，已有文件请保留原值。只在本机填写 `LG_API_KEY`。不要写入浏览器、测试输入、提交记录或命令行参数。每次只发送固定分类指令和诉求栏文字，请勿在该栏粘贴合同或个人信息。密钥只发送至同济指定 HTTPS 地址，不跟随重定向。
 
-后端为 `agi.tongji.edu.cn` 单独创建直连请求，保留 HTTPS 证书校验，忽略 Python 读取到的系统代理和环境变量代理。无需手动关代理或修改全局 `NO_PROXY`。其他网络请求沿用原设置。若代理软件还在系统网络层接管流量（如 TUN 模式），此设置无法控制其路由。直连失败时回到规则排序，不会自动改走代理重发。
+后端为 `agi.tongji.edu.cn` 单独创建直连请求，保留 HTTPS 证书校验，忽略 Python 读取到的系统代理和环境变量代理。无需手动关代理或修改全局 `NO_PROXY`。其他网络请求沿用原设置。若代理软件还在系统网络层接管流量（如 TUN 模式），此设置无法控制其路由。直连失败时回到本地规则，不会自动改走代理重发。
 
-在 `IMPLEMENTATION/` 按需执行以下命令。第一条是单次验证，第二条最多调用 16 次，第三条仅为本次联调进程开启模型，可能使用同济平台积分。
+在 `IMPLEMENTATION/` 按需执行以下命令。第一条是本轮单次验证，第二条复现上轮排序实验，最多调用 16 次。第三条仅为本次联调进程开启模型，每次填写诉求建案最多调用一次，可能使用同济平台积分。
 
 ```sh
 uv run --locked python -m agent --planner provider --text "押金6200元。押金6500元。自然损耗责任另议。" --goal "先核实磨损谁负责。"
@@ -71,4 +103,4 @@ uv run --locked python -m agent.priority_poc
 LG_PLANNER=provider uv run --locked python dev.py all
 ```
 
-`inference.outcome` 的 accepted 表示采用合法选择，skipped 表示无须调用，unconfigured 表示配置不完整，timeout、unavailable 和 invalid 分别表示超时、调用失败和响应无效。失败时保持原待办与金额确认要求。批量实验遇到配置或服务故障会停止，检查实际执行条数和采纳数后再做比较。详见[第二轮实验记录](../evidence/agent/priority.md)。
+`inference.outcome` 的 accepted 表示模型返回了合法选择，仍需本地工具核验，skipped 表示无须调用，unconfigured 表示配置不完整，timeout、unavailable 和 invalid 分别表示超时、调用失败和响应无效。失败时保持原待办与金额确认要求。批量实验遇到配置或服务故障会停止，检查实际执行条数和采纳数后再做比较。详见[第二轮排序](../evidence/agent/priority.md)与[第三轮材料核对](../evidence/agent/guidance.md)。

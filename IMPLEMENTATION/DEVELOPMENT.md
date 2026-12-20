@@ -6,7 +6,7 @@
 
 先看[操作顺序、字段与错误码](contracts/AGENT.md)。用同一份[押金冲突输入](contracts/agent-fixture.json)和[申请、撤回、选金额三个请求](contracts/agent-actions.json)并行开发。前端和后端独立模式只复现交互所需的状态，策略以联调和 Agent 测试为准。
 
-可选的[同济模型配置与调用](contracts/AGENT.md#可选的诉求排序)仅用于多项待办的先后排序。默认开发和测试不需要 API 密钥。详见[第二轮实验](evidence/agent/priority.md)。
+默认开发和测试不需要 API 密钥。启用[同济模型](contracts/AGENT.md#可选的诉求排序)可识别材料缺口、选择只读工具并按回答继续追问。运行 `LG_PLANNER=provider uv run --locked python dev.py all`，选择“押金冲突”，在“填写优先诉求”中输入“入住时地板已划伤，想先核对当时的照片。”点击审查后依次答“暂时没有”和“能提供”。金额仍需租客自行核对。详见[第三轮实测](evidence/agent/guidance.md)。
 
 ## 第一次启动
 
@@ -45,6 +45,8 @@ cd leaseguard/IMPLEMENTATION
 维护 `agent/` 和[共享编排类型](contracts/orchestration.py)。默认使用本地规则，每次任务最多 8 次工具调用，保留最后 1 次用于交接。步骤记录和待办随快照保存。旧版固定流程加 `--baseline` 运行，默认预算 2 次。
 
 ```sh
+uv run --locked python -m agent --sample conflict --goal "先核对入住照片" --answer missing --answer available
+uv run --locked python -m agent.guidance_poc
 uv run --locked python -m agent --sample conflict --baseline
 uv run --locked python -m agent --sample conflict --choose opt-2
 uv run --locked python -m agent --sample changed --dispute-fen 500001
@@ -54,7 +56,7 @@ uv run --locked python -m agent --sample base --budget 1
 uv run --locked pytest agent/tests -q
 ```
 
-先复现预算不足，再用替代工具测试超时或错误引用。只用合成文本。现有实现使用本地规则，未接外部模型。后续模型适配不得直接写案件、核算或授权下载。
+先复现预算不足，再用替代工具测试超时或错误引用。只用合成文本。可选外部模型只能选择核对方案，不能直接写案件、核算或授权下载。
 
 ## 两条接口边界
 
