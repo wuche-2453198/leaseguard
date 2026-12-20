@@ -1,0 +1,63 @@
+# 第七轮联调指南｜同济条款复核
+
+[第六轮本地核对](AGENT.md) · [请求与响应](semantic.py) · [前端调用](../src/api.ts) · [实测结果](../evidence/agent/round7.md)
+
+## 演示步骤
+
+1. 沿用第六轮数据库和服务。当前迁移仍为 af6100de0001。把下列配置放入 API 进程环境或本机 app/.env。服务只允许指定的地址与模型。密钥不要写入前端、VITE_ 变量或 Git。
+2. 重启前后端。租客进入合同审查，上传[合成合同](../demo/contract-semantic.txt)，等 Worker 完成本地分析。应先看到两笔押金，未提交模型复核前不会外发。
+3. 在确认审查前检查页面列出的片段。确认只含合成信息后勾选同意，点击“开始语义复核”。原文、原规则提示和用户确认入口保留。模型判断与演示规则不一致时，两者均可核对。
+4. 若出现“双方是否签署过修改这些约定的补充协议”，回答“否”。本轮实测继续询问实际付款记录。第二次回答只由本地保存。再选择正确金额并确认合同。模型的建议可能变化，租客可以跳过追问。
+5. 保存原文修正会产生新的 runId，旧意见、回执和回答不会带到新版本。重新发送需再次核对预览并同意。
+
+```dotenv
+LG_BASE_URL=https://agi.tongji.edu.cn/v1
+LG_MODEL=DeepSeek-V4.1-Flash
+LG_API_KEY=
+```
+
+网关使用当前项目的 [provider.py](../agent/provider.py)。直连仅影响同济模型请求，禁用重定向，不改系统代理。不需要下载本地模型。未配置密钥时仍可使用本地合同核对。一次复核失败后当前运行保留失败状态，不自动重试。
+
+## API 约定
+
+沿用登录 Cookie、X-CSRF-Token 和当前案件租客的所有权校验。通过既有审查响应读取 agent.semantic。agent 为空、不可用或失败时不发起。新接口 POST /api/v1/contract-reviews/{review_id}/agent/semantic 只接受下面两类请求。写入成功返回完整 ReviewResponse，前端整体替换最新审查。
+
+```json
+{
+  "action": "review_semantics",
+  "requestId": "unique-01",
+  "runId": "replace-with-current-run-id",
+  "inputRev": 1,
+  "expectedProgressRev": 1,
+  "syntheticConsent": true
+}
+```
+
+```json
+{
+  "action": "answer_semantic",
+  "requestId": "unique-02",
+  "runId": "replace-with-current-run-id",
+  "inputRev": 1,
+  "expectedProgressRev": 2,
+  "questionId": "version",
+  "answer": "no"
+}
+```
+
+runId、inputRev、expectedProgressRev 分别取自最新 agent 的 runId、inputRev 和 progressRev。questionId 必须等于当前 semantic.question.id。回答仅接受 yes、no、unsure。请求禁止携带合同原文、自由提问、金额或工具参数。原有选择金额仍使用 /agent/actions。
+
+| semantic.status | 页面与服务端处理 |
+|---|---|
+| ready | 展示 snippets，每条含片段编号、原始页码、主题及筛选后的文本。只有请求中的 syntheticConsent 为布尔真才调用模型。 |
+| blocked | 低置信页、疑似敏感内容、无相关片段或超过限额。保留本地流程，禁止外发。 |
+| asking | 展示 readings、conflicts、history 及当前 question。三种回答均由服务端先校验。 |
+| done | 本轮结束。可以继续本地核对，不能以同一版本再次启动模型。 |
+| fallback | 无配置、超时、服务失败或响应校验不通过。原核算和规则仍生效。续问失败时保留已接受的第一轮判断和用户回答。 |
+
+- 每条 reading.ref 指向片段编号。ruleMismatch 仅在同页且原文可定位、并与已知演示规则 R-DEMO-01 或 R-DEMO-02 存在分歧时标出。conflicts 的 first、second 指向不同片段。不得将“没有报告冲突”解释为合同没有风险。
+- 复核只写编排状态与审计，每次提交推进 progressRev。金额依据 inputRev 不随模型建议变化。选择押金保留当前复核历史。确认审查后不再发起或继续模型对话。
+- 同一轮同一请求号和内容重放返回当前状态。复用请求号但内容不同、旧版、并发处理或错误问题返回 409。没有登录返回 401，权限或 CSRF 不符返回 403，无效请求体返回 422。模型服务异常通常返回 200 和 fallback，前端需读取状态。
+- 首次最多发送 6 段、共 360 字，每段最多 120 字。仅筛选自然损耗、维修和押金。能识别的数字押金替换为等值编号。首轮回答后仅发送主题、冲突类型、问题编号、选项回答及允许的下一问。服务端将模型选择映射为固定文案，第二次回答不调用模型。
+- API 使用短事务登记 45 秒的处理中标记，随后释放数据库锁。模型返回后重新检查登录、案件归属、最新审查、进度与标记，旧结果不写回。进程异常退出时等待标记过期再刷新。本机制不保证进程崩溃时供应商只计费一次。
+- 本功能仅用于合成样例。筛选机制不能保证消除中文人名、地点或隐含身份信息。不要上传真实合同或把复核输出用作法律结论。

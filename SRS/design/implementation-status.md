@@ -1,6 +1,6 @@
 # 当前软件版本与实现状态
 
-本文以 `prototype` 为基线，第 12 节记录界面移植，第 13 节记录 `agent-integration` 的第六轮联调，更新时间为 2026-12-20。`requirements/` 描述产品要求和后续目标；要确认某个能力是否已经写进当前软件，以本文和代码为准。
+本文以 `prototype` 为基线，第 12 节记录界面移植，第 13、14 节分别记录 `agent-integration` 的第六轮与第七轮联调，更新时间为 2026-12-20。`requirements/` 描述产品要求和后续目标；要确认某个能力是否已经写进当前软件，以本文和代码为准。
 
 ## 1. 版本基线
 
@@ -202,3 +202,9 @@ backend\.venv\Scripts\python.exe -m backend.cli worker --once
 第六轮以 prototype-ui 的 03ec33e 为起点。合同审查完成及逐页修正后，Worker 或 API 在同一次写入中保存本地编排状态。合同原文存在多个押金候选时，租客对照页码和原句选择，再单独确认审查。核算沿用服务端业务规则。未接入外部模型复核或真实物件级证据重规划。
 
 新增 POST /api/v1/contract-reviews/{review_id}/agent/actions 和审查响应的 agent 字段。详见[联调指南](../../app/contracts/AGENT.md)。本轮 23 项后端测试和 3 项前端测试通过，另跑通浏览器操作和生产构建。具体环境、已知问题与回放见[实验记录](../../app/evidence/agent/round6.md)。
+
+## 14. 可选同济模型语义复核
+
+第七轮通过新增的 POST /api/v1/contract-reviews/{review_id}/agent/semantic 接入同济 DeepSeek-V4.1-Flash。仅在租客核对合成片段并授权后发送，已有本地审查和押金校验仍生效。模型按片段标注语义、提出冲突对并选择下一问，用户决定如何核实。回复保存在既有审查状态中。筛选仅为演示用途，尚未实现生产级个人信息识别和出域管理。
+
+[配置与接口](../../app/contracts/SEMANTIC.md) · [实验记录与已知失败](../../app/evidence/agent/round7.md)

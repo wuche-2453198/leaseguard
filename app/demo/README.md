@@ -4,6 +4,10 @@
 
 用法：启动 `npm run start:all` 后打开 <http://127.0.0.1:5173/>，在对应页面的上传按钮里选择本目录下的文件即可（文件不通过网址访问，是本地文件上传）。
 
+## 同济模型语义复核
+
+[contract-semantic.txt](contract-semantic.txt) 同时包含两处金额和正反两条自然损耗约定。按[第七轮联调指南](../contracts/SEMANTIC.md)配置后，在确认审查前核对待发送片段并主动开始复核。仅用合成样例。
+
 ## Agent 合同核对
 
 上传 [contract-agent-conflict.txt](contract-agent-conflict.txt)。应先显示 6,200 元和 6,500 元两处依据，用户选择前不生成核算。可按[第六轮联调指南](../contracts/AGENT.md)继续验证合同修正与重新确认。

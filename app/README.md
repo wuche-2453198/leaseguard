@@ -1,5 +1,12 @@
 # 租安 LeaseGuard MVP
 
+## 第七轮 · 可选同济模型复核
+
+在第六轮环境中配置同济模型，使用[双冲突合成样例](demo/contract-semantic.txt)。用户先查看将发送的片段并同意，模型再辅助检查自然损耗、维修责任和押金矛盾，最多追问两次。无需新数据库迁移。原有本地流程可以独立运行。
+
+- [服务配置、HTTP 契约与前端状态](contracts/SEMANTIC.md)
+- [实验输入、服务调用、失败样例和复测](evidence/agent/round7.md)
+
 ## agent-integration 第六轮
 
 进入 app 后先备份已有数据并运行 `npm run db:migrate`，再启动 API、Worker 和网页。新迁移为 `af6100de0001`。用[双押金合成合同](demo/contract-agent-conflict.txt)体验候选核对、刷新恢复与核算联动。旧审查需重新分析才会生成待办。本轮运行本地编排，无需模型密钥。
