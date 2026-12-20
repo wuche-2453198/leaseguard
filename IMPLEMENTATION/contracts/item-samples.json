@@ -1,0 +1,140 @@
+{
+  "lock": {
+    "label": "换锁与水管维修",
+    "text": "押金为2800元。交房时双方清点门卡和钥匙。自然损耗承租人不承担赔偿。",
+    "goal": "水管那笔稍后再看。现在只想看换锁的分项费用明细，算算锁芯和上门费各是多少。",
+    "items": [
+      {
+        "name": "换锁",
+        "location": "入户门",
+        "claim": [
+          36000,
+          "partial"
+        ],
+        "object": "0",
+        "checkedSupport": "full",
+        "samples": {
+          "invoice": "收款项目为换锁，金额 360 元。工单标注入户门。",
+          "breakdown": "锁芯 260 元，上门费 100 元。"
+        }
+      },
+      {
+        "name": "维修水管",
+        "location": "卫生间",
+        "claim": [
+          72000,
+          "insufficient"
+        ],
+        "object": "1",
+        "checkedSupport": "insufficient",
+        "samples": {
+          "invoice": "收款项目为维修水管，金额 720 元。凭证未注明维修地址。",
+          "breakdown": "管件 520 元，人工 200 元。"
+        }
+      }
+    ]
+  },
+  "tile": {
+    "label": "瓷砖与窗帘对照",
+    "text": "房屋押金为3600元。交房时核对厨房和卧室设施。自然损耗承租人不承担赔偿。",
+    "goal": "厨房瓷砖的角搬来那天就是缺的。我想先翻入住照片，看能不能找到那一处。",
+    "items": [
+      {
+        "name": "厨房瓷砖",
+        "location": "厨房",
+        "claim": null,
+        "object": "tile",
+        "samples": {
+          "photo": "入住照片说明（模拟）· 灶台右下方瓷砖边角有缺口。",
+          "checklist": "接房当日登记 · 厨房灶台右下方瓷砖边角有缺口。"
+        }
+      },
+      {
+        "name": "卧室窗帘",
+        "location": "卧室",
+        "claim": null,
+        "object": "1",
+        "samples": {
+          "photo": "入住照片说明（模拟）· 下摆有一处线头。",
+          "checklist": "接房当日登记 · 卧室下摆有一处线头。"
+        }
+      },
+      {
+        "name": "厨房修砖",
+        "location": "厨房",
+        "claim": [
+          86000,
+          "partial"
+        ],
+        "object": "tile",
+        "checkedSupport": "full",
+        "samples": {
+          "invoice": "收款项目为厨房修砖，金额 860 元。工单标注厨房。",
+          "breakdown": "材料 460 元，拆装 400 元。"
+        }
+      }
+    ]
+  },
+  "fees": {
+    "label": "保洁与修砖费用",
+    "text": "房屋押金为3600元。退租清洁和修缮按实际支出结算。自然损耗承租人不承担赔偿。",
+    "goal": "保洁那笔已经对完了。厨房修砖还要扣八百多，我想先查这笔维修的发票。",
+    "items": [
+      {
+        "name": "退房保洁",
+        "location": "全屋",
+        "claim": [
+          26000,
+          "full"
+        ],
+        "object": "0",
+        "checkedSupport": "full",
+        "samples": {
+          "invoice": "收款项目为退房保洁，金额 260 元。工单标注全屋。",
+          "breakdown": "清洁服务 260 元。"
+        }
+      },
+      {
+        "name": "厨房修砖",
+        "location": "厨房",
+        "claim": [
+          86000,
+          "partial"
+        ],
+        "object": "1",
+        "checkedSupport": "full",
+        "samples": {
+          "invoice": "收款项目为厨房修砖，金额 860 元。工单标注厨房。",
+          "breakdown": "材料 460 元，拆装 400 元。"
+        }
+      }
+    ]
+  },
+  "windows": {
+    "label": "同名窗户",
+    "text": "押金为3700元。自然损耗乙方无需赔偿。",
+    "goal": "先核对窗户的入住照片。",
+    "items": [
+      {
+        "name": "窗户",
+        "location": "主卧",
+        "claim": null,
+        "object": "0",
+        "samples": {
+          "photo": "入住照片说明（模拟）· 左侧窗框有一道划痕。",
+          "checklist": "接房当日登记 · 主卧左侧窗框有一道划痕。"
+        }
+      },
+      {
+        "name": "窗户",
+        "location": "次卧",
+        "claim": null,
+        "object": "1",
+        "samples": {
+          "photo": "入住照片说明（模拟）· 推拉窗把手松动。",
+          "checklist": "接房当日登记 · 次卧推拉窗把手松动。"
+        }
+      }
+    ]
+  }
+}

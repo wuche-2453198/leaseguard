@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, PositiveInt
 
+from contracts.items import Item, Key, Support
 from contracts.orchestration import AgentState, Facts, Handoff
 from contracts.review import Fen, Model
 from contracts.review import Review as Review
@@ -16,7 +17,9 @@ Operation = Literal["assemble", "export", "download"]
 class Claim(Model):
     name: str
     amountFen: Fen
-    support: Literal["full", "partial", "insufficient"]
+    support: Support
+    itemId: Key | None = None
+    claimId: Key | None = None
 
 
 class Snapshot(Model):
@@ -41,6 +44,7 @@ class Case(Model):
     review: Review
     snapshot: Snapshot
     claims: list[Claim]
+    inventory: list[Item] | None = None
     source: Literal["text", "fixture"]
 
 
@@ -64,7 +68,14 @@ class Problem(Model):
     message: str
 
 
+class InventoryExample(Model):
+    text: str
+    label: str
+    goal: str
+
+
 class Info(Model):
+    inventories: dict[str, InventoryExample] = Field(default_factory=dict)
     mode: Mode
     examples: dict[str, str]
     seeds: list[str]

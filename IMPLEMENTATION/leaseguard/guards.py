@@ -5,7 +5,8 @@ from hashlib import sha256
 from sqlalchemy import select
 
 from .errors import DomainError
-from .schema import Operation, Reference, Snapshot
+from .items import intact
+from .schema import Case, Operation, Reference, Snapshot
 from .store import cases
 
 
@@ -28,7 +29,10 @@ def authorize(
         raise DomainError("integrity", "存证校验失败，请复核原件。")
 
 
-def evidence_ok(conn, state: Snapshot) -> bool:
+def evidence_ok(conn, case: Case) -> bool:
+    if case.inventory is not None:
+        return intact(conn, case)
+    state = case.snapshot
     if not state.evidenceRefs:
         return True
     raw, digest = conn.execute(

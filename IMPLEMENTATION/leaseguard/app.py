@@ -62,6 +62,12 @@ def create_app(mode: Mode = "all", db: Path | None = None, *, stub_review: bool 
     def info() -> Info:
         return Info(
             mode=mode,
+            inventories={
+                key: {k: row[k] for k in ("text", "label", "goal")}
+                for key, row in fixture("item-samples.json").items()
+            }
+            if mode == "all"
+            else {},
             seeds=seed_names(mode),
             examples={
                 **{k: v["text"] for k, v in fixture("review.json").items()},

@@ -4,9 +4,9 @@ from typing import Annotated, Literal
 
 from pydantic import Field, PositiveInt, model_validator
 
+from .items import Focus, ItemPlan, Key
 from .review import Fen, Model, Review
 
-Key = Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[A-Za-z0-9._:-]+$")]
 Reason = Literal[
     "dispute_over_limit", "litigation", "arbitration", "user_request", "low_confidence_high_risk"
 ]
@@ -83,6 +83,7 @@ class AgentState(Model):
     steps: list[str]
     remainingSteps: int = Field(ge=0, le=8)
     guidance: Guidance | None = None
+    itemPlan: ItemPlan | None = None
     selectedOptionId: Key | None = None
     selectedRefs: list[Citation] | None = None
 
@@ -128,8 +129,14 @@ class ResolveDeposit(ActionBase):
 
 class AnswerQuestion(ActionBase):
     action: Literal["answer_question"]
+    focus: Focus | None = None
     questionId: QuestionKey
     answer: Answer
+
+
+class SelectFocus(ActionBase):
+    action: Literal["select_focus"]
+    focus: Focus | None
 
 
 class RequestHandoff(ActionBase):
@@ -142,7 +149,7 @@ class WithdrawHandoff(ActionBase):
 
 
 TenantAction = Annotated[
-    ResolveDeposit | RequestHandoff | WithdrawHandoff | AnswerQuestion,
+    ResolveDeposit | RequestHandoff | WithdrawHandoff | AnswerQuestion | SelectFocus,
     Field(discriminator="action"),
 ]
 
@@ -195,6 +202,9 @@ def validate_action(ctx: CaseContext, action: TenantAction):
     ):
         raise Rejected("stale")
     if isinstance(action, AnswerQuestion):
+        plan = ctx.agent.itemPlan
+        if action.focus != (plan.focus if plan else None):
+            raise Rejected("invalid_focus")
         guide = ctx.agent.guidance
         if (
             not guide

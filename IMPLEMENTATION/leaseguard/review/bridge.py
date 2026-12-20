@@ -4,6 +4,7 @@ import os
 from time import time
 from uuid import uuid4
 
+from contracts.items import MATERIAL_NAMES, InventoryName, ItemPlan
 from contracts.orchestration import (
     AgentState,
     AnswerQuestion,
@@ -13,9 +14,11 @@ from contracts.orchestration import (
     Facts,
     Guidance,
     Handoff,
+    Question,
     Rejected,
     RequestHandoff,
     ResolveDeposit,
+    SelectFocus,
     Todo,
     WithdrawHandoff,
     validate_action,
@@ -23,13 +26,20 @@ from contracts.orchestration import (
 from contracts.review import Review
 
 from ..errors import DomainError
+from ..items import configure, target
 from ..samples import fixture, new_case
 from ..schema import Case
 from .service import fixture_review
 
 
 def create(
-    text: str, case_id: str, facts: Facts | None, stub: bool, *, goal: str | None = None
+    text: str,
+    case_id: str,
+    facts: Facts | None,
+    stub: bool,
+    *,
+    goal: str | None = None,
+    inventory: InventoryName | None = None,
 ) -> Case:
     run_id = uuid4().hex
     if stub:
@@ -50,6 +60,14 @@ def create(
         if goal and text == sample["text"]:
             a.guidance = Guidance.model_validate(fixture("guidance.json"))
         case = new_case(r, sample=True)
+        configure(case, inventory, text)
+        if case.inventory is not None:
+            a.guidance = None
+            a.itemPlan = ItemPlan(
+                inventoryStatus="choose" if case.inventory else "uncollected",
+                sourceInputRev=1,
+                source="fixture",
+            )
         case.snapshot.agent = a
         case.snapshot.facts = facts
         return case
@@ -67,10 +85,13 @@ def create(
         planner=initial_order(goal, mode),
     )
     case = new_case(decision.review)
-    inventory = Inventory.from_claims(
-        case.snapshot.gaps, ((c.name, c.support) for c in case.claims)
-    )
-    assist(decision, goal, mode, inventory)
+    configure(case, inventory, text)
+    if case.inventory is not None:
+        from agent.items import begin
+
+        begin(decision, case.inventory)
+    stock = Inventory.from_claims(case.snapshot.gaps, ((c.name, c.support) for c in case.claims))
+    assist(decision, goal, mode, stock)
     apply(case, decision)
     return case
 
@@ -127,7 +148,14 @@ def _stub(ctx: CaseContext, event, now: int) -> Decision:
             a.reasonCode = "evidence_changed"
         return d
     option = validate_action(ctx, event)
-    if isinstance(event, AnswerQuestion):
+    if isinstance(event, SelectFocus):
+        if not a.itemPlan or a.itemPlan.inventoryStatus == "uncollected":
+            raise Rejected("invalid_focus")
+        a.itemPlan.focus = event.focus
+        a.itemPlan.inventoryStatus = "paused" if not event.focus else "choose"
+        a.itemPlan.refs = []
+        a.guidance = None
+    elif isinstance(event, AnswerQuestion):
         guide = a.guidance
         current = next(q for q in guide.questions if q.answer is None)
         current.answer = event.answer
@@ -174,10 +202,42 @@ def transition(case: Case, event):
     try:
         if case.source == "fixture":
             d = _stub(ctx, event, int(time()))
+            plan = d.agent.itemPlan
+            if (
+                plan
+                and plan.focus
+                and (
+                    isinstance(event, (SelectFocus, ResolveDeposit))
+                    or isinstance(event, Event)
+                    and event.kind == "evidence_archived"
+                )
+            ):
+                item = target(case, plan.focus)
+                plan.refs = [r.ref for r in item.records]
+                plan.sourceInputRev = d.inputRev
+                pending = [k for k in item.required if not any(r.kind == k for r in item.records)]
+                plan.inventoryStatus = (
+                    "missing" if pending else "pending" if item.outstanding() else "checked"
+                )
+                fee = bool(plan.focus.claimId)
+                d.agent.guidance = (
+                    Guidance(
+                        source="fixture",
+                        sourceInputRev=d.inputRev,
+                        gap="deduction" if fee else "condition",
+                        tool="claim_support" if fee else "evidence_gaps",
+                        finding=f"模拟核对 {item.location} · {item.name}",
+                        questions=[
+                            Question(id=k, text=f"能提供{MATERIAL_NAMES[k]}吗？") for k in pending
+                        ],
+                    )
+                    if pending
+                    else None
+                )
         else:
             from agent.workflow import advance
 
-            d = advance(ctx, event, now=int(time()))
+            d = advance(ctx, event, now=int(time()), inventory=case.inventory)
     except Rejected as exc:
         raise DomainError(str(exc), "操作与当前进度不符，请重新读取案件。") from exc
     apply(case, d)

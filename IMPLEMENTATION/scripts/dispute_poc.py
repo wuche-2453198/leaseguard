@@ -82,6 +82,8 @@ def with_materials(scenario):
 
 def run(client, scenario, by_case):
     payload = {k: scenario[k] for k in ("text", "goal", "facts") if k in scenario}
+    # Reproduce the historical baseline even though new custom reviews now start empty.
+    payload["inventory"] = "demo"
     fixture = (
         patch("leaseguard.review.bridge.new_case", with_materials(scenario))
         if by_case

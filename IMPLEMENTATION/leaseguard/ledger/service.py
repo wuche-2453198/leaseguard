@@ -6,6 +6,8 @@ from ..schema import Case
 
 def calculate(case: Case) -> Case:
     s = case.snapshot
+    if case.inventory == []:
+        raise DomainError("missing_inventory", "尚未提供本案清单，请先使用带有物件清单的合成样例。")
     if case.review.depositFen is None:
         raise DomainError("missing_deposit", "押金缺失或有歧义，请先补齐合同字段。")
     upper = max(

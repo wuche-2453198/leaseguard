@@ -19,6 +19,41 @@ cases = Table(
     Column("digest", String),
     Column("archive_key", String),
 )
+receipts = Table(
+    "agent_receipts",
+    metadata,
+    Column("case_id", String, primary_key=True),
+    Column("request_id", String, primary_key=True),
+    Column("command", Text, nullable=False),
+)
+
+
+def first_request(conn, case_id, payload):
+    """The enclosing transaction rolls this reservation back on any failed check."""
+    body = payload.model_dump_json(exclude_none=True)
+    seen = conn.scalar(
+        select(receipts.c.command).where(
+            receipts.c.case_id == case_id, receipts.c.request_id == payload.requestId
+        )
+    )
+    if seen is not None:
+        if seen != body:
+            raise DomainError("request_conflict", "此请求号已用于其他操作。")
+        return False
+    conn.execute(
+        receipts.insert().values(case_id=case_id, request_id=payload.requestId, command=body)
+    )
+    return True
+
+
+item_evidence = Table(
+    "item_evidence",
+    metadata,
+    Column("case_id", String, primary_key=True),
+    Column("ref", String, primary_key=True),
+    Column("body", LargeBinary, nullable=False),
+    Column("digest", String, nullable=False),
+)
 packets = Table(
     "packets",
     metadata,

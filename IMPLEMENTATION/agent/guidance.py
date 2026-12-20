@@ -226,6 +226,15 @@ def assist(
     if isinstance(p, Skip):
         a.steps.append("no_guidance")
         return
+    if a.itemPlan and p.gap in ("condition", "deduction"):
+        # No global material lookup while the target is ambiguous.
+        a.itemPlan.topic = p.gap
+        a.itemPlan.source = source
+        a.itemPlan.order = [k for k in (p.ask, p.ifMissing) if k and not explicitly_absent(goal, k)]
+        if source in ("rules", "fallback") and p.gap == "deduction" and "明细" in goal:
+            a.itemPlan.order.sort(key=lambda k: k != "breakdown")
+        a.steps.append("await_focus" if a.itemPlan.inventoryStatus == "choose" else "no_inventory")
+        return
     a.remainingSteps -= 1
     a.steps.append(p.tool)
     finding = TOOLS[p.tool](d, inventory)
@@ -267,7 +276,7 @@ def answer(d: Decision, command: AnswerQuestion):
     if command.answer == "available":
         guide.status = "available"
         guide.nextTip = TIPS[guide.gap] + "回答仅作记录，尚未提交证明。"
-    elif guide.questions[-1].answer is None:
+    elif any(q.answer is None for q in guide.questions):
         a.steps.append("ask_" + guide.questions[-1].id)
     else:
         guide.status = "unresolved"

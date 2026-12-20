@@ -10,6 +10,21 @@ def fixture_review(text: str, case_id: str) -> Review:
     for sample in fixture("review.json").values():
         if text.strip() == sample["text"].strip():
             return Review.model_validate({**sample["expected"], "caseId": case_id})
+    for sample in fixture("item-samples.json").values():
+        if text == sample["text"]:
+            from re import search
+
+            source = text.split("。")[0] + "。"
+            return Review(
+                caseId=case_id,
+                contractVersion=1,
+                depositRef=source,
+                depositFen=int(search(r"押金为(\d+)元", source)[1]) * 100,
+                clauseRef=text.split("。")[-2] + "。",
+                risk="clear",
+                coverage="complete",
+                ruleVersion="fixture",
+            )
     raise DomainError("unknown_text", "后端独立模式只接受 /api/v1/info 返回的合成文本。", 422)
 
 

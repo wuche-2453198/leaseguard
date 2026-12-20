@@ -2,6 +2,7 @@
 
 import re
 
+from contracts.items import Item
 from contracts.orchestration import (
     AgentState,
     AnswerQuestion,
@@ -11,6 +12,7 @@ from contracts.orchestration import (
     Rejected,
     RequestHandoff,
     ResolveDeposit,
+    SelectFocus,
     TenantAction,
     Todo,
     WithdrawHandoff,
@@ -19,6 +21,7 @@ from contracts.orchestration import (
 from contracts.review import Review
 
 from .guidance import answer
+from .items import remember, replan
 from .planner import Choice, Planner, RulePlanner, select
 from .policy import refer, update_handoff
 from .tools import extract_candidates
@@ -172,15 +175,24 @@ def start(
     return d
 
 
-def advance(context: CaseContext, event: Event | TenantAction, *, now: int = 0) -> Decision:
+def advance(
+    context: CaseContext,
+    event: Event | TenantAction,
+    *,
+    now: int = 0,
+    inventory: list[Item] | None = None,
+) -> Decision:
     """Consume one trusted event or validated user action. Caller deduplicates before applying."""
     d = Decision(**context.model_dump(include=set(CaseContext.model_fields)))
     a = d.agent
     d.progressRev += 1
     if not isinstance(event, Event):
         option = validate_action(context, event)
-        if isinstance(event, AnswerQuestion):
+        if isinstance(event, SelectFocus):
+            replan(d, inventory, event.focus)
+        elif isinstance(event, AnswerQuestion):
             answer(d, event)
+            remember(d, event)
         elif isinstance(event, RequestHandoff):
             refer(d, ["user_request"], now)
         elif isinstance(event, WithdrawHandoff):
@@ -200,8 +212,14 @@ def advance(context: CaseContext, event: Event | TenantAction, *, now: int = 0) 
             a.status = "ready"
             a.reasonCode = "deposit_resolved"
             a.remainingSteps -= 1
-            a.steps.extend(["deposit_resolved", "deposit_calc"])
-            d.intent = "calculate"
+            a.steps.append("deposit_resolved")
+            if a.itemPlan:
+                a.itemPlan.sourceInputRev = d.inputRev
+            if a.itemPlan and a.itemPlan.focus:
+                replan(d, inventory, a.itemPlan.focus)
+            if inventory != []:
+                a.steps.append("deposit_calc")
+                d.intent = "calculate"
             if d.handoff:
                 d.handoff.outdated = True
         return d
@@ -216,6 +234,8 @@ def advance(context: CaseContext, event: Event | TenantAction, *, now: int = 0) 
     if kind == "evidence_archived":
         if a.guidance:
             a.guidance.status = "outdated"
+        if a.itemPlan and a.itemPlan.focus:
+            replan(d, inventory, a.itemPlan.focus)
         # The backend has already advanced inputRev and invalidated confirmations.
         a.todos = [t for t in a.todos if t.kind not in ("confirm_calculation", "recalculate")]
         if d.review.depositFen is not None and a.status not in ("failed", "reconciling"):

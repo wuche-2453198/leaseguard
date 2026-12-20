@@ -23,6 +23,7 @@ def create(client, text=None):
         "/api/v1/reviews",
         json={
             "text": text or fixture("agent-fixture.json")["text"],
+            "inventory": "demo",
             "goal": "先检查入住地板照片",
             "facts": {"proceeding": "arbitration"},
         },

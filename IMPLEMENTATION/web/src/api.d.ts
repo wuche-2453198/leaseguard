@@ -32,7 +32,7 @@ export interface paths {
         put?: never;
         /**
          * Act
-         * @description 回答当前追问、选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。
+         * @description 选择核对物件、回答当前追问、选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。
          */
         post: operations["act_api_v1_cases__case_id__agent_actions_post"];
         delete?: never;
@@ -112,7 +112,7 @@ export interface paths {
         put?: never;
         /**
          * Archive
-         * @description 仅归档仓库自带的一张合成旧照。归档提交即失效，重算单独触发。
+         * @description 按所选物件归档或模拟人工核对，旧演示案仍支持归档合成旧照。
          */
         post: operations["archive_api_v1_cases__case_id__evidence_post"];
         delete?: never;
@@ -242,6 +242,7 @@ export interface components {
         /** AgentState */
         AgentState: {
             guidance?: components["schemas"]["Guidance"] | null;
+            itemPlan?: components["schemas"]["ItemPlan"] | null;
             /** Reasoncode */
             reasonCode: string;
             /** Remainingsteps */
@@ -276,6 +277,7 @@ export interface components {
             answer: "available" | "missing";
             /** Expectedprogressrev */
             expectedProgressRev: number;
+            focus?: components["schemas"]["Focus"] | null;
             /** Inputrev */
             inputRev: number;
             /**
@@ -310,6 +312,8 @@ export interface components {
         Case: {
             /** Claims */
             claims: components["schemas"]["Claim"][];
+            /** Inventory */
+            inventory?: components["schemas"]["Item"][] | null;
             review: components["schemas"]["Review"];
             snapshot: components["schemas"]["Snapshot"];
             /**
@@ -340,6 +344,10 @@ export interface components {
         Claim: {
             /** Amountfen */
             amountFen: number;
+            /** Claimid */
+            claimId?: string | null;
+            /** Itemid */
+            itemId?: string | null;
             /** Name */
             name: string;
             /**
@@ -347,6 +355,23 @@ export interface components {
              * @enum {string}
              */
             support: "full" | "partial" | "insufficient";
+        };
+        /** Evidence */
+        Evidence: {
+            /**
+             * Checked
+             * @default false
+             */
+            checked: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "checklist" | "invoice" | "breakdown";
+            /** Ref */
+            ref: string;
+            /** Summary */
+            summary: string;
         };
         /** Facts */
         Facts: {
@@ -360,6 +385,13 @@ export interface components {
              * @enum {string}
              */
             proceeding: "none" | "litigation" | "arbitration";
+        };
+        /** Focus */
+        Focus: {
+            /** Claimid */
+            claimId?: string | null;
+            /** Itemid */
+            itemId: string;
         };
         /** Guidance */
         Guidance: {
@@ -434,6 +466,10 @@ export interface components {
             examples: {
                 [key: string]: string;
             };
+            /** Inventories */
+            inventories?: {
+                [key: string]: components["schemas"]["InventoryExample"];
+            };
             /**
              * Mode
              * @enum {string}
@@ -441,6 +477,109 @@ export interface components {
             mode: "a" | "b" | "c" | "all";
             /** Seeds */
             seeds: string[];
+        };
+        /** InventoryExample */
+        InventoryExample: {
+            /** Goal */
+            goal: string;
+            /** Label */
+            label: string;
+            /** Text */
+            text: string;
+        };
+        /** Item */
+        Item: {
+            /** Checkedsupport */
+            checkedSupport?: ("full" | "partial" | "insufficient") | null;
+            focus: components["schemas"]["Focus"];
+            /** Location */
+            location: string;
+            /** Name */
+            name: string;
+            /** Records */
+            records?: components["schemas"]["Evidence"][];
+            /** Required */
+            required: ("photo" | "checklist" | "invoice" | "breakdown")[];
+            /** Samples */
+            samples?: {
+                [key: string]: string;
+            };
+        };
+        /** ItemArchive */
+        ItemArchive: {
+            /**
+             * Action
+             * @constant
+             */
+            action: "archive_item";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            focus: components["schemas"]["Focus"];
+            /** Inputrev */
+            inputRev: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "photo" | "checklist" | "invoice" | "breakdown";
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
+            /** Sourcechecked */
+            sourceChecked: boolean;
+        };
+        /** ItemCheck */
+        ItemCheck: {
+            /**
+             * Action
+             * @constant
+             */
+            action: "check_item";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            focus: components["schemas"]["Focus"];
+            /** Inputrev */
+            inputRev: number;
+            /** Ref */
+            ref: string;
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
+            /** Sourcechecked */
+            sourceChecked: boolean;
+        };
+        /** ItemPlan */
+        ItemPlan: {
+            /** Answers */
+            answers?: {
+                [key: string]: {
+                    [key: string]: "available" | "missing";
+                };
+            };
+            focus?: components["schemas"]["Focus"] | null;
+            /**
+             * Inventorystatus
+             * @enum {string}
+             */
+            inventoryStatus: "uncollected" | "choose" | "paused" | "missing" | "pending" | "checked";
+            /** Order */
+            order?: ("photo" | "checklist" | "invoice" | "breakdown")[];
+            /** Orderfor */
+            orderFor?: string | null;
+            /** Refs */
+            refs?: string[];
+            /**
+             * Source
+             * @default rules
+             * @enum {string}
+             */
+            source: "rules" | "provider" | "fallback" | "fixture";
+            /** Sourceinputrev */
+            sourceInputRev: number;
+            /** Topic */
+            topic?: ("condition" | "deduction") | null;
         };
         /** Packet */
         Packet: {
@@ -557,8 +696,27 @@ export interface components {
              * @description 可选合成诉求，用于识别材料缺口和安排追问。启用外部模型时会发送此字段。
              */
             goal?: string | null;
+            /** Inventory */
+            inventory?: ("lock" | "tile" | "fees" | "windows" | "empty" | "demo") | null;
             /** Text */
             text: string;
+        };
+        /** SelectFocus */
+        SelectFocus: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "select_focus";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            focus: components["schemas"]["Focus"] | null;
+            /** Inputrev */
+            inputRev: number;
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
         };
         /** Snapshot */
         Snapshot: {
@@ -704,7 +862,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResolveDeposit"] | components["schemas"]["RequestHandoff"] | components["schemas"]["WithdrawHandoff"] | components["schemas"]["AnswerQuestion"];
+                "application/json": components["schemas"]["ResolveDeposit"] | components["schemas"]["RequestHandoff"] | components["schemas"]["WithdrawHandoff"] | components["schemas"]["AnswerQuestion"] | components["schemas"]["SelectFocus"];
             };
         };
         responses: {
@@ -913,7 +1071,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Archive"];
+                "application/json": components["schemas"]["Archive"] | components["schemas"]["ItemArchive"] | components["schemas"]["ItemCheck"];
             };
         };
         responses: {

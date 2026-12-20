@@ -14,6 +14,16 @@
               }
             ]
           },
+          "itemPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItemPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reasonCode": {
             "title": "Reasoncode",
             "type": "string"
@@ -116,6 +126,16 @@
             "exclusiveMinimum": 0.0,
             "title": "Expectedprogressrev",
             "type": "integer"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Focus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "inputRev": {
             "exclusiveMinimum": 0.0,
@@ -235,6 +255,20 @@
             "title": "Claims",
             "type": "array"
           },
+          "inventory": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Item"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory"
+          },
           "review": {
             "$ref": "#/components/schemas/Review"
           },
@@ -318,6 +352,34 @@
             "title": "Amountfen",
             "type": "integer"
           },
+          "claimId": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimid"
+          },
+          "itemId": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Itemid"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -338,6 +400,44 @@
           "support"
         ],
         "title": "Claim",
+        "type": "object"
+      },
+      "Evidence": {
+        "additionalProperties": false,
+        "properties": {
+          "checked": {
+            "default": false,
+            "title": "Checked",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "checklist",
+              "invoice",
+              "breakdown"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "summary"
+        ],
+        "title": "Evidence",
         "type": "object"
       },
       "Facts": {
@@ -381,6 +481,37 @@
           }
         },
         "title": "Facts",
+        "type": "object"
+      },
+      "Focus": {
+        "additionalProperties": false,
+        "properties": {
+          "claimId": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claimid"
+          },
+          "itemId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Itemid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "title": "Focus",
         "type": "object"
       },
       "Guidance": {
@@ -546,6 +677,13 @@
             "title": "Examples",
             "type": "object"
           },
+          "inventories": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/InventoryExample"
+            },
+            "title": "Inventories",
+            "type": "object"
+          },
           "mode": {
             "enum": [
               "a",
@@ -570,6 +708,357 @@
           "seeds"
         ],
         "title": "Info",
+        "type": "object"
+      },
+      "InventoryExample": {
+        "additionalProperties": false,
+        "properties": {
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "label",
+          "goal"
+        ],
+        "title": "InventoryExample",
+        "type": "object"
+      },
+      "Item": {
+        "additionalProperties": false,
+        "properties": {
+          "checkedSupport": {
+            "anyOf": [
+              {
+                "enum": [
+                  "full",
+                  "partial",
+                  "insufficient"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkedsupport"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/Focus"
+          },
+          "location": {
+            "title": "Location",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "required": {
+            "items": {
+              "enum": [
+                "photo",
+                "checklist",
+                "invoice",
+                "breakdown"
+              ],
+              "type": "string"
+            },
+            "maxItems": 2,
+            "title": "Required",
+            "type": "array"
+          },
+          "samples": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "enum": [
+                "photo",
+                "checklist",
+                "invoice",
+                "breakdown"
+              ]
+            },
+            "title": "Samples",
+            "type": "object"
+          }
+        },
+        "required": [
+          "focus",
+          "name",
+          "location",
+          "required"
+        ],
+        "title": "Item",
+        "type": "object"
+      },
+      "ItemArchive": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "archive_item",
+            "title": "Action",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/Focus"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "photo",
+              "checklist",
+              "invoice",
+              "breakdown"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          },
+          "sourceChecked": {
+            "title": "Sourcechecked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action",
+          "focus",
+          "kind",
+          "sourceChecked"
+        ],
+        "title": "ItemArchive",
+        "type": "object"
+      },
+      "ItemCheck": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "check_item",
+            "title": "Action",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "focus": {
+            "$ref": "#/components/schemas/Focus"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "ref": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          },
+          "sourceChecked": {
+            "title": "Sourcechecked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action",
+          "focus",
+          "ref",
+          "sourceChecked"
+        ],
+        "title": "ItemCheck",
+        "type": "object"
+      },
+      "ItemPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "patternProperties": {
+              "^[A-Za-z0-9._:-]+$": {
+                "additionalProperties": {
+                  "enum": [
+                    "available",
+                    "missing"
+                  ],
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "photo",
+                    "checklist",
+                    "invoice",
+                    "breakdown"
+                  ]
+                },
+                "type": "object"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 100,
+              "minLength": 1
+            },
+            "title": "Answers",
+            "type": "object"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Focus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inventoryStatus": {
+            "enum": [
+              "uncollected",
+              "choose",
+              "paused",
+              "missing",
+              "pending",
+              "checked"
+            ],
+            "title": "Inventorystatus",
+            "type": "string"
+          },
+          "order": {
+            "items": {
+              "enum": [
+                "photo",
+                "checklist",
+                "invoice",
+                "breakdown"
+              ],
+              "type": "string"
+            },
+            "title": "Order",
+            "type": "array"
+          },
+          "orderFor": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9._:-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Orderfor"
+          },
+          "refs": {
+            "items": {
+              "maxLength": 100,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9._:-]+$",
+              "type": "string"
+            },
+            "title": "Refs",
+            "type": "array"
+          },
+          "source": {
+            "default": "rules",
+            "enum": [
+              "rules",
+              "provider",
+              "fallback",
+              "fixture"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "sourceInputRev": {
+            "title": "Sourceinputrev",
+            "type": "integer"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "enum": [
+                  "condition",
+                  "deduction"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "inventoryStatus",
+          "sourceInputRev"
+        ],
+        "title": "ItemPlan",
         "type": "object"
       },
       "Packet": {
@@ -925,6 +1414,25 @@
             "description": "可选合成诉求，用于识别材料缺口和安排追问。启用外部模型时会发送此字段。",
             "title": "Goal"
           },
+          "inventory": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lock",
+                  "tile",
+                  "fees",
+                  "windows",
+                  "empty",
+                  "demo"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inventory"
+          },
           "text": {
             "maxLength": 12000,
             "minLength": 1,
@@ -936,6 +1444,60 @@
           "text"
         ],
         "title": "ReviewInput",
+        "type": "object"
+      },
+      "SelectFocus": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "select_focus",
+            "title": "Action",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "focus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Focus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action",
+          "focus"
+        ],
+        "title": "SelectFocus",
         "type": "object"
       },
       "Snapshot": {
@@ -1281,7 +1843,7 @@
     },
     "/api/v1/cases/{case_id}/agent/actions": {
       "post": {
-        "description": "回答当前追问、选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。",
+        "description": "选择核对物件、回答当前追问、选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。",
         "operationId": "act_api_v1_cases__case_id__agent_actions_post",
         "parameters": [
           {
@@ -1303,6 +1865,7 @@
                     "answer_question": "#/components/schemas/AnswerQuestion",
                     "request_handoff": "#/components/schemas/RequestHandoff",
                     "resolve_deposit": "#/components/schemas/ResolveDeposit",
+                    "select_focus": "#/components/schemas/SelectFocus",
                     "withdraw_handoff": "#/components/schemas/WithdrawHandoff"
                   },
                   "propertyName": "action"
@@ -1319,6 +1882,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/AnswerQuestion"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SelectFocus"
                   }
                 ],
                 "title": "Payload"
@@ -1595,7 +2161,7 @@
     },
     "/api/v1/cases/{case_id}/evidence": {
       "post": {
-        "description": "仅归档仓库自带的一张合成旧照。归档提交即失效，重算单独触发。",
+        "description": "按所选物件归档或模拟人工核对，旧演示案仍支持归档合成旧照。",
         "operationId": "archive_api_v1_cases__case_id__evidence_post",
         "parameters": [
           {
@@ -1612,7 +2178,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Archive"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Archive"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ItemArchive"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ItemCheck"
+                  }
+                ],
+                "title": "Payload"
               }
             }
           },

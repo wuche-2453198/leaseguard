@@ -27,9 +27,7 @@ def assemble(case_id: str, ref: Reference, request: Request) -> Packet:
     """按已确认版本组装不可编辑的单通道草稿。"""
     with request.app.state.store.transaction() as conn:
         case = read_case(conn, case_id)
-        authorize(
-            case.snapshot, ref, "assemble", checked=False, intact=evidence_ok(conn, case.snapshot)
-        )
+        authorize(case.snapshot, ref, "assemble", checked=False, intact=evidence_ok(conn, case))
         packet = assemble_text(case, ref)
         conn.execute(
             packets.insert().values(
@@ -44,13 +42,14 @@ def export(case_id: str, packet_id: str, checks: Checks, request: Request) -> Re
     """逐项确认不可变草稿。相同草稿重复调用返回同一下载标识。"""
     with request.app.state.store.transaction() as conn:
         packet, existing = read_packet(conn, case_id, packet_id)
-        s = read_case(conn, case_id).snapshot
+        case = read_case(conn, case_id)
+        s = case.snapshot
         authorize(
             s,
             packet,
             "export",
             checked=all(checks.model_dump().values()),
-            intact=evidence_ok(conn, s),
+            intact=evidence_ok(conn, case),
         )
         ticket = existing or uuid4().hex
         if not existing:
@@ -76,8 +75,9 @@ def download(case_id: str, download_id: str, request: Request) -> Response:
         if body is None:
             raise DomainError("not_found", "下载记录不存在。", 404)
         packet = Packet.model_validate_json(body)
-        s = read_case(conn, case_id).snapshot
-        authorize(s, packet, "download", checked=True, intact=evidence_ok(conn, s))
+        case = read_case(conn, case_id)
+        s = case.snapshot
+        authorize(s, packet, "download", checked=True, intact=evidence_ok(conn, case))
         return Response(
             packet.body,
             media_type="text/plain",
