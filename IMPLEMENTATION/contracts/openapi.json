@@ -1,6 +1,126 @@
 {
   "components": {
     "schemas": {
+      "AdoptHandoff": {
+        "additionalProperties": false,
+        "description": "租客采纳/不采纳顾问回填意见（A1 确认后生效，内容变更后失效）。",
+        "properties": {
+          "action": {
+            "const": "adopt_handoff",
+            "title": "Action",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "adopted",
+              "declined"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "expectedProgressRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Expectedprogressrev",
+            "type": "integer"
+          },
+          "handoffId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Handoffid",
+            "type": "string"
+          },
+          "inputRev": {
+            "exclusiveMinimum": 0.0,
+            "title": "Inputrev",
+            "type": "integer"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          },
+          "runId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Runid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "runId",
+          "inputRev",
+          "expectedProgressRev",
+          "action",
+          "handoffId",
+          "decision"
+        ],
+        "title": "AdoptHandoff",
+        "type": "object"
+      },
+      "AdvisorAccept": {
+        "additionalProperties": false,
+        "description": "顾问接单命令（本机原型：没有登录与角色校验）。",
+        "properties": {
+          "handoffId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Handoffid",
+            "type": "string"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "handoffId"
+        ],
+        "title": "AdvisorAccept",
+        "type": "object"
+      },
+      "AdvisorAnswer": {
+        "additionalProperties": false,
+        "description": "顾问回填命令；答案会写入手头的 handoff，供租客逐项确认后采纳。",
+        "properties": {
+          "answer": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Answer",
+            "type": "string"
+          },
+          "handoffId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Handoffid",
+            "type": "string"
+          },
+          "requestId": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "title": "Requestid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "handoffId",
+          "answer"
+        ],
+        "title": "AdvisorAnswer",
+        "type": "object"
+      },
       "AgentState": {
         "additionalProperties": false,
         "properties": {
@@ -307,6 +427,58 @@
       "Handoff": {
         "additionalProperties": false,
         "properties": {
+          "adoptedAt": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adoptedat"
+          },
+          "adoption": {
+            "anyOf": [
+              {
+                "enum": [
+                  "adopted",
+                  "declined"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adoption"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "answeredAt": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answeredat"
+          },
           "createdAt": {
             "minimum": 0.0,
             "title": "Createdat",
@@ -999,6 +1171,62 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/advisor/handoffs": {
+      "get": {
+        "description": "列出带人工复核任务的案件，供顾问工作台取队列。",
+        "operationId": "list_handoffs_api_v1_advisor_handoffs_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Case"
+                  },
+                  "title": "Response List Handoffs Api V1 Advisor Handoffs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "List Handoffs",
+        "tags": [
+          "Advisor · 人工复核工作台"
+        ]
+      }
+    },
     "/api/v1/cases/{case_id}": {
       "get": {
         "operationId": "get_case_api_v1_cases__case_id__get",
@@ -1058,6 +1286,152 @@
         "summary": "Get Case"
       }
     },
+    "/api/v1/cases/{case_id}/advisor/accept": {
+      "post": {
+        "description": "顾问接单：queued / pending 且未过期 → accepted。",
+        "operationId": "accept_api_v1_cases__case_id__advisor_accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvisorAccept"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Accept",
+        "tags": [
+          "Advisor · 人工复核工作台"
+        ]
+      }
+    },
+    "/api/v1/cases/{case_id}/advisor/answer": {
+      "post": {
+        "description": "顾问回填复核意见：accepted 且未过期 → answered（回答只在此写入，租客随后 A1 采纳）。",
+        "operationId": "answer_api_v1_cases__case_id__advisor_answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvisorAnswer"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Case"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "Advisor · 人工复核工作台"
+        ]
+      }
+    },
     "/api/v1/cases/{case_id}/agent/actions": {
       "post": {
         "description": "选择押金候选、主动申请或撤回内部复核。重试返回本案最新快照。",
@@ -1079,6 +1453,7 @@
               "schema": {
                 "discriminator": {
                   "mapping": {
+                    "adopt_handoff": "#/components/schemas/AdoptHandoff",
                     "request_handoff": "#/components/schemas/RequestHandoff",
                     "resolve_deposit": "#/components/schemas/ResolveDeposit",
                     "withdraw_handoff": "#/components/schemas/WithdrawHandoff"
@@ -1094,6 +1469,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/WithdrawHandoff"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AdoptHandoff"
                   }
                 ],
                 "title": "Payload"

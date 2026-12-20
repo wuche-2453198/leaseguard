@@ -3,6 +3,7 @@
 import re
 
 from contracts.orchestration import (
+    AdoptHandoff,
     AgentState,
     CaseContext,
     Decision,
@@ -171,6 +172,10 @@ def advance(context: CaseContext, event: Event | TenantAction, *, now: int = 0) 
             refer(d, ["user_request"], now)
         elif isinstance(event, WithdrawHandoff):
             d.handoff.status = "withdrawn"
+        elif isinstance(event, AdoptHandoff):
+            d.handoff.adoption = event.decision
+            d.handoff.adoptedAt = now
+            a.steps.append("handoff_" + event.decision)
         elif isinstance(event, ResolveDeposit):
             if a.remainingSteps <= 1:
                 raise Rejected("budget_exhausted")

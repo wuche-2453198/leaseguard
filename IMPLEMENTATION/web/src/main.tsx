@@ -3,10 +3,11 @@ import { createRoot } from "react-dom/client";
 import { ApiError, examples, json, type Case, type Info, type Step, type Task } from "./shared";
 import AgentPanel from "./AgentPanel";
 import Progress from "./Progress";
+import AdvisorWorkbench from "./advisor/AdvisorWorkbench";
 import "./index.css";
 
 // Resolve only the active module in development. A sibling can be mid-refactor.
-const pages = import.meta.glob("./*/*.tsx");
+const pages = import.meta.glob(["./*/*.tsx", "!./advisor/*.tsx"]);
 const Review = lazy(pages["./review/Review.tsx"] as () => Promise<typeof import("./review/Review")>);
 const Ledger = lazy(pages["./ledger/Ledger.tsx"] as () => Promise<typeof import("./ledger/Ledger")>);
 const Materials = lazy(pages["./materials/Materials.tsx"] as () => Promise<typeof import("./materials/Materials")>);
@@ -69,6 +70,7 @@ function App() {
         </svg>租安 <span>LeaseGuard</span>
       </a>
       <span className="mode">{!info ? "连接中" : mock ? "前端独立开发 · 模拟接口" : all ? "全流程联调" : info.mode.toUpperCase() + " · 独立开发"}</span>
+      <a href="?advisor=1">顾问工作台 ↗</a>
       <a href={mock ? "/openapi.json" : "/docs"} target="_blank" rel="noreferrer">接口文档 ↗</a>
     </div></header>
     <main className="frame">
@@ -129,4 +131,6 @@ function App() {
   </>;
 }
 
-createRoot(document.getElementById("root")!).render(<App/>);
+createRoot(document.getElementById("root")!).render(
+  params.get("advisor") === "1" ? <AdvisorWorkbench/> : <App/>
+);

@@ -93,8 +93,10 @@ def create_app(mode: Mode = "all", db: Path | None = None, *, stub_review: bool 
         api.include_router(review)
         if mode == "all":
             from .review.actions import router as actions
+            from .review.advisor import router as advisor
 
             api.include_router(actions)
+            api.include_router(advisor)
     if mode in ("all", "b"):
         from .ledger.api import router as ledger
 

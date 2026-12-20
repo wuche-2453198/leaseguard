@@ -20,7 +20,10 @@
 | `POST /reviews` | a、all | `{"text":"押金为6200元。乙方无需赔偿自然损耗。"}` | 201，`Case`，按文本新建 |
 | `POST /samples/{name}` | b、c | 无必填请求体 | 201，`Case`，用指定上游输入新建 |
 | `GET /cases/{id}` | 全部 | 无 | `Case`，服务端最新状态 |
-| `POST /cases/{id}/agent/actions` | all | [选择候选、申请或撤回内部复核](agent-actions.json) | `Case`，含更新的待办、进度及复核状态 |
+| `POST /cases/{id}/agent/actions` | all | [选择候选、申请/撤回内部复核、采纳/不采纳回填](agent-actions.json) | `Case`，含更新的待办、进度及复核状态 |
+| `GET /advisor/handoffs` | all | 无 | `Case[]`，含 `snapshot.handoff` 的案件（人工复核工作台，无登录校验） |
+| `POST /cases/{id}/advisor/accept` | all | `{"requestId":"a1","handoffId":"h-2"}` | `Case`，顾问接单：`queued/pending` 且未过期 → `accepted` |
+| `POST /cases/{id}/advisor/answer` | all | `{"requestId":"a2","handoffId":"h-2","answer":"…"}` | `Case`，顾问回填：`accepted` 且未过期 → `answered` |
 | `GET /sample-photo` | b、all | 无 | 仓库自带的合成 JPEG |
 | `POST /cases/{id}/calculate` | b、all | `{"inputRev":1}` | `Case`，含返还区间 |
 | `POST /cases/{id}/confirm` | b、all | `{"inputRev":1,"reconVersion":1}` | `Case`，已确认当前核算 |
@@ -36,7 +39,8 @@
 - `inputRev` 表示核算依据版本，`evidenceVersion` 表示存证版本。`reconVersion`、`confirmedVersion` 和 `rangeFen` 在归档时同时清空。当前 PoC 令核算版本等于对应输入版本。传递时保留两个字段，不用金额或页面缓存推断版本。
 - `nextAction` 从 `recalculate` 到 `confirm` 再到 `assemble`。补证后回到 `recalculate`。已确认的同一版重复计算不撤销确认。重新组装后需重新逐项核对。当前原型只支持一次合成旧照归档、一个材料通道。
 - 声明的请求体严格校验字段和类型。应用错误统一为 `{"code":"stale","message":"核算依据已更新，请刷新案件并重新确认。"}` 这类结构。404 表示找不到案件、材料或样例。422 表示入参不合法。409 表示不满足当前业务条件。
-- 409 的 `stale` 要重新读取案件，`unconfirmed` 要先确认核算，`unchecked` 要完成逐项核对，`integrity` 要停下并复核原件。`missing_deposit` 提示补齐押金，`not_calculated` 要先核算首版，`duplicate` 表示样例旧照已归档。
+- 409 的 `stale` 要重新读取案件，`unconfirmed` 要先确认核算，`unchecked` 要完成逐项核对，`integrity` 要停下并复核原件。`missing_deposit` 提示补齐押金，`not_calculated` 要先核算首版，`duplicate` 表示样例旧照已归档。`not_adoptable` 表示该复核意见当前不可采纳（非 `answered` / 已过期 / 已决定）；`missing_answer` 表示回填为空。
+- 人工复核工作台：`handoff` 增加 `answer/answeredAt/adoption/adoptedAt`。租客在 `answered` 且未过期时以 A1 动作 `adopt_handoff` 决定 `adopted` 或 `declined`，只能决定一次；`inputRev` 变化后 `outdated=true`、旧采纳清空，需重新申请。本轮只做本机模拟，没有登录、角色或访问控制，`shared` 固定 `false`。
 
 ## 从哪份数据开始
 

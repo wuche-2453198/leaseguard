@@ -116,3 +116,4 @@ uv run --locked python scripts/isolated.py frontend
 - **2026-12-20 · T5 完成**：前端 13 条 Playwright 用例 + e2e 5 条全绿，isolated frontend 13 通过，ruff 通过；证据与复跑命令见 [2026-12-20-t5-test-evidence.md](2026-12-20-t5-test-evidence.md)。
 - **2026-12-20 · T6 完成**：新增 [SUMMARY-draft.md](SUMMARY-draft.md)（#1）、[PROTOTYPE.md](PROTOTYPE.md)（#3）、[CONTRIBUTIONS-worksheet.md](CONTRIBUTIONS-worksheet.md)（#9，仅填前端、他人待本人填）、[AI-REFLECTION-material.md](AI-REFLECTION-material.md)（#6/#8）；`records.md` 补前端实验行、AI 辅助行与个人贡献（前端）。
 - **2026-12-20 · 增补：申请人工复核对所有样例可用**：`web/mock.ts` 为普通样例也补 `AgentState`，与 `all` 模式对齐；新增 `handoff.spec.ts`；14 前端用例 / 5 e2e / 14 isolated 全过。详见 [2026-12-20-handoff-all-cases.md](2026-12-20-handoff-all-cases.md)。
+- **2026-12-20 · 增补：人工复核工作台闭环**（跨模块）：契约加入 `answer/adoption` 与 `AdoptHandoff`；后端 `/advisor/handoffs|accept|answer`；前端 `/?advisor=1` 工作台 + 租客端采纳；pytest 78、frontend 15、e2e 6 通过。详见 [2026-12-20-advisor-workbench.md](../2026-12-20-advisor-workbench.md)。

@@ -8,6 +8,7 @@ from agent.planner import ModelPlanner
 from agent.tools import extract_candidates
 from agent.workflow import Tools, advance, start
 from contracts.orchestration import (
+    AdoptHandoff,
     AgentState,
     Decision,
     Event,
@@ -142,9 +143,40 @@ def test_queue_lifecycle(reason):
     accepted = advance(d, Event(kind="advisor_accepted", now=12, handoffId=h))
     with pytest.raises(Rejected, match="not_withdrawable"):
         advance(accepted, WithdrawHandoff(action="withdraw_handoff", handoffId=h, **base(accepted)))
-    answered = advance(accepted, Event(kind="advisor_answered", now=13, handoffId=h))
-    assert answered.handoff.status == "answered" and not answered.handoff.shared
+    answered = advance(
+        accepted, Event(kind="advisor_answered", now=13, handoffId=h, answer="建议先核对押金原句")
+    )
+    assert (
+        answered.handoff.status == "answered"
+        and answered.handoff.answer == "建议先核对押金原句"
+        and answered.handoff.answeredAt == 13
+        and not answered.handoff.shared
+    )
+    # 租客采纳 / 不采纳（A1 逐项确认）：只能决定一次
+    adopted = advance(
+        answered,
+        AdoptHandoff(action="adopt_handoff", handoffId=h, decision="adopted", **base(answered)),
+        now=14,
+    )
+    assert adopted.handoff.adoption == "adopted" and adopted.handoff.adoptedAt == 14
+    with pytest.raises(Rejected, match="not_adoptable"):
+        advance(
+            adopted,
+            AdoptHandoff(action="adopt_handoff", handoffId=h, decision="declined", **base(adopted)),
+            now=15,
+        )
     assert advance(answered, resolve(answered)).handoff.outdated
+    # 输入变化后旧意见失效：采纳与回填都不再接受
+    changed_after = advance(answered, resolve(answered))
+    assert changed_after.handoff.outdated and changed_after.handoff.adoption is None
+    with pytest.raises(Rejected, match="not_adoptable"):
+        advance(
+            changed_after,
+            AdoptHandoff(
+                action="adopt_handoff", handoffId=h, decision="adopted", **base(changed_after)
+            ),
+            now=16,
+        )
     for changed, target in [(advance(accepted, resolve(accepted)), h), (accepted, "unknown")]:
         with pytest.raises(Rejected, match="stale"):
             advance(changed, Event(kind="advisor_answered", now=15, handoffId=target))

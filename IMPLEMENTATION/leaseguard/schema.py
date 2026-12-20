@@ -2,9 +2,9 @@
 
 from typing import Annotated, Literal
 
-from pydantic import Field, PositiveInt
+from pydantic import Field, PositiveInt, field_validator
 
-from contracts.orchestration import AgentState, Facts, Handoff
+from contracts.orchestration import AgentState, Facts, Handoff, Key
 from contracts.review import Fen, Model
 from contracts.review import Review as Review
 
@@ -62,6 +62,27 @@ class Packet(Reference):
 class Problem(Model):
     code: str
     message: str
+
+
+class AdvisorAccept(Model):
+    """顾问接单命令（本机原型：没有登录与角色校验）。"""
+
+    requestId: Key
+    handoffId: Key
+
+
+class AdvisorAnswer(AdvisorAccept):
+    """顾问回填命令；答案会写入手头的 handoff，供租客逐项确认后采纳。"""
+
+    answer: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("answer")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("empty answer")
+        return value
 
 
 class Info(Model):

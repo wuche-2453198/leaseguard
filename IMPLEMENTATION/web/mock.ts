@@ -55,6 +55,9 @@ export function mockApi(): Plugin {
         try { data = JSON.parse(raw || "{}"); } catch { return invalid(); }
         if (!data || typeof data !== "object") return invalid();
         const [resource, caseId, op, token, action] = path.slice("/api/v1/".length).split("/");
+        if (resource === "advisor" && req.method === "GET") {
+          return send([...cases.values()].filter(c => c.snapshot.handoff));
+        }
         if (resource === "reviews" && req.method === "POST") {
           const sample = Object.values(samples).find(s => s.text === data.text);
           if (!sample) return invalid();
@@ -87,6 +90,24 @@ export function mockApi(): Plugin {
         if (resource !== "cases" || !entry) return missing();
         const s = entry.snapshot;
         if (!op && req.method === "GET") return send(entry);
+        if (op === "advisor" && req.method === "POST") {
+          const h = s.handoff;
+          if (!h || h.id !== data.handoffId) return stale();
+          if (h.outdated) return stale();
+          if (token === "accept") {
+            if (h.status !== "queued" && h.status !== "pending") return stale();
+            h.status = "accepted";
+          } else if (token === "answer") {
+            if (h.status !== "accepted" || !data.answer || !String(data.answer).trim()) return invalid();
+            h.status = "answered";
+            h.answer = String(data.answer).trim();
+            h.answeredAt = Math.floor(Date.now() / 1000);
+            h.adoption = null;
+            h.adoptedAt = null;
+          } else return invalid();
+          s.progressRev++;
+          return send(entry);
+        }
         if (op === "downloads" || action === "export") {
           const packet = (op === "downloads" ? releases : packets).get(token);
           if (!packet || packet.caseId !== caseId) return missing();
@@ -138,7 +159,11 @@ export function mockApi(): Plugin {
             s.agent.reasonCode = "evidence_changed";
             s.agent.todos = [{id:"calc-"+s.inputRev,kind:"recalculate",message:"依据已更新，请按新存证重算。",
               blocks:["assemble","export"],options:[]}];
-            if (s.handoff) s.handoff.outdated = true;
+            if (s.handoff) {
+              s.handoff.outdated = true;
+              s.handoff.adoption = null;
+              s.handoff.adoptedAt = null;
+            }
           }
         } else if (op === "packets" && s.confirmedVersion && data.reconVersion === s.confirmedVersion) {
           const packet: Schema["Packet"] = {

@@ -2,9 +2,10 @@ import { useState } from "react";
 import { json, money, type Case, type Schema, type Workspace } from "./shared";
 import "./agent.css";
 
-type Action = Schema["ResolveDeposit"] | Schema["RequestHandoff"] | Schema["WithdrawHandoff"];
+type Action = Schema["ResolveDeposit"] | Schema["RequestHandoff"] | Schema["WithdrawHandoff"] | Schema["AdoptHandoff"];
 type Intent = { action: "resolve_deposit"; todoId: string; optionId: string }
-  | { action: "request_handoff" } | { action: "withdraw_handoff"; handoffId: string };
+  | { action: "request_handoff" } | { action: "withdraw_handoff"; handoffId: string }
+  | { action: "adopt_handoff"; handoffId: string; decision: "adopted" | "declined" };
 const reason = {
   user_request: "租客申请", dispute_over_limit: "争议金额超过 5,000 元",
   litigation: "诉讼", arbitration: "仲裁", low_confidence_high_risk: "高风险且抽取置信度低",
@@ -23,6 +24,10 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
       expectedProgressRev: s.progressRev, inputRev: s.inputRev };
     run(async () => setCase(await json<Case>("/cases/" + s.caseId + "/agent/actions", command)));
   }
+
+  const canWithdraw = !!handoff && (handoff.status === "pending" || handoff.status === "queued") && !handoff.outdated;
+  const canRequest = !handoff || handoff.status === "withdrawn" || handoff.outdated;
+  const canAdopt = !!handoff && handoff.status === "answered" && !handoff.outdated && !handoff.adoption;
 
   return <aside className="agent-panel" aria-label="案件助手">
     <strong>案件助手</strong>
@@ -47,10 +52,29 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
       <span role="status">内部复核（本机模拟）{handoff && " · " + stage[handoff.status] + " · " +
         handoff.reasons.map(r => reason[r]).join("、") + (handoff.outdated ? " · 基于旧版" : "")}
         {handoff?.escalated && " · 超时已标记"} · 未对外分享</span>
-      {(!handoff || handoff.status === "withdrawn") ?
-        <button className="soft" onClick={() => submit({action:"request_handoff"})}>申请人工复核</button> :
-        ["queued","pending"].includes(handoff.status) &&
-        <button className="soft" onClick={() => submit({action:"withdraw_handoff",handoffId:handoff.id})}>撤回复核</button>}
+      {canWithdraw && <button className="soft" onClick={() => submit({action:"withdraw_handoff",handoffId:handoff!.id})}>撤回复核</button>}
+      {canRequest && <button className="soft" onClick={() => submit({action:"request_handoff"})}>申请人工复核</button>}
     </div>
+    {handoff?.answer && (
+      <div className="agent-answer">
+        <strong>顾问回填</strong>
+        <p className="whitespace-pre-wrap break-words">{handoff.answer}</p>
+        {handoff.adoption === "adopted" && <p role="status" className="text-sm">已采纳复核意见</p>}
+        {handoff.adoption === "declined" && <p role="status" className="text-sm">未采纳复核意见</p>}
+        {handoff.outdated && (
+          <p className="text-sm">基于旧版，复核意见已失效；请重新核对后再申请复核。</p>
+        )}
+        {canAdopt && (
+          <div className="agent-decide">
+            <button className="soft" onClick={() => submit({ action: "adopt_handoff", handoffId: handoff.id, decision: "adopted" })}>
+              采纳复核意见
+            </button>
+            <button className="soft" onClick={() => submit({ action: "adopt_handoff", handoffId: handoff.id, decision: "declined" })}>
+              不采纳
+            </button>
+          </div>
+        )}
+      </div>
+    )}
   </aside>;
 }

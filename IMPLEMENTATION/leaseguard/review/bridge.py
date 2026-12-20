@@ -4,6 +4,7 @@ from time import time
 from uuid import uuid4
 
 from contracts.orchestration import (
+    AdoptHandoff,
     AgentState,
     CaseContext,
     Decision,
@@ -94,6 +95,8 @@ def _stub(ctx: CaseContext, event, now: int) -> Decision:
         elif event.kind == "evidence_archived":
             if d.handoff:
                 d.handoff.outdated = True
+                d.handoff.adoption = None
+                d.handoff.adoptedAt = None
             a.todos = [
                 Todo(
                     id=f"calc-{d.inputRev}",
@@ -105,6 +108,11 @@ def _stub(ctx: CaseContext, event, now: int) -> Decision:
             ]
             a.status = "ready"
             a.reasonCode = "evidence_changed"
+        elif event.kind in ("advisor_accepted", "advisor_answered"):
+            # 只有 all 模式的真实引擎处理顾问事件；stub 只在本地开发用，见 policy。
+            from agent.policy import update_handoff
+
+            update_handoff(d, event)
         return d
     option = validate_action(ctx, event)
     if isinstance(event, ResolveDeposit):
@@ -114,10 +122,14 @@ def _stub(ctx: CaseContext, event, now: int) -> Decision:
         a.selectedRefs = option.refs
         if d.handoff:
             d.handoff.outdated = True
+            d.handoff.adoption = None
+            d.handoff.adoptedAt = None
         a.todos = []
         d.inputRev += 1
         d.intent = "calculate"
-    elif isinstance(event, RequestHandoff) and (not d.handoff or d.handoff.status == "withdrawn"):
+    elif isinstance(event, RequestHandoff) and (
+        not d.handoff or d.handoff.status == "withdrawn" or d.handoff.outdated
+    ):
         d.handoff = Handoff(
             id=f"h-{d.progressRev}",
             status="queued",
@@ -127,6 +139,9 @@ def _stub(ctx: CaseContext, event, now: int) -> Decision:
         )
     elif isinstance(event, WithdrawHandoff):
         d.handoff.status = "withdrawn"
+    elif isinstance(event, AdoptHandoff):
+        d.handoff.adoption = event.decision
+        d.handoff.adoptedAt = now
     return d
 
 

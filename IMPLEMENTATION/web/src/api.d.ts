@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/advisor/handoffs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Handoffs
+         * @description 列出带人工复核任务的案件，供顾问工作台取队列。
+         */
+        get: operations["list_handoffs_api_v1_advisor_handoffs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cases/{case_id}": {
         parameters: {
             query?: never;
@@ -15,6 +35,46 @@ export interface paths {
         get: operations["get_case_api_v1_cases__case_id__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}/advisor/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept
+         * @description 顾问接单：queued / pending 且未过期 → accepted。
+         */
+        post: operations["accept_api_v1_cases__case_id__advisor_accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cases/{case_id}/advisor/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer
+         * @description 顾问回填复核意见：accepted 且未过期 → answered（回答只在此写入，租客随后 A1 采纳）。
+         */
+        post: operations["answer_api_v1_cases__case_id__advisor_answer_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -239,6 +299,54 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AdoptHandoff
+         * @description 租客采纳/不采纳顾问回填意见（A1 确认后生效，内容变更后失效）。
+         */
+        AdoptHandoff: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "adopt_handoff";
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "adopted" | "declined";
+            /** Expectedprogressrev */
+            expectedProgressRev: number;
+            /** Handoffid */
+            handoffId: string;
+            /** Inputrev */
+            inputRev: number;
+            /** Requestid */
+            requestId: string;
+            /** Runid */
+            runId: string;
+        };
+        /**
+         * AdvisorAccept
+         * @description 顾问接单命令（本机原型：没有登录与角色校验）。
+         */
+        AdvisorAccept: {
+            /** Handoffid */
+            handoffId: string;
+            /** Requestid */
+            requestId: string;
+        };
+        /**
+         * AdvisorAnswer
+         * @description 顾问回填命令；答案会写入手头的 handoff，供租客逐项确认后采纳。
+         */
+        AdvisorAnswer: {
+            /** Answer */
+            answer: string;
+            /** Handoffid */
+            handoffId: string;
+            /** Requestid */
+            requestId: string;
+        };
         /** AgentState */
         AgentState: {
             /** Reasoncode */
@@ -336,6 +444,14 @@ export interface components {
         };
         /** Handoff */
         Handoff: {
+            /** Adoptedat */
+            adoptedAt?: number | null;
+            /** Adoption */
+            adoption?: ("adopted" | "declined") | null;
+            /** Answer */
+            answer?: string | null;
+            /** Answeredat */
+            answeredAt?: number | null;
             /** Createdat */
             createdAt: number;
             /**
@@ -565,6 +681,53 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_handoffs_api_v1_advisor_handoffs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Case"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
     get_case_api_v1_cases__case_id__get: {
         parameters: {
             query?: never;
@@ -575,6 +738,112 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Case"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    accept_api_v1_cases__case_id__advisor_accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdvisorAccept"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Case"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    answer_api_v1_cases__case_id__advisor_answer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdvisorAnswer"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -625,7 +894,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResolveDeposit"] | components["schemas"]["RequestHandoff"] | components["schemas"]["WithdrawHandoff"];
+                "application/json": components["schemas"]["ResolveDeposit"] | components["schemas"]["RequestHandoff"] | components["schemas"]["WithdrawHandoff"] | components["schemas"]["AdoptHandoff"];
             };
         };
         responses: {

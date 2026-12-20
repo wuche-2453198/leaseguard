@@ -21,6 +21,7 @@
 | 实验 / 负责人 / 日期 | 假设、对照、通过条件 | 代码与数据版本、运行命令 | 结果及分母、异常样例 | 决策、遗留风险、下次动作 | 复核人与证据 |
 |---|---|---|---|---|---|
 | 前端三页改版 / 彭浩 / 2026-12-20 | 目标：审查 / 核算 / 材料三页按新设计系统改版，补全缺押金、待复核、补证失效、过期停用等可读与恢复路径；对照：改前页面与既有 13 条用例 | 分支 `frontend` @ `fd22926`；命令见 [T5 证据](evidence/frontend/2026-12-20-t5-test-evidence.md) | `test:frontend` 13/13、`e2e` 5/5、`isolated.py frontend` 13/13、375px 溢出 0 | 设计选型 shadcn/ui（[UI-DESIGN-CHOICE.md](evidence/frontend/UI-DESIGN-CHOICE.md)），旧样式进 `legacy` 层；遗留：月租字段与逐项依据需后端扩展契约 | 自动化通过，待成员独立复核；[证据](evidence/frontend/2026-12-20-t5-test-evidence.md) |
+| 人工复核工作台闭环 / 彭浩（跨模块）/ 2026-12-20 | 目标：把顾问接单 → 回填 → 租客采纳从"事件回放验证"做成可走通的本机闭环；假设：`TenantAction` 加采纳、顾问走独立 `/advisor/*`、内容变则旧意见失效 | 契约/后端/Agent/前端；命令见 [证据](evidence/2026-12-20-advisor-workbench.md) | `pytest` 78/78（新增 2 条 advisor 流程）；`test:frontend` 15/15、`e2e` 6/6；`isolated.py` 三层 15/18/34；契约与类型检查通过 | 选择「纯文本回填 + A1 采纳 + outdated 失效 + 队列返回 Case[]」，备选与代价见证据 §1；遗留：无登录/角色、48h 定时器、采纳不改进材料 | 自动化通过，待成员独立复核；[证据](evidence/2026-12-20-advisor-workbench.md) |
 | 待填 | — | — | — | — | — |
 
 ## 2. AI 辅助开发过程（#6）
@@ -28,6 +29,7 @@
 | 时间与任务 | 工具参与了什么 | 怎么检查、哪里出错 | 如何修改和复测 | 人工复核 |
 |---|---|---|---|---|
 | 2026-12-20 前端三页改版 | AI 编码助手读契约、出规划与设计选型、写 shadcn 页面与 10 条 Playwright 用例、截图核对 | 旧 CSS 变量 `--muted` 与 shadcn 冲突致文字近白；旧 `button` 规则污染组件；说明文案重复按钮名触发 strict mode；`NODE_ENV=production` 致 devDeps 缺失；`isolated.py` 临时目录 EPERM | 更名 `--muted-ink`、加 `lg-reset` 层、改文案、`NODE_ENV=development`、`TEMP` 指向 `.tmp`；复跑 13+5+13 通过。详见 [AI 反思素材](evidence/frontend/AI-REFLECTION-material.md) | 自动化检查，待成员独立复核 |
+| 2026-12-20 人工复核工作台 | AI 编码助手按任务扩展契约（answer/adoption）、写 advisor 路由与 Agent 策略、前端工作台与采纳 UI、补三层测试与截图 | 测试路由清单需更新以包含新 advisor 路径；回填为空/过期/重复决定必须被 409 拦住；顾问命令误发 `/agent/actions` 仍应 422；`e2e` 队列按案件号定位避免误点其它条目 | 更新 `tests/test_flow.py`、新增 `tests/test_advisor_flow.py`、`advisor.spec.ts`、`e2e/advisor.spec.ts`；复跑 pytest 78、frontend 15、e2e 6、isolated 三层通过。详见 [记录](evidence/2026-12-20-advisor-workbench.md) | 自动化检查，待成员独立复核 |
 | 2026-12-20 编排与联调 | Codex 辅助定义事件、实现状态转移、编写合成数据和测试 | TypeScript 查出模拟复核缺字段。两项旧快照断言遗漏 facts 空值 | 对齐生成类型和旧案预期后重跑构建、隔离及联调。详见[记录](evidence/agent/README.md) | 未独立复核 |
 | 2026-12-19 原型基线 | Codex 辅助阅读源码、编排 Playwright 双页回放和不同文件输入对照 | 初次回放以“成功面板出现”判断归档完成，等待超时。查看页面发现归档后已无必拍缺口 | 改为等待确认面板关闭，再核对核算版本、按钮、下载事件和文件正文。完整双页流程复跑两次，均下载旧版。详见[记录](validation.md) | 自动化检查，待组员独立复核 |
 | 2026-12-19 并行开发框架 | Codex 生成按模式运行的服务、页面、接口契约与测试，构造否定句和跨页反例 | 初版误判否定句，核算页请求类型过窄，浏览器测试关闭时重复收到退出信号 | 缩小判定范围，按路由检查请求类型，处理重复中断。[干净目录复测](evidence/2026-12-19-foundation.md)通过 34 项 pytest 和 4 组浏览器场景 | 自动化检查，待组员独立复核 |

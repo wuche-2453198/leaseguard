@@ -14,6 +14,9 @@ from leaseguard.samples import fixture
             {
                 "reviews",
                 "agent/actions",
+                "advisor/handoffs",
+                "advisor/accept",
+                "advisor/answer",
                 "sample-photo",
                 "calculate",
                 "confirm",

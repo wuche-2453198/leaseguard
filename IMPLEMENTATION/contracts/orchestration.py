@@ -58,6 +58,11 @@ class Handoff(Model):
     createdAt: int = Field(ge=0)
     escalated: bool = False
     outdated: bool = False
+    # 顾问回填意见 + 租客采纳（A1 逐项确认）。输入依据变化后旧意见与旧采纳失效。
+    answer: str | None = Field(default=None, min_length=1, max_length=2000)
+    answeredAt: int | None = Field(default=None, ge=0)
+    adoption: Literal["adopted", "declined"] | None = None
+    adoptedAt: int | None = Field(default=None, ge=0)
     # This service creates only an internal request. No document access is granted.
     shared: Literal[False] = False
 
@@ -98,8 +103,17 @@ class WithdrawHandoff(ActionBase):
     handoffId: Key
 
 
+class AdoptHandoff(ActionBase):
+    """租客采纳/不采纳顾问回填意见（A1 确认后生效，内容变更后失效）。"""
+
+    action: Literal["adopt_handoff"]
+    handoffId: Key
+    decision: Literal["adopted", "declined"]
+
+
 TenantAction = Annotated[
-    ResolveDeposit | RequestHandoff | WithdrawHandoff, Field(discriminator="action")
+    ResolveDeposit | RequestHandoff | WithdrawHandoff | AdoptHandoff,
+    Field(discriminator="action"),
 ]
 
 
@@ -132,6 +146,8 @@ class Event(Model):
     facts: Facts | None = None
     extractionQuality: Literal["low", "normal", "unknown"] = "unknown"
     severity: Literal["high", "normal", "unknown"] = "unknown"
+    # 仅 advisor_answered 使用；其余事件不带。
+    answer: str | None = Field(default=None, min_length=1, max_length=2000)
 
 
 class Decision(CaseContext):
@@ -166,4 +182,13 @@ def validate_action(ctx: CaseContext, action: TenantAction):
                     if candidate.id == action.optionId:
                         return candidate
         raise Rejected("invalid_option")
+    if isinstance(action, AdoptHandoff):
+        if not ctx.handoff or action.handoffId != ctx.handoff.id:
+            raise Rejected("not_adoptable")
+        if (
+            ctx.handoff.status != "answered"
+            or ctx.handoff.outdated
+            or ctx.handoff.adoption is not None
+        ):
+            raise Rejected("not_adoptable")
     return None
