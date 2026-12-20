@@ -39,7 +39,7 @@
 
 | 命令/操作 | 结果 |
 |---|---|
-| `backend/.venv/bin/python -m pytest backend/tests -q` | **54 passed**，含本轮 8 项新测试与既有 46 项；1 条 Starlette AnyIO 弃用警告 |
+| `backend/.venv/bin/python -m pytest backend/tests -q` | **56 passed**，含本轮 10 项新测试与既有 46 项；1 条 Starlette AnyIO 弃用警告 |
 | `npm test` | **7 passed**（既有文件 3 + 本轮 evidence 视图辅助 4） |
 | `npm run build` | `tsc -b && vite build` 通过 |
 | `node scripts/evidence-smoke.mjs`（隔离全栈） | 通过：两个扣款物件缺口分离 → 回答 → 上传暂存 → Worker 归档 → 用户核对 → 补证后重规划 → 旧版本 409 刷新 → 陈述生成原房授权/换房项 → 375px 无横向溢出 → 刷新恢复 |
@@ -92,3 +92,22 @@ node scripts/evidence-smoke.mjs
 ```
 
 真实模型与第七轮语义复核不参与本轮回归；默认不调用外部模型，不消耗额度。
+
+## 补记：材料证据目录准入回归
+
+演示中曾把 `app/demo/evidence-01-entry.png` 作为换锁维修凭证上传、归档但未核对，随后解除关联；押金核算没有关联它，但 12315 材料草稿的 `evidence_directory` 仍列出了它。原因是 `assemble_material` 原先把本案所有 `archived` 且非 `simulation` 的存证都列入材料，没有检查第八轮的物件关联与用户核对状态。
+
+现在的规则（见 [EVIDENCE.md](../../contracts/EVIDENCE.md#材料证据目录的准入)）：
+
+- 六类旧入住存证清单的 `archived` 记录保持原有语义，继续进入材料。
+- `item:<kind>` 等物件补证存证只有在“仍有关联 + 用户已 `check` + 关联时 SHA-256 一致 + 文件完整性校验通过”时才进入证据目录与时间线。
+- 归档未核对、已 `detach`、`simulation` 或完整性异常的文件被排除；`check`/`detach` 会使当前草稿或已确认材料失效，需要重新组装。
+- 此规则只影响争议材料证据目录；押金核算仍按 `DepositClaim.evidence_item_id` 和合同依据计算，不会因物件补证的 `check` 自动改变支持程度或金额；要用于核算仍需在押金核算页显式关联并重新生成、确认。
+
+新增回归测试 `test_unchecked_or_detached_item_evidence_is_not_listed_in_material` 与 `test_checked_item_evidence_and_legacy_archive_are_listed_in_material` 覆盖：未核对不进入、解除关联后不进入且旧材料失效、已核对物件证据与旧清单证据继续进入。全量后端测试现为 **56 passed**。
+
+## 补记：UI 2.0/B2 对齐进度
+
+本轮在真实 API 之上补了租客侧栏的**三步案件进度**（合同审查 / 押金核算 / 争议材料），数据来自 `listContractReviews`、`listReconciliations`、`listMaterials`，不是 mock；现有七项导航、认证、合同审查、材料和版本状态逻辑未删除。frontend 分支的 shadcn/Radix/Tailwind 设计系统依赖（`tailwindcss`、`radix-ui`、`shadcn`、`lucide-react` 等）在当前 `app/node_modules` 中不存在；按“不安装软件或依赖”的约束没有引入，因此**完整 UI 2.0/B2 设计系统迁移仍未完成**，不能把本轮三步 Progress 当作 frontend 分支完整验收。
+
+补记后的隔离浏览器复跑仍通过 `evidence-smoke.mjs`（两个扣款物件缺口分离 → 回答 → 上传暂存 → Worker 归档 → 用户核对 → 补证重规划 → 旧版本 409 刷新 → 陈述生成原房授权/换房项 → 375px → 刷新恢复）和既有 `browser-smoke.mjs`（租客四项业务 → 顾问授权 → 回填 → 采纳 → 数据管理）。**解除关联后的材料证据目录回归只在后端 pytest/API 层验证，没有在 UI 端到端中验证；真实业务数据、真实 OCR 和 frontend 分支完整 UI 2.0/B2 也不在本轮 E2E 范围。**

@@ -21,6 +21,10 @@ from contracts.evidence import (
 from . import storage
 from .models import Case, DepositClaim, EvidenceItem, StoredFile
 
+LEGACY_CHECKLIST = frozenset(
+    {"entry", "living", "bedroom", "kitchen", "bathroom", "balcony"}
+)
+
 
 def lock(db, case_id):
     return db.get(Case, case_id, with_for_update=True, populate_existing=True)
@@ -69,6 +73,47 @@ def references(db, case, ctx):
                 )
             )
     return refs
+
+
+def material_evidence(db, case):
+    """Return archived evidence that is safe to list in a dispute packet.
+
+    The six legacy checklist keys are already confirmed by the explicit
+    archive action. Item-level evidence has a separate user check, so it is
+    eligible only while a target link is still present and checked, and only
+    if the file still matches the hash recorded at bind time.
+    """
+    ctx = read(case)
+    checked = {
+        eid: link
+        for target in ctx.targets
+        for eid, link in target.links.items()
+        if link.checked
+    }
+    rows = db.scalars(
+        select(EvidenceItem)
+        .where(
+            EvidenceItem.case_id == case.id,
+            EvidenceItem.status == "archived",
+            EvidenceItem.checklist_key != "simulation",
+        )
+        .order_by(EvidenceItem.archived_at, EvidenceItem.created_at)
+    ).all()
+    eligible = []
+    for item in rows:
+        if item.checklist_key in LEGACY_CHECKLIST:
+            eligible.append(item)
+            continue
+        link = checked.get(str(item.id))
+        if link is None:
+            continue
+        file = db.get(StoredFile, item.file_id)
+        if not file or file.sha256 != link.sha256:
+            continue
+        if not storage.verify_file(file.storage_key, file.sha256):
+            continue
+        eligible.append(item)
+    return eligible
 
 
 def view(db, case):

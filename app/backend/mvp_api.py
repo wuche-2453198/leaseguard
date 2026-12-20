@@ -708,6 +708,10 @@ def item_action(
     if changed:
         _audit(db, context.user, "更新补证计划", "case", str(case.id),
                {"action": payload.action, "revision": plan.revision, "focusId": plan.focusId})
+        if payload.action in {"check", "detach"}:
+            # These actions change which archived files are eligible for the
+            # dispute packet. Old drafts/confirmed materials must be rechecked.
+            invalidate_materials(db, case.id)
         db.commit()
     return plan
 
@@ -1370,7 +1374,7 @@ def assemble_material(
     )
     if not reconciliation:
         raise HTTPException(409, "请先确认当前押金核算结果")
-    evidence = db.scalars(select(EvidenceItem).where(EvidenceItem.case_id == case.id, EvidenceItem.status == "archived", EvidenceItem.checklist_key != "simulation")).all()
+    evidence = evidence_agent.material_evidence(db, case)
     files = [db.get(StoredFile, item.file_id) for item in evidence]
     content = {
         "title": case.title,

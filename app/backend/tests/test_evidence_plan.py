@@ -627,3 +627,137 @@ def test_simulated_evidence_cannot_be_checked_or_used_in_claims_and_exports():
         )
         assert claim.status_code == 422
         assert client.post(f"/api/v1/cases/{case}/evidence/export", headers=headers).status_code == 409
+
+
+def test_unchecked_or_detached_item_evidence_is_not_listed_in_material():
+    """An archived but unchecked item file must not silently enter a packet."""
+    with TestClient(app) as client:
+        headers = _register(client)
+        case = _create_case(client, headers)
+        claim = client.post(
+            f"/api/v1/cases/{case}/claims",
+            headers=headers,
+            json={"title": "换锁", "amount": 360, "category": "repair", "description": "合成主张"},
+        ).raise_for_status().json()
+        plan = _post(
+            client,
+            headers,
+            case,
+            _command(
+                "add",
+                0,
+                "add-1",
+                label="换锁",
+                topic="deduction",
+                claimId=claim["id"],
+            ),
+        )
+        item_id = plan["focusId"]
+        evidence_id, _ = _upload_evidence(
+            client,
+            headers,
+            case,
+            "evidence-01-entry.png",
+            b"synthetic entry photo placeholder",
+            "item:invoice",
+        )
+        _post(
+            client,
+            headers,
+            case,
+            _command("bind", 1, "bind-1", itemId=item_id, kind="invoice", evidenceId=evidence_id),
+        )
+        assert client.post(f"/api/v1/evidence/{evidence_id}/archive", headers=headers).status_code == 202
+        _drain_jobs()
+        # Archived, linked, but deliberately not checked yet.
+        plan = _plan(client, headers, case)
+        assert _item(plan, item_id)["refs"][0]["status"] == "pending"
+        reconciliation = client.post(
+            f"/api/v1/cases/{case}/reconciliations",
+            headers=headers,
+            json={"deposit_amount": 2800, "disputed_amount": 0},
+        ).raise_for_status().json()
+        client.post(
+            f"/api/v1/reconciliations/{reconciliation['id']}/confirm", headers=headers
+        ).raise_for_status()
+        material = client.post(
+            f"/api/v1/cases/{case}/materials", headers=headers, json={"channel": "12315"}
+        ).raise_for_status().json()
+        assert "evidence-01-entry.png" not in material["content"]["evidence_directory"]
+        assert all("item:invoice" not in row["event"] for row in material["content"]["timeline"])
+
+        detached = _post(
+            client,
+            headers,
+            case,
+            _command("detach", plan["revision"], "detach-1", itemId=item_id, evidenceId=evidence_id),
+        )
+        assert detached["revision"] == plan["revision"] + 1
+        materials = client.get(f"/api/v1/cases/{case}/materials", headers=headers).json()
+        assert next(row for row in materials if row["id"] == material["id"])["status"] == "invalidated"
+        reassembled = client.post(
+            f"/api/v1/cases/{case}/materials", headers=headers, json={"channel": "12315"}
+        ).raise_for_status().json()
+        assert "evidence-01-entry.png" not in reassembled["content"]["evidence_directory"]
+
+
+def test_checked_item_evidence_and_legacy_archive_are_listed_in_material():
+    with TestClient(app) as client:
+        headers = _register(client)
+        case = _create_case(client, headers)
+        claim = client.post(
+            f"/api/v1/cases/{case}/claims",
+            headers=headers,
+            json={"title": "换锁", "amount": 360, "category": "repair", "description": "合成主张"},
+        ).raise_for_status().json()
+        plan = _post(
+            client,
+            headers,
+            case,
+            _command(
+                "add",
+                0,
+                "add-1",
+                label="换锁",
+                topic="deduction",
+                claimId=claim["id"],
+            ),
+        )
+        item_id = plan["focusId"]
+        item_evidence, _ = _upload_evidence(
+            client, headers, case, "receipt.txt", b"synthetic repair receipt", "item:invoice"
+        )
+        _post(
+            client,
+            headers,
+            case,
+            _command("bind", 1, "bind-1", itemId=item_id, kind="invoice", evidenceId=item_evidence),
+        )
+        assert client.post(f"/api/v1/evidence/{item_evidence}/archive", headers=headers).status_code == 202
+        _drain_jobs()
+        plan = _plan(client, headers, case)
+        _post(
+            client,
+            headers,
+            case,
+            _command("check", plan["revision"], "check-1", itemId=item_id, evidenceId=item_evidence),
+        )
+
+        legacy_evidence, _ = _upload_evidence(
+            client, headers, case, "legacy-entry.txt", b"synthetic legacy entry photo", "entry"
+        )
+        assert client.post(f"/api/v1/evidence/{legacy_evidence}/archive", headers=headers).status_code == 202
+        _drain_jobs()
+        reconciliation = client.post(
+            f"/api/v1/cases/{case}/reconciliations",
+            headers=headers,
+            json={"deposit_amount": 2800, "disputed_amount": 0},
+        ).raise_for_status().json()
+        client.post(
+            f"/api/v1/reconciliations/{reconciliation['id']}/confirm", headers=headers
+        ).raise_for_status()
+        material = client.post(
+            f"/api/v1/cases/{case}/materials", headers=headers, json={"channel": "12315"}
+        ).raise_for_status().json()
+        assert "receipt.txt" in material["content"]["evidence_directory"]
+        assert "legacy-entry.txt" in material["content"]["evidence_directory"]

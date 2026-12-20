@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, setCsrfToken, type AuthPayload, type AuthUser, type ServerCase } from './api'
 import { Badge, Button } from './components/ui'
+import { CaseProgress } from './components/CaseProgress'
 import type { AppRole, AppView } from './ui-types'
 import { AdminAccountsView } from './views/AdminAccountsView'
 import { AuthorityView } from './views/AuthorityView'
@@ -315,6 +316,9 @@ function Workspace({
           <strong>{role === 'tenant' || role === 'counsel' ? caseTitle : 'LeaseGuard 后台'}</strong>
           <small>{user.display_name} · {user.role_label}</small>
         </div>
+        {role === 'tenant' && caseId && (
+          <CaseProgress caseId={caseId} view={view} onNavigate={navigate} />
+        )}
         {(role === 'tenant' || role === 'counsel') && (
           <div className="case-history">
             <span className="nav-group-label">案件记录</span>
