@@ -107,6 +107,7 @@ backend\.venv\Scripts\python.exe -m backend.cli reset-password --username counse
 - **左侧案件记录**：租客/顾问侧栏在「当前案件」下方显示服务端案件列表（`GET /api/cases`），点击切换案件（相关视图按 `caseId` 重新挂载）；租客可点「＋ 新建案件」（`POST /api/cases`，从案件总览开始）。记录不写入 `localStorage`，仍以服务端记录为准；删除案件未移植（后端暂无删除接口）。
 - **合同审查文档工作台**：合同审查页调整为「左侧合同纸 + 右侧意见栏」——左侧为逐页识别原文（页签 chips、衬线体文本域、保存修正按钮），右侧为风险清单与当前风险卡；保持原有确认、修订函导出与逐页修正逻辑不变。
 - 同时修复了「上传后审查完成但原文文本域为空」的更新时序问题（`active.updated_at` 进入同步依赖），以及冒烟脚本在窄屏/非 ASCII 环境下等待进入过渡、等待顾问账号列表的竞态。
+- 修复签名下载的文件名：`/api/v1/downloads/{token}` 从原先固定 `{文件id}.bin` 改为数据库中的原始文件名（`Content-Disposition` 同时带 ASCII `filename` 与 `filename*`），下载修订函/存证包/个人数据等恢复 `.pdf`/`.json`/`.txt` 扩展名。
 
 ## 演示文件
 

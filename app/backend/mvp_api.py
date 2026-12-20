@@ -7,6 +7,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Response, UploadFile
 from fastapi.responses import StreamingResponse
@@ -427,10 +428,14 @@ def signed_download(token: str, db: Session = Depends(get_db)) -> StreamingRespo
     if not stored:
         raise HTTPException(404, "文件不存在")
     data = storage.read_bytes(stored.storage_key)
+    filename = (stored.original_name or f"{stored.id}.bin").replace("\r", "").replace("\n", "")
+    ascii_name = "".join(ch if 32 <= ord(ch) < 127 and ch not in '"\\' else "_" for ch in filename) or f"{stored.id}.bin"
     return StreamingResponse(
         iter([data]),
         media_type=stored.media_type,
-        headers={"Content-Disposition": f'attachment; filename="{stored.id}.bin"'},
+        headers={
+            "Content-Disposition": f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}",
+        },
     )
 
 
