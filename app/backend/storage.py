@@ -42,10 +42,13 @@ def read_bytes(storage_key: str) -> bytes:
 
 def verify_file(storage_key: str, expected_sha256: str) -> bool:
     try:
-        digest = hashlib.sha256(read_bytes(storage_key)).hexdigest()
-    except FileNotFoundError:
+        digest = hashlib.sha256()
+        with _safe_key(storage_key).open("rb") as handle:
+            for block in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(block)
+    except OSError:
         return False
-    return hmac.compare_digest(digest, expected_sha256)
+    return hmac.compare_digest(digest.hexdigest(), expected_sha256)
 
 
 def delete_file(storage_key: str) -> None:

@@ -1,8 +1,17 @@
-# 第六轮联调指南｜合同审查和押金核对
+# 合同审查和押金核对联调指南
 
 [运行环境](../README.md) · [请求类型](orchestration.py) · [响应类型](review_output.py) · [前端调用](../src/api.ts) · [PoC 与复测](../evidence/agent/round6.md)
 
 第八轮的物件、材料类型、真实归档与用户核对接口见 [EVIDENCE.md](EVIDENCE.md)。
+
+## 第九轮新增的金额核对步骤
+
+以下接口均以 `/api/v1` 开头。上传和审查任务不变。页面文本、正式字段、识别候选分开传输。
+
+- `pages[].amount_hints[]` 可缺省。每项包含 `field`（`monthly_rent` 或 `deposit`）、`candidate_fen`（整数分或 null）、`votes`、`attempts`、`variants[{fen,votes}]` 及 `box`（左、上、右、下像素坐标）。同一张图的多次裁切只用来提示不确定性。局部识别失败时 `amount_retry_failed=true`，页面仍须核对。
+- `GET /contract-reviews/{review_id}/pages/{page}/amounts/{index}` 仅供案件所有者读取。页码从 1 开始，候选序号从 0 开始。服务端校验文件摘要后按已保存的坐标返回 PNG，禁止缓存。越权返回 403，页码或序号越界返回 404，文件校验失败返回 409。
+- 对有局部候选的页面，用户对照原件编辑正文并勾选核对后，才可调用 `POST /contract-reviews/{review_id}/pages/{page}/correct`。提交 `{"text":"修正后的整页文字","amounts_reviewed":true}`、CSRF 令牌和当前 `X-Review-Version`。缺少确认、版本缺失或过期均返回 409。首次修正保留 `ocr_text` 和原识别分数，修改生成新修订，清除旧合同确认与依赖结果。合同确认仍是单独操作。
+- `amount_hints` 不写入 `fields`、语义复核片段或核算输入。正文中出现多笔押金时，仍从正文引用中选择。只有局部候选时，不能拿候选填补 `agent.depositFen`。参见[图像实测](../evidence/agent/round9.md)。
 
 ## 先跑通一个案件
 
@@ -24,7 +33,7 @@
 | POST /contract-reviews/{review_id}/confirm | 低置信页、金额冲突、分析失败或超限时阻止确认。仅缺少金额时允许确认审查并查看修订函，禁止核算。 |
 | POST /cases/{case_id}/reconciliations | 对已接入编排的合同，要求最新审查已确认且 deposit_amount 与服务端选择一致。无合同案件可手动输入，未重新分析的历史合同仍走旧金额流程。 |
 
-新前端对页面修正和审查确认发送 X-Review-Version，例如 1.2 表示 revision=1 且 progressRev=2。若没有可用编排进度，后一段用 0。为兼容旧客户端，此请求头可省略，缺省时无法识别同一合同的旧页面。Agent 动作始终校验 runId、inputRev、expectedProgressRev。审查修订号和编排进度各自计数。
+新前端对页面修正和审查确认发送 X-Review-Version，例如 1.2 表示 revision=1 且 progressRev=2。若没有可用编排进度，后一段用 0。除上述有局部候选的页面修正外，为兼容旧客户端，此请求头可省略。缺省时无法识别同一合同的旧页面。Agent 动作始终校验 runId、inputRev、expectedProgressRev。审查修订号和编排进度各自计数。
 
 ## 前端请求示例
 

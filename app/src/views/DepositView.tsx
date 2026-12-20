@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react'
-import { api, ApiError, type DepositClaim, type EvidenceResponse, type Reconciliation } from '../api'
+import { api, ApiError, type DepositClaim, type EvidenceItem, type EvidenceResponse, type Reconciliation } from '../api'
 import { Badge, Button, ConfirmCheck, PageActions } from '../components/ui'
 import { money, shortDate } from '../lib/files'
 import type { AppView } from '../ui-types'
+
+const admissionLabel = {
+  legacy: '区域清单已归档', checked: '物件已核对', staging: '尚未归档', pending: '待核对',
+  unlinked: '物件未关联', invalid: '完整性异常', simulation: '模拟材料',
+}
+
+function allowed(item: EvidenceItem, claimId?: string) {
+  return item.admission?.eligible && (!item.admission.claim_id || item.admission.claim_id === claimId)
+}
 
 const supportLabel = { supported: '支持', partial: '部分支持', insufficient: '依据不足', excluded: '暂不扣减' } as const
 const supportTone = { supported: 'ok', partial: 'medium', insufficient: 'low', excluded: 'info' } as const
@@ -23,6 +32,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
   const [litigation, setLitigation] = useState(false)
   const [manualHandoff, setManualHandoff] = useState(false)
   const [ack, setAck] = useState(false)
+  const [changes, setChanges] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -47,9 +57,12 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
       } else {
         setReviewGate('manual')
       }
+      setChanges({})
+      setAck(false)
       setClaims(claimRows)
       setReconciliations(reconciliationRows)
       setEvidence(evidenceData)
+      setEvidenceId(id => evidenceData.items.some(item => item.id === id && allowed(item)) ? id : '')
       setError('')
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : '无法读取押金核算资料')
@@ -62,7 +75,24 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
 
   const latest = reconciliations[0] ?? null
   const confirmed = latest?.status === 'confirmed'
-  const archivedEvidence = evidence?.items.filter((item) => item.status === 'archived') ?? []
+  const records = evidence?.items ?? []
+  const pendingChanges = claims.some(c => c.id in changes && changes[c.id] !== (c.evidence_item_id ?? ''))
+  const available = records.filter(item => allowed(item))
+  const excluded = records.filter(item => !item.admission?.eligible)
+  const updateEvidence = async (claim: DepositClaim) => {
+    setBusy(true)
+    setNotice('')
+    try {
+      await api.updateClaimEvidence(claim, changes[claim.id] || null)
+      await load()
+      setNotice('证据关联已更新，请重新生成核算。旧核算与材料已失效。')
+    } catch (reason) {
+      await load()
+      setError(reason instanceof ApiError ? reason.message : '无法更新证据关联')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const addClaim = async () => {
     const numericAmount = Number(amount)
@@ -85,6 +115,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
       await load()
       setNotice('主张已保存，旧核算确认和争议材料已经失效。')
     } catch (reason) {
+      if (reason instanceof ApiError && [409, 422].includes(reason.status)) await load()
       setError(reason instanceof ApiError ? reason.message : '保存主张失败')
     } finally {
       setBusy(false)
@@ -123,6 +154,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
       await load()
       setNotice('新核算版本已生成。请逐项核对后确认当前版本。')
     } catch (reason) {
+      if (reason instanceof ApiError && [409, 422].includes(reason.status)) await load()
       setError(reason instanceof ApiError ? reason.message : '生成核算失败')
     } finally {
       setBusy(false)
@@ -138,6 +170,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
       await load()
       setNotice('当前核算版本已确认，可以组装争议材料。')
     } catch (reason) {
+      if (reason instanceof ApiError && [409, 422].includes(reason.status)) await load()
       setError(reason instanceof ApiError ? reason.message : '确认失败')
     } finally {
       setBusy(false)
@@ -153,7 +186,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
 
-      {latest ? (
+      {latest && latest.status !== 'superseded' ? (
         <section className="refund-panel">
           <div><span className="eyebrow">参考返还区间</span><div className="refund-range"><strong>{money(latest.result.refund_low)}</strong><i>至</i><strong>{money(latest.result.refund_high)}</strong></div><p>{latest.result.disclaimer}</p></div>
           <div className="refund-formula"><span>押金 {money(latest.deposit_amount)}</span><b>−</b><span>主张合计 {money(latest.result.total_claims)}</span><span className="formula-note">支持程度只反映现有依据与证据是否齐全</span></div>
@@ -165,7 +198,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
 
       {latest?.status === 'superseded' && <div className="notice-banner notice-red"><div className="notice-symbol">!</div><div><strong>旧核算确认已失效</strong><p>主张、金额或证据发生变化后，旧确认和依赖它的争议材料不再有效。</p></div></div>}
 
-      {latest && (
+      {latest && latest.status !== 'superseded' && (
         <section className="claims-section">
           <div className="section-title-row"><h2>逐项对照</h2><Badge tone="neutral">{latest.result.claims.length} 条主张</Badge></div>
           <div className="claim-list">
@@ -176,7 +209,7 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
                   <div className="claim-head"><div><h3>{item.title}</h3><small>核算版本 v{latest.revision}</small></div><strong>{money(item.amount)}</strong><Badge tone={supportTone[item.support]}>{supportLabel[item.support]}</Badge></div>
                   <div className="claim-comparison">
                     <div><span>合同依据</span><p>{item.contract_basis || '尚未关联合同条款'}</p></div>
-                    <div><span>存证证据</span><p>{item.evidence_item_id ? '已关联本案归档存证' : '尚未关联存证项'}</p></div>
+                    <div><span>存证证据</span><p>{item.evidence_item_id ? '已关联符合条件的存证' : '尚未关联存证项'}</p></div>
                     <div><span>计算口径</span><p>{item.deduction_high === 0 ? '当前不计入扣减。' : `参考扣减上限 ${money(item.deduction_high)}，下限为零。`}</p></div>
                   </div>
                 </div>
@@ -196,9 +229,33 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
           </div>
           <label className="field-label">说明<textarea rows={2} value={description} onChange={(event) => setDescription(event.target.value)} /></label>
           <label className="field-label">合同依据<textarea rows={2} value={basis} onChange={(event) => setBasis(event.target.value)} placeholder="填写合同条款或原文摘录" /></label>
-          <label className="field-label">关联已归档存证<select value={evidenceId} onChange={(event) => setEvidenceId(event.target.value)}><option value="">暂不关联</option>{archivedEvidence.map((item) => <option key={item.id} value={item.id}>{item.file.original_name} · {item.checklist_key}</option>)}</select></label>
+          <label className="field-label">关联可用存证<select value={evidenceId} onChange={(event) => setEvidenceId(event.target.value)}><option value="">暂不关联</option>{available.map((item) => <option key={item.id} value={item.id}>{item.file.original_name} · {admissionLabel[item.admission.reason]}</option>)}</select></label>
+          {!!excluded.length && <details className="packet-refs"><summary>{excluded.length} 份存证暂不可用</summary>
+            {excluded.map(item => <p key={item.id}>{item.file.original_name} · {admissionLabel[item.admission?.reason] ?? '请刷新'}</p>)}
+            <Button variant="ghost" onClick={() => onNavigate('evidence')}>前往存证页核对</Button>
+          </details>}
           <Button disabled={busy || !title.trim() || !amount} onClick={addClaim}>加入核算</Button>
-          {claims.length > 0 && <div className="missing-terms">{claims.map((item) => <div className="missing-row" key={item.id}><span>{item.title} · {money(item.amount)}</span><button className="text-link" disabled={busy} onClick={() => void removeClaim(item.id)}>删除</button></div>)}</div>}
+          {claims.map(claim => {
+            const items = records.filter(row => allowed(row, claim.id))
+            const current = claim.evidence_item_id ?? ''
+            const selected = changes[claim.id] ?? current
+            return <div key={claim.id} className="claim-reference">
+              <label className="field-label">{claim.title} · {money(claim.amount)}
+                <select value={selected} disabled={busy} aria-label={claim.title + '的证据'}
+                  onChange={e => setChanges({ ...changes, [claim.id]: e.target.value })}>
+                  <option value="">不关联存证</option>
+                  {current && !items.some(row => row.id === current) &&
+                    <option value={current} disabled>原证据已失效，请更换或解除</option>}
+                  {items.map(row => <option value={row.id} key={row.id}>{row.file.original_name} · {admissionLabel[row.admission.reason]}</option>)}
+                </select>
+              </label>
+              <div className="button-row">
+                <Button disabled={busy || selected === current} onClick={() => void updateEvidence(claim)}>更新关联</Button>
+                <button className="text-link" disabled={busy} onClick={() => void removeClaim(claim.id)}>删除主张</button>
+              </div>
+              {current !== selected && <small>关联尚未保存。请点击“更新关联”，再重新核算并确认材料。</small>}
+            </div>
+          })}
         </section>
 
         <aside className="panel confirm-deposit-panel">
@@ -209,11 +266,11 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
           <label className="field-label">争议金额<input inputMode="decimal" value={disputedAmount} onChange={(event) => setDisputedAmount(event.target.value)} /></label>
           <ConfirmCheck checked={litigation} onChange={setLitigation}>案件已经进入诉讼或仲裁</ConfirmCheck>
           <ConfirmCheck checked={manualHandoff} onChange={setManualHandoff}>同时申请人工复核</ConfirmCheck>
-          <div className="confirm-actions"><Button disabled={busy || reviewGate === 'loading' || reviewGate === 'blocked'} onClick={calculate}>生成新核算版本</Button><Button variant="secondary" disabled={!confirmed} onClick={() => onNavigate('dispute')}>进入争议材料</Button></div>
+          <div className="confirm-actions"><Button disabled={busy || pendingChanges || reviewGate === 'loading' || reviewGate === 'blocked'} onClick={calculate}>生成新核算版本</Button><Button variant="secondary" disabled={pendingChanges || !confirmed} onClick={() => onNavigate('dispute')}>进入争议材料</Button></div>
           {latest?.status === 'draft' && (
             <div className="binding-note">
               <ConfirmCheck checked={ack} onChange={setAck}>我已核对逐项主张、依据、证据缺口和计算口径，理解该区间是参考值。</ConfirmCheck>
-              <Button disabled={busy || !ack} onClick={confirm}>确认核算 v{latest.revision}</Button>
+              <Button disabled={busy || pendingChanges || !ack} onClick={confirm}>确认核算 v{latest.revision}</Button>
             </div>
           )}
           {latest?.confirmed_at && <p className="success-note">已于 {shortDate(latest.confirmed_at)} 确认。</p>}

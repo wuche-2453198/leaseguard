@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type ContractReview, type ProcessingJob, type SemanticCommand } from '../api'
-import { Badge, Button, PageActions } from '../components/ui'
+import { Badge, Button, ConfirmCheck, PageActions } from '../components/ui'
 import { SemanticPanel } from './SemanticPanel'
 import { ReviewAssistant } from './ReviewAssistant'
-import { fullDate, openDownload } from '../lib/files'
+import { fullDate, money, openDownload } from '../lib/files'
 import type { AppView } from '../ui-types'
 
 const riskLabels = { high: '高风险', medium: '中风险', low: '低风险' } as const
@@ -25,6 +25,7 @@ export function ContractReviewView({
   const [notice, setNotice] = useState('')
   const [reviewing, setReviewing] = useState(false)
   const [job, setJob] = useState<ProcessingJob | null>(null)
+  const [amountsReviewed, setAmountsReviewed] = useState(false)
   const [pageText, setPageText] = useState('')
   const [editingPage, setEditingPage] = useState(1)
   const inputRef = useRef<HTMLInputElement | null>(null)
@@ -104,6 +105,9 @@ export function ContractReviewView({
   }
 
   const historical = active?.id !== reviews[0]?.id
+  const currentPage = active?.pages.find(page => page.page === editingPage)
+  const hints = currentPage?.amount_hints ?? []
+  useEffect(() => setAmountsReviewed(false), [editingPage, active?.id, active?.revision, pageText])
   const dirty = pageText !== (active?.pages.find(p => p.page === editingPage)?.text ?? '')
   const plan = active?.agent
   const blocked = historical || dirty || active?.status !== 'completed' ||
@@ -151,7 +155,7 @@ export function ContractReviewView({
     setNotice('')
     setError('')
     try {
-      const updated = await api.correctReviewPage(active, editingPage, pageText)
+      const updated = await api.correctReviewPage(active, editingPage, pageText, amountsReviewed)
       setReviews((rows) => rows.map((item) => (item.id === updated.id ? updated : item)))
       setNotice('页面文字已更新，风险结果已按当前文本重新计算。')
     } catch (reason) {
@@ -275,12 +279,33 @@ export function ContractReviewView({
                   </button>
                 ))}
               </div>
+              {currentPage?.amount_retry_failed && <p role="alert">金额局部识别失败，请核对原件。</p>}
+              {hints.length > 0 && <section className="amount-review" aria-label="本页金额识别结果">
+                <strong>局部金额识别 · 第 {editingPage} 页</strong>
+                <p>仅供对照。下列读数来自同一张图的不同裁切，不会自动参与核算。</p>
+                {hints.map((hint, i) => <figure key={i}>
+                  <figcaption>
+                    {hint.field === 'monthly_rent' ? '月租' : '押金'} · {hint.candidate_fen === null
+                      ? '读数不稳定'
+                      : <>候选 <strong>{money(hint.candidate_fen / 100)}</strong>（{hint.votes}/{hint.attempts} 次）</>}
+                  </figcaption>
+                  <img src={`/api/v1/contract-reviews/${active.id}/pages/${editingPage}/amounts/${i}`}
+                    alt="合同金额原图局部，加载失败时请核对本地原件" />
+                  {hint.variants.filter(v => v.fen !== hint.candidate_fen).map(v =>
+                    <p key={v.fen}>另有读数 {money(v.fen / 100)}（{v.votes} 次），请核对手写数字。</p>
+                  )}
+                </figure>)}
+                {currentPage?.ocr_text && <details><summary>初次识别文字</summary><pre>{currentPage.ocr_text}</pre></details>}
+                <p>请按原件修正下方文字，保留金额单位“元”。看不清时请补充清晰原件。</p>
+              </section>}
               <label className="doc-textarea-label">
                 第 {editingPage} 页文本
                 <textarea readOnly={historical || busy} rows={16} value={pageText} onChange={(event) => setPageText(event.target.value)} />
               </label>
+              {hints.length > 0 && !historical && <ConfirmCheck checked={amountsReviewed} disabled={busy}
+                onChange={setAmountsReviewed}>我已对照原件核对本页金额和日期，确认保存本页修正。</ConfirmCheck>}
               <div className="doc-sheet-actions">
-                <Button disabled={busy || historical || !pageText.trim()} onClick={correctPage}>保存修正并重新分析</Button>
+                <Button disabled={busy || historical || !pageText.trim() || (hints.length > 0 && !amountsReviewed)} onClick={correctPage}>保存修正并重新分析</Button>
                 <span className="doc-sheet-note">重新分析会清除押金选择，并使旧核算和材料失效。</span>
               </div>
             </section>

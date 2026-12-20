@@ -26,7 +26,7 @@ export function ReviewAssistant({ review, disabled, onChoose }: {
         </div>
         <Badge tone={review.confirmed_at ? 'ok' : 'info'}>{review.confirmed_at ? '已确认审查' : '待你核对'}</Badge>
       </div>
-      {needsPage && <p>请先核对并保存低置信页面，再处理金额。</p>}
+      {needsPage && <p>请先核对标记页的金额和原文，保存修正后再确认审查。</p>}
       {plan.depositRef && <p>{plan.selectedRefs[0] && '第 ' + plan.selectedRefs[0].page + ' 页 · '}{plan.depositRef}</p>}
       {conflict && <>
         <p>{conflict.message}</p>
@@ -39,7 +39,7 @@ export function ReviewAssistant({ review, disabled, onChoose }: {
           </div>)}
         </div>
       </>}
-      {plan.depositFen === null && !conflict && <p>没有定位到明确的押金金额。请核对识别文字或上传完整合同，暂不能核算。</p>}
+      {plan.depositFen === null && !conflict && <p>正文中没有定位到可靠的押金金额。请核对识别文字或上传完整合同，暂不能核算。</p>}
       {!review.confirmed_at && plan.todos.some(t => t.kind === 'check_clause') &&
         <p>请对照原文核实自然损耗是否可扣款。若与规则提示不一致，可申请人工复核。</p>}
       {plan.clauseRisk === 'hit' && <p>原文提到租客承担自然损耗赔偿，请重点核对责任范围。</p>}

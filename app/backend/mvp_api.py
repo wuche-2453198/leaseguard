@@ -89,6 +89,7 @@ class ReviewCreate(ApiModel):
 
 
 class PageCorrection(ApiModel):
+    amounts_reviewed: bool = False
     text: str = Field(min_length=1, max_length=100_000)
 
 
@@ -100,6 +101,11 @@ class EvidenceCreate(ApiModel):
 
 class EvidenceDelete(ApiModel):
     evidence_ids: list[uuid.UUID] = Field(min_length=1, max_length=100)
+
+
+class ClaimEvidence(ApiModel):
+    evidence_item_id: uuid.UUID | None
+    previous_evidence_item_id: uuid.UUID | None
 
 
 class ClaimCreate(ApiModel):
@@ -241,7 +247,7 @@ def _store_generated(
     return file
 
 
-def _claim_hash(deposit_amount: float, claims: list[DepositClaim]) -> str:
+def _claim_hash(deposit_amount: float, claims: list[DepositClaim], states) -> str:
     payload = {
         "deposit_amount": f"{deposit_amount:.2f}",
         "claims": [
@@ -249,13 +255,48 @@ def _claim_hash(deposit_amount: float, claims: list[DepositClaim]) -> str:
                 "id": str(item.id),
                 "amount": f"{float(item.amount):.2f}",
                 "basis": item.contract_basis,
-                "evidence": str(item.evidence_item_id) if item.evidence_item_id else None,
+                "evidence": str(item.evidence_item_id)
+                if item.evidence_item_id
+                else None,
                 "category": item.category,
+                **(
+                    {"sha256": states[item.evidence_item_id].file.sha256}
+                    if item.evidence_item_id
+                    else {}
+                ),
             }
             for item in sorted(claims, key=lambda row: str(row.id))
         ],
     }
-    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return hashlib.sha256(
+        json.dumps(payload, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()
+
+
+def _valid_inputs(db, row, states):
+    claims = db.scalars(
+        select(DepositClaim).where(DepositClaim.case_id == row.case_id)
+    ).all()
+    return (
+        all(
+            not c.evidence_item_id
+            or (
+                c.evidence_item_id in states and states[c.evidence_item_id].allows(c.id)
+            )
+            for c in claims
+        )
+        and _claim_hash(float(row.deposit_amount), claims, states) == row.input_hash
+    )
+
+
+def _require_current_packet(db, case, row, material=None):
+    states = evidence_agent.admissions(db, case)
+    if not _valid_inputs(db, row, states):
+        raise HTTPException(409, "核算证据已变化或失效，请重新核算并确认")
+    manifest = evidence_agent.snapshot(states)
+    if material and material.content.get("evidence_manifest") != manifest:
+        raise HTTPException(409, "证据目录已变化或文件校验失败，请重新组装")
+    return states, manifest
 
 
 def _create_handoff(
@@ -591,6 +632,37 @@ def get_review(
     return review_payload(review)
 
 
+@router.get("/contract-reviews/{review_id}/pages/{page}/amounts/{index}", response_class=Response)
+def amount_image(
+    review_id: uuid.UUID,
+    page: int,
+    index: int,
+    context: AuthContext = Depends(current_auth),
+    db: Session = Depends(get_db),
+) -> Response:
+    """The server chooses the crop. Never accept arbitrary client coordinates."""
+    from .amount_ocr import preview
+    from .documents import render_page
+
+    review = db.get(ContractReview, review_id)
+    if not review:
+        raise HTTPException(404, "审查记录不存在")
+    _own_case(db, context.user, review.case_id)
+    if not 1 <= page <= len(review.pages):
+        raise HTTPException(404, "页码不存在")
+    hints = review.pages[page-1].get("amount_hints", [])
+    if not 0 <= index < len(hints):
+        raise HTTPException(404, "金额区域不存在")
+    file = db.get(StoredFile, review.file_id)
+    if not file or file.case_id != review.case_id or not storage.verify_file(file.storage_key, file.sha256):
+        raise HTTPException(409, "原件校验失败")
+    data = storage.read_bytes(file.storage_key)
+    if file.media_type == "application/pdf" or file.original_name.lower().endswith(".pdf"):
+        data = render_page(data, page-1)
+    return Response(preview(data, hints[index]["box"]), media_type="image/png",
+                    headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
 @router.get("/cases/{case_id}/contract-reviews", response_model=list[ReviewResponse])
 def list_contract_reviews(
     case_id: uuid.UUID,
@@ -635,7 +707,13 @@ def correct_review_page(
     pages = [dict(item) for item in review.pages]
     if page < 1 or page > len(pages):
         raise HTTPException(404, "页码不存在")
-    pages[page - 1].update({"text": payload.text, "confidence": 1.0, "needs_review": False, "corrected": True})
+    current = pages[page - 1]
+    if current.get("amount_hints"):
+        if not payload.amounts_reviewed or version is None:
+            raise HTTPException(409, "请对照本页原图核对金额并提交当前版本")
+        current.setdefault("ocr_text", current["text"])
+        current["amounts_reviewed"] = True
+    current.update({"text": payload.text, "needs_review": False, "corrected": True})
     rule_version = db.get(RuleVersion, review.rule_version_id) if review.rule_version_id else None
     if not rule_version:
         raise HTTPException(409, "审查尚未完成，不能修正")
@@ -718,10 +796,17 @@ def item_action(
     if changed:
         _audit(db, context.user, "更新补证计划", "case", str(case.id),
                {"action": payload.action, "revision": plan.revision, "focusId": plan.focusId})
-        if payload.action in {"check", "detach"}:
-            # These actions change which archived files are eligible for the
-            # dispute packet. Old drafts/confirmed materials must be rechecked.
-            invalidate_materials(db, case.id)
+        if payload.action in {"bind", "check", "detach"}:
+            linked = db.scalars(select(DepositClaim).where(
+                DepositClaim.case_id == case.id, DepositClaim.evidence_item_id == uuid.UUID(payload.evidenceId)
+            )).all()
+            if linked:
+                if payload.action == "detach":
+                    for claim in linked:
+                        claim.evidence_item_id = None
+                invalidate_reconciliations(db, case.id)
+            elif payload.action != "bind" or db.get(EvidenceItem, uuid.UUID(payload.evidenceId)).status == "archived":
+                invalidate_materials(db, case.id)
         db.commit()
     return plan
 
@@ -732,7 +817,8 @@ def list_evidence(
     context: AuthContext = Depends(current_auth),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    _case_read(db, context.user, case_id)
+    case = _case_read(db, context.user, case_id)
+    states = evidence_agent.admissions(db, case)
     items = db.scalars(select(EvidenceItem).where(EvidenceItem.case_id == case_id).order_by(EvidenceItem.created_at)).all()
     return {
         "checklist": CHECKLIST,
@@ -740,7 +826,8 @@ def list_evidence(
             {
                 "id": str(item.id),
                 "file_id": str(item.file_id),
-                "file": _file_view(db.get(StoredFile, item.file_id)),
+                "file": _file_view(states[item.id].file),
+                "admission": states[item.id].public(),
                 "checklist_key": item.checklist_key,
                 "captured_at": item.captured_at.isoformat(),
                 "timestamp_kind": item.timestamp_kind,
@@ -748,7 +835,7 @@ def list_evidence(
                 "chain_hash": item.chain_hash,
                 "archived_at": item.archived_at.isoformat() if item.archived_at else None,
             }
-            for item in items
+            for item in items if item.id in states
         ],
     }
 
@@ -760,12 +847,19 @@ def add_evidence(
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    case = _own_case(db, context.user, case_id)
+    _own_case(db, context.user, case_id)
+    case = evidence_agent.lock(db, case_id)
     file = db.get(StoredFile, payload.file_id)
     if not file or file.case_id != case.id or file.kind != "evidence":
         raise HTTPException(422, "请先上传本案的存证文件")
     if not storage.verify_file(file.storage_key, file.sha256):
         raise HTTPException(409, "文件完整性校验失败")
+    previous = db.scalar(select(EvidenceItem).where(
+        EvidenceItem.case_id == case.id, EvidenceItem.file_id == file.id,
+        EvidenceItem.checklist_key != payload.checklist_key
+    ))
+    if previous:
+        raise HTTPException(409, "同一文件不能改用其他材料类型重复登记")
     item = EvidenceItem(
         case_id=case.id,
         file_id=file.id,
@@ -976,19 +1070,40 @@ def create_claim(
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    case = _own_case(db, context.user, case_id)
+    _own_case(db, context.user, case_id)
+    case = evidence_agent.lock(db, case_id)
     if payload.evidence_item_id:
-        evidence = db.get(EvidenceItem, payload.evidence_item_id)
-        if not evidence or evidence.case_id != case.id or evidence.status != "archived":
-            raise HTTPException(422, "证据必须是本案已归档的存证项")
-    if payload.evidence_item_id and evidence.checklist_key == "simulation":
-        raise HTTPException(422, "模拟材料不能用于扣款")
+        evidence_agent.require_allowed(evidence_agent.admissions(db, case), payload.evidence_item_id)
     claim = DepositClaim(case_id=case.id, **payload.model_dump())
     db.add(claim)
     db.flush()
     invalidate_reconciliations(db, case.id)
     _audit(db, context.user, "添加房东主张", "claim", str(claim.id))
     db.commit()
+    return _claim_view(claim)
+
+
+@router.put("/claims/{claim_id}/evidence")
+def update_claim_evidence(
+    claim_id: uuid.UUID,
+    payload: ClaimEvidence,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    case_id = db.scalar(select(DepositClaim.case_id).where(DepositClaim.id == claim_id))
+    if not case_id:
+        raise HTTPException(404, "主张不存在")
+    _own_case(db, context.user, case_id)
+    case = evidence_agent.lock(db, case_id)
+    claim = db.get(DepositClaim, claim_id)
+    if not claim or claim.evidence_item_id != payload.previous_evidence_item_id:
+        raise HTTPException(409, "关联已变化，请刷新主张")
+    evidence_agent.require_allowed(evidence_agent.admissions(db, case), payload.evidence_item_id, claim.id)
+    if claim.evidence_item_id != payload.evidence_item_id:
+        claim.evidence_item_id = payload.evidence_item_id
+        invalidate_reconciliations(db, case_id)
+        _audit(db, context.user, "更新主张存证", "claim", str(claim.id), payload.model_dump(mode="json"))
+        db.commit()
     return _claim_view(claim)
 
 
@@ -1016,8 +1131,8 @@ def create_reconciliation(
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    case = _own_case(db, context.user, case_id)
-    db.get(Case, case_id, with_for_update=True)
+    _own_case(db, context.user, case_id)
+    case = evidence_agent.lock(db, case_id)
     review = _latest_review(db, case_id)
     if review:
         if review.status != "completed" or not review.confirmed_at:
@@ -1027,11 +1142,12 @@ def create_reconciliation(
                      Decimal(str(payload.deposit_amount)) * 100 != plan["depositFen"]):
             raise HTTPException(409, "押金与已确认的合同不一致或缺失，请重新核对。")
     claims = db.scalars(select(DepositClaim).where(DepositClaim.case_id == case.id)).all()
+    states = evidence_agent.admissions(db, case)
     assessed = []
     max_deduction = 0.0
     for claim in claims:
-        evidence = db.get(EvidenceItem, claim.evidence_item_id) if claim.evidence_item_id else None
-        evidence_ok = bool(evidence and evidence.status == "archived")
+        evidence_agent.require_allowed(states, claim.evidence_item_id, claim.id)
+        evidence_ok = claim.evidence_item_id is not None
         basis_ok = bool(claim.contract_basis and claim.contract_basis.strip())
         amount = float(claim.amount)
         if claim.category == "natural_wear":
@@ -1079,7 +1195,7 @@ def create_reconciliation(
         revision=revision,
         deposit_amount=payload.deposit_amount,
         result=result,
-        input_hash=_claim_hash(payload.deposit_amount, claims),
+        input_hash=_claim_hash(payload.deposit_amount, claims, states),
     )
     db.add(reconciliation)
     db.flush()
@@ -1119,7 +1235,16 @@ def list_reconciliations(
 ) -> list[dict[str, Any]]:
     _case_read(db, context.user, case_id)
     rows = db.scalars(select(Reconciliation).where(Reconciliation.case_id == case_id).order_by(Reconciliation.revision.desc())).all()
-    return [reconciliation_payload(row) for row in rows]
+    if not rows:
+        return []
+    states = evidence_agent.admissions(db, db.get(Case, case_id))
+    result = []
+    for row in rows:
+        view = reconciliation_payload(row)
+        if row.status in {"draft", "confirmed"} and not _valid_inputs(db, row, states):
+            view.update(status="superseded", confirmed_at=None)
+        result.append(view)
+    return result
 
 
 @router.post("/reconciliations/{reconciliation_id}/confirm")
@@ -1132,15 +1257,14 @@ def confirm_reconciliation(
     if not row:
         raise HTTPException(404, "核算记录不存在")
     _own_case(db, context.user, row.case_id)
-    db.get(Case, row.case_id, with_for_update=True)
+    case = evidence_agent.lock(db, row.case_id)
     db.refresh(row)
     latest = db.scalar(
         select(Reconciliation).where(Reconciliation.case_id == row.case_id).order_by(Reconciliation.revision.desc()).limit(1)
     )
     if latest.id != row.id or row.status != "draft":
         raise HTTPException(409, "只能确认最新且尚未失效的核算结果")
-    claims = db.scalars(select(DepositClaim).where(DepositClaim.case_id == row.case_id)).all()
-    if _claim_hash(float(row.deposit_amount), claims) != row.input_hash:
+    if not _valid_inputs(db, row, evidence_agent.admissions(db, case)):
         raise HTTPException(409, "核算输入已变化，请重新核算")
     row.status = "confirmed"
     row.confirmed_at = utcnow()
@@ -1468,19 +1592,21 @@ def assemble_material(
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    case = _own_case(db, context.user, case_id)
+    _own_case(db, context.user, case_id)
+    case = evidence_agent.lock(db, case_id)
     reconciliation = db.scalar(
         select(Reconciliation).where(Reconciliation.case_id == case.id, Reconciliation.status == "confirmed").order_by(Reconciliation.revision.desc()).limit(1)
     )
     if not reconciliation:
         raise HTTPException(409, "请先确认当前押金核算结果")
-    evidence = evidence_agent.material_evidence(db, case)
-    files = [db.get(StoredFile, item.file_id) for item in evidence]
+    states, manifest = _require_current_packet(db, case, reconciliation)
+    evidence = [entry.item for entry in states.values() if entry.eligible]
     content = {
         "title": case.title,
         "channel": payload.channel,
         "requirements": CHANNELS[payload.channel],
-        "evidence_directory": [file.original_name for file in files if file],
+        "evidence_directory": [entry["name"] for entry in manifest],
+        "evidence_manifest": manifest,
         "timeline": [{"at": item.archived_at.isoformat() if item.archived_at else "", "event": f"归档存证 {item.checklist_key}"} for item in evidence],
         "reconciliation": {"id": str(reconciliation.id), "revision": reconciliation.revision, **reconciliation.result},
         "draft": f"{case.title}的争议材料草稿。押金参考返还区间为 {reconciliation.result['refund_low']} 至 {reconciliation.result['refund_high']} 元。",
@@ -1520,7 +1646,20 @@ def list_materials(
 ) -> list[dict[str, Any]]:
     _case_read(db, context.user, case_id)
     rows = db.scalars(select(DisputeMaterial).where(DisputeMaterial.case_id == case_id).order_by(DisputeMaterial.created_at.desc())).all()
-    return [_material_view(row) for row in rows]
+    if not rows:
+        return []
+    states = evidence_agent.admissions(db, db.get(Case, case_id))
+    manifest = evidence_agent.snapshot(states)
+    result = []
+    for row in rows:
+        view = _material_view(row)
+        if row.status in {"draft", "confirmed"}:
+            recon = db.get(Reconciliation, row.reconciliation_id)
+            if (row.content.get("evidence_manifest") != manifest or not recon
+                    or recon.status != "confirmed" or not _valid_inputs(db, recon, states)):
+                view.update(status="invalidated", confirmed_at=None)
+        result.append(view)
+    return result
 
 
 @router.post("/materials/{material_id}/confirm")
@@ -1533,11 +1672,14 @@ def confirm_material(
     if not material:
         raise HTTPException(404, "材料不存在")
     _own_case(db, context.user, material.case_id)
+    case = evidence_agent.lock(db, material.case_id)
+    db.refresh(material)
     reconciliation = db.get(Reconciliation, material.reconciliation_id)
     if not reconciliation or reconciliation.status != "confirmed":
         raise HTTPException(409, "核算结果已经变化，请重新组装材料")
     if material.status != "draft":
         raise HTTPException(409, "该材料当前不能确认")
+    _require_current_packet(db, case, reconciliation, material)
     material.status = "confirmed"
     material.confirmed_at = utcnow()
     material.confirmed_by_id = context.user.id
@@ -1556,9 +1698,12 @@ def export_material(
     if not material:
         raise HTTPException(404, "材料不存在")
     _own_case(db, context.user, material.case_id)
+    case = evidence_agent.lock(db, material.case_id)
+    db.refresh(material)
     reconciliation = db.get(Reconciliation, material.reconciliation_id)
     if material.status != "confirmed" or not reconciliation or reconciliation.status != "confirmed":
         raise HTTPException(409, "只能导出当前有效且已确认的材料")
+    _require_current_packet(db, case, reconciliation, material)
     content = material.content
     body = content["draft"] + "\n\n材料清单：\n" + "\n".join(f"- {item}" for item in content["requirements"])
     body += "\n\n证据目录：\n" + ("\n".join(f"- {item}" for item in content["evidence_directory"]) or "暂无已归档证据")

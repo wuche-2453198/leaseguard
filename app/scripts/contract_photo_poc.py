@@ -8,7 +8,9 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 from secrets import randbelow
+
 from fastapi.testclient import TestClient
+
 from backend.config import settings
 from backend.main import app
 from backend.tests.test_mvp_domain import _drain_jobs, _register
@@ -89,9 +91,37 @@ def run(root, run_name):
         review = record(
             "review", client.get("/api/v1/contract-reviews/" + start["review"]["id"])
         )
+        if run_name == "round9":
+            path = "/api/v1/contract-reviews/" + review["id"]
+            crops = []
+            for page in review["pages"]:
+                for index, hint in enumerate(page.get("amount_hints", [])):
+                    response = client.get(
+                        f"{path}/pages/{page['page']}/amounts/{index}"
+                    )
+                    response.raise_for_status()
+                    assert response.content.startswith(b"\x89PNG")
+                    crops.append(
+                        {
+                            "field": hint["field"],
+                            "http": response.status_code,
+                            "sha256": hashlib.sha256(response.content).hexdigest(),
+                        }
+                    )
+            blocked = client.post(path + "/confirm", headers=headers)
+            assert blocked.status_code == 409 and review["agent"]["depositFen"] is None
+            assert review["agent"]["semantic"]["calls"] == 0
+            result["checks"] = {"crops": crops, "confirm": blocked.status_code}
         json.dump(result, dest, ensure_ascii=False, indent=2)
         print(review["status"], result["versions"])
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]).resolve(), "retest" if "--retest" in sys.argv else "baseline")
+    name = (
+        "round9"
+        if "--round9" in sys.argv
+        else "retest"
+        if "--retest" in sys.argv
+        else "baseline"
+    )
+    run(Path(sys.argv[1]).resolve(), name)

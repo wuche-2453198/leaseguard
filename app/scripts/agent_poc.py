@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from uuid import UUID
 
+from agent.tools import AMOUNT, decimal_amount
 from backend.documents import extract_fields, extract_pages, split_clauses
 from backend.models import ContractReview
 from backend.review_agent import plan, public_plan, resolve
@@ -21,9 +22,11 @@ def replay(name, pages):
     )
     plan(review)
     state = public_plan(review)
+    # Keep the historical first-hit comparator separate from current conflict handling.
+    first = AMOUNT.search("\n".join(p["text"] for p in pages))
     record = {
         "sample": name,
-        "firstMatchYuan": fields.get("deposit", {}).get("value"),
+        "firstMatchYuan": float(decimal_amount(first[1])) if first else None,
         "rules": [f["rule_id"] for f in result["findings"]],
         "depositFen": state.get("depositFen"),
         "reason": state["reason"],

@@ -177,6 +177,16 @@ try {
   await claimSelects[1].select(evidenceOptions[0])
   await clickText('加入核算', true)
   await waitForText('主张已保存')
+  for (const id of ['', evidenceOptions[0]]) {
+    await page.select('.claim-reference select', id)
+    const response = page.waitForResponse(r => r.url().includes('/claims/') && r.request().method() === 'PUT')
+    await clickText('更新关联', true)
+    const result = await response
+    if (!result.ok() || (await result.json()).evidence_item_id !== (id || null)) throw new Error('主张关联未按预期更新')
+    await waitForText('证据关联已更新')
+    await page.waitForFunction(value => document.querySelector('.claim-reference select')?.value === value
+      && [...document.querySelectorAll('.claim-reference button')].some(b => b.innerText === '更新关联' && b.disabled), {}, id)
+  }
   await clickText('生成新核算版本', true)
   await waitForText('新核算版本已生成')
   await clickChecks('.confirm-deposit-panel')
@@ -187,6 +197,8 @@ try {
   await waitForText('当前文书')
   await clickText('按此通道组装材料', true)
   await waitForText('材料草稿已根据当前有效核算重新组装')
+  await waitForText('核对证据来源和摘要')
+  if (!(await page.$eval('.packet-refs', n => n.textContent.includes('evidence.png')))) throw new Error('材料缺少关联文件')
   await clickChecks('.material-confirm')
   await clickText('确认当前材料', true)
   await waitForText('当前材料已确认')
@@ -208,6 +220,7 @@ try {
   await clickText('合同审查')
   await waitForText('当前审查 · 修订号')
 
+  await page.waitForNetworkIdle({ idleTime: 300 })
   await clickText('退出', true)
   await waitForText('登录租安')
   await page.type('input[placeholder="手机号或用户名"]', phone)
@@ -215,6 +228,7 @@ try {
   await page.click('.auth-form-wrap .button-primary')
   await waitForText('最近的处理结果')
 
+  await page.waitForNetworkIdle({ idleTime: 300 })
   await clickText('退出', true)
   await waitForText('登录租安')
   execFileSync(
@@ -244,6 +258,7 @@ try {
   await clickText('创建账号', true)
   await waitForText(staffUsername)
 
+  await page.waitForNetworkIdle({ idleTime: 300 })
   await clickText('退出', true)
   await waitForText('登录租安')
   await page.type('input[placeholder="手机号或用户名"]', staffUsername)
@@ -251,6 +266,7 @@ try {
   await page.click('.auth-form-wrap .button-primary')
   await waitForText('尚无获授权案件')
 
+  await page.waitForNetworkIdle({ idleTime: 300 })
   await clickText('退出', true)
   await waitForText('登录租安')
   await page.type('input[placeholder="手机号或用户名"]', phone)

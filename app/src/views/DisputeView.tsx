@@ -47,6 +47,17 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
   const info = channelInfo[channel]
   const allChecked = checks.every(Boolean)
 
+  const actionError = async (reason: unknown, fallback: string) => {
+    setNotice('')
+    if (reason instanceof ApiError && reason.status === 409) {
+      setExported(null)
+      setChecks([false, false, false, false])
+      setMaterials([])
+      await load()
+    }
+    setError(reason instanceof ApiError ? reason.message : fallback)
+  }
+
   const assemble = async () => {
     setBusy(true)
     setError('')
@@ -57,7 +68,7 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
       setExported(null)
       setNotice('材料草稿已根据当前有效核算重新组装。')
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : '组装材料失败')
+      await actionError(reason, '组装材料失败')
     } finally {
       setBusy(false)
     }
@@ -71,7 +82,7 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
       setMaterials((rows) => rows.map((item) => (item.id === updated.id ? updated : item)))
       setNotice('当前材料已确认，可以生成带版本水印的 PDF。')
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : '确认失败')
+      await actionError(reason, '确认失败')
     } finally {
       setBusy(false)
     }
@@ -86,7 +97,7 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
       openDownload(file.download_url)
       setNotice('材料 PDF 已生成，链接十分钟内有效。')
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : '导出失败')
+      await actionError(reason, '导出失败')
     } finally {
       setBusy(false)
     }
@@ -130,7 +141,15 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
               <h4>所需材料</h4>
               <div className="submission-list">{current.content.requirements.map((item) => <div key={item}><span className="check-circle done">✓</span><p><strong>{item}</strong><small>来自当前案件版本</small></p></div>)}</div>
               <h4>已归档证据</h4>
-              <p>{current.content.evidence_directory.length ? current.content.evidence_directory.join('、') : '当前没有已归档证据，材料会保留证据缺口。'}</p>
+              <p>{current.content.evidence_directory.length ? current.content.evidence_directory.join('、') : '尚无符合准入条件的证据，请核对归档、物件关联和文件完整性。'}</p>
+              {!!current.content.evidence_manifest?.length && <details className="packet-refs"><summary>核对证据来源和摘要</summary>
+                {current.content.evidence_manifest.map(row => {
+                  const titles = reconciliation?.result.claims.filter(c => c.evidence_item_id === row.id).map(c => c.title)
+                  return <p key={row.id}>{row.name} · {row.reason === 'checked' ? '物件已核对' : '区域清单已归档'} ·
+                    {titles?.length ? ' 关联主张 ' + titles.join('、') : ' 未用于扣款核算'} · SHA-256 <code>{row.sha256}</code>
+                  </p>
+                })}
+              </details>}
               <p className="document-watermark">草稿 · 核算 v{reconciliation?.revision ?? '未绑定'} · 材料 {current.id.slice(0, 8)}</p>
             </div>
           ) : (

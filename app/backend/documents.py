@@ -5,6 +5,7 @@ import re
 from typing import Any
 from xml.sax.saxutils import escape
 
+from agent.tools import AMOUNT, MONTHLY, decimal_amount
 
 ARTICLE_RE = re.compile(r"第[一二三四五六七八九十百零〇0-9]+条[^\n]{0,60}")
 
@@ -38,12 +39,43 @@ def ocr_needs_review(text: str, confidence: float) -> bool:
     """A high page mean cannot clear a missing deposit or a damaged currency span."""
     if confidence < 0.75:
         return True
-    if re.search(r"押金|保证金", text) and "deposit" not in extract_fields([{"text": text}]):
+    fields = extract_fields([{"text": text}])
+    if re.search(r"押金|保证金", text) and "deposit" not in fields:
         return True
-    amounts = re.findall(
-        r"(?:人民币|[¥￥]|月租金|租金|押金|保证金)[ \t:：为￥¥]*([^。\n元]{1,18})元", text
-    )
-    return any(not re.fullmatch(r"\d+(?:,\d{3})*(?:\.\d{1,2})?", value.strip()) for value in amounts)
+    if re.search(r"每月租金|租金每月|月租", text) and "monthly_rent" not in fields:
+        return True
+    rest = AMOUNT.sub("", MONTHLY.sub("", text))
+    return bool(re.search(r"(?:人民币|[¥￥]|押金为)[^。\n元]{1,18}元", rest))
+
+
+def _image_page(data, number, *, retry=True):
+    text, confidence = _ocr_bytes(data)
+    page = {
+        "page": number,
+        "text": text,
+        "confidence": round(confidence, 4),
+        "needs_review": ocr_needs_review(text, confidence),
+    }
+    if retry and page["needs_review"]:
+        try:
+            from .amount_ocr import proposals
+
+            page["amount_hints"] = proposals(data, _ocr_engine())
+        except Exception:
+            # Missing OCR support must never clear a warning or lose first-pass text.
+            page["amount_hints"] = []
+            page["amount_retry_failed"] = True
+    return page
+
+
+def render_page(data: bytes, index: int) -> bytes:
+    import fitz
+
+    with fitz.open(stream=data, filetype="pdf") as document:
+        page = document.load_page(index)
+        if page.rect.width * page.rect.height * 1.7**2 > 24_000_000:
+            raise ValueError("页面过大，请拆分后上传")
+        return page.get_pixmap(matrix=fitz.Matrix(1.7, 1.7)).tobytes("png")
 
 
 def extract_pages(data: bytes, media_type: str, filename: str) -> list[dict[str, Any]]:
@@ -53,42 +85,37 @@ def extract_pages(data: bytes, media_type: str, filename: str) -> list[dict[str,
 
         reader = PdfReader(io.BytesIO(data))
         pages: list[dict[str, Any]] = []
+        if len(reader.pages) > 20:
+            raise ValueError("合同超过 20 页，请拆分后重新上传")
         for index, page in enumerate(reader.pages, start=1):
             text = (page.extract_text() or "").strip()
-            confidence = 0.99 if text else 0.0
-            used_ocr = False
             if len(text) < 20:
                 try:
-                    import fitz
-
-                    document = fitz.open(stream=data, filetype="pdf")
-                    pixmap = document.load_page(index - 1).get_pixmap(matrix=fitz.Matrix(1.7, 1.7))
-                    ocr_text, confidence = _ocr_bytes(pixmap.tobytes("png"))
-                    document.close()
-                    if ocr_text:
-                        used_ocr = True
-                        text = ocr_text
+                    scanned = _image_page(
+                        render_page(data, index - 1), index, retry=index <= 5
+                    )
+                    if scanned["text"] or scanned.get("amount_hints"):
+                        pages.append(scanned)
+                        continue
                 except Exception:
                     pass
             pages.append(
                 {
                     "page": index,
                     "text": text,
-                    "confidence": round(confidence, 4),
-                    "needs_review": ocr_needs_review(text, confidence) if used_ocr else confidence < 0.75,
+                    "confidence": 0.99 if text else 0.0,
+                    "needs_review": len(text) < 20,
                 }
             )
         return pages
-    if media_type.startswith("image/") or suffix in {"png", "jpg", "jpeg", "webp", "bmp"}:
-        text, confidence = _ocr_bytes(data)
-        return [
-            {
-                "page": 1,
-                "text": text,
-                "confidence": round(confidence, 4),
-                "needs_review": ocr_needs_review(text, confidence),
-            }
-        ]
+    if media_type.startswith("image/") or suffix in {
+        "png",
+        "jpg",
+        "jpeg",
+        "webp",
+        "bmp",
+    }:
+        return [_image_page(data, 1)]
     if media_type.startswith("text/") or suffix in {"txt", "md"}:
         text = data.decode("utf-8", errors="replace")
         return [
@@ -106,14 +133,15 @@ def extract_fields(pages: list[dict[str, Any]]) -> dict[str, Any]:
     text = "\n".join(page.get("text", "") for page in pages)
     fields: dict[str, Any] = {}
 
-    def money(pattern: str, key: str) -> None:
-        match = re.search(pattern, text)
-        if match:
-            fields[key] = {"value": float(match.group(1).replace(",", "")), "raw": match.group(0)}
+    for key, pattern in (("monthly_rent", MONTHLY), ("deposit", AMOUNT)):
+        matches = [m for m in pattern.finditer(text) if len(m[1]) < 20]
+        values = {decimal_amount(m[1]) for m in matches}
+        if len(values) == 1 and 0 < (value := values.pop()) < 10_000_000_000:
+            fields[key] = {"value": float(value), "raw": matches[0].group(0)}
 
-    money(r"(?:月租金|租金(?:为|是)?)\s*[:：]?\s*(?:人民币|¥|￥)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", "monthly_rent")
-    money(r"(?:押金|保证金)(?:为|是|共计)?\s*[:：]?\s*(?:人民币|¥|￥)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", "deposit")
-    term = re.search(r"(?:租期|租赁期限)[^。\n]{0,20}?([0-9一二三四五六七八九十]+)\s*(个月|年)", text)
+    term = re.search(
+        r"(?:租期|租赁期限)[^。\n]{0,20}?([0-9一二三四五六七八九十]+)\s*(个月|年)", text
+    )
     if term:
         fields["lease_term"] = {"value": term.group(0), "raw": term.group(0)}
     return_at = re.search(r"(?:[0-9一二三四五六七八九十]+(?:个工作日|日|天)内)[^。\n]{0,30}?返还[^。\n]{0,20}", text)

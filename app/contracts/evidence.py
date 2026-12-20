@@ -101,6 +101,7 @@ class Context(Model):
     statements: list[str] = Field(default_factory=list)
     receipt: str | None = None
     receiptId: str | None = None
+    managedEvidence: list[Id] = Field(default_factory=list)
     lastEvent: str | None = None
 
 

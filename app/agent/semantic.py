@@ -2,13 +2,12 @@
 
 import json
 import re
-from decimal import Decimal
 
 from contracts.review import Model
 from contracts.semantic import Conflict, FollowUp, Reading, SemanticView, Snippet, Turn
 
 from .priority import Metrics, infer
-from .tools import AMOUNT
+from .tools import AMOUNT, decimal_amount
 
 QUESTIONS = {
     "version": "双方是否签署过修改这些约定的补充协议？",
@@ -65,7 +64,7 @@ def prepare(pages: list[dict]) -> SemanticView:
     snippets = []
 
     def alias(match):
-        value = Decimal(match[1].replace(",", ""))
+        value = decimal_amount(match[1])
         return "押金金额" + aliases.setdefault(value, f"#{len(aliases) + 1}")
 
     for page in pages:

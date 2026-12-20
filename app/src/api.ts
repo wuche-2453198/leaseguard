@@ -150,11 +150,11 @@ export const api = {
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}`),
   getProcessingJob: (jobId: string) =>
     request<ProcessingJob>(`/api/v1/jobs/${jobId}`),
-  correctReviewPage: (review: ContractReview, page: number, text: string) =>
+  correctReviewPage: (review: ContractReview, page: number, text: string, amountsReviewed = false) =>
     request<ContractReview>(`/api/v1/contract-reviews/${review.id}/pages/${page}/correct`, {
       headers: reviewHeaders(review),
       method: 'POST',
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, amounts_reviewed: amountsReviewed }),
     }),
   semanticReview: (reviewId: string, plan: ReviewPlan, command: SemanticCommand) =>
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/semantic`, {
@@ -227,6 +227,11 @@ export const api = {
     }),
   deleteClaim: (claimId: string) =>
     request<void>(`/api/v1/claims/${claimId}`, { method: 'DELETE' }),
+  updateClaimEvidence: (claim: DepositClaim, evidenceId: string | null) =>
+    request<DepositClaim>(`/api/v1/claims/${claim.id}/evidence`, {
+      method: 'PUT',
+      body: JSON.stringify({ previous_evidence_item_id: claim.evidence_item_id, evidence_item_id: evidenceId }),
+    }),
   listReconciliations: (caseId: string) =>
     request<Reconciliation[]>(`/api/v1/cases/${caseId}/reconciliations`),
   createReconciliation: (
@@ -379,6 +384,17 @@ export interface ReviewPage {
   confidence: number
   needs_review: boolean
   corrected?: boolean
+  ocr_text?: string
+  amounts_reviewed?: boolean
+  amount_retry_failed?: boolean
+  amount_hints?: Array<{
+    field: 'monthly_rent' | 'deposit'
+    candidate_fen: number | null
+    votes: number
+    attempts: number
+    variants: Array<{ fen: number; votes: number }>
+    box: number[]
+  }>
 }
 
 export interface RiskFinding {
@@ -466,6 +482,11 @@ export interface EvidenceChecklistItem {
 }
 
 export interface EvidenceItem {
+  admission: {
+    eligible: boolean
+    reason: 'legacy' | 'checked' | 'simulation' | 'staging' | 'invalid' | 'unlinked' | 'pending'
+    claim_id: string | null
+  }
   id: string
   file_id: string
   file: ServerFile
@@ -634,6 +655,7 @@ export interface DisputeMaterial {
     channel: string
     requirements: string[]
     evidence_directory: string[]
+    evidence_manifest?: Array<{ id: string; sha256: string; name: string; claim_id: string | null; reason: string }>
     timeline: Array<{ at: string; event: string }>
     reconciliation: Record<string, unknown>
     draft: string

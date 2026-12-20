@@ -5,9 +5,17 @@ from decimal import Decimal
 
 from contracts.review import Risk
 
-AMOUNT = re.compile(
-    r"(?:押金|保证金)\s*(?:为|是|共计|[：:])?\s*(?:人民币)?\s*[¥￥]?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s*元"
+# Keep the complete unit in the match. "租金为12个月付一次" is not a price.
+PRICE = (
+    r"(?:[ \t]*金额)?(?:[ \t]*(?:为|是))?(?:[ \t:：]*人民币)?[ \t￥¥:：]*((?:\d{1,3}(?:[,，]\d{3})+|\d+)(?:[.．]\d{1,2})?)[ \t]*元(?![万亿])"
 )
+# A combined payment is not the security deposit. Leave totals for review.
+AMOUNT = re.compile(r"(?<!租金)(?<!租金及)(?<!租金与)(?<!租金和)(?<!租金加)(?<!租金、)(?:押金|保证金)" + PRICE)
+MONTHLY = re.compile(r"(?:每月租金|租金每月|月租金?|租金[ \t]*[（(]每月[）)])" + PRICE)
+
+
+def decimal_amount(value: str) -> Decimal:
+    return Decimal(value.replace("，", "").replace(",", "").replace("．", "."))
 
 
 def classify(clause: str | None) -> Risk:
@@ -31,7 +39,7 @@ def classify(clause: str | None) -> Risk:
 def extract(text: str) -> tuple[int | None, str | None, str | None]:
     lines = [s.strip() for s in re.findall(r"[^。！？\n]+[。！？]?", text) if s.strip()]
     deposits = [
-        (int(Decimal(match[1].replace(",", "")) * 100), line)
+        (int(decimal_amount(match[1]) * 100), line)
         for line in lines
         for match in AMOUNT.finditer(line)
         if len(match[1]) < 20
@@ -55,7 +63,7 @@ def extract_candidates(text: str):
         start = sentence.start() + len(raw) - len(raw.lstrip())
         for match in AMOUNT.finditer(line):
             digits = match[1].replace(",", "")
-            if len(digits) > 19 or (fen := int(Decimal(digits) * 100)) > 999_999_999_999:
+            if len(digits) > 19 or (fen := int(decimal_amount(digits) * 100)) > 999_999_999_999:
                 raise ValueError("invalid_amount")
             ref = Citation(start=start, end=start + len(line), text=line)
             refs = amounts.setdefault(fen, [])
