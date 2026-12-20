@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, ApiError, type ContractReview, type ProcessingJob } from '../api'
+import { api, ApiError, type ContractReview, type ProcessingJob, type SemanticCommand } from '../api'
 import { Badge, Button, SectionHeader } from '../components/ui'
+import { SemanticPanel } from './SemanticPanel'
 import { ReviewAssistant } from './ReviewAssistant'
 import { fullDate, openDownload } from '../lib/files'
 import type { AppView } from '../ui-types'
@@ -22,6 +23,7 @@ export function ContractReviewView({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [reviewing, setReviewing] = useState(false)
   const [job, setJob] = useState<ProcessingJob | null>(null)
   const [pageText, setPageText] = useState('')
   const [editingPage, setEditingPage] = useState(1)
@@ -122,6 +124,24 @@ export function ContractReviewView({
       setError(reason instanceof ApiError ? reason.message : '押金选择未保存，请重试。')
     } finally {
       setBusy(false)
+    }
+  }
+
+  const semantic = async (command: SemanticCommand) => {
+    if (!active || !plan || plan.status === 'unavailable' || busy || historical || dirty || active.confirmed_at) return
+    setBusy(true)
+    setReviewing(true)
+    setError('')
+    setNotice('')
+    try {
+      const updated = await api.semanticReview(active.id, plan, command)
+      setReviews(rows => rows.map(row => row.id === updated.id ? updated : row))
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 409) await load()
+      setError(reason instanceof ApiError ? reason.message : '复核未完成，请刷新核对。')
+    } finally {
+      setBusy(false)
+      setReviewing(false)
     }
   }
 
@@ -235,6 +255,9 @@ export function ContractReviewView({
 
           {historical ? <div className="binding-note">这是历史合同，请切换到最新合同进行核对。</div> :
             <ReviewAssistant review={active} disabled={busy || dirty} onChoose={choose} />}
+          {!historical && plan && plan.status !== 'unavailable' && plan.status !== 'failed' &&
+            <SemanticPanel key={plan.runId} view={plan.semantic} confirmed={!!active.confirmed_at}
+              working={reviewing} disabled={busy || dirty} onSubmit={semantic} />}
           {dirty && <div className="binding-note">文字已修改，请保存修正后再选择金额或确认审查。</div>}
 
           <div className="doc-desk">

@@ -147,6 +147,14 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text }),
     }),
+  semanticReview: (reviewId: string, plan: ReviewPlan, command: SemanticCommand) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/semantic`, {
+      method: 'POST',
+      body: JSON.stringify({
+        ...command, requestId: crypto.randomUUID(), runId: plan.runId,
+        inputRev: plan.inputRev, expectedProgressRev: plan.progressRev,
+      }),
+    }),
   resolveDeposit: (reviewId: string, plan: ReviewPlan, todoId: string, optionId: string) =>
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/actions`, {
       method: 'POST',
@@ -374,7 +382,27 @@ export interface RiskFinding {
 
 type AgentRef = { page: number; text: string }
 
+type Topic = 'wear' | 'repair' | 'deposit'
+type Question = { id: 'version' | 'payment' | 'condition' | 'repair' | 'signed' | 'record' | 'photo' | 'bill'; text: string }
+export type SemanticAnswer = 'yes' | 'no' | 'unsure'
+export type SemanticCommand =
+  | { action: 'review_semantics'; syntheticConsent: true }
+  | { action: 'answer_semantic'; questionId: Question['id']; answer: SemanticAnswer }
+
+export interface SemanticView {
+  status: 'ready' | 'blocked' | 'asking' | 'done' | 'fallback'
+  reason: string
+  snippets: Array<{ id: number; page: number; topic: Topic; text: string }>
+  readings: Array<{ ref: number; label: 'deduct' | 'exempt' | 'tenant' | 'owner' | 'amount' | 'unclear'; text: string }>
+  conflicts: Array<{ first: number; second: number; topic: Topic }>
+  history: Array<{ question: Question; answer: SemanticAnswer }>
+  question: Question | null
+  source: 'none' | 'tongji' | 'local'
+  calls: number
+}
+
 export interface ReviewPlan {
+  semantic: SemanticView
   status: 'ready' | 'waiting_user' | 'failed'
   reason: string
   runId: string

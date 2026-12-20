@@ -19,7 +19,7 @@ const contractFile = path.join(tempDir, 'contract.txt')
 const evidenceFile = path.join(tempDir, 'evidence.png')
 writeFileSync(
   contractFile,
-  '第一条 月租金为3500元，押金为3200元。补充协议约定押金为3500元。\n第二条 租赁期限一年，押金在退租后七日内返还。\n第三条 房屋的一切维修费用均由乙方承担。\n第四条 退租时自然损耗可从押金中扣除。',
+  '第一条 月租金为3500元；押金为3200元。补充协议约定押金为3500元。\n第二条 租赁期限一年，押金在退租后七日内返还。\n第三条 房屋的一切维修费用均由乙方承担。\n第四条 退租时自然损耗可从押金中扣除。第五条 补充协议约定退租时自然损耗不得从押金中扣除。',
 )
 writeFileSync(evidenceFile, 'smoke evidence content')
 
@@ -119,6 +119,23 @@ try {
   if (await page.evaluate(() => document.documentElement.scrollWidth > 375)) {
     throw new Error('候选页横向溢出')
   }
+  await waitForText('开始语义复核')
+  if (!await page.$eval('.semantic-panel > button', button => button.disabled)) {
+    throw new Error('没有同意时模型调用应被禁用')
+  }
+  if (process.env.LG_SEMANTIC_LIVE === '1') {
+    await page.locator('.semantic-panel .confirm-check').click()
+    await clickText('开始语义复核')
+    await page.waitForSelector('.semantic-alert', { timeout: 18000 })
+    await page.waitForSelector('.semantic-ask')
+    await clickText('否', true)
+    await waitForText('回答仅记录为线索', 18000)
+    if (await page.$('.semantic-ask')) await clickText('暂不确定', true)
+    await waitForText('本轮追问已结束')
+    if (await page.evaluate(() => document.documentElement.scrollWidth > 375)) {
+      throw new Error('语义复核窄屏溢出')
+    }
+  }
   await clickText('选择 ¥3,500')
   await waitForText('已选押金 ¥3,500')
   await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 })
@@ -126,6 +143,7 @@ try {
   await waitForText('从合同到争议材料')
   await clickText('合同审查')
   await waitForText('已选押金 ¥3,500')
+  if (process.env.LG_SEMANTIC_LIVE === '1') await waitForText('本轮追问已结束')
   await clickText('确认当前审查结果')
   await waitForText('当前审查结果已确认')
   await clickText('导出修订函 PDF')
