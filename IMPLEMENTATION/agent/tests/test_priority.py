@@ -71,7 +71,7 @@ def test_wire_and_authority(monkeypatch):
     ],
 )
 def test_reject_illegal_or_truncated(monkeypatch, bad):
-    monkeypatch.setattr(provider, "complete", lambda *_: bad)
+    monkeypatch.setattr(provider, "complete", lambda *_, **kwargs: bad)
     planner = ProviderPlanner("先说明责任")
     result = run_case(planner)
     assert planner.metrics.outcome == "invalid"
@@ -80,7 +80,7 @@ def test_reject_illegal_or_truncated(monkeypatch, bad):
 
 
 def test_skip_when_not_needed(monkeypatch):
-    monkeypatch.setattr(provider, "complete", lambda *_: pytest.fail("no inference"))
+    monkeypatch.setattr(provider, "complete", lambda *_, **kwargs: pytest.fail("no inference"))
     assert run_case(for_goal("先看条款")).agent.todos[0].kind == "check_clause"
     assert run_case(for_goal(None, "provider")).agent.todos[0].kind == "resolve_deposit"
     planner = ProviderPlanner("先看条款")

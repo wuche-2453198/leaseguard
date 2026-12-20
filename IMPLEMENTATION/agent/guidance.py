@@ -160,6 +160,33 @@ TOOLS = {
 }
 
 
+# Suppress only explicit statements of absence. This cannot mark evidence as verified.
+MATERIALS = {
+    "transfer": r"(?:银行)?(?:转账(?:凭证|记录)?|流水)",
+    "receipt": r"(?:押金)?(?:收据|收条)",
+    "signed": r"签字(?:版)?合同",
+    "rider": r"补充协议",
+    "wear_text": r"(?:自然损耗)?条款原文",
+    "wear_addendum": r"补充(?:说明|约定)",
+    "photo": r"(?:入住|交房)?(?:照片|旧照)",
+    "checklist": r"(?:入住)?交接清单",
+    "invoice": r"(?:维修)?(?:发票|票据)",
+    "breakdown": r"(?:扣款|费用|分项)(?:清单|明细)",
+}
+
+
+def explicitly_absent(goal: str, key: QuestionKey) -> bool:
+    name = MATERIALS[key]
+    if key == "transfer" and re.search(r"(?<!不是)没(?:有)?(?:走|用|通过)(?:银行)?转账", goal):
+        return True
+    return bool(
+        re.search(
+            rf"(?<!不是)(?:没(?:有|留下|保留)|拿不到|找不到|没有拍)(?:任何)?{name}|{name}(?:丢了|弄丢|遗失|找不到|没留)",
+            goal,
+        )
+    )
+
+
 def assist(
     d: Decision, goal: str | None, mode: str, inventory: Inventory, metrics: Metrics | None = None
 ):
@@ -169,6 +196,11 @@ def assist(
         not goal
         or not goal.strip()
         or mode == "priority"
+        or a.guidance
+        or "plan_guidance" in a.steps
+        or "no_guidance" in a.steps
+        or "guidance_skipped_budget" in a.steps
+        or "gap_not_supported" in a.steps
         or a.status not in ("ready", "waiting_user")
     ):
         return
@@ -200,7 +232,17 @@ def assist(
     if not finding or (p.gap == "version" and d.review.depositFen is not None):
         a.steps.append("gap_not_supported")
         return
-    questions = [Question(id=k, text=QUESTIONS[k]) for k in (p.ask, p.ifMissing) if k]
+    questions = []
+    for key in (p.ask, p.ifMissing):
+        if not key:
+            continue
+        if explicitly_absent(goal, key):
+            a.steps.append("skip_absent_" + key)
+            continue
+        questions.append(Question(id=key, text=QUESTIONS[key]))
+    if not questions:
+        a.steps.append("no_guidance")
+        return
     a.guidance = Guidance(
         source=source,
         sourceInputRev=d.inputRev,
@@ -212,7 +254,7 @@ def assist(
     if p.gap in ("wear", "payment", "version"):
         first = "check_clause" if p.gap == "wear" else "resolve_deposit"
         a.todos.sort(key=lambda t: t.kind != first)
-    a.steps.append("ask_" + p.ask)
+    a.steps.append("ask_" + questions[0].id)
 
 
 def answer(d: Decision, command: AnswerQuestion):

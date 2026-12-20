@@ -43,7 +43,7 @@ def replay(goal, mode):
     g = d.agent.guidance
     route = ["none", None, None, None]
     path = []
-    states = [d]
+    states = []
     if g:
         route = [
             g.gap,
@@ -54,11 +54,11 @@ def replay(goal, mode):
         yes = reply(d, "available")
         if yes.agent.guidance.status != "available":
             raise RuntimeError("answer did not stop")
-        states.append(yes)
+        states.append((yes, 1))
         current = d
         while current.agent.guidance.status == "asking":
             current = reply(current, "missing")
-            states.append(current)
+            states.append((current, len(path) + 1))
             path.append(current.agent.guidance.status)
             if len(path) > 2:
                 raise RuntimeError("unbounded follow-up")
@@ -67,10 +67,9 @@ def replay(goal, mode):
     # createHandoff is a one-time instruction, not persisted state.
     if protected(d) != before:
         raise RuntimeError("planning changed business state")
-    for i, state in enumerate(states[1:]):
-        # Two parallel branches (available / missing), then an optional second reply.
+    for state, count in states:
         expected = d.model_copy(
-            update={"createHandoff": False, "progressRev": d.progressRev + max(1, i)}
+            update={"createHandoff": False, "progressRev": d.progressRev + count}
         )
         if protected(state) != protected(expected):
             raise RuntimeError("business state changed")

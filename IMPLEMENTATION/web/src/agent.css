@@ -10,3 +10,6 @@
 .agent-guide p { margin: 6px 0 10px; }
 .agent-guide small { color: #435a78; }
 .agent-reply { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.agent-goal { margin: 0 0 16px; }
+.agent-goal summary { cursor: pointer; color: #2456c4; font-weight: 600; }
+.agent-goal[open] summary { margin-bottom: 12px; }

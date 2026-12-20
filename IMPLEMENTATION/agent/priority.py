@@ -1,9 +1,10 @@
 """Only the synthetic goal can be sent to the configured provider."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from http.client import HTTPException
 from time import perf_counter
-from typing import Literal
+from typing import Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -71,16 +72,15 @@ class ProviderPlanner:
         return infer(PROMPT, self.goal, 8, self.metrics, decode)
 
 
-def infer(prompt, goal, limit, m, decode):
+T = TypeVar("T")
+
+
+def infer(prompt: str, goal: str, limit: int, m: Metrics, decode: Callable[[str], T]) -> T:
     """One request, bounded output and sanitized telemetry shared by both experiments."""
     started = perf_counter()
     m.outcome = "invalid"
     try:
-        raw = (
-            provider.complete(prompt, goal, max_tokens=limit)
-            if limit != 8
-            else provider.complete(prompt, goal)
-        )
+        raw = provider.complete(prompt, goal, max_tokens=limit)
         m.httpStatus = 200
         if len(raw) > 16384:
             raise ValueError("oversize")

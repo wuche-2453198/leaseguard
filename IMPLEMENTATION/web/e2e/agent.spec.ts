@@ -9,7 +9,7 @@ test("填写诉求可调整待办顺序，押金仍需用户确认", async ({ pa
   await page.goto("http://127.0.0.1:5170");
   await page.getByLabel("合成合同文本").fill("押金6200元。押金6500元。自然损耗责任另议。");
   await page.getByText("填写优先诉求（可选）").click();
-  await page.getByLabel("有多项待办时，你想先核对什么？").fill("先看维修责任。");
+  await page.getByLabel("这次想先核对什么？").fill("先看维修责任。");
   await page.getByRole("button", {name:"审查合同",exact:true}).click();
   const panel = page.getByRole("complementary", {name:"案件助手"});
   await expect(panel.locator(":scope > div").first()).toContainText("自然损耗责任无法确定");

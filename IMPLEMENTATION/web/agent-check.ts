@@ -31,7 +31,7 @@ export async function checkQuestions(page: Page, url: string) {
   const click = (name:string) => page.getByRole("button",{name,exact:true}).click();
   await click("押金冲突");
   await page.getByText("填写优先诉求（可选）").click();
-  await page.getByLabel("有多项待办时，你想先核对什么？").fill("先核对押金收据");
+  await page.getByLabel("这次想先核对什么？").fill("先核对押金收据");
   await click("审查合同");
   const panel = page.getByRole("region",{name:"材料核对"});
   await expect(panel).toContainText("实收押金的收据");

@@ -54,6 +54,7 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
     <strong>案件助手</strong>
     {agent.steps.includes("provider_model") && <p>{agent.steps.includes("planner_fallback") ?
       "服务商模型未返回有效选择，已按默认顺序展示。" : "服务商模型仅调整待办顺序，金额仍需你确认。"}</p>}
+    {agent.steps.includes("guidance_skipped_budget") && <p>本次审查的剩余步骤已留给核算和复核，未额外追问。</p>}
     {agent.guidance && <Questions guide={agent.guidance} submit={submit}/>}
     {!agent.guidance && agent.steps.includes("guidance_fallback") && <p>模型暂未给出可用建议，原有待办仍可继续。</p>}
     {!agent.guidance && agent.steps.includes("keyword_priority") && <p>已按诉求关键词排列待办。</p>}
@@ -77,7 +78,7 @@ export default function AgentPanel({ current, setCase, run }: Workspace) {
     <div className="agent-queue">
       <span role="status">内部复核（本机模拟）{handoff && " · " + stage[handoff.status] + " · " +
         handoff.reasons.map(r => reason[r]).join("、") + (handoff.outdated ? " · 基于旧版" : "")}
-        {handoff?.escalated && " · 超时已标记"} · 未对外分享</span>
+        {handoff?.escalated && " · 超时已标记"} · 合同和存证未对外分享</span>
       {(!handoff || handoff.status === "withdrawn") ?
         <button className="soft" onClick={() => submit({action:"request_handoff"})}>申请人工复核</button> :
         ["queued","pending"].includes(handoff.status) &&

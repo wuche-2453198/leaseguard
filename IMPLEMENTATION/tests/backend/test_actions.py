@@ -41,3 +41,37 @@ def test_action_examples(tmp_path):
             s = response.json()["snapshot"]
             assert s["progressRev"] == expected
         assert s["handoff"]["status"] == "withdrawn" and s["agent"]["selectedOptionId"] == "opt-2"
+
+
+def test_guidance_fixture_without_agent(tmp_path):
+    with TestClient(create_app(db=tmp_path / "db", stub_review=True)) as client:
+        data = client.post(
+            "/api/v1/reviews",
+            json={"text": fixture("agent-fixture.json")["text"], "goal": "核对实收押金"},
+        ).json()
+        s = data["snapshot"]
+        path = "/api/v1/cases/" + s["caseId"] + "/agent/actions"
+        assert s["agent"]["guidance"] == fixture("guidance.json")
+        cmd = dict(
+            action="answer_question",
+            requestId="one",
+            runId=s["agent"]["runId"],
+            inputRev=1,
+            expectedProgressRev=1,
+            questionId="receipt",
+            answer="missing",
+        )
+        assert client.post(path, json={**cmd, "questionId": "transfer"}).status_code == 409
+        client.post(path, json=cmd).raise_for_status()
+        new = client.post(
+            path,
+            json={
+                **cmd,
+                "requestId": "two",
+                "expectedProgressRev": 2,
+                "questionId": "transfer",
+                "answer": "available",
+            },
+        ).json()
+        assert new["snapshot"]["agent"]["guidance"]["status"] == "available"
+        assert new["review"]["depositFen"] is None

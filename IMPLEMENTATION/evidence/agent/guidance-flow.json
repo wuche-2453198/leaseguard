@@ -1,0 +1,93 @@
+{
+  "mode": "provider",
+  "source": {
+    "text": "第二条 押金为6200元。补充条款约定押金6500元。乙方无需赔偿自然损耗。",
+    "facts": {
+      "proceeding": "arbitration"
+    },
+    "goal": "入住时地板已划伤，想先核对当时的照片。"
+  },
+  "gap": "condition",
+  "tool": "evidence_gaps",
+  "finding": "当前存证缺少地板入住对照。",
+  "staleHttpStatus": 409,
+  "states": [
+    {
+      "action": "review_started",
+      "inputRev": 1,
+      "progressRev": 1,
+      "status": "asking",
+      "question": "photo",
+      "answers": {},
+      "handoff": "queued",
+      "shared": false,
+      "depositFen": null,
+      "rangeFen": null,
+      "confirmed": null
+    },
+    {
+      "action": "missing",
+      "inputRev": 1,
+      "progressRev": 2,
+      "status": "asking",
+      "question": "checklist",
+      "answers": {
+        "photo": "missing"
+      },
+      "handoff": "queued",
+      "shared": false,
+      "depositFen": null,
+      "rangeFen": null,
+      "confirmed": null
+    },
+    {
+      "action": "resumed_available",
+      "inputRev": 1,
+      "progressRev": 3,
+      "status": "available",
+      "question": null,
+      "answers": {
+        "photo": "missing",
+        "checklist": "available"
+      },
+      "handoff": "queued",
+      "shared": false,
+      "depositFen": null,
+      "rangeFen": null,
+      "confirmed": null
+    },
+    {
+      "action": "tenant_selected_opt_2",
+      "inputRev": 2,
+      "progressRev": 5,
+      "status": "outdated",
+      "question": null,
+      "answers": {
+        "photo": "missing",
+        "checklist": "available"
+      },
+      "handoff": "queued",
+      "shared": false,
+      "depositFen": 650000,
+      "rangeFen": [
+        450000,
+        530000
+      ],
+      "confirmed": null
+    }
+  ],
+  "steps": [
+    "extract",
+    "classify",
+    "human_handoff",
+    "ask_deposit",
+    "plan_guidance",
+    "evidence_gaps",
+    "ask_photo",
+    "answered_photo",
+    "ask_checklist",
+    "answered_checklist",
+    "deposit_resolved",
+    "deposit_calc"
+  ]
+}
