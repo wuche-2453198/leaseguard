@@ -114,4 +114,4 @@ uv run --locked python scripts/isolated.py frontend
 - **2026-12-20 · T3 完成**：材料与恢复页改为 shadcn/ui；预览旁显示核算版本 / 证据缺口 / 文件去向 / 通道；逐项确认后才可下载；过期响应停用旧控件并给出「重新读取案件」与下一步指引。详见 [2026-12-20-t3-materials.md](2026-12-20-t3-materials.md)。
 - **2026-12-20 · T4 完成**：案件链接/刷新读最新状态、375px 三页无横向溢出、主按钮 ≥44px、长文本 `break-words`；新增 `crosspage-narrow.spec.ts` 2 条。详见 [2026-12-20-t4-crosspage-narrow.md](2026-12-20-t4-crosspage-narrow.md)。
 - **2026-12-20 · T5 完成**：前端 13 条 Playwright 用例 + e2e 5 条全绿，isolated frontend 13 通过，ruff 通过；证据与复跑命令见 [2026-12-20-t5-test-evidence.md](2026-12-20-t5-test-evidence.md)。
-- 下一步：T6 交付物支持。
+- **2026-12-20 · T6 完成**：新增 [SUMMARY-draft.md](SUMMARY-draft.md)（#1）、[PROTOTYPE.md](PROTOTYPE.md)（#3）、[CONTRIBUTIONS-worksheet.md](CONTRIBUTIONS-worksheet.md)（#9，仅填前端、他人待本人填）、[AI-REFLECTION-material.md](AI-REFLECTION-material.md)（#6/#8）；`records.md` 补前端实验行、AI 辅助行与个人贡献（前端）。
