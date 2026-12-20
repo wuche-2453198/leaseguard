@@ -19,14 +19,14 @@ const contractFile = path.join(tempDir, 'contract.txt')
 const evidenceFile = path.join(tempDir, 'evidence.png')
 writeFileSync(
   contractFile,
-  '第一条 月租金为3500元，押金为3500元。\n第二条 租赁期限一年，押金在退租后七日内返还。\n第三条 房屋的一切维修费用均由乙方承担。\n第四条 退租时自然损耗可从押金中扣除。',
+  '第一条 月租金为3500元，押金为3200元。补充协议约定押金为3500元。\n第二条 租赁期限一年，押金在退租后七日内返还。\n第三条 房屋的一切维修费用均由乙方承担。\n第四条 退租时自然损耗可从押金中扣除。',
 )
 writeFileSync(evidenceFile, 'smoke evidence content')
 
 const browser = await puppeteer.launch({
   executablePath: chromePath,
   headless: true,
-  args: ['--no-sandbox', '--disable-gpu'],
+  args: ['--disable-gpu'],
 })
 
 const page = await browser.newPage()
@@ -113,7 +113,19 @@ try {
   const contractInput = await page.$('.section-action input[type="file"]')
   if (!contractInput) throw new Error('合同页缺少上传入口')
   await contractInput.uploadFile(contractFile)
-  await waitForText('审查完成，可以查看风险并确认', 60000)
+  await waitForText('哪一笔是本次合同押金', 60000)
+  await page.setViewport({ width: 375, height: 812, deviceScaleFactor: 1 })
+  await page.waitForSelector('.agent-options')
+  if (await page.evaluate(() => document.documentElement.scrollWidth > 375)) {
+    throw new Error('候选页横向溢出')
+  }
+  await clickText('选择 ¥3,500')
+  await waitForText('已选押金 ¥3,500')
+  await page.setViewport({ width: 1440, height: 1000, deviceScaleFactor: 1 })
+  await page.reload()
+  await waitForText('从合同到争议材料')
+  await clickText('合同审查')
+  await waitForText('已选押金 ¥3,500')
   await clickText('确认当前审查结果')
   await waitForText('当前审查结果已确认')
   await clickText('导出修订函 PDF')
@@ -130,6 +142,7 @@ try {
 
   await clickText('押金核算')
   await waitForText('把每一项扣款放回合同和证据里')
+  await page.waitForFunction(() => document.querySelector('.confirm-deposit-panel input[readonly]')?.value === '3500.00')
   const claimInputs = await page.$$('.add-claim-panel input')
   await claimInputs[0].type('墙面清洁费')
   await claimInputs[1].type('800')
@@ -185,7 +198,7 @@ try {
   await clickText('退出当前账号')
   await waitForText('登录租安')
   execFileSync(
-    path.resolve('backend', '.venv', 'Scripts', 'python.exe'),
+    path.resolve('backend', '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'),
     [
       '-m',
       'backend.cli',

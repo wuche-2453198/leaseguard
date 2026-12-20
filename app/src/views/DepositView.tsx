@@ -17,7 +17,8 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
   const [description, setDescription] = useState('')
   const [basis, setBasis] = useState('')
   const [evidenceId, setEvidenceId] = useState('')
-  const [depositAmount, setDepositAmount] = useState('5000')
+  const [depositAmount, setDepositAmount] = useState('')
+  const [reviewGate, setReviewGate] = useState<'loading' | 'manual' | 'blocked' | 'bound'>('loading')
   const [disputedAmount, setDisputedAmount] = useState('0')
   const [litigation, setLitigation] = useState(false)
   const [manualHandoff, setManualHandoff] = useState(false)
@@ -28,11 +29,24 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
 
   const load = async () => {
     try {
-      const [claimRows, reconciliationRows, evidenceData] = await Promise.all([
+      const [claimRows, reconciliationRows, evidenceData, reviews] = await Promise.all([
         api.listClaims(caseId),
         api.listReconciliations(caseId),
         api.listEvidence(caseId),
+        api.listContractReviews(caseId),
       ])
+      const review = reviews[0]
+      const plan = review?.agent
+      const fen = plan && plan.status !== 'unavailable' ? plan.depositFen : null
+      if (review && (!review.confirmed_at || (plan && fen === null))) {
+        setReviewGate('blocked')
+        setDepositAmount('')
+      } else if (fen !== null) {
+        setReviewGate('bound')
+        setDepositAmount((fen / 100).toFixed(2))
+      } else {
+        setReviewGate('manual')
+      }
       setClaims(claimRows)
       setReconciliations(reconciliationRows)
       setEvidence(evidenceData)
@@ -194,11 +208,13 @@ export function DepositView({ caseId, onNavigate }: { caseId: string; onNavigate
         <aside className="panel confirm-deposit-panel">
           <span className="eyebrow">生成并确认</span>
           <h2>{confirmed ? `当前版本 v${latest?.revision} 已确认` : '按当前输入重新核算'}</h2>
-          <label className="field-label">押金金额<input inputMode="decimal" value={depositAmount} onChange={(event) => setDepositAmount(event.target.value)} /></label>
+          {reviewGate === 'blocked' && <div className="binding-note">请先核对最新合同的押金并确认审查。
+            <Button variant="ghost" onClick={() => onNavigate('review')}>前往合同审查</Button></div>}
+          <label className="field-label">{reviewGate === 'bound' ? '已确认合同押金（元）' : '押金金额（元）'}<input readOnly={reviewGate !== 'manual'} inputMode="decimal" value={depositAmount} onChange={(event) => setDepositAmount(event.target.value)} /></label>
           <label className="field-label">争议金额<input inputMode="decimal" value={disputedAmount} onChange={(event) => setDisputedAmount(event.target.value)} /></label>
           <ConfirmCheck checked={litigation} onChange={setLitigation}>案件已经进入诉讼或仲裁</ConfirmCheck>
           <ConfirmCheck checked={manualHandoff} onChange={setManualHandoff}>同时申请人工复核</ConfirmCheck>
-          <div className="confirm-actions"><Button disabled={busy} onClick={calculate}>生成新核算版本</Button><Button variant="secondary" disabled={!confirmed} onClick={() => onNavigate('dispute')}>进入争议材料</Button></div>
+          <div className="confirm-actions"><Button disabled={busy || reviewGate === 'loading' || reviewGate === 'blocked'} onClick={calculate}>生成新核算版本</Button><Button variant="secondary" disabled={!confirmed} onClick={() => onNavigate('dispute')}>进入争议材料</Button></div>
           {latest?.status === 'draft' && (
             <div className="binding-note">
               <ConfirmCheck checked={ack} onChange={setAck}>我已核对逐项主张、依据、证据缺口和计算口径，理解该区间是参考值。</ConfirmCheck>

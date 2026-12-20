@@ -73,6 +73,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T
 }
 
+function reviewHeaders(review: ContractReview) {
+  const progress = review.agent && review.agent.status !== 'unavailable' ? review.agent.progressRev : 0
+  return { 'X-Review-Version': review.revision + '.' + progress }
+}
+
 export const api = {
   me: () =>
     request<AuthPayload | { authenticated: false; user: null; csrf_token: null }>('/api/auth/me'),
@@ -136,13 +141,22 @@ export const api = {
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}`),
   getProcessingJob: (jobId: string) =>
     request<ProcessingJob>(`/api/v1/jobs/${jobId}`),
-  correctReviewPage: (reviewId: string, page: number, text: string) =>
-    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/pages/${page}/correct`, {
+  correctReviewPage: (review: ContractReview, page: number, text: string) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${review.id}/pages/${page}/correct`, {
+      headers: reviewHeaders(review),
       method: 'POST',
       body: JSON.stringify({ text }),
     }),
-  confirmReview: (reviewId: string) =>
-    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/confirm`, { method: 'POST' }),
+  resolveDeposit: (reviewId: string, plan: ReviewPlan, todoId: string, optionId: string) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/actions`, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'resolve_deposit', requestId: crypto.randomUUID(), runId: plan.runId,
+        inputRev: plan.inputRev, expectedProgressRev: plan.progressRev, todoId, optionId,
+      }),
+    }),
+  confirmReview: (review: ContractReview) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${review.id}/confirm`, { method: 'POST', headers: reviewHeaders(review) }),
   exportRevisionLetter: (reviewId: string) =>
     request<ServerFile>(`/api/v1/contract-reviews/${reviewId}/revision-letter`, {
       method: 'POST',
@@ -358,7 +372,30 @@ export interface RiskFinding {
   explanation_kind: string
 }
 
+type AgentRef = { page: number; text: string }
+
+export interface ReviewPlan {
+  status: 'ready' | 'waiting_user' | 'failed'
+  reason: string
+  runId: string
+  inputRev: number
+  progressRev: number
+  depositFen: number | null
+  depositRef: string | null
+  selectedOptionId: string | null
+  selectedRefs: AgentRef[]
+  clauseRisk: 'hit' | 'clear' | 'review'
+  steps: string[]
+  todos: Array<{
+    id: string
+    kind: 'resolve_deposit' | 'supplement_deposit' | 'check_clause' | 'check_tool'
+    message: string
+    options: Array<{ id: string; amountFen: number; refs: AgentRef[] }>
+  }>
+}
+
 export interface ContractReview {
+  agent: ReviewPlan | { status: 'unavailable'; reason: string } | null
   id: string
   case_id: string
   file_id: string

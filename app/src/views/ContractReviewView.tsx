@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type ContractReview, type ProcessingJob } from '../api'
 import { Badge, Button, SectionHeader } from '../components/ui'
+import { ReviewAssistant } from './ReviewAssistant'
 import { fullDate, openDownload } from '../lib/files'
 import type { AppView } from '../ui-types'
 
@@ -68,7 +69,10 @@ export function ContractReviewView({
       setReviews((rows) => [current, ...rows.filter((item) => item.id !== current.id)])
       if (current.status === 'completed') {
         setActiveId(current.id)
-        setNotice(current.pages.some((page) => page.needs_review) ? '审查完成，仍有低置信页面需要核对。' : '审查完成，可以查看风险并确认。')
+        if (current.pages.some(p => p.needs_review)) setNotice('审查完成，仍有低置信页面需要核对。')
+        else if (current.agent?.reason === 'deposit_conflict') setNotice('发现多笔押金，请先核对原文。')
+        else if (current.agent?.status === 'unavailable' || current.agent?.status === 'failed') setNotice('规则审查已完成，自动核对暂停。')
+        else setNotice('审查完成，可以查看风险并确认。')
         return
       }
       if (current.status === 'failed' || currentJob?.status === 'failed') {
@@ -97,11 +101,37 @@ export function ContractReviewView({
     }
   }
 
+  const historical = active?.id !== reviews[0]?.id
+  const dirty = pageText !== (active?.pages.find(p => p.page === editingPage)?.text ?? '')
+  const plan = active?.agent
+  const blocked = historical || dirty || active?.status !== 'completed' ||
+    plan?.status === 'unavailable' || plan?.status === 'failed' ||
+    plan?.reason === 'deposit_conflict' || active?.pages.some(p => p.needs_review)
+
+  const choose = async (todoId: string, optionId: string) => {
+    if (!active || !plan || plan.status === 'unavailable' || busy || historical || dirty) return
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const updated = await api.resolveDeposit(active.id, plan, todoId, optionId)
+      setReviews(rows => rows.map(row => row.id === updated.id ? updated : row))
+      setNotice('已记录押金选择。请核对其他条款，再确认本次审查。')
+    } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 409) await load()
+      setError(reason instanceof ApiError ? reason.message : '押金选择未保存，请重试。')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const correctPage = async () => {
     if (!active || !pageText.trim()) return
     setBusy(true)
+    setNotice('')
+    setError('')
     try {
-      const updated = await api.correctReviewPage(active.id, editingPage, pageText)
+      const updated = await api.correctReviewPage(active, editingPage, pageText)
       setReviews((rows) => rows.map((item) => (item.id === updated.id ? updated : item)))
       setNotice('页面文字已更新，风险结果已按当前文本重新计算。')
     } catch (reason) {
@@ -114,8 +144,10 @@ export function ContractReviewView({
   const confirm = async () => {
     if (!active) return
     setBusy(true)
+    setNotice('')
+    setError('')
     try {
-      const updated = await api.confirmReview(active.id)
+      const updated = await api.confirmReview(active)
       setReviews((rows) => rows.map((item) => (item.id === updated.id ? updated : item)))
       setNotice('当前审查结果已确认，可以导出修订函。')
     } catch (reason) {
@@ -128,6 +160,8 @@ export function ContractReviewView({
   const exportLetter = async () => {
     if (!active) return
     setBusy(true)
+    setNotice('')
+    setError('')
     try {
       const file = await api.exportRevisionLetter(active.id)
       openDownload(file.download_url)
@@ -187,17 +221,21 @@ export function ContractReviewView({
               <span>{fullDate(active.updated_at)}</span>
             </div>
             <div className="button-row">
-              <Button variant="secondary" disabled={busy} onClick={confirm}>确认当前审查结果</Button>
-              <Button disabled={busy || !active.confirmed_at} onClick={exportLetter}>导出修订函 PDF</Button>
-              <Button variant="ghost" disabled={busy} onClick={() => { void api.createHandoff(caseId, 'tenant_request').then(() => onNavigate('handoff')).catch((reason) => setError(reason instanceof ApiError ? reason.message : '创建交接失败')) }}>请求人工复核</Button>
+              <Button variant="secondary" disabled={busy || blocked || !!active.confirmed_at} onClick={confirm}>确认当前审查结果</Button>
+              <Button disabled={busy || historical || dirty || !active.confirmed_at} onClick={exportLetter}>导出修订函 PDF</Button>
+              <Button variant="ghost" disabled={busy || historical || dirty} onClick={() => { void api.createHandoff(caseId, 'tenant_request').then(() => onNavigate('handoff')).catch((reason) => setError(reason instanceof ApiError ? reason.message : '创建交接失败')) }}>请求人工复核</Button>
             </div>
           </section>
 
           {reviews.length > 1 && (
             <div className="segmented">
-              {reviews.map((item) => <button key={item.id} className={item.id === active.id ? 'active' : ''} onClick={() => setActiveId(item.id)}>修订 r{item.revision} · {item.status}</button>)}
+              {reviews.map((item) => <button key={item.id} disabled={busy} className={item.id === active.id ? 'active' : ''} onClick={() => { setNotice(''); setError(''); setActiveId(item.id) }}>修订 r{item.revision} · {item.status}</button>)}
             </div>
           )}
+
+          {historical ? <div className="binding-note">这是历史合同，请切换到最新合同进行核对。</div> :
+            <ReviewAssistant review={active} disabled={busy || dirty} onChoose={choose} />}
+          {dirty && <div className="binding-note">文字已修改，请保存修正后再选择金额或确认审查。</div>}
 
           <div className="doc-desk">
             <section className="doc-sheet panel">
@@ -226,11 +264,11 @@ export function ContractReviewView({
               </div>
               <label className="doc-textarea-label">
                 第 {editingPage} 页文本
-                <textarea rows={16} value={pageText} onChange={(event) => setPageText(event.target.value)} />
+                <textarea readOnly={historical || busy} rows={16} value={pageText} onChange={(event) => setPageText(event.target.value)} />
               </label>
               <div className="doc-sheet-actions">
-                <Button disabled={busy || !pageText.trim()} onClick={correctPage}>保存修正并重新分析</Button>
-                <span className="doc-sheet-note">保存后按当前文本重新识别风险；规则结果只覆盖当前规则库。</span>
+                <Button disabled={busy || historical || !pageText.trim()} onClick={correctPage}>保存修正并重新分析</Button>
+                <span className="doc-sheet-note">重新分析会清除押金选择，并使旧核算和材料失效。</span>
               </div>
             </section>
 

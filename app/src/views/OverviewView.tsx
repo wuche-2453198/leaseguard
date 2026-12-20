@@ -65,7 +65,7 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
           <h1>从合同到争议材料，四项业务共用同一组事实</h1>
           <p>合同审查、入住存证、押金核算和争议材料分别保存版本，并通过案件、确认和引用关系连接。输入发生变化时，旧确认会自动失效。</p>
           <div className="hero-actions">
-            <Button onClick={() => onNavigate(review ? 'evidence' : 'review')}>{review ? '继续整理入住存证' : '上传并审查合同'}</Button>
+            <Button onClick={() => onNavigate(review?.confirmed_at ? 'evidence' : 'review')}>{review?.confirmed_at ? '继续整理入住存证' : review ? '核对最新合同' : '上传并审查合同'}</Button>
             <Button variant="secondary" onClick={() => onNavigate('deposit')}>进入押金核算</Button>
           </div>
         </div>
@@ -128,6 +128,7 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
           <div className="panel-head"><div><span className="eyebrow">下一步</span><h2>按当前缺口推进</h2></div></div>
           <div className="todo-list">
             {!review && <button className="todo-item" onClick={() => onNavigate('review')}><span className="todo-index">1</span><span><strong>上传并确认合同审查</strong><small>生成风险清单、缺失条款和修订函草稿。</small></span><span className="todo-arrow">→</span></button>}
+            {review && !review.confirmed_at && <button className="todo-item" onClick={() => onNavigate('review')}><span className="todo-index">1</span><span><strong>{review.agent?.reason === 'deposit_conflict' ? '核对多笔合同押金' : '确认最新合同审查'}</strong><small>查看合同原文和 Agent 核对建议。</small></span><span className="todo-arrow">→</span></button>}
             {missing.length > 0 && <button className="todo-item" onClick={() => onNavigate('evidence')}><span className="todo-index">2</span><span><strong>补录 {missing.length} 项必拍存证</strong><small>上传后逐项核对并确认归档。</small></span><span className="todo-arrow">→</span></button>}
             {(!reconciliation || !confirmed) && <button className="todo-item" onClick={() => onNavigate('deposit')}><span className="todo-index">3</span><span><strong>{reconciliation ? '确认当前押金核算' : '生成押金核算'}</strong><small>绑定主张、证据和计算口径。</small></span><span className="todo-arrow">→</span></button>}
             {confirmed && !material && <button className="todo-item" onClick={() => onNavigate('dispute')}><span className="todo-index">4</span><span><strong>组装并确认争议材料</strong><small>选择通道后生成草稿，核对后导出 PDF。</small></span><span className="todo-arrow">→</span></button>}
