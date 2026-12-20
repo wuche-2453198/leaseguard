@@ -10,7 +10,7 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
   const [reconciliations, setReconciliations] = useState<Reconciliation[]>([])
   const [materials, setMaterials] = useState<DisputeMaterial[]>([])
   const [handoffs, setHandoffs] = useState<HandoffTask[]>([])
-  const [notifications, setNotifications] = useState<Array<{ id: string; message: string; read_at: string | null; created_at: string }>>([])
+  const [notifications, setNotifications] = useState<Array<{ id: string; message: string; created_at: string }>>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -111,7 +111,6 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
                   <small>{shortDate(item.created_at)}</small>
                   <p>{item.message}</p>
                 </div>
-                {item.read_at ? <Badge tone="neutral">已读</Badge> : <button className="text-link" onClick={() => { void api.readNotification(item.id).then(() => setNotifications((rows) => rows.map((row) => row.id === item.id ? { ...row, read_at: new Date().toISOString() } : row))) }}>标为已读</button>}
               </div>
             ))}
             {notifications.length === 0 && <p className="empty-note">暂时没有站内通知。后台任务完成后会在这里留下消息。</p>}

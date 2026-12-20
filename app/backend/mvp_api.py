@@ -1448,25 +1448,10 @@ def list_notifications(
             "case_id": str(row.case_id) if row.case_id else None,
             "kind": row.kind,
             "message": row.message,
-            "read_at": row.read_at.isoformat() if row.read_at else None,
             "created_at": row.created_at.isoformat(),
         }
         for row in rows
     ]
-
-
-@router.post("/notifications/{notification_id}/read")
-def read_notification(
-    notification_id: uuid.UUID,
-    context: AuthContext = Depends(require_csrf),
-    db: Session = Depends(get_db),
-) -> dict[str, Any]:
-    row = db.get(Notification, notification_id)
-    if not row or row.user_id != context.user.id:
-        raise HTTPException(404, "通知不存在")
-    row.read_at = utcnow()
-    db.commit()
-    return {"read": True}
 
 
 def _json_default(value: Any) -> str:

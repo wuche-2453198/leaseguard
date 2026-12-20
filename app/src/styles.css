@@ -49,6 +49,10 @@ select {
   font: inherit;
 }
 
+select {
+  cursor: pointer;
+}
+
 button {
   color: inherit;
 }
@@ -443,7 +447,7 @@ p {
   color: var(--ink);
   background: white;
   border: 0;
-  border-radius: 6px;
+  border-radius: 12px;
   font-size: 12px;
   font-weight: 650;
 }
@@ -771,7 +775,7 @@ p {
   padding: 9px 12px;
   color: var(--ink);
   border: 1px solid #d4d0c5;
-  border-radius: 9px;
+  border-radius: 12px;
   background: #fbfaf7;
   font-size: 13px;
 }
@@ -1174,10 +1178,6 @@ p {
 }
 
 .notification-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 12px;
   padding: 11px 0;
   border-bottom: 1px dashed var(--line);
 }
@@ -1200,11 +1200,6 @@ p {
   font-size: 11px;
   line-height: 1.55;
   overflow-wrap: anywhere;
-}
-
-.notification-row .text-link {
-  margin: 0;
-  white-space: nowrap;
 }
 
 /* Contract review */
@@ -1722,7 +1717,7 @@ p {
   padding: 10px 11px;
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
   background: #fbfaf7;
   font-size: 12px;
   line-height: 1.6;
@@ -4022,7 +4017,7 @@ p {
   padding: 9px 12px;
   color: var(--ink);
   border: 1px solid #d4d0c5;
-  border-radius: 9px;
+  border-radius: 12px;
   background: #fbfaf7;
   font-size: 13px;
 }

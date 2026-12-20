@@ -287,13 +287,9 @@ export const api = {
       }>
     >('/api/audit'),
   listNotifications: () =>
-    request<Array<{ id: string; case_id: string | null; kind: string; message: string; read_at: string | null; created_at: string }>>(
+    request<Array<{ id: string; case_id: string | null; kind: string; message: string; created_at: string }>>(
       '/api/v1/notifications',
     ),
-  readNotification: (notificationId: string) =>
-    request<{ read: boolean }>(`/api/v1/notifications/${notificationId}/read`, {
-      method: 'POST',
-    }),
   listCounselors: () =>
     request<Array<{ id: string; username: string | null; display_name: string }>>(
       '/api/v1/counselors',

@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from backend.db import SessionLocal
 from backend.main import app, issue_staff_account
-from backend.models import Case, DisputeMaterial, Reconciliation, RuleVersion, StoredFile, User
+from backend.models import Case, DisputeMaterial, Notification, Reconciliation, RuleVersion, StoredFile, User
 from backend.mvp_service import process_one
 from backend.rules import ensure_demo_rule
 
@@ -483,6 +483,26 @@ def test_tenant_renames_case_with_revision_check():
             json={"title": "他人修改", "state": {"schemaVersion": 2}, "revision": 2},
         )
         assert forbidden.status_code == 403
+
+
+def test_notifications_no_longer_have_read_state():
+    with TestClient(app) as client:
+        csrf = _register(client)
+        with SessionLocal() as db:
+            user = db.query(User).filter(User.phone == "13800138000").one()
+            notification = Notification(user_id=user.id, kind="test", message="测试通知")
+            db.add(notification)
+            db.commit()
+            notification_id = notification.id
+        listed = client.get("/api/v1/notifications")
+        assert listed.status_code == 200
+        assert len(listed.json()) == 1
+        assert "read_at" not in listed.json()[0]
+        removed = client.post(
+            f"/api/v1/notifications/{notification_id}/read",
+            headers=csrf,
+        )
+        assert removed.status_code in (404, 405)
 
 
 def test_repeated_wrong_passwords_temporarily_lock_account():
