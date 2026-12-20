@@ -66,6 +66,19 @@ export function mockApi(): Plugin {
           entry.snapshot.progressRev = 1;
           if (sample === samples.conflict) {
             entry.snapshot.agent = { ...structuredClone(conflict.agent), runId: id() };
+          } else {
+            // 与 all 模式对齐：任何由文本审查建出的案件都有 Agent 状态，
+            // 因此「申请人工复核 / 撤回复核」对所有样例可用。
+            entry.snapshot.agent = {
+              runId: id(),
+              status: "ready",
+              reasonCode: "fixture",
+              todos: [],
+              steps: [],
+              remainingSteps: 6,
+              selectedOptionId: null,
+              selectedRefs: null,
+            };
           }
           cases.set(review.caseId, entry);
           return send(entry, 201);
