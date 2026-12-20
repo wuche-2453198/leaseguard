@@ -62,7 +62,7 @@ export default function Ledger({ current, run, setCase }: Workspace) {
                 {deposit === null ? "待补充" : money(deposit)}
               </span>
             </div>
-            <blockquote className="mt-2 rounded-md border-l-2 border-primary bg-muted/60 px-3 py-2 text-sm leading-6">
+            <blockquote className="mt-2 break-words rounded-md border-l-2 border-primary bg-muted/60 px-3 py-2 text-sm leading-6">
               {review.depositRef ?? "未获取明确押金，请先补充合同文本。"}
             </blockquote>
             <p className="mt-2 text-xs text-muted-foreground">

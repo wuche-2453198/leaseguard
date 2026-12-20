@@ -54,7 +54,7 @@ export default function Materials({ current, run }: Workspace) {
           </div>
 
           {s.nextAction !== "assemble" ? (
-            <blockquote className="rounded-md border-l-2 border-amber-500 bg-amber-50/60 px-3 py-2 text-sm leading-6">
+            <blockquote className="break-words rounded-md border-l-2 border-amber-500 bg-amber-50/60 px-3 py-2 text-sm leading-6">
               {s.nextAction === "confirm" ? "新版尚未确认，请先确认核算。" : "存证已变化，请先重新核算。"}
               {current.source === "fixture" && import.meta.env.MODE !== "mock" && " 独立开发时可直接载入新版已确认样例。"}
             </blockquote>

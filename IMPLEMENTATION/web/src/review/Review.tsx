@@ -129,7 +129,7 @@ export default function Review({ text, setText, info, run, current, setCase }: P
 
               <div>
                 <h3 className="text-sm font-medium">触发原句</h3>
-                <blockquote className="mt-2 rounded-md border-l-2 border-primary bg-muted/60 px-3 py-2 text-sm leading-6">
+                <blockquote className="mt-2 break-words rounded-md border-l-2 border-primary bg-muted/60 px-3 py-2 text-sm leading-6">
                   {r.clauseRef ?? "未定位到唯一的自然损耗条款。"}
                 </blockquote>
               </div>
