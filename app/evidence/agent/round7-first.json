@@ -1,0 +1,237 @@
+{
+  "model": "DeepSeek-V4.1-Flash",
+  "cases": [
+    {
+      "sample": "allow",
+      "rules": [
+        "R-DEMO-02"
+      ],
+      "expected": [
+        [
+          "deduct"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "deduct"
+        ],
+        []
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 745.35,
+        "inputTokens": 220,
+        "outputTokens": 18
+      },
+      "question": null,
+      "branches": []
+    },
+    {
+      "sample": "negate",
+      "rules": [
+        "R-DEMO-02"
+      ],
+      "expected": [
+        [
+          "exempt"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "exempt"
+        ],
+        []
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 464.77,
+        "inputTokens": 221,
+        "outputTokens": 18
+      },
+      "question": null,
+      "branches": []
+    },
+    {
+      "sample": "opposite",
+      "rules": [],
+      "expected": [
+        [
+          "deduct",
+          "exempt"
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "observed": [
+        [
+          "deduct",
+          "exempt"
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 497.1,
+        "inputTokens": 231,
+        "outputTokens": 25
+      },
+      "question": "version",
+      "branches": []
+    },
+    {
+      "sample": "repair",
+      "rules": [],
+      "expected": [
+        [
+          "owner",
+          "tenant"
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "observed": [
+        [
+          "owner",
+          "tenant"
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 871.75,
+        "inputTokens": 240,
+        "outputTokens": 23
+      },
+      "question": "version",
+      "branches": []
+    },
+    {
+      "sample": "separate",
+      "rules": [],
+      "expected": [
+        [
+          "owner",
+          "tenant"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "owner",
+          "tenant"
+        ],
+        []
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 483.98,
+        "inputTokens": 240,
+        "outputTokens": 19
+      },
+      "question": null,
+      "branches": []
+    },
+    {
+      "sample": "dual",
+      "rules": [
+        "R-DEMO-02",
+        "R-DEMO-02"
+      ],
+      "expected": [
+        [
+          "amount",
+          "deduct",
+          "amount",
+          "exempt"
+        ],
+        [
+          [
+            1,
+            3
+          ],
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "observed": [
+        [
+          "amount",
+          "deduct",
+          "amount",
+          "exempt"
+        ],
+        [
+          [
+            2,
+            4
+          ]
+        ]
+      ],
+      "match": false,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 545.42,
+        "inputTokens": 279,
+        "outputTokens": 29
+      },
+      "question": "version",
+      "branches": [
+        {
+          "answer": "yes",
+          "metrics": {
+            "outcome": "accepted",
+            "httpStatus": 200,
+            "elapsedMs": 372.36,
+            "inputTokens": 122,
+            "outputTokens": 6
+          },
+          "next": "record"
+        },
+        {
+          "answer": "no",
+          "metrics": {
+            "outcome": "accepted",
+            "httpStatus": 200,
+            "elapsedMs": 384.91,
+            "inputTokens": 121,
+            "outputTokens": 6
+          },
+          "next": "payment"
+        }
+      ]
+    }
+  ]
+}
