@@ -4499,3 +4499,15 @@ button.todo-item:hover {
     transform: none !important;
   }
 }
+
+/* 顾问/租客交接快照：长 JSON 不再把布局撑宽，避免右侧「填写复核意见」表单被挤出屏幕 */
+.counsel-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+.counsel-layout > * { min-width: 0; }
+.counsel-snapshot .document-paper,
+.handoff-snapshot .document-paper {
+  max-width: 100%;
+  max-height: 540px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}

@@ -110,6 +110,7 @@ backend\.venv\Scripts\python.exe -m backend.cli reset-password --username counse
 - 修复签名下载的文件名：`/api/v1/downloads/{token}` 从原先固定 `{文件id}.bin` 改为数据库中的原始文件名（`Content-Disposition` 同时带 ASCII `filename` 与 `filename*`），下载修订函/存证包/个人数据等恢复 `.pdf`/`.json`/`.txt` 扩展名。
 - 修复规则发布空窗：新规则生效日期在未来时，旧版本继续生效直到新版本生效日（`applicable_rule` 在无已生效 published 版本时回退到最近已生效的旧版本；`release_rule` 仅在生效日期不晚于当天时立即标记旧版 superseded）；`RulesView` 模板默认生效日期改为当天，避免按模板发布后当天无法审查合同。
 - 授权顾问体验：点击后按钮变为「正在授权…」→「已授权」，授权区就地显示成功/失败提示与已授权名单（无需滚动到页面顶部看全局提示）。
+- 修复顾问工作台布局：任务快照里的长 JSON 不再把页面撑宽，快照区域限宽限高、可滚动并自动换行；右侧「填写复核意见」三段表单稳定显示在快照旁边（此前会被挤出屏幕右侧）。
 
 ## 演示文件
 
