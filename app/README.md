@@ -1,5 +1,14 @@
 # 租安 LeaseGuard MVP
 
+## agent-integration 第六轮
+
+进入 app 后先备份已有数据并运行 `npm run db:migrate`，再启动 API、Worker 和网页。新迁移为 `af6100de0001`。用[双押金合成合同](demo/contract-agent-conflict.txt)体验候选核对、刷新恢复与核算联动。旧审查需重新分析才会生成待办。本轮运行本地编排，无需模型密钥。
+
+- [前后端接口与接入步骤](contracts/AGENT.md)
+- [开发过程、七组 PoC 结果及失败复测](evidence/agent/round6.md)
+
+## 运行说明
+
 这是基于 `SRS/` 文档实现的浏览器端原型。React 前端通过 FastAPI 接口访问本机 PostgreSQL 16。案件、账号、会话、确认记录与审计保存在数据库中，浏览器不使用 `localStorage` 作为权威存储。
 
 当前锁定版本为 React 19.3.1、TypeScript 5.9.3、Vite 7.3.8、Python 3.12、FastAPI 0.128.0、SQLAlchemy 2.0.46、Alembic 1.18.4 和 PostgreSQL 16.10。文档处理使用 pypdf、PyMuPDF、RapidOCR 和 reportlab，规则使用 PyYAML。完整对照、接口清单和未实现项见 [当前软件版本与实现状态](../SRS/design/implementation-status.md)。

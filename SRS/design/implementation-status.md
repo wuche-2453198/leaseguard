@@ -1,6 +1,6 @@
 # 当前软件版本与实现状态
 
-本文记录 `prototype` 分支中 `app/` 的实际实现，更新时间为 2026-12-20。`requirements/` 描述产品要求和后续目标；要确认某个能力是否已经写进当前软件，以本文和代码为准。
+本文以 `prototype` 为基线，第 12 节记录界面移植，第 13 节记录 `agent-integration` 的第六轮联调，更新时间为 2026-12-20。`requirements/` 描述产品要求和后续目标；要确认某个能力是否已经写进当前软件，以本文和代码为准。
 
 ## 1. 版本基线
 
@@ -64,7 +64,7 @@ API 和 Worker 运行同一套 Python 代码，是两个独立进程。API 把�
 
 ## 5. 数据库表
 
-当前模型有 17 张表，Alembic 头版本为 `c4e8f2a1b7d9`。原规则演示用的 `system_state` 表已在迁移中删除。
+当前模型有 17 张表，基线迁移为 `c4e8f2a1b7d9`，第六轮迁移至 `af6100de0001`。原规则演示用的 `system_state` 表已在迁移中删除。
 
 | 表 | 保存内容 |
 |---|---|
@@ -196,3 +196,9 @@ backend\.venv\Scripts\python.exe -m backend.cli worker --once
 | 演示输入文件 | `app/demo/` 提供一套合成演示文件：合同 `contract-3500.txt/.pdf/.png`（命中 3 条演示规则：2 高 1 中）与六类存证图 `evidence-01..06`（玄关/客厅/卧室/厨房/卫生间/阳台）；另有规则运营演示用的 `rule-v0.2-demo.yaml` 与 `regression-v0.2-demo.json`，以及 `generate_demo.py` 与使用说明 `demo/README.md` |
 
 当前验证：`npm run build` 通过；`npm test` 3 passed；`npm run test:api` 13 passed；`npm run smoke` 通过（覆盖进入介绍 → 注册登录 → 四业务 → 顾问授权/意见/采纳 → 数据管理）；375px 下进入页/登录页/案件总览/合同审查均无横向溢出。本次移植不改变 SRS 需求基线；新增图片与界面说明已同步在 `app/README.md` 与 `SRS/README.md`。
+
+## 13. 合同审查与 Agent 待办
+
+第六轮以 prototype-ui 的 03ec33e 为起点。合同审查完成及逐页修正后，Worker 或 API 在同一次写入中保存本地编排状态。合同原文存在多个押金候选时，租客对照页码和原句选择，再单独确认审查。核算沿用服务端业务规则。未接入外部模型复核或真实物件级证据重规划。
+
+新增 POST /api/v1/contract-reviews/{review_id}/agent/actions 和审查响应的 agent 字段。详见[联调指南](../../app/contracts/AGENT.md)。本轮 23 项后端测试和 3 项前端测试通过，另跑通浏览器操作和生产构建。具体环境、已知问题与回放见[实验记录](../../app/evidence/agent/round6.md)。
