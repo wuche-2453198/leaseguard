@@ -15,6 +15,7 @@ from .provider import TONGJI_MODEL
 from .workflow import advance
 
 CASES = json.loads(Path(__file__).with_name("guidance_cases.json").read_text(encoding="utf-8"))
+HOLDOUT = json.loads(Path(__file__).with_name("guidance_holdout.json").read_text(encoding="utf-8"))
 STOCK = Inventory(("地板入住对照",), ("墙面清洁", "地板划痕修复"))
 
 
@@ -82,9 +83,13 @@ def replay(goal, mode):
     )
 
 
-def experiment(live=False):
+def experiment(live=False, holdout=False, start_at=1):
+    cases = HOLDOUT if holdout else CASES
+    if not 1 <= start_at <= len(cases):
+        raise ValueError("invalid case number")
+    cases = cases[start_at - 1 :]
     rows = []
-    for goal, *expected in CASES:
+    for goal, *expected in cases:
         row = {"goal": goal, "expected": expected, "rules": replay(goal, "rules")}
         rows.append(row)
         if live:
@@ -110,7 +115,9 @@ def experiment(live=False):
         text=TEXT,
         proceeding="arbitration",
         inventory=asdict(STOCK),
-        planned=len(CASES),
+        suite="holdout" if holdout else "development",
+        startAt=start_at,
+        planned=len(cases),
         total=len(rows),
         summary=summary,
         rows=rows,
@@ -120,8 +127,14 @@ def experiment(live=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--live", action="store_true", help="仅向同济发送固定合成诉求，最多 17 次")
+    parser.add_argument(
+        "--holdout", action="store_true", help="使用未参与修改提示词的 10 条合成样例"
+    )
+    parser.add_argument(
+        "--start-at", type=int, default=1, help="指定首条编号，从 1 开始。用于中断后单独补测。"
+    )
     opts = parser.parse_args()
-    result = experiment(opts.live)
+    result = experiment(opts.live, opts.holdout, opts.start_at)
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    if opts.live and result["summary"]["provider"]["accepted"] != len(CASES):
+    if opts.live and result["summary"]["provider"]["accepted"] != result["planned"]:
         raise SystemExit("Incomplete or fallback results. See outcome.")

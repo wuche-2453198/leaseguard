@@ -1,0 +1,646 @@
+{
+  "model": "DeepSeek-V4.1-Flash",
+  "text": "押金6200元。补充协议押金6500元。自然损耗责任另议。",
+  "proceeding": "arbitration",
+  "inventory": {
+    "gaps": [
+      "地板入住对照"
+    ],
+    "unsupported": [
+      "墙面清洁",
+      "地板划痕修复"
+    ]
+  },
+  "suite": "holdout",
+  "planned": 10,
+  "total": 10,
+  "summary": {
+    "rules": {
+      "gap": 6,
+      "gapTool": 6,
+      "first": 4,
+      "full": 2
+    },
+    "provider": {
+      "gap": 10,
+      "gapTool": 10,
+      "first": 10,
+      "full": 9,
+      "accepted": 10,
+      "medianMs": 425.97,
+      "inputTokens": 3803,
+      "outputTokens": 213
+    }
+  },
+  "rows": [
+    {
+      "goal": "先不处理墙面，查我当时从银行卡转给房东的押金。",
+      "expected": [
+        "payment",
+        "deposit_refs",
+        "transfer",
+        "receipt"
+      ],
+      "rules": {
+        "route": [
+          "payment",
+          "deposit_refs",
+          "receipt",
+          "transfer"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "deposit_refs",
+          "ask_receipt"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 4,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "payment",
+          "deposit_refs",
+          "transfer",
+          "receipt"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "deposit_refs",
+          "ask_transfer"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 1492.77,
+        "inputTokens": 381,
+        "outputTokens": 23
+      }
+    },
+    {
+      "goal": "当面交了现金，没走转账，先查实收押金的凭条。",
+      "expected": [
+        "payment",
+        "deposit_refs",
+        "receipt",
+        null
+      ],
+      "rules": {
+        "route": [
+          "payment",
+          "deposit_refs",
+          "receipt",
+          "transfer"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "deposit_refs",
+          "ask_receipt"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 4,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "payment",
+          "deposit_refs",
+          "receipt",
+          "transfer"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "deposit_refs",
+          "ask_receipt"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 441.73,
+        "inputTokens": 382,
+        "outputTokens": 23
+      }
+    },
+    {
+      "goal": "押金前后有改动，想比对两份文本，优先看后来签的补充约定。",
+      "expected": [
+        "version",
+        "compare_versions",
+        "rider",
+        "signed"
+      ],
+      "rules": {
+        "route": [
+          "payment",
+          "deposit_refs",
+          "receipt",
+          "transfer"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "deposit_refs",
+          "ask_receipt"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 4,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "version",
+          "compare_versions",
+          "rider",
+          "signed"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "compare_versions",
+          "ask_rider"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 421.5,
+        "inputTokens": 384,
+        "outputTokens": 23
+      }
+    },
+    {
+      "goal": "我只想定位租约签字页对应的押金条目。",
+      "expected": [
+        "version",
+        "deposit_refs",
+        "signed",
+        "rider"
+      ],
+      "rules": {
+        "route": [
+          "version",
+          "deposit_refs",
+          "signed",
+          "rider"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "deposit_refs",
+          "ask_signed"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 4,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "version",
+          "deposit_refs",
+          "signed",
+          "rider"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "deposit_refs",
+          "ask_signed"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 448.78,
+        "inputTokens": 377,
+        "outputTokens": 24
+      }
+    },
+    {
+      "goal": "先搞清住久了家具褪色要不要赔，想看租约怎么写的。",
+      "expected": [
+        "wear",
+        "clause_refs",
+        "wear_text",
+        "wear_addendum"
+      ],
+      "rules": {
+        "route": [
+          "none",
+          null,
+          null,
+          null
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "no_guidance"
+        ],
+        "missingPath": [],
+        "remaining": 5,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "wear",
+          "clause_refs",
+          "wear_text",
+          "wear_addendum"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "clause_refs",
+          "ask_wear_text"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 458.42,
+        "inputTokens": 382,
+        "outputTokens": 25
+      }
+    },
+    {
+      "goal": "自然损耗这块先不讨论责任了，我要核对每笔费用的明细。",
+      "expected": [
+        "deduction",
+        "claim_support",
+        "breakdown",
+        "invoice"
+      ],
+      "rules": {
+        "route": [
+          "deduction",
+          "claim_support",
+          "invoice",
+          "breakdown"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "explain_clause",
+          "claim_support",
+          "ask_invoice"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 4,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "deduction",
+          "claim_support",
+          "breakdown",
+          "invoice"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "claim_support",
+          "ask_breakdown"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 414.1,
+        "inputTokens": 381,
+        "outputTokens": 23
+      }
+    },
+    {
+      "goal": "清洁费真的花了这么多吗？先核一核票据。",
+      "expected": [
+        "deduction",
+        "claim_support",
+        "invoice",
+        "breakdown"
+      ],
+      "rules": {
+        "route": [
+          "none",
+          null,
+          null,
+          null
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "no_guidance"
+        ],
+        "missingPath": [],
+        "remaining": 5,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "deduction",
+          "claim_support",
+          "invoice",
+          "breakdown"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "claim_support",
+          "ask_invoice"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 409.14,
+        "inputTokens": 378,
+        "outputTokens": 23
+      }
+    },
+    {
+      "goal": "刚拿钥匙那天木地板就刮花了，想查当时拍的图。",
+      "expected": [
+        "condition",
+        "evidence_gaps",
+        "photo",
+        "checklist"
+      ],
+      "rules": {
+        "route": [
+          "none",
+          null,
+          null,
+          null
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "no_guidance"
+        ],
+        "missingPath": [],
+        "remaining": 5,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "condition",
+          "evidence_gaps",
+          "photo",
+          "checklist"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "evidence_gaps",
+          "ask_photo"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 430.44,
+        "inputTokens": 381,
+        "outputTokens": 22
+      }
+    },
+    {
+      "goal": "地板原本就缺了一角。没留下交接清单，只有搬家前拍的图。",
+      "expected": [
+        "condition",
+        "evidence_gaps",
+        "photo",
+        null
+      ],
+      "rules": {
+        "route": [
+          "condition",
+          "evidence_gaps",
+          "photo",
+          "checklist"
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "evidence_gaps",
+          "ask_photo"
+        ],
+        "missingPath": [
+          "asking",
+          "unresolved"
+        ],
+        "remaining": 4,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "condition",
+          "evidence_gaps",
+          "photo",
+          null
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "evidence_gaps",
+          "ask_photo"
+        ],
+        "missingPath": [
+          "unresolved"
+        ],
+        "remaining": 3,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 403.01,
+        "inputTokens": 383,
+        "outputTokens": 21
+      }
+    },
+    {
+      "goal": "无需再核对材料，我只是打个招呼。",
+      "expected": [
+        "none",
+        null,
+        null,
+        null
+      ],
+      "rules": {
+        "route": [
+          "none",
+          null,
+          null,
+          null
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "keyword_priority",
+          "ask_deposit",
+          "no_guidance"
+        ],
+        "missingPath": [],
+        "remaining": 5,
+        "outcome": "skipped",
+        "httpStatus": null,
+        "elapsedMs": 0,
+        "inputTokens": null,
+        "outputTokens": null
+      },
+      "provider": {
+        "route": [
+          "none",
+          null,
+          null,
+          null
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "human_handoff",
+          "ask_deposit",
+          "plan_guidance",
+          "no_guidance"
+        ],
+        "missingPath": [],
+        "remaining": 4,
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 364.38,
+        "inputTokens": 374,
+        "outputTokens": 6
+      }
+    }
+  ]
+}

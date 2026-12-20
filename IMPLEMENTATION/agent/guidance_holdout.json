@@ -1,0 +1,12 @@
+[
+  ["先不处理墙面，查我当时从银行卡转给房东的押金。","payment","deposit_refs","transfer","receipt"],
+  ["当面交了现金，没走转账，先查实收押金的凭条。","payment","deposit_refs","receipt",null],
+  ["押金前后有改动，想比对两份文本，优先看后来签的补充约定。","version","compare_versions","rider","signed"],
+  ["我只想定位租约签字页对应的押金条目。","version","deposit_refs","signed","rider"],
+  ["先搞清住久了家具褪色要不要赔，想看租约怎么写的。","wear","clause_refs","wear_text","wear_addendum"],
+  ["自然损耗这块先不讨论责任了，我要核对每笔费用的明细。","deduction","claim_support","breakdown","invoice"],
+  ["清洁费真的花了这么多吗？先核一核票据。","deduction","claim_support","invoice","breakdown"],
+  ["刚拿钥匙那天木地板就刮花了，想查当时拍的图。","condition","evidence_gaps","photo","checklist"],
+  ["地板原本就缺了一角。没留下交接清单，只有搬家前拍的图。","condition","evidence_gaps","photo",null],
+  ["无需再核对材料，我只是打个招呼。","none",null,null,null]
+]
