@@ -43,7 +43,12 @@ export function HandoffView({
     try {
       const rows = await api.listHandoffs()
       setTasks(rows)
-      setActiveId((current) => current ?? rows.find((item) => item.status === 'pending')?.id ?? rows[0]?.id ?? null)
+      const scoped = caseId ? rows.filter((item) => item.case_id === caseId) : rows
+      setActiveId((current) =>
+        current && scoped.some((item) => item.id === current)
+          ? current
+          : scoped.find((item) => item.status === 'pending')?.id ?? scoped[0]?.id ?? null,
+      )
       setError('')
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : '无法读取人工交接')
@@ -54,7 +59,9 @@ export function HandoffView({
     void load()
   }, [caseId, role])
 
-  const active = tasks.find((item) => item.id === activeId) ?? tasks[0] ?? null
+  // 交接任务只在当前案件内展示，避免多案件时把意见填到另一个案件的任务上。
+  const scopedTasks = caseId ? tasks.filter((item) => item.case_id === caseId) : tasks
+  const active = scopedTasks.find((item) => item.id === activeId) ?? scopedTasks[0] ?? null
 
   const perform = async (action: () => Promise<HandoffTask>, message: string) => {
     setBusy(true)
@@ -118,19 +125,19 @@ export function HandoffView({
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
 
-      {tasks.length === 0 ? (
+      {scopedTasks.length === 0 ? (
         <section className="empty-state panel">
           <img className="empty-photo" src="/media/advisor-handover.jpg" alt="交接钥匙的装饰示意图" />
           <p className="empty-photo-cap">装饰示意图，非案件证据</p>
           <Badge tone="neutral">暂无交接任务</Badge>
-          <strong>{role === 'counsel' ? '当前没有获授权案件的任务' : '当前没有人工复核任务'}</strong>
-          <p>{role === 'counsel' ? '租客为案件授权并建立交接后，任务会出现在这里。' : '金额达到阈值、进入诉讼或主动申请时，系统会保存快照并建单。'}</p>
+          <strong>{role === 'counsel' ? '当前案件没有待处理的交接任务' : '当前案件没有人工复核任务'}</strong>
+          <p>{role === 'counsel' ? '请先在左侧「案件记录」切换到租客授权的案件；任务只显示在当前案件下。' : '金额达到阈值、进入诉讼或主动申请时，系统会保存快照并建单。'}</p>
         </section>
       ) : (
         <>
-          {tasks.length > 1 && (
+          {scopedTasks.length > 1 && (
             <div className="segmented">
-              {tasks.map((item) => <button key={item.id} className={item.id === active?.id ? 'active' : ''} onClick={() => setActiveId(item.id)}>{labels[item.status]} · {shortDate(item.created_at)}</button>)}
+              {scopedTasks.map((item) => <button key={item.id} className={item.id === active?.id ? 'active' : ''} onClick={() => setActiveId(item.id)}>{labels[item.status]} · {shortDate(item.created_at)}</button>)}
             </div>
           )}
 
