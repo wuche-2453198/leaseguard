@@ -37,6 +37,7 @@ export function HandoffView({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [formError, setFormError] = useState('')
 
   const load = async () => {
     try {
@@ -93,10 +94,15 @@ export function HandoffView({
 
   const submitOpinion = () => {
     if (!active) return
-    if (opinion.trim().length < 10 || basis.trim().length < 2 || nextAction.trim().length < 2) {
-      setError('请填写复核意见、依据和建议动作。')
+    const problems: string[] = []
+    if (opinion.trim().length < 10) problems.push(`复核意见至少 10 个字（当前 ${opinion.trim().length} 字）`)
+    if (basis.trim().length < 2) problems.push('依据与材料来源至少 2 个字')
+    if (nextAction.trim().length < 2) problems.push('建议下一步至少 2 个字')
+    if (problems.length > 0) {
+      setFormError(problems.join('；'))
       return
     }
+    setFormError('')
     void perform(() => api.submitHandoffOpinion(active.id, { opinion: opinion.trim(), basis: basis.trim(), next_action: nextAction.trim() }), '复核意见已提交，等待租客决定是否采纳。')
   }
 
@@ -152,9 +158,10 @@ export function HandoffView({
                   <section className="panel counsel-snapshot"><span className="eyebrow">任务快照</span><h2>审查与核算摘要</h2><pre className="document-paper">{JSON.stringify(active.snapshot, null, 2)}</pre></section>
                   <section className="panel counsel-form">
                     <span className="eyebrow">结构化回填</span><h2>填写复核意见</h2>
-                    <label>复核意见<textarea rows={5} value={opinion} onChange={(event) => setOpinion(event.target.value)} /></label>
-                    <label>依据与材料来源<textarea rows={3} value={basis} onChange={(event) => setBasis(event.target.value)} /></label>
-                    <label>建议下一步<textarea rows={3} value={nextAction} onChange={(event) => setNextAction(event.target.value)} /></label>
+                    <label>复核意见<textarea rows={5} value={opinion} onChange={(event) => { setOpinion(event.target.value); setFormError('') }} /><small style={{ color: 'var(--muted)', fontSize: 10 }}>{opinion.trim().length} / 至少 10 字</small></label>
+                    <label>依据与材料来源<textarea rows={3} value={basis} onChange={(event) => { setBasis(event.target.value); setFormError('') }} /><small style={{ color: 'var(--muted)', fontSize: 10 }}>{basis.trim().length} / 至少 2 字</small></label>
+                    <label>建议下一步<textarea rows={3} value={nextAction} onChange={(event) => { setNextAction(event.target.value); setFormError('') }} /><small style={{ color: 'var(--muted)', fontSize: 10 }}>{nextAction.trim().length} / 至少 2 字</small></label>
+                    {formError && <div className="form-error" style={{ marginTop: 10 }}>{formError}</div>}
                     <Button disabled={busy} onClick={submitOpinion}>提交复核意见</Button>
                     <small>提交后由租客决定是否采纳，顾问不能代替租客确认。</small>
                   </section>
