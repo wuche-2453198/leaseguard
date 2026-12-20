@@ -4,7 +4,7 @@ import hashlib
 import json
 import mimetypes
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
@@ -1187,8 +1187,11 @@ def release_rule(
             RuleVersion.status == "released",
         )
     ).all()
-    for item in current:
-        item.status = "superseded"
+    # 生效日期在未来时先保留当前已发布版本继续服务，等新版本生效日再切换；
+    # 生效日期不晚于今天才立即让旧版本失效。
+    if row.effective_date <= date.today().isoformat():
+        for item in current:
+            item.status = "superseded"
     row.status = "released"
     row.activated_at = utcnow()
     _audit(db, context.user, "正式发布规则", "rule_version", str(row.id), {"version": row.version})

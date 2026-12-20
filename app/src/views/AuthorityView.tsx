@@ -29,6 +29,8 @@ export function AuthorityView({
   const [counselors, setCounselors] = useState<Array<{ id: string; display_name: string; username: string | null }>>([])
   const [accessRows, setAccessRows] = useState<Array<{ id: string; user_id: string; display_name: string; access_level: string; created_at: string }>>([])
   const [counselorId, setCounselorId] = useState('')
+  const [grantNotice, setGrantNotice] = useState('')
+  const [grantError, setGrantError] = useState('')
 
   const load = async () => {
     try {
@@ -58,14 +60,20 @@ export function AuthorityView({
     if (!caseId || !counselorId) return
     setBusy(true)
     setError('')
+    setGrantNotice('')
+    setGrantError('')
     try {
       const granted = await api.grantCaseAccess(caseId, counselorId)
       setAccessRows((rows) =>
         rows.some((item) => item.user_id === granted.user_id) ? rows : [...rows, { ...granted, created_at: new Date().toISOString() }],
       )
-      setNotice(`${granted.display_name} 已获得本案的人工复核权限。`)
+      const message = `${granted.display_name} 已获得本案的人工复核权限。`
+      setNotice(message)
+      setGrantNotice(message)
     } catch (reason) {
-      setError(reason instanceof ApiError ? reason.message : '授权失败')
+      const message = reason instanceof ApiError ? reason.message : '授权失败'
+      setError(message)
+      setGrantError(message)
     } finally {
       setBusy(false)
     }
@@ -168,9 +176,19 @@ export function AuthorityView({
           <div className="panel-head"><div><span className="eyebrow">案件级授权</span><h2>允许法律顾问查看并回填人工交接</h2></div><Badge tone={accessRows.length ? 'ok' : 'neutral'}>{accessRows.length} 位顾问</Badge></div>
           <p>授权只覆盖当前案件。管理员和运营账号不会因为角色获得案件读取权；顾问还需要由租客建立交接任务后才能处理。</p>
           <div className="claim-form">
-            <label>选择有效顾问<select value={counselorId} onChange={(event) => setCounselorId(event.target.value)}><option value="">暂无可授权顾问</option>{counselors.map((item) => <option key={item.id} value={item.id}>{item.display_name} · {item.username}</option>)}</select></label>
-            <Button disabled={busy || !counselorId || !caseId} onClick={grantAccess}>授权该顾问</Button>
+            <label>选择有效顾问<select value={counselorId} onChange={(event) => { setCounselorId(event.target.value); setGrantNotice(''); setGrantError('') }}><option value="">暂无可授权顾问</option>{counselors.map((item) => <option key={item.id} value={item.id}>{item.display_name} · {item.username}</option>)}</select></label>
+            <Button
+              disabled={busy || !counselorId || !caseId || accessRows.some((item) => item.user_id === counselorId)}
+              onClick={grantAccess}
+            >
+              {busy ? '正在授权…' : accessRows.some((item) => item.user_id === counselorId) ? '已授权' : '授权该顾问'}
+            </Button>
           </div>
+          {grantNotice && <div className="form-success" style={{ marginTop: 10 }}>{grantNotice}</div>}
+          {grantError && <div className="form-error" style={{ marginTop: 10 }}>{grantError}</div>}
+          {accessRows.some((item) => item.user_id === counselorId) && !grantNotice && (
+            <p className="modal-paragraph small">该顾问已在授权名单中（显示为「已授权」）；如需换人，可在上方重新选择其他顾问。</p>
+          )}
           {accessRows.length > 0 && <div className="missing-terms">{accessRows.map((item) => <div className="missing-row" key={item.id}><span>{item.display_name} · {item.access_level}</span><Badge tone="ok">已授权</Badge></div>)}</div>}
         </section>
       )}

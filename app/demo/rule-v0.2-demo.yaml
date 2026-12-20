@@ -1,6 +1,6 @@
 version: v0.2-demo
 city: 上海
-effective_date: "2026-12-21"
+effective_date: "2026-12-20"
 required_fields: []
 rules:
   - id: R-DEMO-04

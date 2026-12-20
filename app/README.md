@@ -108,6 +108,8 @@ backend\.venv\Scripts\python.exe -m backend.cli reset-password --username counse
 - **合同审查文档工作台**：合同审查页调整为「左侧合同纸 + 右侧意见栏」——左侧为逐页识别原文（页签 chips、衬线体文本域、保存修正按钮），右侧为风险清单与当前风险卡；保持原有确认、修订函导出与逐页修正逻辑不变。
 - 同时修复了「上传后审查完成但原文文本域为空」的更新时序问题（`active.updated_at` 进入同步依赖），以及冒烟脚本在窄屏/非 ASCII 环境下等待进入过渡、等待顾问账号列表的竞态。
 - 修复签名下载的文件名：`/api/v1/downloads/{token}` 从原先固定 `{文件id}.bin` 改为数据库中的原始文件名（`Content-Disposition` 同时带 ASCII `filename` 与 `filename*`），下载修订函/存证包/个人数据等恢复 `.pdf`/`.json`/`.txt` 扩展名。
+- 修复规则发布空窗：新规则生效日期在未来时，旧版本继续生效直到新版本生效日（`applicable_rule` 在无已生效 published 版本时回退到最近已生效的旧版本；`release_rule` 仅在生效日期不晚于当天时立即标记旧版 superseded）；`RulesView` 模板默认生效日期改为当天，避免按模板发布后当天无法审查合同。
+- 授权顾问体验：点击后按钮变为「正在授权…」→「已授权」，授权区就地显示成功/失败提示与已授权名单（无需滚动到页面顶部看全局提示）。
 
 ## 演示文件
 

@@ -233,16 +233,22 @@ def evaluate_regression(version: RuleVersion, db: Session) -> None:
 def applicable_rule(db: Session, city: str = "上海", effective_on: str | None = None) -> RuleVersion:
     ensure_demo_rule(db)
     day = effective_on or date.today().isoformat()
-    rule = db.scalar(
-        select(RuleVersion)
-        .where(
-            RuleVersion.city == city,
-            RuleVersion.status == "released",
-            RuleVersion.effective_date <= day,
+
+    def pick(status: str) -> RuleVersion | None:
+        return db.scalar(
+            select(RuleVersion)
+            .where(
+                RuleVersion.city == city,
+                RuleVersion.status == status,
+                RuleVersion.effective_date <= day,
+            )
+            .order_by(RuleVersion.effective_date.desc(), RuleVersion.activated_at.desc().nullslast())
+            .limit(1)
         )
-        .order_by(RuleVersion.effective_date.desc(), RuleVersion.activated_at.desc())
-        .limit(1)
-    )
+
+    # 优先使用已发布且已生效的版本。若新版本提前发布但尚未到生效日期（旧版本已被
+    # 标记为 superseded），回退到最近一个已生效的旧版本，避免出现“空窗期”导致审查失败。
+    rule = pick("released") or pick("superseded")
     if not rule:
         raise RuleDocumentError(f"{city} 在 {day} 没有可用规则版本")
     return rule

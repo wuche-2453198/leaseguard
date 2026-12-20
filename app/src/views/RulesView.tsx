@@ -23,9 +23,14 @@ const tone = (status: string): 'ok' | 'medium' | 'high' | 'neutral' | 'info' => 
   return 'neutral'
 }
 
+const today = (() => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+})()
+
 const template = `version: v0.2-demo
 city: 上海
-effective_date: "2026-12-21"
+effective_date: "${today}"
 required_fields: []
 rules:
   - id: R-DEMO-04
@@ -52,7 +57,7 @@ export function RulesView({ role }: { role: AppRole }) {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [yamlText, setYamlText] = useState(template)
   const [city, setCity] = useState('上海')
-  const [effectiveDate, setEffectiveDate] = useState('2026-12-21')
+  const [effectiveDate, setEffectiveDate] = useState(today)
   const [changeNote, setChangeNote] = useState('增加一条演示规则')
   const [legalBasis, setLegalBasis] = useState('仅用于原型回归验证，不构成正式法律依据')
   const [regressionSet, setRegressionSet] = useState(sampleSet)
