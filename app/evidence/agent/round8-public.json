@@ -1,0 +1,383 @@
+{
+  "source": "https://m.bjnews.com.cn/detail/1794127917168431.html",
+  "unverifiedStatements": [
+    {
+      "input": {
+        "action": "statement",
+        "expectedRev": 0,
+        "requestId": "step-1",
+        "text": "据租客陈述，6月22日签约，月租3600元，一年租金和两个月押金合计50400元。"
+      },
+      "http": 200,
+      "revision": 1,
+      "focus": "payment",
+      "question": "有能核对收款方、金额与用途的独立付款凭证吗？",
+      "nextKind": "transfer",
+      "lastEvent": "statement",
+      "items": {
+        "payment": {
+          "missing": [
+            "transfer",
+            "signed"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        }
+      }
+    },
+    {
+      "input": {
+        "action": "statement",
+        "expectedRev": 1,
+        "requestId": "step-2",
+        "text": "据租客陈述，7月1日入住后约第三天，房东出示相关证件要求搬离。租客称上游租约不允许转租，随后发生换锁纠纷。"
+      },
+      "http": 200,
+      "revision": 2,
+      "focus": "authority",
+      "question": "能提供完整上游租约，核对转租限制吗？",
+      "nextKind": "upstream",
+      "lastEvent": "statement",
+      "items": {
+        "payment": {
+          "missing": [
+            "transfer",
+            "signed"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        },
+        "access": {
+          "missing": [
+            "notice",
+            "messages"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        },
+        "authority": {
+          "missing": [
+            "upstream",
+            "authorization",
+            "ownership"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        }
+      }
+    },
+    {
+      "input": {
+        "action": "statement",
+        "expectedRev": 2,
+        "requestId": "step-3",
+        "text": "据租客陈述，9月24日换到同栋另一套，租金不变，未重签合同，新房产权证明未获明确答复。"
+      },
+      "http": 200,
+      "revision": 3,
+      "focus": "relocation",
+      "question": "有书面确认新房、租金和押金如何处理的约定吗？",
+      "nextKind": "rider",
+      "lastEvent": "statement",
+      "items": {
+        "payment": {
+          "missing": [
+            "transfer",
+            "signed"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        },
+        "access": {
+          "missing": [
+            "notice",
+            "messages"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        },
+        "authority": {
+          "missing": [
+            "upstream",
+            "authorization",
+            "ownership"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        },
+        "relocation": {
+          "missing": [
+            "rider",
+            "handover",
+            "ownership"
+          ],
+          "pending": [],
+          "status": "missing",
+          "refs": []
+        }
+      }
+    }
+  ],
+  "simulationOnly": {
+    "setup": "在另一案件重放前三条，初始投影相同",
+    "file": {
+      "body": "模拟补证占位文本，无证明力。不是换房协议，不含任何案件事实。",
+      "name": "SIMULATION.txt",
+      "checklist_key": "simulation",
+      "captured_at": "2000-01-01T00:00:00Z",
+      "uploadHTTP": 201,
+      "stageHTTP": 201
+    },
+    "events": [
+      {
+        "input": {
+          "action": "bind",
+          "expectedRev": 3,
+          "requestId": "step-4",
+          "itemId": "relocation",
+          "kind": "rider",
+          "evidenceId": "simulation-file"
+        },
+        "http": 200,
+        "revision": 4,
+        "focus": "relocation",
+        "question": "有新旧房屋交接记录吗？",
+        "nextKind": "handover",
+        "lastEvent": "bind",
+        "items": {
+          "payment": {
+            "missing": [
+              "transfer",
+              "signed"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "access": {
+            "missing": [
+              "notice",
+              "messages"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "authority": {
+            "missing": [
+              "upstream",
+              "authorization",
+              "ownership"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "relocation": {
+            "missing": [
+              "rider",
+              "handover",
+              "ownership"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": [
+              {
+                "evidenceId": "simulation-file",
+                "kind": "rider",
+                "status": "staging",
+                "simulated": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "action": "archive",
+          "job": "completed"
+        },
+        "http": 202,
+        "revision": 5,
+        "focus": "relocation",
+        "question": "有新旧房屋交接记录吗？",
+        "nextKind": "handover",
+        "lastEvent": "archive",
+        "items": {
+          "payment": {
+            "missing": [
+              "transfer",
+              "signed"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "access": {
+            "missing": [
+              "notice",
+              "messages"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "authority": {
+            "missing": [
+              "upstream",
+              "authorization",
+              "ownership"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "relocation": {
+            "missing": [
+              "handover",
+              "ownership"
+            ],
+            "pending": [
+              "rider"
+            ],
+            "status": "missing",
+            "refs": [
+              {
+                "evidenceId": "simulation-file",
+                "kind": "rider",
+                "status": "pending",
+                "simulated": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "action": "check",
+          "expectedRev": 5,
+          "requestId": "step-6",
+          "itemId": "relocation",
+          "evidenceId": "simulation-file",
+          "error": "仅可核对已归档、完整且非模拟的材料"
+        },
+        "http": 409,
+        "revision": 5,
+        "focus": "relocation",
+        "question": "有新旧房屋交接记录吗？",
+        "nextKind": "handover",
+        "lastEvent": "archive",
+        "items": {
+          "payment": {
+            "missing": [
+              "transfer",
+              "signed"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "access": {
+            "missing": [
+              "notice",
+              "messages"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "authority": {
+            "missing": [
+              "upstream",
+              "authorization",
+              "ownership"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "relocation": {
+            "missing": [
+              "handover",
+              "ownership"
+            ],
+            "pending": [
+              "rider"
+            ],
+            "status": "missing",
+            "refs": [
+              {
+                "evidenceId": "simulation-file",
+                "kind": "rider",
+                "status": "pending",
+                "simulated": true
+              }
+            ]
+          }
+        }
+      },
+      {
+        "input": {
+          "action": "detach",
+          "expectedRev": 5,
+          "requestId": "step-7",
+          "itemId": "relocation",
+          "evidenceId": "simulation-file"
+        },
+        "http": 200,
+        "revision": 6,
+        "focus": "relocation",
+        "question": "有书面确认新房、租金和押金如何处理的约定吗？",
+        "nextKind": "rider",
+        "lastEvent": "detach",
+        "items": {
+          "payment": {
+            "missing": [
+              "transfer",
+              "signed"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "access": {
+            "missing": [
+              "notice",
+              "messages"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "authority": {
+            "missing": [
+              "upstream",
+              "authorization",
+              "ownership"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          },
+          "relocation": {
+            "missing": [
+              "rider",
+              "handover",
+              "ownership"
+            ],
+            "pending": [],
+            "status": "missing",
+            "refs": []
+          }
+        }
+      }
+    ]
+  }
+}
