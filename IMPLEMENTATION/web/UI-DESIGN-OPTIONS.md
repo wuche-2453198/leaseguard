@@ -74,3 +74,44 @@
 - **C** 是低成本、干净耐看的折中；**D** 最适合移动端和"亲民"叙事。
 
 选定后按对应方向重做四页（审查 / 核算 / 材料 / 顾问工作台）与案件助手，并保持现有测试文案与交互契约不变，重新跑 `build`、`test:frontend`、`e2e`、`isolated.py frontend` 与 375px 溢出检查。
+
+---
+
+## B2 深化（2026-12-20 · 在 B 基础上调整，待审核）
+
+按「**B 的基础上，把上面三个移到左栏，再在网上寻找可以放进前端界面的图片，再加一个网页进入过渡界面**」做的样稿：
+
+- 样稿 HTML：[`evidence/frontend/ui-options/b2-entry.html`](../evidence/frontend/ui-options/b2-entry.html)（自包含 CSS/JS，图片在 `ui-options/assets/`）
+- 截图（`evidence/frontend/screenshots/options/`）：`b2-entry.png`、`b2-transition.png`、`b2-workspace.png`、`b2-ledger.png`、`b2-materials.png`、`b2-entry-375.png`、`b2-workspace-375.png`
+
+### 相对 B 改了什么
+
+| 点 | B 原样稿 | B2 |
+|---|---|---|
+| 三步骤位置 | 顶部 tabs | **左侧固定栏**：01 合同审查 / 02 押金核算 / 03 争议材料（当前项浅绿底 + 左侧绿条，下面挂当前案件与进度） |
+| 进入体验 | 无 | **首屏进入界面**：左图（手握钥匙）右文（宋体大标题「把押金的事，说清楚。」）+ 三步骤 + 主 CTA + 小贴士卡；点「进入案件工作台 →」后约 1.6s 过渡：入口放大淡出 → 深绿幕布自下而上覆盖（品牌标 + 进度线 +「正在进入案件工作台…」）→ 向上退场露出工作区；工作区可「返回入口页」「重播进入动画」 |
+| 配图 | 无 | 入口主图（Pexels 钥匙图）、小贴士/提示图（Pexels 木地板客厅图）、核算页补充存证（项目自带合成地板照）；均标注「装饰示意图，非案件证据」/「合成样例照片」 |
+| 工作区 | 合同纸 + 右侧审阅面板 | 延续 B 的合同纸（风险条款高亮）+ 右侧审阅面板；侧栏三步骤切换，审查/核算/材料都在同一工作区（样稿中已做三视图切换）；核算页含扣款表、区间条与补充存证 |
+
+### 图片来源与许可
+
+- 主图：Pexels photo 29871187（Jakub Zerdzicki）— [页面](https://www.pexels.com/zh-cn/photo/29871187/)；许可 [Pexels License](https://www.pexels.com/license/)（免费使用，不要求署名，不得单独转售原图）。
+- 小贴士图：Pexels photo 35822328（Lydia Griva）— [页面](https://www.pexels.com/photo/elegant-living-room-with-natural-light-and-cozy-decor-35822328/)。
+- 存证图：项目自带合成样例 `DESIGN/ui/leaseline/png/ll-demo-movein-floor.jpg`。
+- 全部图片来源、候选清单与落地注意见 [`evidence/frontend/ui-options/assets/CREDITS.md`](../evidence/frontend/ui-options/assets/CREDITS.md)。
+- 这些图片**只存在 `evidence/`**，尚未进 `web/` 构建；合同/押金/意见仍是合成文本，图片不参与任何计算或证据输入。
+
+### 待你确认的点
+
+1. 三步骤已验证可放左栏；是否要保留「返回入口页 / 重播进入动画」入口（正式实现可只在 `sessionStorage` 首次出现进入界面）？
+2. 入口大图用钥匙图（偏「拿钥匙」）还是客厅木地板图（偏「房子/地板证据」）？
+3. 配图采用 Pexels 素材（需加署名/许可文件）还是换成项目自绘插画/纯合成图？
+4. 审查页右侧的「合同审查」面板与左栏进度、Agent 案件助手之间的主次关系（正式实现时案件助手放在哪：右侧面板上方 / 左栏下方 / 顶部横条）？
+
+![B2 入口页](../evidence/frontend/screenshots/options/b2-entry.png)
+
+![B2 过渡帧](../evidence/frontend/screenshots/options/b2-transition.png)
+
+![B2 工作区 · 审查](../evidence/frontend/screenshots/options/b2-workspace.png)
+
+![B2 工作区 · 核算](../evidence/frontend/screenshots/options/b2-ledger.png)

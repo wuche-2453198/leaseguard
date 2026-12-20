@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>LeaseGuard · 文档审阅台 B2</title>
+<style>
+  :root{
+    --paper:#f4f1ea; --sheet:#fffdf8; --card:#fffdf9; --ink:#20211f; --muted:#6f6b62; --dim:#9a958a;
+    --line:#e4dfd3; --line2:#d3ccbd; --accent:#2f5d50; --accent-deep:#1f4438; --accent-soft:#e8f0ec;
+    --red:#b3412f; --red-soft:#fbeee8; --amber:#9a6b1f; --amber-soft:#fbf3e2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-size:13px;background:var(--paper)}
+  button{font-family:inherit}
+  .mark{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:"Songti SC","SimSun",serif;font-size:14px;font-weight:700;flex:none}
+  .serif{font-family:"Songti SC","STSong","SimSun",Georgia,serif}
+
+  /* ============ ENTRY ============ */
+  .entry{position:fixed;inset:0;z-index:10;display:flex;background:#0e1c17;overflow:hidden}
+  .entry-media{position:relative;width:57%;flex:none;overflow:hidden;opacity:1;transition:opacity .6s ease}
+  .entry-media img{width:100%;height:100%;object-fit:cover;transform:scale(1.03);animation:kenburns 12s ease-out both}
+  @keyframes kenburns{from{transform:scale(1.1)}to{transform:scale(1.03)}}
+  .entry-media-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,19,15,.62) 0%,rgba(9,19,15,.1) 34%,rgba(9,19,15,.06) 58%,rgba(9,19,15,.72) 100%)}
+  .entry-brand{position:absolute;top:30px;left:34px;display:flex;align-items:center;gap:10px;color:#fff}
+  .entry-brand b{font-size:15px;letter-spacing:-.01em}
+  .entry-brand small{display:block;font-size:10.5px;color:rgba(255,255,255,.66);margin-top:2px;font-weight:400}
+  .entry-pill{position:absolute;top:34px;right:34px;color:#e9f2ed;font-size:11px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px;background:rgba(15,30,24,.25);backdrop-filter:blur(6px)}
+  .entry-quote-card{position:absolute;left:34px;bottom:66px;max-width:340px;background:rgba(255,253,247,.93);backdrop-filter:blur(10px);color:var(--ink);border-radius:16px;padding:16px 18px;box-shadow:0 22px 50px -22px rgba(0,0,0,.45)}
+  .entry-quote-card .k{font-size:10.5px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+  .entry-quote-card strong{display:block;font-size:14px;line-height:1.6;margin-top:6px;font-weight:600}
+  .entry-media-caption{position:absolute;left:34px;bottom:26px;color:rgba(255,255,255,.52);font-size:10px;letter-spacing:.02em}
+  .entry-panel{flex:1;min-width:0;background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:44px 52px 24px;position:relative}
+  .entry-copy{max-width:460px;width:100%;margin:0 auto}
+  .entry-copy > *{animation:rise .75s cubic-bezier(.2,.7,.2,1) both}
+  .entry-copy > *:nth-child(1){animation-delay:.05s}
+  .entry-copy > *:nth-child(2){animation-delay:.12s}
+  .entry-copy > *:nth-child(3){animation-delay:.2s}
+  .entry-copy > *:nth-child(4){animation-delay:.28s}
+  .entry-copy > *:nth-child(5){animation-delay:.36s}
+  .entry-copy > *:nth-child(6){animation-delay:.46s}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .kicker{display:inline-flex;align-items:center;gap:9px;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .kicker:before{content:"";width:22px;height:1px;background:var(--accent)}
+  .entry h1{font-family:"Songti SC","STSong","SimSun",Georgia,serif;font-size:clamp(38px,4.1vw,58px);line-height:1.14;letter-spacing:-.01em;font-weight:700;margin:18px 0 16px;color:#1b2a24}
+  .entry .lede{font-size:14px;line-height:1.95;color:var(--muted);max-width:400px}
+  .entry-steps{margin:26px 0 26px;display:flex;flex-direction:column;gap:11px}
+  .es{display:flex;align-items:flex-start;gap:12px}
+  .es .n{font-family:Georgia,"Times New Roman",serif;font-size:11px;color:var(--accent);width:22px;padding-top:3px}
+  .es b{font-size:13.5px;font-weight:600}
+  .es small{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .entry-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .btn{height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--sheet);padding:0 16px;font-size:12.5px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .15s ease, box-shadow .2s ease, background .2s ease}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary.lg{height:48px;padding:0 22px;border-radius:13px;font-size:14px;box-shadow:0 16px 30px -18px rgba(31,68,56,.85)}
+  .btn.primary:hover{background:var(--accent-deep)}
+  .btn.primary.lg:hover{transform:translateY(-1px)}
+  .hint{font-size:11px;color:var(--dim)}
+  .tip{display:flex;align-items:center;gap:12px;margin-top:30px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:10px 12px;max-width:430px}
+  .tip img{width:84px;height:60px;object-fit:cover;border-radius:9px;flex:none}
+  .tip b{font-size:12px;display:block;line-height:1.55}
+  .tip small{display:block;font-size:10px;color:var(--dim);margin-top:3px;line-height:1.5}
+  .entry-foot{position:absolute;left:52px;right:52px;bottom:22px;display:flex;justify-content:space-between;color:var(--dim);font-size:10.5px}
+  .entry.leaving .entry-media{opacity:.55}
+  .entry.leaving .entry-media img{transform:scale(1.13);transition:transform .9s ease}
+  .entry.leaving .entry-copy{opacity:0;transform:translateX(30px);transition:opacity .4s ease, transform .5s ease}
+  .entry.leaving .entry-brand,.entry.leaving .entry-pill,.entry.leaving .entry-quote-card,.entry.leaving .entry-media-caption{opacity:0;transition:opacity .35s ease}
+
+  /* curtain */
+  .curtain{position:fixed;inset:0;z-index:60;background:var(--accent-deep);color:#f3efe4;display:flex;align-items:center;justify-content:center;transform:translateY(100%);visibility:hidden;transition:transform .55s cubic-bezier(.72,0,.2,1)}
+  .curtain.on,.curtain.out{visibility:visible}
+  .curtain.on{transform:translateY(0)}
+  .curtain.out{transform:translateY(-100%)}
+  .curtain-inner{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+  .curtain-inner .mark{background:#f3efe4;color:var(--accent-deep);width:44px;height:44px;font-size:18px}
+  .curtain-inner b{font-family:"Songti SC","SimSun",serif;font-size:20px;letter-spacing:.02em;font-weight:600}
+  .curtain-inner .bar{width:190px;height:2px;background:rgba(243,239,228,.22);border-radius:999px;overflow:hidden;margin-top:6px}
+  .curtain-inner .bar i{display:block;height:100%;width:0;background:#f3efe4}
+  .curtain.on .curtain-inner .bar i{animation:load 1.2s ease both}
+  @keyframes load{from{width:0}to{width:100%}}
+  .curtain-inner small{font-size:10.5px;color:rgba(243,239,228,.62);letter-spacing:.06em}
+
+  /* ============ WORKSPACE ============ */
+  .workspace{display:flex;min-height:100vh;background:var(--paper)}
+  .sidebar{width:244px;flex:none;background:#fbf8f2;border-right:1px solid var(--line);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;padding:18px 12px 14px;overflow-y:auto}
+  .sb-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px}
+  .sb-brand b{font-size:14px;letter-spacing:-.01em}
+  .sb-brand small{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
+  .sb-label{font-size:10px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase;padding:12px 10px 7px}
+  .sb-nav{display:flex;flex-direction:column;gap:3px}
+  .sb-step{display:flex;align-items:flex-start;gap:11px;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:11px;padding:10px 10px;cursor:pointer;color:var(--muted);position:relative}
+  .sb-step .num{font-family:Georgia,"Times New Roman",serif;font-size:11px;color:var(--dim);padding-top:2px;width:16px}
+  .sb-step b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+  .sb-step small{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+  .sb-step.on{background:var(--accent-soft);border-color:rgba(47,93,80,.16)}
+  .sb-step.on:before{content:"";position:absolute;left:-1px;top:11px;bottom:11px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+  .sb-step.on .num{color:var(--accent)}
+  .sb-step.on small{color:var(--muted)}
+  .sb-step:hover:not(.on){background:#f4efe5}
+  .sb-case{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 2px}
+  .sb-case-top{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600}
+  .sb-case-top .dot{width:7px;height:7px;border-radius:50%;background:#3fae7a;flex:none}
+  .sb-case small{display:block;font-size:10.5px;color:var(--dim);margin-top:5px}
+  .sb-case-bar{height:3px;border-radius:999px;background:#eee8db;margin-top:9px;overflow:hidden}
+  .sb-case-bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+  .sb-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:2px}
+  .sb-foot a,.sb-foot button{display:flex;align-items:center;gap:7px;color:var(--muted);text-decoration:none;font-size:11.5px;padding:7px 10px;border-radius:8px;border:0;background:transparent;text-align:left;cursor:pointer}
+  .sb-foot a:hover,.sb-foot button:hover{background:#f4efe5;color:var(--ink)}
+  .ws-main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .ws-top{height:54px;position:sticky;top:0;z-index:6;background:rgba(244,241,234,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 28px}
+  .crumb{color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .crumb b{color:var(--ink);font-weight:600}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:4px 10px;font-size:10.5px;color:var(--muted);white-space:nowrap;background:var(--sheet)}
+  .pill i{width:6px;height:6px;border-radius:50%;background:#3fae7a}
+  .ws-top .grow{flex:1}
+  .linkbtn{border:0;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;padding:6px 8px;border-radius:8px;white-space:nowrap}
+  .linkbtn:hover{background:#efe9dd;color:var(--ink)}
+  .ws-body{padding:20px 28px 30px;max-width:1420px;width:100%}
+  .view{display:grid;grid-template-columns:minmax(0,1fr) 366px;gap:24px;align-items:start}
+  .doc-col{min-width:0}
+  .doc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .doc-head .l{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+  .doc-head .l b{font-size:15px;color:var(--ink);font-weight:600}
+  .tool{display:flex;gap:6px}
+  .tool span{border:1px solid var(--line2);border-radius:7px;padding:4px 10px;font-size:11px;color:var(--muted);background:var(--sheet)}
+  .tool span.on{background:#20211f;color:#fff;border-color:#20211f}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .chip{border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:11.5px;color:var(--muted);background:var(--sheet);cursor:pointer}
+  .chip.on{background:var(--accent-soft);border-color:rgba(47,93,80,.35);color:var(--accent);font-weight:600}
+  .sheet{background:var(--sheet);border:1px solid var(--line);border-radius:5px;box-shadow:0 22px 48px -32px rgba(50,40,20,.4);padding:46px 56px 56px;min-height:560px;position:relative;font-family:"Songti SC","STSong","SimSun",Georgia,serif;color:#2b2a26;line-height:2.1}
+  .sheet .page-no{position:absolute;top:22px;right:28px;font-family:"Segoe UI",sans-serif;font-size:10px;color:var(--dim);letter-spacing:.14em}
+  .sheet h2{font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:19px;font-weight:600;letter-spacing:.05em;margin-bottom:26px}
+  .sheet p{font-size:14.5px;margin-bottom:12px}
+  .sheet mark{background:var(--red-soft);color:#8f382b;border-bottom:1px solid rgba(179,65,47,.35);padding:2px 2px}
+  .sheet .note{font-family:"Segoe UI",sans-serif;font-size:10.5px;color:var(--dim);line-height:1.8;border-top:1px solid var(--line);margin-top:34px;padding-top:12px}
+  .side{position:sticky;top:76px;display:flex;flex-direction:column;gap:12px}
+  .side-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 2px}
+  .side-title b{color:var(--ink);font-size:13px}
+  .review{background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .rev-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:600;font-size:12.5px}
+  .rev-head .flag{width:8px;height:8px;border-radius:2px;background:var(--red)}
+  .rev-head .rv{margin-left:auto;font-family:Consolas,monospace;font-size:10px;color:var(--dim)}
+  .rev-body{padding:14px}
+  .risk-line{display:flex;gap:10px;padding:11px 12px;border-left:3px solid var(--red);background:var(--red-soft);border-radius:0 8px 8px 0;font-size:12px;line-height:1.85;color:#6d342a}
+  .risk-line b{display:block;color:#8f382b;font-size:12.5px;margin-bottom:2px}
+  .qbox{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fdfbf6}
+  .qbox small{display:block;font-family:"Segoe UI",sans-serif;font-size:10.5px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+  .qbox div{font-family:"Songti SC","STSong","SimSun",serif;font-size:13px;line-height:1.9}
+  .extract{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:12px 13px;border:1px solid var(--line);border-radius:8px}
+  .extract small{font-size:11px;color:var(--muted);display:block}
+  .extract b{font-size:25px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .side-actions{display:flex;gap:8px;margin-top:12px}
+  .btn.primary.slim{flex:1;height:40px;border-radius:9px;font-size:12.5px}
+  .next-hint{font-size:11px;color:var(--muted);text-align:center;padding-top:2px}
+  .side-note{background:var(--sheet);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px;font-size:11.5px;line-height:1.8;color:var(--muted)}
+  .side-note b{display:block;color:var(--ink);font-size:12px;margin-bottom:3px}
+
+  /* ledger */
+  .card{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+  .card h3{font-size:15px;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .card h3 .k{font-family:Consolas,monospace;font-size:10px;color:var(--dim);font-weight:400;margin-left:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:500;padding:8px 6px;border-bottom:1px solid var(--line)}
+  td{padding:11px 6px;border-bottom:1px solid var(--line);font-size:12.5px}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .sup{display:inline-block;font-size:10.5px;border-radius:999px;padding:2px 9px;border:1px solid}
+  .sup.full{border-color:rgba(47,122,91,.25);background:#e9f3ed;color:#2f7a5b}
+  .sup.part{border-color:rgba(154,107,31,.25);background:var(--amber-soft);color:var(--amber)}
+  .sup.none{border-color:var(--line2);background:#f7f4ee;color:var(--muted)}
+  .calc{margin-top:16px;font-size:12.5px;line-height:2;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px}
+  .calc strong{color:var(--ink);font-weight:600}
+  .range{margin-top:16px;background:var(--accent-soft);border:1px solid rgba(47,93,80,.16);border-radius:13px;padding:16px 18px}
+  .range small{font-size:10.5px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+  .range b{display:block;font-size:34px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:3px}
+  .range .bar{height:4px;border-radius:999px;background:#fff;margin-top:13px;position:relative;overflow:hidden}
+  .range .bar i{position:absolute;top:0;bottom:0;left:66%;width:16%;background:var(--accent);border-radius:999px}
+  .range .ends{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px}
+  .photo-card img{width:100%;height:150px;object-fit:cover;border-radius:9px;border:1px solid var(--line);display:block}
+  .photo-card .cap{font-size:10px;color:var(--dim);margin:7px 0 2px}
+  .checkrow{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.7;margin-top:10px}
+  .checkrow input{margin-top:3px;accent-color:var(--accent)}
+  pre{font-family:Consolas,"SF Mono",monospace;font-size:11.5px;line-height:1.9;white-space:pre-wrap;color:#3d3b36;background:#fbf8f1;border:1px solid var(--line);border-radius:10px;padding:12px 13px}
+  .mat-check{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .mat-check input{margin-top:3px;accent-color:var(--accent)}
+
+  @media (max-width: 1080px){
+    .ws-body{padding:18px 18px 26px}
+    .view{grid-template-columns:minmax(0,1fr) 330px;gap:16px}
+    .sheet{padding:34px 34px 40px}
+  }
+  @media (max-width: 900px){
+    .entry{flex-direction:column;overflow-y:auto}
+    .entry-media{display:block;width:100%;height:212px;flex:none}
+    .entry-media img{height:100%}
+    .entry-brand{top:16px;left:18px}
+    .entry-brand small{display:none}
+    .entry-pill{top:18px;right:14px;font-size:10px;padding:5px 10px}
+    .entry-quote-card{display:none}
+    .entry-media-caption{left:18px;bottom:10px;font-size:9px}
+    .entry-panel{padding:26px 22px 18px;justify-content:flex-start;overflow:visible}
+    .entry-copy{margin:0;max-width:100%}
+    .entry h1{font-size:34px;margin:14px 0 12px}
+    .entry .lede{font-size:13px}
+    .entry-steps{margin:18px 0 20px;gap:9px}
+    .tip{margin-top:20px}
+    .entry-foot{position:static;margin-top:22px;padding-top:0;flex-direction:column;gap:3px}
+    .workspace{flex-direction:column}
+    .sidebar{width:100%;height:auto;position:static;flex-direction:row;align-items:center;gap:10px;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+    .sb-brand{padding:0 4px 0 2px}
+    .sb-brand div,.sb-label,.sb-case,.sb-foot,.sb-step small,.sb-step .num{display:none}
+    .sb-nav{flex-direction:row;gap:4px}
+    .sb-step{padding:8px 11px;align-items:center;border-radius:9px}
+    .sb-step.on:before{display:none}
+    .ws-top{position:static;height:auto;padding:10px 16px;flex-wrap:wrap}
+    .ws-body{padding:14px 16px 24px}
+    .view{grid-template-columns:1fr}
+    .side{position:static}
+    .sheet{padding:26px 20px 30px;min-height:0}
+    .doc-head .tool{display:none}
+    .entry-foot{left:26px;right:26px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= ENTRY ================= -->
+<section class="entry" id="entry" aria-label="进入界面">
+  <div class="entry-media">
+    <img src="assets/entry-keys.jpg" alt="手握新房钥匙的实景照片" />
+    <div class="entry-media-shade"></div>
+    <div class="entry-brand">
+      <span class="mark">守</span>
+      <div><b>租安 LeaseGuard</b><small>租赁押金 · 风险审查与证据整理</small></div>
+    </div>
+    <div class="entry-pill">本机演示 · 合成数据</div>
+    <div class="entry-quote-card">
+      <span class="k">退租时最有用的三样东西</span>
+      <strong>合同原文 · 押金条款 · 入住对照</strong>
+    </div>
+    <div class="entry-media-caption">图 / Pexels · Jakub Żerdzicki（装饰示意图，非案件证据）</div>
+  </div>
+
+  <div class="entry-panel">
+    <div class="entry-copy">
+      <span class="kicker">租赁押金 · 风险审查与证据整理</span>
+      <h1>把押金的事，<br/>说清楚。</h1>
+      <p class="lede">从合同原文到返还区间，再到一份可导出的调解材料——一步一步来，每一步都看得见依据。</p>
+      <div class="entry-steps">
+        <div class="es"><span class="n">01</span><div><b>合同审查</b><small>定位押金与自然损耗条款原句</small></div></div>
+        <div class="es"><span class="n">02</span><div><b>押金核算</b><small>逐项核对扣款与参考返还区间</small></div></div>
+        <div class="es"><span class="n">03</span><div><b>争议材料</b><small>核对事实与证据后导出，不代为提交</small></div></div>
+      </div>
+      <div class="entry-cta">
+        <button class="btn primary lg" id="enterBtn">进入案件工作台 <span>→</span></button>
+        <span class="hint">约 1 秒过渡 · 可随时返回</span>
+      </div>
+      <div class="tip">
+        <img src="assets/entry-living.jpg" alt="客厅与木地板实景" />
+        <div><b>入住时多拍一张，退租时少争一句。</b><small>图 / Pexels · Lydia Griva（装饰示意图，非案件证据）</small></div>
+      </div>
+    </div>
+    <div class="entry-foot">
+      <span>租安 LeaseGuard · 第三阶段原型</span>
+      <span>合成数据仅供演示，不构成法律意见</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TRANSITION ================= -->
+<div class="curtain" id="curtain" aria-hidden="true">
+  <div class="curtain-inner">
+    <span class="mark">守</span>
+    <b>租安 LeaseGuard</b>
+    <div class="bar"><i></i></div>
+    <small>正在进入案件工作台…</small>
+  </div>
+</div>
+
+<!-- ================= WORKSPACE ================= -->
+<div class="workspace" id="workspace" hidden>
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <span class="mark">守</span>
+      <div><b>租安 LeaseGuard</b><small>文档审阅台</small></div>
+    </div>
+    <div class="sb-label">案件流程</div>
+    <nav class="sb-nav" aria-label="案件流程">
+      <button class="sb-step on" data-view="review"><span class="num">01</span><span><b>合同审查</b><small>看原句与风险</small></span></button>
+      <button class="sb-step" data-view="ledger"><span class="num">02</span><span><b>押金核算</b><small>逐项核对扣款</small></span></button>
+      <button class="sb-step" data-view="materials"><span class="num">03</span><span><b>争议材料</b><small>确认并导出</small></span></button>
+    </nav>
+    <div class="sb-label">当前案件</div>
+    <div class="sb-case">
+      <div class="sb-case-top"><span class="dot"></span><b>样例 #a41f9c2e</b></div>
+      <small>存证 v1 · 待确认</small>
+      <div class="sb-case-bar"><i style="width:34%"></i></div>
+    </div>
+    <div class="sb-foot">
+      <a href="#">◇ 人工复核工作台 →</a>
+      <button id="replayBtn">↻ 重播进入动画</button>
+      <a href="#">接口文档 ↗</a>
+    </div>
+  </aside>
+
+  <div class="ws-main">
+    <div class="ws-top">
+      <div class="crumb">案件 <span>/</span> <b id="crumb">合同审查</b></div>
+      <span class="pill"><i></i> 合成数据 · 未对外分享</span>
+      <div class="grow"></div>
+      <button class="linkbtn" id="backEntry">返回入口页</button>
+    </div>
+
+    <div class="ws-body">
+      <!-- REVIEW -->
+      <section class="view" id="view-review">
+        <main class="doc-col">
+          <div class="doc-head">
+            <div class="l"><b>租赁合同</b><span>合成样例 · 6,200 元/月</span></div>
+            <div class="tool"><span class="on">风险标注</span><span>押金提取</span><span>原因</span></div>
+          </div>
+          <div class="chips">
+            <span class="chip on">标准合同</span><span class="chip">变更押金</span><span class="chip">缺少押金</span>
+            <span class="chip">明确免责</span><span class="chip">责任待议</span><span class="chip">押金冲突</span>
+          </div>
+          <article class="sheet">
+            <div class="page-no">PAGE 1 / 1 · SYNTHETIC</div>
+            <h2>住房租赁合同</h2>
+            <p>第一条　承租人应于每月 5 日前支付当月租金人民币 6,200 元。</p>
+            <p>第二条　承租人应于签约时支付押金人民币 6,200 元。</p>
+            <p><mark>第三条　房屋及设施的自然损耗亦由乙方承担赔偿责任。</mark></p>
+            <p>第四条　本合同一式两份，双方各执一份，自签字之日起生效。</p>
+            <div class="note">合成合同，仅用于风险审查演示；不构成法律意见。高亮与右侧审阅意见对应。</div>
+          </article>
+        </main>
+        <aside class="side">
+          <div class="side-title"><b>审阅意见</b><span>1 条 · 自然损耗</span></div>
+          <section class="review">
+            <div class="rev-head"><span class="flag"></span> 合同审查 <span class="rv">规则 demo-2</span></div>
+            <div class="rev-body">
+              <div class="risk-line"><span style="font-size:15px">▲</span><div><b>命中赔偿风险</b>合同把自然损耗的修复责任写在了租客（乙方）身上。签约前可以争取改为「正常损耗由出租人承担」。</div></div>
+              <div class="qbox"><small>触发原句</small><div>第三条　房屋及设施的自然损耗亦由乙方承担赔偿责任。</div></div>
+              <div class="extract">
+                <div><small>合同押金</small><span style="font-size:11px;color:var(--dim)">只看「押金」条款</span></div>
+                <b>¥6,200</b>
+              </div>
+              <div class="qbox" style="margin-top:8px"><small>押金原句</small><div>第二条　承租人应于签约时支付押金人民币 6,200 元。</div></div>
+              <div class="side-actions">
+                <button class="btn primary slim" data-goto="ledger">确认并进入押金核算 →</button>
+              </div>
+              <div class="next-hint" style="margin-top:8px">下一步：核对 3 笔扣款与返还区间</div>
+            </div>
+          </section>
+          <div class="side-note"><b>关于标注</b>高亮只定位条款，不替代法律判断；截图里的合同与押金金额均为合成文本。</div>
+        </aside>
+      </section>
+
+      <!-- LEDGER -->
+      <section class="view" id="view-ledger" hidden>
+        <main class="doc-col">
+          <div class="doc-head">
+            <div class="l"><b>押金核算</b><span>逐项核对扣款</span></div>
+            <div class="tool"><span class="on">扣款明细</span><span>参考区间</span></div>
+          </div>
+          <div class="card">
+            <h3>扣款核对 <span class="k">DEPOSIT ¥6,200</span></h3>
+            <table>
+              <thead><tr><th>主张</th><th class="num">金额</th><th>人工判断</th><th class="num">是否扣减</th></tr></thead>
+              <tbody>
+                <tr><td>热水器维修</td><td class="num">¥1,200</td><td><span class="sup full">支持</span></td><td class="num" style="color:var(--dim)">计入上限</td></tr>
+                <tr><td>墙面清洁</td><td class="num">¥800</td><td><span class="sup part">部分支持</span></td><td class="num" style="color:var(--dim)">计入下限</td></tr>
+                <tr><td>地板划痕修复</td><td class="num">¥1,500</td><td><span class="sup none">暂不计扣</span></td><td class="num" style="color:var(--dim)">不计入</td></tr>
+              </tbody>
+            </table>
+            <div class="calc">
+              <div>上限 = 押金 − 全额支持的金额；下限 = 上限 − 部分支持的金额。</div>
+              <div><strong>上限 = ¥6,200 − ¥1,200 = ¥5,000</strong></div>
+              <div><strong>下限 = ¥5,000 − ¥800 = ¥4,200</strong></div>
+              <div>暂不计扣项（地板划痕修复）：缺少地板入住对照，本次不扣减。</div>
+            </div>
+            <div class="range">
+              <small>参考返还区间 · v1</small>
+              <b>¥4,200 – ¥5,000</b>
+              <div class="bar"><i></i></div>
+              <div class="ends"><span>下限 ¥4,200</span><span>上限 ¥5,000</span></div>
+            </div>
+          </div>
+        </main>
+        <aside class="side">
+          <div class="side-title"><b>补充存证</b><span>入住对照</span></div>
+          <section class="review">
+            <div class="rev-head"><span class="flag" style="background:var(--amber)"></span> 地板划痕缺少对照 <span class="rv">存证 v1</span></div>
+            <div class="rev-body">
+              <div class="photo-card">
+                <img src="assets/floor.jpg" alt="合成入住旧照中的地板划痕" />
+                <div class="cap">合成样例照片（系统自带，非真实证据）</div>
+              </div>
+              <label class="checkrow"><input type="checkbox" checked /> 已核对样例来源，确认入住时已有划痕</label>
+              <div class="side-actions">
+                <button class="btn primary slim">归档入住旧照</button>
+              </div>
+              <div class="next-hint" style="margin-top:8px">归档后旧确认失效，需要重新核算并确认</div>
+            </div>
+          </section>
+        </aside>
+      </section>
+
+      <!-- MATERIALS -->
+      <section class="view" id="view-materials" hidden>
+        <main class="doc-col">
+          <div class="doc-head">
+            <div class="l"><b>争议材料</b><span>人民调解 · 本机下载</span></div>
+            <div class="tool"><span class="on">逐项核对</span><span>文本预览</span></div>
+          </div>
+          <div class="card">
+            <h3>确认清单 <span class="k">MATERIAL v1</span></h3>
+            <label class="mat-check"><input type="checkbox" checked /> 事实和证据引用正确</label>
+            <label class="mat-check"><input type="checkbox" checked /> 金额与核算版本一致</label>
+            <label class="mat-check"><input type="checkbox" /> 确认诉求和材料用途</label>
+            <div class="side-actions" style="margin-top:16px">
+              <button class="btn primary slim" style="flex:none;padding:0 20px">确认并下载 TXT</button>
+            </div>
+            <div class="next-hint" style="text-align:left;margin-top:10px">本机下载，不代为提交；导出与下载时会分别复核版本。</div>
+          </div>
+        </main>
+        <aside class="side">
+          <div class="side-title"><b>材料草稿</b><span>v1 · 人民调解</span></div>
+          <section class="review">
+            <div class="rev-head"><span class="flag" style="background:var(--accent)"></span> 文本预览 <span class="rv">只读</span></div>
+            <div class="rev-body">
+              <pre>前端模拟材料 v1
+第二条 押金为 6,200 元。
+第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。
+参考返还区间 4200 至 5000 元
+未补录旧照</pre>
+              <div class="next-hint" style="margin-top:8px">证据缺口：地板入住对照</div>
+            </div>
+          </section>
+        </aside>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  const entry = document.getElementById('entry');
+  const workspace = document.getElementById('workspace');
+  const curtain = document.getElementById('curtain');
+  const crumb = document.getElementById('crumb');
+  const titles = { review: '合同审查', ledger: '押金核算', materials: '争议材料' };
+  let busy = false;
+
+  function enter() {
+    if (busy) return;
+    busy = true;
+    entry.classList.add('leaving');
+    curtain.classList.add('on');
+    setTimeout(() => { entry.hidden = true; workspace.hidden = false; window.scrollTo(0, 0); }, 520);
+    setTimeout(() => { curtain.classList.add('out'); }, 980);
+    setTimeout(() => { curtain.classList.remove('on', 'out'); busy = false; }, 1600);
+  }
+  function showEntry() {
+    workspace.hidden = true;
+    entry.hidden = false;
+    entry.classList.remove('leaving');
+    void entry.offsetWidth;
+    window.scrollTo(0, 0);
+  }
+  function showView(name) {
+    Object.keys(titles).forEach(k => {
+      document.getElementById('view-' + k).hidden = k !== name;
+    });
+    document.querySelectorAll('.sb-step').forEach(b => b.classList.toggle('on', b.dataset.view === name));
+    crumb.textContent = titles[name];
+    window.scrollTo({ top: 0 });
+  }
+  document.getElementById('enterBtn').addEventListener('click', enter);
+  document.getElementById('replayBtn').addEventListener('click', showEntry);
+  document.getElementById('backEntry').addEventListener('click', showEntry);
+  document.querySelectorAll('.sb-step').forEach(b => b.addEventListener('click', () => showView(b.dataset.view)));
+  document.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => showView(b.dataset.goto)));
+</script>
+</body>
+</html>
