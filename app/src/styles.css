@@ -53,7 +53,9 @@ select {
   cursor: pointer;
 }
 
-button {
+/* Keep the legacy reset at zero specificity so .button-primary / .button-danger
+   text colors still win over inherited body color. */
+:where(button) {
   color: inherit;
 }
 
