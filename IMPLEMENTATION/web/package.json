@@ -16,15 +16,24 @@
     "test:frontend": "playwright test --config playwright.frontend.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.94.0",
+    "radix-ui": "^1.9.1",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "shadcn": "^4.24.1",
+    "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^22.14.0",
     "@types/react": "^18.3.20",
     "@types/react-dom": "^18.3.5",
     "openapi-typescript": "^7.8.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "vite": "^7.1.0"
   }

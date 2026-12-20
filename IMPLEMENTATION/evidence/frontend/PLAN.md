@@ -103,3 +103,11 @@ uv run --locked python scripts/isolated.py frontend
 | 后端接口可能变（`api.d.ts` 是生成物） | 改前对齐，生成后同步 mock 与用例 |
 | 视觉风格 | 已定：采用 **shadcn/ui（Radix + Tailwind）** 作设计系统，页面参考 **Documenso**；见 [UI-DESIGN-CHOICE.md](UI-DESIGN-CHOICE.md)。LeaseLine 的 A1 闸机 / 追溯条作为行为需求保留 |
 | 分工口径不完全一致（`STATUS.md` 仍写"三项职责均待认领"） | 跟团队确认；本计划按「彭浩 = 前端」写 |
+
+---
+
+## 6. 进度
+
+- **2026-12-20 · T1 完成**：审查页改为 shadcn/ui 两栏卡片；风险卡五要素；缺押金告警 + 回到文本输入；待复核 ≠ 无风险。详见 [2026-12-20-t1-review.md](2026-12-20-t1-review.md)。
+- **2026-12-20 · 设计系统落地**：Tailwind v4 + shadcn/ui（Nova/radix），品牌色板回填；旧样式隔离在 `legacy` 层。详见 [UI-DESIGN-CHOICE.md](UI-DESIGN-CHOICE.md)。
+- 下一步：T2 核算与补证页。

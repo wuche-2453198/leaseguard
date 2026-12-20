@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { ApiError, examples, json, type Case, type Info, type Step, type Task } from "./shared";
 import AgentPanel from "./AgentPanel";
 import Progress from "./Progress";
-import "./style.css";
+import "./index.css";
 
 // Resolve only the active module in development. A sibling can be mid-refactor.
 const pages = import.meta.glob("./*/*.tsx");
