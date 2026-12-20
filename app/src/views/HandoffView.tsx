@@ -114,6 +114,8 @@ export function HandoffView({
 
       {tasks.length === 0 ? (
         <section className="empty-state panel">
+          <img className="empty-photo" src="/media/advisor-handover.jpg" alt="交接钥匙的装饰示意图" />
+          <p className="empty-photo-cap">装饰示意图，非案件证据</p>
           <Badge tone="neutral">暂无交接任务</Badge>
           <strong>{role === 'counsel' ? '当前没有获授权案件的任务' : '当前没有人工复核任务'}</strong>
           <p>{role === 'counsel' ? '租客为案件授权并建立交接后，任务会出现在这里。' : '金额达到阈值、进入诉讼或主动申请时，系统会保存快照并建单。'}</p>

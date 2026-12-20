@@ -82,6 +82,15 @@ async function clickChecks(selector) {
 
 try {
   await page.goto(baseUrl, { waitUntil: 'domcontentloaded' })
+  await waitForText('进入案件工作台')
+  await clickText('进入案件工作台', true)
+  await page.waitForFunction(
+    () => {
+      const curtain = document.querySelector('[data-testid="entry-curtain"]')
+      return !curtain || (!curtain.classList.contains('on') && !curtain.classList.contains('out'))
+    },
+    { timeout: 5000 },
+  )
   await waitForText('登录租安')
   const tabLabels = await page.$$eval('.auth-tabs button', (buttons) =>
     buttons.map((button) => button.textContent?.trim()),
@@ -217,6 +226,14 @@ try {
   await waitForText('从合同到争议材料')
   await clickText('授权与数据')
   await waitForText('允许法律顾问查看并回填人工交接')
+  await page.waitForFunction(
+    (username) =>
+      [...document.querySelectorAll('select')].some((element) =>
+        [...element.options].some((option) => option.textContent?.includes(username)),
+      ),
+    { timeout: 15000 },
+    staffUsername,
+  )
   const counselValue = await page.evaluate((username) => {
     const select = [...document.querySelectorAll('select')].find((element) =>
       [...element.options].some((option) => option.textContent?.includes(username)),

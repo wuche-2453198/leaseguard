@@ -141,7 +141,13 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
                 <p className="document-watermark">草稿 · 核算 v{reconciliation?.revision ?? '未绑定'} · 材料 {current.id.slice(0, 8)}</p>
               </div>
             ) : (
-              <div className="empty-state"><strong>还没有 {info.name} 草稿</strong><p>使用当前已确认核算生成材料，之后仍可以重新组装。</p><Button disabled={!reconciliation || busy} onClick={assemble}>按此通道组装材料</Button></div>
+              <div className="empty-state">
+                <img className="empty-photo" src="/media/materials-review.jpg" alt="整理核对文件的装饰示意图" />
+                <p className="empty-photo-cap">装饰示意图，非案件材料</p>
+                <strong>还没有 {info.name} 草稿</strong>
+                <p>使用当前已确认核算生成材料，之后仍可以重新组装。</p>
+                <Button disabled={!reconciliation || busy} onClick={assemble}>按此通道组装材料</Button>
+              </div>
             )}
           </section>
 

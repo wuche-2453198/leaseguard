@@ -5,7 +5,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$leaseRoot = Join-Path $env:LOCALAPPDATA "LeaseGuard"
+# 默认放在 %LOCALAPPDATA%\LeaseGuard；Windows 用户名含中文时 PostgreSQL 16 的 initdb 会因二进制路径含非 ASCII 字符失败，
+# 可用 LEASE_GUARD_HOME 指定纯 ASCII 目录（例如 C:\LeaseGuard）。
+$leaseRoot = if ($env:LEASE_GUARD_HOME) { $env:LEASE_GUARD_HOME } else { Join-Path $env:LOCALAPPDATA "LeaseGuard" }
 $pgBin = Join-Path $leaseRoot "pgsql-16\bin"
 $pgData = Join-Path $leaseRoot "data\pg16"
 $logDir = Join-Path $leaseRoot "logs"

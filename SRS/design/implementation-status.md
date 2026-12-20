@@ -181,3 +181,17 @@ backend\.venv\Scripts\python.exe -m backend.cli worker --once
 | 争议材料时效日历、补正提醒和脱敏草稿 | 当前只生成基础材料、归档时间线和通道清单，没有日历、独立提醒或代名化流程 |
 | 规则灰度 | 当前以 `gray` 状态控制后续发布，没有按 10% 会话分流的路由层 |
 | 管理界面重置密码 | 按当前要求保留接口和命令行，不提供前端入口 |
+
+## 12. 前端界面移植（来自 frontend 分支，2026-12-20）
+
+在保持 `prototype` 的后端、数据库（PostgreSQL 16 + Alembic）、接口与登录/角色逻辑不变的前提下，前端（`app/src/`、`app/public/media/`、`app/scripts/browser-smoke.mjs`）从 `frontend` 分支参考移植了以下界面与体验：
+
+| 项目 | 当前实现 |
+|---|---|
+| 进入介绍页与幕布过渡 | 同一浏览器会话首次打开先展示 `views/EntryView.tsx`，点击「进入案件工作台」后幕布过渡到登录/工作台（`sessionStorage` 仅记是否已看过介绍）；侧栏底部可「重播进入介绍」 |
+| 界面配图 | `app/public/media/` 5 张 Pexels 装饰图：进入页（钥匙/客厅）、登录页（签署/整理文件）、合同审查空状态、争议材料未组装空状态、人工交接空队列；均带「装饰示意图 · 非案件证据／非案件材料」，来源许可见 `app/public/media/CREDITS.md` |
+| 左侧案件记录 | 租客/顾问侧栏显示服务端案件列表（`GET /api/cases`），可点击切换（视图以 `caseId` 重新挂载）；租客可「＋ 新建案件」（`POST /api/cases`）。不使用 `localStorage` 存案件，删除案件未移植（无删除接口） |
+| 合同审查文档工作台 | 合同审查页改为「左侧合同纸 + 右侧意见栏」：左侧逐页原文（页签、衬线文本域、保存修正），右侧风险清单与风险卡；确认、修订函导出与逐页修正逻辑不变 |
+| 顺带修复 | 上传完成后原文文本域未同步（依赖加入 `active.updated_at`）；冒烟脚本等待进入过渡结束、等待顾问账号列表出现的竞态；`scripts/db.ps1` 支持 `LEASE_GUARD_HOME` 以兼容非 ASCII Windows 用户名/安装路径 |
+
+当前验证：`npm run build` 通过；`npm test` 3 passed；`npm run test:api` 13 passed；`npm run smoke` 通过（覆盖进入介绍 → 注册登录 → 四业务 → 顾问授权/意见/采纳 → 数据管理）；375px 下进入页/登录页/案件总览/合同审查均无横向溢出。本次移植不改变 SRS 需求基线；新增图片与界面说明已同步在 `app/README.md` 与 `SRS/README.md`。

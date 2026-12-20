@@ -56,7 +56,7 @@ export function ContractReviewView({
       setEditingPage(page.page)
       setPageText(page.text)
     }
-  }, [active?.id, active?.revision])
+  }, [active?.id, active?.revision, active?.updated_at])
 
   const waitForReview = async (reviewId: string, firstJob?: ProcessingJob) => {
     if (firstJob) setJob(firstJob)
@@ -166,6 +166,8 @@ export function ContractReviewView({
 
       {!active ? (
         <section className="empty-state panel">
+          <img className="empty-photo" src="/media/review-signing.jpg" alt="手写签署文件的装饰示意图" />
+          <p className="empty-photo-cap">装饰示意图，非案件证据</p>
           <Badge tone="neutral">尚未上传合同</Badge>
           <strong>从合同照片或 PDF 开始</strong>
           <p>支持 PDF、图片和文本，单份合同最多 20 页，单个文件不超过 25 MB。</p>
@@ -197,53 +199,80 @@ export function ContractReviewView({
             </div>
           )}
 
-          <div className="review-layout">
-            <section className="risk-rail panel">
-              <div className="summary-ribbon">
-                <div><strong>{active.findings.length} 处风险</strong><span>按高风险优先排列</span></div>
-                <div className="risk-counts">
-                  <span className="count-high">高 {active.findings.filter((item) => item.risk_level === 'high').length}</span>
-                  <span className="count-medium">中 {active.findings.filter((item) => item.risk_level === 'medium').length}</span>
-                  <span className="count-low">低 {active.findings.filter((item) => item.risk_level === 'low').length}</span>
+          <div className="doc-desk">
+            <section className="doc-sheet panel">
+              <div className="doc-sheet-head">
+                <div>
+                  <span className="eyebrow">合同原文 · 第 {editingPage} / {active.pages.length} 页</span>
+                  <h2>逐页识别结果</h2>
                 </div>
+                <Badge tone={(active.pages.find((page) => page.page === editingPage) ?? active.pages[0])?.needs_review ? 'medium' : 'neutral'}>
+                  低置信页面可以修正
+                </Badge>
               </div>
-              <div className="risk-list">
-                {active.findings.map((item) => (
-                  <button key={`${item.rule_id}-${item.page}`} className={`risk-row ${finding === item ? 'active' : ''}`} onClick={() => setFindingId(`${item.rule_id}-${item.page}`)}>
-                    <span className={`risk-station risk-${item.risk_level}`} />
-                    <span className="risk-row-copy"><small>{item.rule_id} · {item.locator} · 第 {item.page} 页</small><strong>{item.title}</strong><span>置信度 {item.confidence.toFixed(2)}</span></span>
-                    <span className="risk-row-level">{riskLabels[item.risk_level]}</span>
+              <div className="page-chips" role="tablist" aria-label="合同页面">
+                {active.pages.map((page) => (
+                  <button
+                    key={page.page}
+                    type="button"
+                    role="tab"
+                    aria-selected={editingPage === page.page}
+                    className={`page-chip ${editingPage === page.page ? 'active' : ''}`}
+                    onClick={() => { setEditingPage(page.page); setPageText(page.text) }}
+                  >
+                    第 {page.page} 页 {page.needs_review ? '· 待核对' : ''}
                   </button>
                 ))}
               </div>
-              <div className="missing-terms">
-                <div className="missing-title"><span className="missing-station" /><div><strong>合同没有写清的内容</strong><small>与已匹配风险分开列出</small></div></div>
-                {active.missing_terms.map((item) => <div className="missing-row" key={item.key}><span>{item.label}</span><Badge tone="low">建议补谈</Badge></div>)}
+              <label className="doc-textarea-label">
+                第 {editingPage} 页文本
+                <textarea rows={16} value={pageText} onChange={(event) => setPageText(event.target.value)} />
+              </label>
+              <div className="doc-sheet-actions">
+                <Button disabled={busy || !pageText.trim()} onClick={correctPage}>保存修正并重新分析</Button>
+                <span className="doc-sheet-note">保存后按当前文本重新识别风险；规则结果只覆盖当前规则库。</span>
               </div>
             </section>
 
-            <section className="risk-card panel">
-              {finding ? (
-                <>
-                  <div className="risk-card-head"><div><span className="eyebrow">{finding.rule_id} · {riskLabels[finding.risk_level]}</span><h2>{finding.title}</h2></div><Badge tone={tone[finding.risk_level]}>置信度 {finding.confidence.toFixed(2)}</Badge></div>
-                  <div className="meta-strip"><span>{finding.locator}</span><span>第 {finding.page} 页</span><span>规则 {finding.rule_version}</span></div>
-                  <div className="evidence-block"><span className="block-label">合同原文</span><blockquote>{finding.quote}</blockquote></div>
-                  <div className="card-grid"><article><span className="block-label">为什么是风险</span><p>{finding.why}</p></article><article><span className="block-label">依据与边界</span><p>{finding.basis}</p><small>规则引用，不构成法律意见</small></article></div>
-                  <div className="suggestion-box"><span className="block-label">建议表述</span><p>{finding.suggestion}</p><button className="copy-button" onClick={() => navigator.clipboard?.writeText(finding.suggestion)}>复制建议表述</button></div>
-                  <div className="keep-evidence"><span className="block-label">应留证据</span><div className="chip-row">{finding.evidence.map((item) => <span className="evidence-chip" key={item}>{item}</span>)}</div></div>
-                </>
-              ) : <div className="empty-state"><strong>规则没有命中风险条款</strong><p>仍需核对缺失条款和全部合同原文，规则结果只覆盖当前规则库。</p></div>}
-            </section>
-          </div>
+            <aside className="doc-side">
+              <section className="risk-rail panel">
+                <div className="summary-ribbon">
+                  <div><strong>{active.findings.length} 处风险</strong><span>按高风险优先排列</span></div>
+                  <div className="risk-counts">
+                    <span className="count-high">高 {active.findings.filter((item) => item.risk_level === 'high').length}</span>
+                    <span className="count-medium">中 {active.findings.filter((item) => item.risk_level === 'medium').length}</span>
+                    <span className="count-low">低 {active.findings.filter((item) => item.risk_level === 'low').length}</span>
+                  </div>
+                </div>
+                <div className="risk-list">
+                  {active.findings.map((item) => (
+                    <button key={`${item.rule_id}-${item.page}`} className={`risk-row ${finding === item ? 'active' : ''}`} onClick={() => setFindingId(`${item.rule_id}-${item.page}`)}>
+                      <span className={`risk-station risk-${item.risk_level}`} />
+                      <span className="risk-row-copy"><small>{item.rule_id} · {item.locator} · 第 {item.page} 页</small><strong>{item.title}</strong><span>置信度 {item.confidence.toFixed(2)}</span></span>
+                      <span className="risk-row-level">{riskLabels[item.risk_level]}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="missing-terms">
+                  <div className="missing-title"><span className="missing-station" /><div><strong>合同没有写清的内容</strong><small>与已匹配风险分开列出</small></div></div>
+                  {active.missing_terms.map((item) => <div className="missing-row" key={item.key}><span>{item.label}</span><Badge tone="low">建议补谈</Badge></div>)}
+                </div>
+              </section>
 
-          <section className="panel">
-            <div className="panel-head"><div><span className="eyebrow">逐页识别结果</span><h2>低置信页面可以修正</h2></div></div>
-            <div className="button-row">
-              {active.pages.map((page) => <Button key={page.page} variant={editingPage === page.page ? 'primary' : 'ghost'} onClick={() => { setEditingPage(page.page); setPageText(page.text) }}>第 {page.page} 页 {page.needs_review ? '· 待核对' : ''}</Button>)}
-            </div>
-            <label className="field-label">第 {editingPage} 页文本<textarea rows={8} value={pageText} onChange={(event) => setPageText(event.target.value)} /></label>
-            <Button disabled={busy || !pageText.trim()} onClick={correctPage}>保存修正并重新分析</Button>
-          </section>
+              <section className="risk-card panel">
+                {finding ? (
+                  <>
+                    <div className="risk-card-head"><div><span className="eyebrow">{finding.rule_id} · {riskLabels[finding.risk_level]}</span><h2>{finding.title}</h2></div><Badge tone={tone[finding.risk_level]}>置信度 {finding.confidence.toFixed(2)}</Badge></div>
+                    <div className="meta-strip"><span>{finding.locator}</span><span>第 {finding.page} 页</span><span>规则 {finding.rule_version}</span></div>
+                    <div className="evidence-block"><span className="block-label">合同原文</span><blockquote>{finding.quote}</blockquote></div>
+                    <div className="card-grid"><article><span className="block-label">为什么是风险</span><p>{finding.why}</p></article><article><span className="block-label">依据与边界</span><p>{finding.basis}</p><small>规则引用，不构成法律意见</small></article></div>
+                    <div className="suggestion-box"><span className="block-label">建议表述</span><p>{finding.suggestion}</p><button className="copy-button" onClick={() => navigator.clipboard?.writeText(finding.suggestion)}>复制建议表述</button></div>
+                    <div className="keep-evidence"><span className="block-label">应留证据</span><div className="chip-row">{finding.evidence.map((item) => <span className="evidence-chip" key={item}>{item}</span>)}</div></div>
+                  </>
+                ) : <div className="empty-state"><strong>规则没有命中风险条款</strong><p>仍需核对缺失条款和全部合同原文，规则结果只覆盖当前规则库。</p></div>}
+              </section>
+            </aside>
+          </div>
         </>
       )}
     </div>

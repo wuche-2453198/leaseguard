@@ -84,6 +84,16 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
           <div className="auth-line gold"><span>03</span><i /><b>押金核算</b></div>
           <div className="auth-line blue"><span>04</span><i /><b>争议材料</b></div>
         </div>
+        <div className="auth-photos" aria-label="装饰配图">
+          <figure>
+            <img src="/media/review-signing.jpg" alt="手写签署文件的装饰示意图" />
+            <figcaption>装饰示意图 · 非案件证据</figcaption>
+          </figure>
+          <figure>
+            <img src="/media/materials-review.jpg" alt="整理核对文件的装饰示意图" />
+            <figcaption>装饰示意图 · 非案件证据</figcaption>
+          </figure>
+        </div>
         <p className="auth-story-foot">本工具提供信息整理与风险提示，不构成法律意见。</p>
       </section>
 
