@@ -48,7 +48,7 @@ export function ContractReviewView({
 
   const active = reviews.find((item) => item.id === activeId) ?? reviews[0] ?? null
   const finding = useMemo(
-    () => active?.findings.find((item) => `${item.rule_id}-${item.page}` === findingId) ?? active?.findings[0] ?? null,
+    () => active?.findings.find((item, i) => `${active.id}-${active.revision}-${item.rule_id}-${i}` === findingId) ?? active?.findings[0] ?? null,
     [active, findingId],
   )
 
@@ -306,8 +306,8 @@ export function ContractReviewView({
                   </div>
                 </div>
                 <div className="risk-list">
-                  {active.findings.map((item) => (
-                    <button key={`${item.rule_id}-${item.page}`} className={`risk-row ${finding === item ? 'active' : ''}`} onClick={() => setFindingId(`${item.rule_id}-${item.page}`)}>
+                  {active.findings.map((item, i) => (
+                    <button key={`${active.id}-${active.revision}-${item.rule_id}-${i}`} className={`risk-row ${finding === item ? 'active' : ''}`} onClick={() => setFindingId(`${active.id}-${active.revision}-${item.rule_id}-${i}`)}>
                       <span className={`risk-station risk-${item.risk_level}`} />
                       <span className="risk-row-copy"><small>{item.rule_id} · {item.locator} · 第 {item.page} 页</small><strong>{item.title}</strong><span>置信度 {item.confidence.toFixed(2)}</span></span>
                       <span className="risk-row-level">{riskLabels[item.risk_level]}</span>

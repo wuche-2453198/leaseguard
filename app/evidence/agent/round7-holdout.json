@@ -1,0 +1,148 @@
+{
+  "model": "DeepSeek-V4.1-Flash",
+  "cases": [
+    {
+      "sample": "waiver",
+      "rules": [],
+      "expected": [
+        [
+          "exempt"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "exempt"
+        ],
+        []
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 789.83,
+        "inputTokens": 259,
+        "outputTokens": 18
+      },
+      "question": null,
+      "branches": []
+    },
+    {
+      "sample": "undecided",
+      "rules": [],
+      "expected": [
+        [
+          "unclear"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "unclear"
+        ],
+        []
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 448.2,
+        "inputTokens": 260,
+        "outputTokens": 18
+      },
+      "question": "condition",
+      "branches": []
+    },
+    {
+      "sample": "same_amount",
+      "rules": [],
+      "expected": [
+        [
+          "amount",
+          "amount"
+        ],
+        []
+      ],
+      "observed": [
+        [],
+        []
+      ],
+      "match": false,
+      "metrics": {
+        "outcome": "invalid",
+        "httpStatus": 200,
+        "elapsedMs": 454.38,
+        "inputTokens": 274,
+        "outputTokens": 23
+      },
+      "question": null,
+      "branches": []
+    },
+    {
+      "sample": "reversed",
+      "rules": [],
+      "expected": [
+        [
+          "exempt",
+          "deduct"
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "observed": [
+        [
+          "exempt",
+          "deduct"
+        ],
+        [
+          [
+            1,
+            2
+          ]
+        ]
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 515.3,
+        "inputTokens": 279,
+        "outputTokens": 25
+      },
+      "question": "version",
+      "branches": []
+    },
+    {
+      "sample": "conditional",
+      "rules": [],
+      "expected": [
+        [
+          "owner",
+          "tenant"
+        ],
+        []
+      ],
+      "observed": [
+        [
+          "owner",
+          "tenant"
+        ],
+        []
+      ],
+      "match": true,
+      "metrics": {
+        "outcome": "accepted",
+        "httpStatus": 200,
+        "elapsedMs": 466.13,
+        "inputTokens": 282,
+        "outputTokens": 19
+      },
+      "question": null,
+      "branches": []
+    }
+  ]
+}

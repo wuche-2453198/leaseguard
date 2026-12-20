@@ -76,6 +76,12 @@ def test_dialogue_dedup_restore_and_deposit(flow, client, answer, expected):
     assert plan["depositFen"] is None and "deposit" not in first["fields"]
     assert plan["progressRev"] == 2 and plan["semantic"]["question"]["id"] == "version"
     assert len(plan["semantic"]["conflicts"]) == 2
+    assert [r["ruleMismatch"] for r in plan["semantic"]["readings"]] == [
+        None,
+        None,
+        None,
+        "R-DEMO-02",
+    ]
     assert not any(s in str(calls) for s in ["6200", "6500", review["case_id"], "合成演示"])
     assert client.post(route, headers=headers, json=cmd).json() == first
     assert client.post(route, headers=headers, json=command(plan, "another")).status_code == 409
@@ -240,3 +246,56 @@ def test_timeout_preserves_local_and_allows_user_selection(flow, client, monkeyp
         .json()
     )
     assert chosen["agent"]["depositFen"] == 650000 and chosen["confirmed_at"] is None
+
+
+def test_repeated_amounts_are_not_in_conflict(monkeypatch):
+    view = prepare([{"page": 1, "text": "押金为1800元。保证金为1,800元。", "needs_review": False}])
+    assert [s.text for s in view.snippets] == ["押金金额#1", "押金金额#1"]
+    monkeypatch.setattr(
+        provider,
+        "complete",
+        lambda *a, **k: response(
+            {"labels": ["amount", "amount"], "pairs": [[1, 2]], "ask": "version"}
+        ),
+    )
+    result = step(view, None, Metrics())
+    assert result.status == "fallback" and not result.conflicts
+
+
+def test_blocked_preview_cannot_dispatch(client, monkeypatch):
+    headers = _register(client)
+    case = _create_case(client, headers)
+    path, review = submit(client, headers, case, "甲方承担维修费用，联系电话13800138000。")
+    assert review["agent"]["semantic"]["status"] == "blocked"
+    monkeypatch.setattr(provider, "complete", lambda *a, **k: pytest.fail("unexpected egress"))
+    assert (
+        client.post(
+            path + "/agent/semantic", headers=headers, json=command(review["agent"])
+        ).status_code
+        == 409
+    )
+
+
+def test_second_call_failure_keeps_synced_first_reading(flow, client, monkeypatch):
+    headers, path, review, _ = flow
+    route = path + "/agent/semantic"
+    first = client.post(route, headers=headers, json=command(review["agent"])).json()["agent"]
+    monkeypatch.setattr(provider, "complete", lambda *a, **k: response({"ask": "version"}))
+    updated = client.post(route, headers=headers, json=command(first, "two", "no")).json()["agent"]
+    assert updated["semantic"]["status"] == "fallback"
+    assert updated["semantic"]["readings"] == first["semantic"]["readings"]
+    assert updated["semantic"]["question"] is None
+    assert updated["semantic"]["history"][0]["answer"] == "no"
+
+
+def test_two_numbered_clauses_on_same_line_keep_distinct_quotes(client):
+    headers = _register(client)
+    case = _create_case(client, headers)
+    first = "第四条 退租时自然损耗可从押金中扣除。"
+    second = "第五条 补充协议约定退租时自然损耗不得从押金中扣除。"
+    _, review = submit(client, headers, case, first + second)
+    assert [f["quote"] for f in review["findings"] if f["rule_id"] == "R-DEMO-02"] == [
+        first,
+        second,
+    ]
+    assert review["pages"][0]["text"] == first + second

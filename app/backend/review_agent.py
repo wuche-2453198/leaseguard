@@ -119,6 +119,20 @@ def public_plan(review: ContractReview) -> dict | None:
 
 def semantic_view(review: ContractReview) -> SemanticView:
     stored = (review.agent_state or {}).get("semantic")
-    if stored:
-        return SemanticView.model_validate(stored)
-    return prepare(review.pages)
+    if not stored:
+        return prepare(review.pages)
+    view = SemanticView.model_validate(stored)
+    # Attach only known demo rules, by page AND source span, not just rule number.
+    opposite = {"exempt": "R-DEMO-02", "owner": "R-DEMO-01"}
+    for reading in view.readings:
+        snippet = view.snippets[reading.ref - 1]
+        rule = opposite.get(reading.label)
+        if rule and any(
+            f["rule_version"] == "v0.1-demo"
+            and f["rule_id"] == rule
+            and f["page"] == snippet.page
+            and snippet.text in f["quote"]
+            for f in review.findings
+        ):
+            reading.ruleMismatch = rule
+    return view

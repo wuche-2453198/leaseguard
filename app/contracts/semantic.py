@@ -24,6 +24,7 @@ class Reading(Model):
     ref: int
     label: Label
     text: str
+    ruleMismatch: str | None = None
 
 
 class Conflict(Model):

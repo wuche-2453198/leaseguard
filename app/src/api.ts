@@ -393,7 +393,7 @@ export interface SemanticView {
   status: 'ready' | 'blocked' | 'asking' | 'done' | 'fallback'
   reason: string
   snippets: Array<{ id: number; page: number; topic: Topic; text: string }>
-  readings: Array<{ ref: number; label: 'deduct' | 'exempt' | 'tenant' | 'owner' | 'amount' | 'unclear'; text: string }>
+  readings: Array<{ ref: number; label: 'deduct' | 'exempt' | 'tenant' | 'owner' | 'amount' | 'unclear'; text: string; ruleMismatch: string | null }>
   conflicts: Array<{ first: number; second: number; topic: Topic }>
   history: Array<{ question: Question; answer: SemanticAnswer }>
   question: Question | null

@@ -117,7 +117,9 @@ def split_clauses(pages: list[dict[str, Any]]) -> list[dict[str, Any]]:
     for page in pages:
         current_title = ""
         current_lines: list[str] = []
-        for line in page.get("text", "").splitlines():
+        # Some PDF text layers place consecutive numbered clauses on one line.
+        lines = re.split(r"[\r\n]+|(?<=。)(?=\s*第[一二三四五六七八九十百零〇0-9]+条)", page.get("text", ""))
+        for line in lines:
             cleaned = line.strip()
             if not cleaned:
                 continue

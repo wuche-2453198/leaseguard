@@ -45,6 +45,9 @@ export function SemanticPanel({ view, disabled, working, confirmed, onSubmit }: 
         <small>片段 {s.id} · 第 {s.page} 页 · {topics[s.topic]}</small>
         <div>{s.text}</div>
         {reading && <strong>{reading.text}</strong>}
+        {reading?.ruleMismatch && <div className="semantic-alert">
+          与规则 {reading.ruleMismatch} 的风险提示可能不一致，请核对该句的否定词和责任主体。
+        </div>}
       </div>
     })}
     {preview && <>

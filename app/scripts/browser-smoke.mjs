@@ -120,6 +120,12 @@ try {
     throw new Error('候选页横向溢出')
   }
   await waitForText('开始语义复核')
+  await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('.risk-row')].filter(b => b.textContent.includes('R-DEMO-02'))
+    if (buttons.length !== 2) throw new Error('同页自然损耗风险数量错误')
+    buttons[1].click()
+  })
+  await page.waitForFunction(() => document.querySelector('.risk-card blockquote')?.textContent.includes('不得从押金'))
   if (!await page.$eval('.semantic-panel > button', button => button.disabled)) {
     throw new Error('没有同意时模型调用应被禁用')
   }
@@ -127,6 +133,7 @@ try {
     await page.locator('.semantic-panel .confirm-check').click()
     await clickText('开始语义复核')
     await page.waitForSelector('.semantic-alert', { timeout: 18000 })
+    await waitForText('与规则 R-DEMO-02 的风险提示可能不一致')
     await page.waitForSelector('.semantic-ask')
     await clickText('否', true)
     await waitForText('回答仅记录为线索', 18000)

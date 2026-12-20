@@ -23,7 +23,6 @@ from contracts.review_output import ReviewResponse
 from contracts.semantic import AnswerSemantic, StartSemantic
 
 from . import review_agent, storage
-from .semantic_service import reserve, store_result
 from .db import get_db
 from .documents import extract_fields, render_pdf, split_clauses
 from .main import AuthContext, current_auth, require_csrf, require_roles
@@ -60,6 +59,7 @@ from .rules import (
     review_contract,
 )
 from .security import utcnow
+from .semantic_service import reserve, store_result
 
 router = APIRouter(prefix="/api/v1")
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
