@@ -1,7 +1,13 @@
 """Reproject one selected target after each user event, without I/O or model calls."""
 
 from contracts.items import Focus, Item, ItemPlan, Material
-from contracts.orchestration import AnswerQuestion, Decision, Guidance, Question, Rejected
+from contracts.orchestration import (
+    AnswerQuestion,
+    Decision,
+    Guidance,
+    Question,
+    Rejected,
+)
 
 from .guidance import POLICY, QUESTIONS, TOOLS, Inventory
 

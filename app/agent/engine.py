@@ -51,11 +51,13 @@ def start(
     run_id: str,
     event: Event,
     tools,
-    planner: Planner = RulePlanner(),
+    planner: Planner | None = None,
     budget: int = 8,
 ) -> Decision:
     if not text.strip() or len(text) > 12000 or event.kind != "review_started":
         raise ValueError("invalid input")
+    if planner is None:
+        planner = RulePlanner()
     a = AgentState(
         runId=run_id,
         status="ready",
@@ -129,7 +131,7 @@ def start(
                 kind="resolve_deposit" if candidates else "supplement_deposit",
                 message="发现多笔不同的押金。请根据已签署的合同和付款记录核对，暂时无法确定时可以保留待办。"
                 if candidates
-                else "未定位押金，请补齐合成合同后重新审查。",
+                else "未定位押金，请核对原文或上传完整合同。",
                 blocks=BLOCKS,
                 options=candidates,
             )

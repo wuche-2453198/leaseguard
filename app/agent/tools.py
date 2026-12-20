@@ -6,7 +6,7 @@ from decimal import Decimal
 from contracts.review import Risk
 
 AMOUNT = re.compile(
-    r"押金\s*(?:为|是|共计|[：:])?\s*(?:人民币)?\s*[¥￥]?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s*元"
+    r"(?:押金|保证金)\s*(?:为|是|共计|[：:])?\s*(?:人民币)?\s*[¥￥]?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?)\s*元"
 )
 
 

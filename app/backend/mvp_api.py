@@ -5,6 +5,7 @@ import json
 import mimetypes
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote
@@ -15,7 +16,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from . import storage
+from contracts.orchestration import Rejected, ResolveDeposit
+from contracts.review_output import ReviewResponse
+
+from . import review_agent, storage
 from .db import get_db
 from .documents import extract_fields, render_pdf, split_clauses
 from .main import AuthContext, current_auth, require_csrf, require_roles
@@ -439,6 +443,47 @@ def signed_download(token: str, db: Session = Depends(get_db)) -> StreamingRespo
     )
 
 
+def _latest_review(db: Session, case_id: uuid.UUID) -> ContractReview | None:
+    return db.scalar(select(ContractReview).where(ContractReview.case_id == case_id)
+                     .order_by(ContractReview.created_at.desc(), ContractReview.id.desc()).limit(1))
+
+
+def _edit_review(db: Session, user: User, review_id: uuid.UUID, version: str | None = None) -> ContractReview:
+    case_id = db.scalar(select(ContractReview.case_id).where(ContractReview.id == review_id))
+    if not case_id:
+        raise HTTPException(404, "审查记录不存在")
+    _own_case(db, user, case_id)
+    db.get(Case, case_id, with_for_update=True)
+    review = _latest_review(db, case_id)
+    if not review or review.id != review_id or review.status != "completed":
+        raise HTTPException(409, "请在最新一份已完成的合同审查中操作。")
+    plan = review_agent.public_plan(review) or {}
+    current = f"{review.revision}.{plan.get('progressRev', 0)}"
+    if version is not None and current != version:
+        raise HTTPException(409, "合同或核对进度已变化，请刷新再试。")
+    return review
+
+
+@router.post("/contract-reviews/{review_id}/agent/actions", response_model=ReviewResponse)
+def agent_action(
+    review_id: uuid.UUID,
+    payload: ResolveDeposit,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    review = _edit_review(db, context.user, review_id)
+    try:
+        changed = review_agent.resolve(review, payload)
+    except Rejected as exc:
+        raise HTTPException(409, "候选项、请求号或合同版本已变化，请刷新再试。") from exc
+    if changed:
+        invalidate_reconciliations(db, review.case_id)
+        _audit(db, context.user, "核对合同押金候选", "contract_review", str(review.id),
+               {"revision": review.revision, "option_id": payload.optionId, "request_id": payload.requestId})
+        db.commit()
+    return review_payload(review)
+
+
 @router.post("/cases/{case_id}/contract-reviews", status_code=202)
 def start_contract_review(
     case_id: uuid.UUID,
@@ -451,6 +496,7 @@ def start_contract_review(
     file = db.get(StoredFile, payload.file_id)
     if not file or file.case_id != case.id or file.kind != "contract":
         raise HTTPException(422, "请选择本案已上传的合同文件")
+    db.get(Case, case.id, with_for_update=True)
     key = idempotency_key or f"review:{file.id}"
     existing_job = db.scalar(select(ProcessingJob).where(ProcessingJob.idempotency_key == key))
     if existing_job:
@@ -462,6 +508,7 @@ def start_contract_review(
             raise HTTPException(409, "该幂等键已用于其他任务")
         review = db.get(ContractReview, uuid.UUID(str(existing_job.payload["review_id"])))
         return {"review": review_payload(review), "job": job_payload(existing_job)}
+    invalidate_reconciliations(db, case.id)
     review = ContractReview(case_id=case.id, file_id=file.id)
     db.add(review)
     db.flush()
@@ -478,7 +525,7 @@ def start_contract_review(
     return {"review": review_payload(review), "job": job_payload(job)}
 
 
-@router.get("/contract-reviews/{review_id}")
+@router.get("/contract-reviews/{review_id}", response_model=ReviewResponse)
 def get_review(
     review_id: uuid.UUID,
     context: AuthContext = Depends(current_auth),
@@ -491,7 +538,7 @@ def get_review(
     return review_payload(review)
 
 
-@router.get("/cases/{case_id}/contract-reviews")
+@router.get("/cases/{case_id}/contract-reviews", response_model=list[ReviewResponse])
 def list_contract_reviews(
     case_id: uuid.UUID,
     context: AuthContext = Depends(current_auth),
@@ -501,7 +548,7 @@ def list_contract_reviews(
     rows = db.scalars(
         select(ContractReview)
         .where(ContractReview.case_id == case_id)
-        .order_by(ContractReview.created_at.desc())
+        .order_by(ContractReview.created_at.desc(), ContractReview.id.desc())
     ).all()
     return [review_payload(row) for row in rows]
 
@@ -522,18 +569,16 @@ def get_processing_job(
     return job_payload(job)
 
 
-@router.post("/contract-reviews/{review_id}/pages/{page}/correct")
+@router.post("/contract-reviews/{review_id}/pages/{page}/correct", response_model=ReviewResponse)
 def correct_review_page(
     review_id: uuid.UUID,
     page: int,
     payload: PageCorrection,
+    version: str | None = Header(default=None, alias="X-Review-Version"),
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    review = db.get(ContractReview, review_id)
-    if not review:
-        raise HTTPException(404, "审查记录不存在")
-    _own_case(db, context.user, review.case_id)
+    review = _edit_review(db, context.user, review_id, version)
     pages = [dict(item) for item in review.pages]
     if page < 1 or page > len(pages):
         raise HTTPException(404, "页码不存在")
@@ -549,26 +594,26 @@ def correct_review_page(
     review.missing_terms = result["missing_terms"]
     review.revision_letter = result["revision_letter"]
     review.revision += 1
+    review_agent.plan(review)
     review.confirmed_at = None
     review.confirmed_by_id = None
-    invalidate_materials(db, review.case_id)
+    invalidate_reconciliations(db, review.case_id)
     _audit(db, context.user, "修正识别文本", "contract_review", str(review.id), {"page": page, "revision": review.revision})
     db.commit()
     return review_payload(review)
 
 
-@router.post("/contract-reviews/{review_id}/confirm")
+@router.post("/contract-reviews/{review_id}/confirm", response_model=ReviewResponse)
 def confirm_review(
     review_id: uuid.UUID,
+    version: str | None = Header(default=None, alias="X-Review-Version"),
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    review = db.get(ContractReview, review_id)
-    if not review:
-        raise HTTPException(404, "审查记录不存在")
-    _own_case(db, context.user, review.case_id)
-    if review.status != "completed":
-        raise HTTPException(409, "审查尚未完成")
+    review = _edit_review(db, context.user, review_id, version)
+    plan = review_agent.public_plan(review)
+    if plan and (plan["reason"] == "deposit_conflict" or plan["status"] in ("unavailable", "failed")):
+        raise HTTPException(409, "请先核对押金候选或修正合同原文。")
     if any(item.get("needs_review") for item in review.pages):
         raise HTTPException(409, "仍有低置信页面需要人工确认")
     review.confirmed_at = utcnow()
@@ -584,10 +629,7 @@ def export_revision_letter(
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    review = db.get(ContractReview, review_id)
-    if not review:
-        raise HTTPException(404, "审查记录不存在")
-    _own_case(db, context.user, review.case_id)
+    review = _edit_review(db, context.user, review_id)
     if not review.confirmed_at:
         raise HTTPException(409, "请先确认当前审查结果")
     pdf = render_pdf(
@@ -797,6 +839,15 @@ def create_reconciliation(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     case = _own_case(db, context.user, case_id)
+    db.get(Case, case_id, with_for_update=True)
+    review = _latest_review(db, case_id)
+    if review:
+        if review.status != "completed" or not review.confirmed_at:
+            raise HTTPException(409, "请先完成并确认最新的合同审查。")
+        plan = review_agent.public_plan(review)
+        if plan and (plan.get("depositFen") is None or
+                     Decimal(str(payload.deposit_amount)) * 100 != plan["depositFen"]):
+            raise HTTPException(409, "押金与已确认的合同不一致或缺失，请重新核对。")
     claims = db.scalars(select(DepositClaim).where(DepositClaim.case_id == case.id)).all()
     assessed = []
     max_deduction = 0.0
@@ -829,6 +880,8 @@ def create_reconciliation(
     low_refund = max(0.0, round(payload.deposit_amount - max_deduction, 2))
     result = {
         "claims": assessed,
+        "review_id": str(review.id) if review else None,
+        "review_revision": review.revision if review else None,
         "total_claims": round(sum(float(item.amount) for item in claims), 2),
         "refund_low": low_refund,
         "refund_high": round(payload.deposit_amount, 2),
@@ -901,6 +954,8 @@ def confirm_reconciliation(
     if not row:
         raise HTTPException(404, "核算记录不存在")
     _own_case(db, context.user, row.case_id)
+    db.get(Case, row.case_id, with_for_update=True)
+    db.refresh(row)
     latest = db.scalar(
         select(Reconciliation).where(Reconciliation.case_id == row.case_id).order_by(Reconciliation.revision.desc()).limit(1)
     )

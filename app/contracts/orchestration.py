@@ -216,13 +216,12 @@ def validate_action(ctx: CaseContext, action: TenantAction):
         current = next((q for q in guide.questions if q.answer is None), None)
         if current is None or current.id != action.questionId:
             raise Rejected("stale")
-    if isinstance(action, WithdrawHandoff):
-        if (
-            not ctx.handoff
-            or action.handoffId != ctx.handoff.id
-            or ctx.handoff.status not in ("pending", "queued")
-        ):
-            raise Rejected("not_withdrawable")
+    if isinstance(action, WithdrawHandoff) and (
+        not ctx.handoff
+        or action.handoffId != ctx.handoff.id
+        or ctx.handoff.status not in ("pending", "queued")
+    ):
+        raise Rejected("not_withdrawable")
     if isinstance(action, ResolveDeposit):
         if ctx.agent.status != "waiting_user" or ctx.review.depositFen is not None:
             raise Rejected("stale")

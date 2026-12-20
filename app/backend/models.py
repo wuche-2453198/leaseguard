@@ -165,6 +165,7 @@ class ContractReview(Base):
     rule_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("rule_versions.id", ondelete="SET NULL"), nullable=True)
     status: Mapped[str] = mapped_column(String(30), nullable=False, default="queued")
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    agent_state: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     pages: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)
     fields: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     findings: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)

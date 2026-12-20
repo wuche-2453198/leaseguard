@@ -3,13 +3,13 @@ from __future__ import annotations
 import hashlib
 import time
 import uuid
-from datetime import timedelta
+from datetime import timedelta, timezone
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import storage
+from . import review_agent, storage
 from .documents import extract_fields, extract_pages, split_clauses
 from .models import (
     Case,
@@ -114,7 +114,6 @@ def _run_contract_review(db: Session, job: ProcessingJob) -> dict[str, Any]:
     job.progress = 40
     db.commit()
     fields = extract_fields(pages)
-    review.fields = fields
     clauses = split_clauses(pages)
     job.stage = "rule_match"
     job.progress = 70
@@ -126,6 +125,8 @@ def _run_contract_review(db: Session, job: ProcessingJob) -> dict[str, Any]:
     review.findings = result["findings"]
     review.missing_terms = result["missing_terms"]
     review.revision_letter = result["revision_letter"]
+    review.fields = fields
+    review_agent.plan(review)
     review.status = "completed"
     owner = db.get(User, review.confirmed_by_id or db.get(Case, review.case_id).owner_id)
     db.add(
@@ -318,10 +319,11 @@ def review_payload(review: ContractReview) -> dict[str, Any]:
         "revision": review.revision,
         "pages": review.pages,
         "fields": review.fields,
+        "agent": review_agent.public_plan(review),
         "findings": review.findings,
         "missing_terms": review.missing_terms,
         "revision_letter": review.revision_letter,
-        "confirmed_at": review.confirmed_at.isoformat() if review.confirmed_at else None,
-        "created_at": review.created_at.isoformat(),
-        "updated_at": review.updated_at.isoformat(),
+        "confirmed_at": review.confirmed_at.astimezone(timezone.utc).isoformat() if review.confirmed_at else None,
+        "created_at": review.created_at.astimezone(timezone.utc).isoformat(),
+        "updated_at": review.updated_at.astimezone(timezone.utc).isoformat(),
     }
