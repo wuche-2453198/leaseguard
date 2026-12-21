@@ -1,0 +1,25 @@
+# 本地工作资料、旧版归档与运行环境
+/.local/
+/.tmp/
+/.playwright-cli/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+~$*
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+
+# Python 与前端构建产物
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+node_modules/
+dist/
+.vite/
+/app/backend/.data/

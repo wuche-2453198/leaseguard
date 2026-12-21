@@ -75,7 +75,6 @@ switch ($Action) {
       $appSecret = New-Secret 32
       @(
         "DATABASE_URL=postgresql+psycopg://leaseguard_app:$appPassword@127.0.0.1:${port}/leaseguard_dev"
-        "TEST_DATABASE_URL=postgresql+psycopg://leaseguard_app:$appPassword@127.0.0.1:${port}/leaseguard_test"
         "POSTGRES_ADMIN_PASSWORD=$adminPassword"
         "APP_SECRET=$appSecret"
         "ENVIRONMENT=development"
@@ -108,11 +107,9 @@ password_encryption = 'scram-sha-256'
     if (-not ($roleExists -match "1")) {
       Invoke-Psql $admin "postgres" "CREATE ROLE leaseguard_app LOGIN PASSWORD '$app' NOSUPERUSER NOCREATEDB NOCREATEROLE"
     }
-    foreach ($database in @("leaseguard_dev", "leaseguard_test")) {
-      $exists = Invoke-Psql $admin "postgres" "SELECT 1 FROM pg_database WHERE datname='$database'"
-      if (-not ($exists -match "1")) {
-        Invoke-Psql $admin "postgres" "CREATE DATABASE $database OWNER leaseguard_app"
-      }
+    $exists = Invoke-Psql $admin "postgres" "SELECT 1 FROM pg_database WHERE datname='leaseguard_dev'"
+    if (-not ($exists -match "1")) {
+      Invoke-Psql $admin "postgres" "CREATE DATABASE leaseguard_dev OWNER leaseguard_app"
     }
     Write-Output "PostgreSQL initialized on 127.0.0.1:$port"
     Write-Output "Local environment file: $envFile"

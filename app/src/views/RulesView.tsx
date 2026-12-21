@@ -28,39 +28,15 @@ const today = (() => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 })()
 
-const template = `version: v0.2-demo
-city: 上海
-effective_date: "${today}"
-required_fields: []
-rules:
-  - id: R-DEMO-04
-    title: 测试条款
-    risk_level: medium
-    match:
-      any_keywords: ["示例关键词"]
-    why: 说明该条款为什么需要核对。
-    suggestion: 给出可以协商的替代表述。
-    evidence: ["沟通记录"]
-    basis: 演示规则，不构成法律意见。`
-
-const sampleSet = JSON.stringify(
-  [
-    { text: "合同包含示例关键词。", expected_rule_ids: ["R-DEMO-04"] },
-    { text: "普通租金支付条款。", expected_rule_ids: [] },
-  ],
-  null,
-  2,
-)
-
 export function RulesView({ role }: { role: AppRole }) {
   const [rules, setRules] = useState<RuleVersion[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
-  const [yamlText, setYamlText] = useState(template)
+  const [yamlText, setYamlText] = useState('')
   const [city, setCity] = useState('上海')
   const [effectiveDate, setEffectiveDate] = useState(today)
-  const [changeNote, setChangeNote] = useState('增加一条演示规则')
-  const [legalBasis, setLegalBasis] = useState('仅用于原型回归验证，不构成正式法律依据')
-  const [regressionSet, setRegressionSet] = useState(sampleSet)
+  const [changeNote, setChangeNote] = useState('')
+  const [legalBasis, setLegalBasis] = useState('')
+  const [regressionSet, setRegressionSet] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -163,10 +139,10 @@ export function RulesView({ role }: { role: AppRole }) {
               <div className="metric-cards">
                 <div><span>召回率</span><strong>{Math.round(active.metrics.recall * 100)}%</strong><small>目标不低于 90%</small></div>
                 <div><span>精确率</span><strong>{Math.round(active.metrics.precision * 100)}%</strong><small>目标不低于 85%</small></div>
-                <div><span>F1</span><strong>{active.metrics.f1.toFixed(2)}</strong><small>与上一版本比较</small></div>
+                <div><span>F1</span><strong>{active.metrics.f1.toFixed(2)}</strong><small>综合精确率和召回率</small></div>
               </div>
             )}
-            {active.regression_detail?.failures.length ? <div className="notice-banner notice-red"><div className="notice-symbol">!</div><div><strong>存在 {active.regression_detail.failures.length} 个退化样例</strong><p>失败样例与预期规则均保存在当前版本中，发布已阻止。</p></div></div> : null}
+            {active.regression_detail?.failures.length ? <div className="notice-banner notice-red"><div className="notice-symbol">!</div><div><strong>有 {active.regression_detail.failures.length} 条样例与预期不符</strong><p>{active.regression_detail.passed ? '整体指标已达标，请核对差异。' : '回归未通过，无法发布。'}</p></div></div> : null}
             <pre className="document-paper">{active.yaml_text}</pre>
           </section>
         )}
@@ -182,8 +158,8 @@ export function RulesView({ role }: { role: AppRole }) {
           <label className="field-label">变更说明<input value={changeNote} onChange={(event) => setChangeNote(event.target.value)} /></label>
           <label className="field-label">法条依据与说明<textarea rows={2} value={legalBasis} onChange={(event) => setLegalBasis(event.target.value)} /></label>
           <label className="field-label">规则 YAML<textarea rows={20} value={yamlText} onChange={(event) => setYamlText(event.target.value)} /></label>
-          <label className="field-label">回归集 JSON<textarea rows={8} value={regressionSet} onChange={(event) => setRegressionSet(event.target.value)} /></label>
-          <Button disabled={busy || !yamlText.trim() || !changeNote.trim()} onClick={create}>保存规则草稿</Button>
+          <label className="field-label">标注样例（JSON 数组）<textarea placeholder="每项填写条文 text 和预期规则编号列表 expected_rule_ids，无需提示时列表留空。" rows={8} value={regressionSet} onChange={(event) => setRegressionSet(event.target.value)} /></label>
+          <Button disabled={busy || !yamlText.trim() || !changeNote.trim() || !legalBasis.trim() || !regressionSet.trim()} onClick={create}>保存规则草稿</Button>
         </section>
       )}
     </div>

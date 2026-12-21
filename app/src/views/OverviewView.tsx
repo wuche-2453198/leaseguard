@@ -47,6 +47,9 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
   if (loading) return <div className="content-loading">正在汇总案件进度…</div>
 
   const review = reviews[0] ?? null
+  const scan = review?.agent && review.agent.status !== 'unavailable' ? review.agent.riskScan : null
+  const reviewMode = scan?.status === 'done' ? '大模型已审查' : scan?.status === 'running' ? '大模型审查中'
+    : scan?.status === 'ready' && !review?.confirmed_at ? '待核对脱敏预览' : review?.status === 'completed' ? '仅本地规则' : review?.status === 'failed' ? '识别失败' : '本地处理中'
   const archived = evidence?.items.filter((item) => item.status === 'archived') ?? []
   const staged = evidence?.items.filter((item) => item.status === 'staging') ?? []
   const archivedKeys = new Set(archived.map((item) => item.checklist_key).filter((key) => evidence?.checklist.some((row) => row.key === key)))
@@ -74,8 +77,8 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
             <button className="line-card line-red" onClick={() => onNavigate('review')}>
               <div className="line-card-top"><span className="line-number">01</span><Badge tone={review?.confirmed_at ? 'ok' : review ? 'medium' : 'neutral'}>{review?.confirmed_at ? '审查已确认' : review ? '审查待核对' : '尚未审查'}</Badge></div>
               <h3>合同审查</h3>
-              <p>{review ? `${review.findings.length} 处风险，${review.missing_terms.length} 项缺失条款。` : '上传 PDF、图片或文本，后台提取条款并匹配规则。'}</p>
-              <div className="line-card-foot"><span>{review ? `修订号 ${review.revision}` : '支持本地 OCR'}</span><span>{review?.confirmed_at ? '查看风险清单' : review?.agent?.reason === 'deposit_conflict' ? '核对多笔合同押金' : review ? '核对最新合同' : '上传合同'}</span></div>
+              <p>{review ? `${review.findings.length} 处风险，${review.missing_terms.length} 项缺失条款。` : '上传合同或试用合成示例，核对原文后可用大模型查找风险。'}</p>
+              <div className="line-card-foot"><span>{review ? reviewMode : '支持大模型审查'}</span><span>{review?.confirmed_at ? '查看风险清单' : review?.agent?.reason === 'deposit_conflict' ? '核对多笔合同押金' : scan?.status === 'ready' ? '可用大模型审查' : review ? '核对最新合同' : '上传或试用示例'}</span></div>
             </button>
 
             <button className="line-card line-green" onClick={() => onNavigate('evidence')}>

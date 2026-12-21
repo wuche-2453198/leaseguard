@@ -4403,7 +4403,7 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   word-break: break-word;
 }
 
-/* 联调功能保持可用，但不再占据 prototype 主流程的首屏。 */
+/* 合同审查的辅助核对面板 */
 .assistant-dock {
   min-width: 0;
   padding: 14px 16px;
@@ -4541,7 +4541,7 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
 .guidance-consent-note { color: var(--muted); font-size: 12px; line-height: 1.55; }
 .guidance-form .button-row { margin-top: 2px; }
 
-/* 第八轮：物件 + 材料类型的补证计划。状态由服务端存证与归档任务推导。 */
+/* 按物件与材料类型展示补证计划 */
 .evidence-agent {
   display: grid;
   gap: 14px;
@@ -4644,66 +4644,6 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   .assistant-dock-actions .button { flex: 1; }
 }
 
-/* 三步案件进度（租客侧栏）。状态来自真实 API，不替代现有七项导航。 */
-.case-progress {
-  display: grid;
-  gap: 4px;
-  margin: 0 0 10px;
-  padding: 10px 8px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-}
-.case-progress-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 4px 4px;
-  color: #aab9d5;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-.case-progress-head button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #aab9d5;
-  font-size: 10px;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.case-progress-step {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 6px 6px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #dbe4f5;
-  text-align: left;
-  cursor: pointer;
-}
-.case-progress-step:hover { background: rgba(255, 255, 255, 0.07); }
-.case-progress-step.on { background: rgba(255, 255, 255, 0.11); }
-.case-progress-num {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  font-size: 10px;
-  font-weight: 700;
-}
-.case-progress-step.done .case-progress-num { border-color: #78d0a3; color: #78d0a3; }
-.case-progress-step strong { display: block; font-size: 12px; }
-.case-progress-step small { display: block; color: #aab9d5; font-size: 10px; }
-.case-progress-error { color: #f4b4aa; font-size: 10px; }
-
 .amount-review, .packet-refs, .claim-reference {
   margin-block: 14px;
   padding: 14px;
@@ -4722,3 +4662,175 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
 .amount-review summary, .packet-refs summary { cursor: pointer; font-weight: 600; }
 .claim-reference .button-row { justify-content: space-between; margin-top: 8px; }
 .claim-reference select { width: 100%; min-width: 0; }
+
+/* 合同审查沿用案件工作区的纸色、深蓝及状态色。 */
+.review-workspace { gap: 16px; }
+.review-toolbar, .review-progress > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.review-toolbar h1 {
+  margin: 0;
+  color: var(--navy);
+  font: 700 25px/1.4 "Noto Serif SC", "Songti SC", serif;
+}
+.review-workspace .page-actions, .review-workspace .empty-state .button-row {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.review-workspace .segmented { max-width: 100%; overflow-x: auto; }
+.review-workspace .segmented button { flex-shrink: 0; white-space: nowrap; }
+.review-workspace .meta-strip { margin: 12px 0; }
+.review-workspace .meta-strip span, .review-workspace .block-label,
+.review-workspace .risk-counts span, .review-workspace .badge { font-size: 11px; }
+.review-workspace .button:not(:disabled):active { transform: translateY(1px); box-shadow: none; }
+.review-progress { padding: 20px; color: var(--navy); }
+.review-progress p, .risk-scan p { margin: 4px 0 0; color: #525c70; line-height: 1.65; font-size: 13px; }
+.risk-scan {
+  margin: 16px 0;
+  padding: 16px;
+  border: 1px solid #cfdaf1;
+  border-radius: 12px;
+  background: #f1f5fc;
+  color: var(--navy);
+}
+.scan-head, .scan-consent { display: flex; gap: 14px; align-items: center; }
+.scan-copy { flex: 1; min-width: 0; }
+.scan-copy strong { font-size: 16px; }
+.scan-symbol {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 11px;
+  color: var(--navy-soft);
+  background: white;
+  box-shadow: 0 2px 7px rgba(20,33,61,.08);
+}
+.scan-trigger, .scan-consent .button { flex: none; }
+.scan-trigger svg, .risk-row-level svg { transition: transform 180ms ease; }
+.scan-trigger[aria-expanded=false]:hover svg { transform: translateX(3px); }
+.scan-done { background: #eef8f2; border-color: #cce5d6; }
+.scan-done .scan-symbol { color: var(--green); }
+.scan-locked, .scan-blocked { background: #faf9f6; border-color: var(--line); }
+.scan-fallback, .scan-disputes { background: var(--soft-gold); border-color: #ebd7ad; }
+.scan-disputes { margin-top: 14px; padding: 12px; border-radius: 9px; font-size: 14px; }
+.scan-disputes article, .scan-disputes blockquote { margin: 10px 0 0; }
+.scan-running .scan-symbol svg { animation: scan-spin 1.2s linear infinite; }
+.scan-clock { font-variant-numeric: tabular-nums; color: var(--navy-soft); font-size: 13px; }
+.scan-track { margin: 14px 0 0; height: 4px; overflow: hidden; background: #dbe3f1; border-radius: 4px; }
+.scan-track span { display: block; height: 100%; background: var(--navy-soft); transition: width 320ms ease; }
+.scan-running .scan-track span { width: 30%; border-radius: inherit; animation: scan-slide 1.6s ease-in-out infinite alternate; }
+@keyframes scan-spin { to { transform: rotate(360deg); } }
+@keyframes scan-slide { to { transform: translateX(233%); } }
+.scan-preview, .scan-done, .scan-fallback, .review-workspace .assistant-dock-body,
+.review-workspace .risk-card, .review-workspace .risk-list { animation: view-in 200ms ease-out both; }
+.scan-preview { margin-top: 16px; border-top: 1px solid #d6deed; padding-top: 14px; }
+.scan-privacy { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; }
+.scan-excerpts {
+  max-height: min(36vh, 300px);
+  margin: 12px 0;
+  overflow-y: auto;
+  padding: 2px 16px;
+  border: 1px solid #d6deed;
+  border-radius: 10px;
+  background: white;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.scan-excerpts > div { padding: 10px 0; }
+.scan-excerpts > div + div { border-top: 1px solid var(--line); }
+.scan-excerpts small { font-size: 12px; color: var(--muted); }
+.scan-consent .confirm-check { flex: 1; margin: 0; padding: 10px 0; border: none; }
+.scan-consent .confirm-check:hover { background: transparent; color: var(--blue); }
+.confirm-check:focus-within .checkbox-mark { outline: 3px solid #a8beef; }
+.review-workspace .checkbox-mark { transition: background 150ms ease, border-color 150ms ease; }
+.review-workspace .assistant-dock-head { flex-wrap: wrap; gap: 10px; }
+.review-workspace .assistant-dock-actions .button { background: #f7f6f3; }
+.review-workspace .assistant-dock-actions .button[aria-expanded=true] { background: var(--navy); color: white; }
+.review-workspace .assistant-dock-actions .button[aria-expanded=false]:hover { background: #eaeef5; }
+.review-workspace .risk-rail, .review-workspace .risk-card { scroll-margin-block: 88px 20px; overflow-wrap: anywhere; }
+.risk-filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 12px 12px 4px; }
+.risk-filters button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 6px 9px;
+  background: white;
+  color: var(--navy);
+  cursor: pointer;
+}
+.risk-filters button[aria-pressed=true] { background: var(--navy); color: white; border-color: var(--navy); }
+.review-workspace .risk-row, .risk-filters button, .review-workspace .page-chip {
+  transition: background-color 180ms, border-color 180ms, color 180ms;
+}
+.review-workspace .risk-row-copy :is(small,span) { font-size: 11px; line-height: 1.5; }
+.review-workspace .risk-row-copy strong { white-space: normal; font-size: 14px; line-height: 1.5; }
+.review-workspace .risk-row-level { gap: 3px; }
+.risk-row:hover .risk-row-level svg { transform: translateY(2px); }
+.review-workspace .risk-card-head { flex-wrap: wrap; }
+.review-workspace .risk-card-head h2 { font-size: 20px; }
+.review-workspace .card-grid { grid-template-columns: 1fr; }
+.review-workspace .card-grid p, .review-workspace .suggestion-box p { font-size: 14px; line-height: 1.75; padding: 0; }
+.review-workspace .card-grid small, .review-workspace .evidence-chip { font-size: 12px; }
+.review-workspace .copy-button {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.review-workspace .back-to-risks { margin-top: 16px; }
+.review-workspace .doc-sheet-note { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.review-workspace .evidence-block + .evidence-block { margin-top: 12px; }
+@media (min-width: 941px) and (max-width: 1180px) {
+  .review-workspace .doc-desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 940px) {
+  .review-workspace .doc-side { order: -1; }
+}
+@media (max-width: 760px) {
+  .review-workspace .review-summary-panel, .review-workspace .risk-card { padding: 16px; }
+  .review-toolbar h1 { font-size: 22px; }
+  .review-toolbar .page-actions { width: 100%; justify-content: flex-start; }
+  .review-toolbar .button { font-size: 12px; padding: 8px 10px; }
+  .risk-scan { padding: 12px; }
+  .scan-head { flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+  .scan-symbol { height: 32px; flex-basis: 32px; border-radius: 8px; }
+  .scan-symbol svg { width: 19px; }
+  .scan-copy strong { font-size: 15px; }
+  .scan-clock { flex-basis: 100%; }
+  .scan-trigger, .scan-consent .button { width: 100%; }
+  .scan-consent { display: grid; gap: 6px; }
+  .review-workspace .risk-row { gap: 7px; padding: 10px 6px; }
+  .review-workspace .risk-row-level svg { display: none; }
+  .review-workspace .summary-ribbon { padding: 14px; flex-wrap: wrap; }
+  .review-workspace .assistant-dock-actions .button { font-size: 12px; padding: 7px; }
+  .review-workspace .segmented button { flex: none; }
+}
+
+.quote-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.quote-tools .block-label { margin: 0; }
+.quote-tools .button { min-height: 32px; flex-shrink: 0; padding: 6px 8px; font-size: 12px; }
+.review-workspace .doc-sheet textarea::selection { background: #ffdf8a; color: var(--ink); }
+.review-workspace .risk-row-level.badge-high { color: #a11f18; }
+.review-workspace .risk-row-level.badge-medium { color: #815610; }
+@media (min-width: 941px) and (min-height: 780px) {
+  .review-workspace .doc-sheet:not(:has(.amount-review)) { position: sticky; top: 84px; }
+}
+.scan-choice { cursor: pointer; display: flex; gap: 12px; align-items: flex-start; }
+.scan-choice input { flex-shrink: 0; width: 17px; height: 17px; accent-color: var(--navy); margin: 4px 0 0; }
+.scan-choice small { display: block; }
+.scan-choice input:not(:checked) + span { color: var(--muted); text-decoration: line-through; }
+.scan-preview .disclosure { font-size: 12px; }
+.rule-notes { padding: 16px; font-size: 14px; line-height: 1.65; }
+.rule-notes summary { color: var(--navy); cursor: pointer; font-weight: 650; }
+.rule-notes p { color: var(--muted); margin: 8px 0; }
+.rule-notes article { border-top: 1px solid var(--line); padding: 12px 0; }

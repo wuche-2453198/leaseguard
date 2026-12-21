@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 from .orchestration import Guidance
 from .review import Fen, Risk
+from .risks import RiskScan
 from .semantic import SemanticView
 
 
@@ -42,6 +43,7 @@ class ReviewPlan(BaseModel):
     steps: list[str]
     guidance: Guidance | None = None
     semantic: SemanticView
+    riskScan: RiskScan
 
 
 class Unavailable(BaseModel):

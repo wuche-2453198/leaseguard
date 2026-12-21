@@ -1,16 +1,12 @@
 # 1 系统架构
 
-## 1.0 文档口径
-
-本文先说明 `prototype` 分支中 `app/` 的实际结构，再列出后续生产目标。具体版本、接口、数据表和已有限制见[当前软件版本与实现状态](implementation-status.md)。`requirements/` 中的指标仍是产品要求，不代表本机原型已经全部达到。
-
-系统面向上海地区个人住宅租客，围绕同一份租赁案件保存合同审查、入住存证、退租押金核算、争议材料和人工交接记录。系统整理事实、依据和风险提示，不替用户作法律判断，也不提供代发送或代提交能力。
+当前原型的部署、业务处理和数据流见下文。数据库表和功能限制见[实现状态](implementation-status.md)，安装方式见[运行指南](../../app/README.md)。
 
 ## 1.1 当前原型的运行结构
 
 当前原型由浏览器端单页应用、FastAPI 服务、独立 Worker、PostgreSQL 16 和本机文件目录组成。
 
-[架构图](architecture-diagrams.md)中的 C4-01、C4-02 和 DEP-01 描述当前结构。浏览器通过 Vite 代理访问 FastAPI；API 把案件、账号、会话、规则、核算和任务写入 PostgreSQL；原文件与生成物保存到 `app/backend/.data/sha256/`；Worker 轮询 `processing_jobs` 表并更新进度与结果。
+[架构图](architecture-diagrams.md)中的 C4-01、C4-02 和 DEP-01 描述当前结构。浏览器通过 Vite 代理访问 FastAPI；API 把案件、账号、会话、规则、核算和任务写入 PostgreSQL；原文件与生成物默认保存到 `app/backend/.data/sha256/`；Worker 轮询 `processing_jobs` 表并更新进度与结果。
 
 业务代码按领域拆成文件，但运行在同一个 FastAPI 应用和同一套 Python 包内。`main.py` 负责账号、会话、案件和审计，`mvp_api.py` 提供 `/api/v1/` 下的领域接口，`mvp_service.py` 负责队列与后台任务，`rules.py`、`documents.py` 和 `storage.py` 分别处理规则、文档与本机文件。模块之间通过案件 ID、记录 ID 和版本号引用，不共享浏览器内的可变状态。
 
@@ -25,29 +21,29 @@
 
 ## 1.2 当前部署与存储
 
-本机通过 `app/start-all.mjs` 或 `app/start-all.ps1` 启动服务。脚本先检查 `%LOCALAPPDATA%\LeaseGuard\pgsql-16` 下的 PostgreSQL 16，执行 Alembic 迁移，再启动 FastAPI、Worker 和 Vite。
+Windows 环境通过 `app/start-all.mjs` 或 `app/start-all.ps1` 启动服务。脚本先检查 `%LOCALAPPDATA%\LeaseGuard\pgsql-16` 下的 PostgreSQL 16，执行 Alembic 迁移，再启动 FastAPI、Worker 和 Vite。
 
 | 单元 | 地址或位置 | 说明 |
 |---|---|---|
 | Vite | `http://127.0.0.1:5173/` | 提供 React 页面并把 `/api` 代理到 FastAPI |
 | FastAPI | `http://127.0.0.1:8000/` | 处理账号、案件和领域接口，开发模式下提供 `/docs` |
-| PostgreSQL | `127.0.0.1:55432` | 保存业务状态、任务、审计、会话和规则 |
+| PostgreSQL | Windows 默认 `127.0.0.1:55432` | 保存业务状态、任务、审计、会话和规则 |
 | Worker | 独立 Python 进程 | 轮询任务表，不监听端口 |
 | 文件目录 | `app/backend/.data/sha256/` | 按内容 SHA-256 保存上传件、存证和导出物 |
 
-本地数据库和随机密钥由 `npm run db:init` 生成并写入被 Git 忽略的 `app/backend/.env.local`。`npm run db:backup` 调用 `pg_dump` 导出开发库，备份文件位于 `%LOCALAPPDATA%\LeaseGuard\backups`。
+Windows 开发库和随机密钥由 `npm run db:init` 生成并写入被 Git 忽略的 `app/backend/.env.local`。`npm run db:backup` 调用 `pg_dump` 导出开发库，备份文件位于 `%LOCALAPPDATA%\LeaseGuard\backups`。
 
 文件写入采用临时文件加原子替换。数据库允许多个案件保存相同内容的独立文件记录，由同一个磁盘对象承载。删除个人数据时，系统先删除该用户的业务记录，再检查剩余 `stored_files` 是否仍引用对应存储键，只清理没有引用的文件。
 
 ## 1.3 技术版本
 
-表 1-1 列出当前锁定版本。版本号来自 `app/package-lock.json`、`app/backend/requirements.txt` 和本机验证环境。
+依赖版本以 [npm 锁文件](../../app/package-lock.json)和 [Python 依赖清单](../../app/backend/requirements.txt)为准。
 
 | 层次 | 当前选择 | 说明 |
 |---|---|---|
 | Web | React 19.3.1、TypeScript 5.9.3、Vite 7.3.8 | 浏览器单页应用，使用 Vite 代理 API |
 | API | Python 3.12、FastAPI 0.128.0、Pydantic Settings 2.13.1 | 请求校验、Cookie 会话和 CSRF 校验 |
-| 数据 | PostgreSQL 16.10、SQLAlchemy 2.0.46、Alembic 1.18.4、psycopg 3.3.3 | 业务数据、任务表、审计与迁移 |
+| 数据 | PostgreSQL 16、SQLAlchemy 2.0.46、Alembic 1.18.4、psycopg 3.3.3 | 业务数据、任务表、审计与迁移 |
 | 身份 | argon2-cffi 25.1.0 | Argon2id 密码哈希，密码不保存明文 |
 | 文档 | pypdf 6.1.1、PyMuPDF 1.26.5、RapidOCR ONNX Runtime 1.4.4、reportlab 4.4.6 | PDF 读取、页面渲染、本地 OCR 和 PDF 生成 |
 | 规则 | PyYAML 6.0.5 | YAML 规则解析和关键词匹配 |
@@ -66,7 +62,7 @@
 
 前端合同页轮询 `/api/v1/jobs/{job_id}` 和审查记录，显示提取、字段识别、规则匹配和完成进度。存证页在归档后轮询存证列表，直到状态变为 `archived`。当前进度由轮询获取，没有使用 SSE。
 
-规则版本按 `draft`、`validated`、`regression_passed` 或 `rejected`、`gray`、`released`、`superseded` 或 `rolled_back` 流转。运营标注员创建、校验和运行回归；管理员启动灰度、确认全量发布和回滚。内置 `v0.1-demo`、`v0.2` 规则不能被回滚。合同审查记录引用生成时的规则版本。
+运营人员提交的规则版本按 `draft`、`validated`、`regression_passed` 或 `rejected`、`gray`、`released`、`superseded` 或 `rolled_back` 流转。运营标注员创建、校验和运行回归；管理员启动灰度、确认全量发布和回滚。内置版本首次写入只校验规则结构，不能手动回滚。详见[规则发布流程](../../app/rules/README.md)。合同审查记录引用生成时的规则版本。
 
 ## 1.5 身份、权限与确认
 
@@ -88,7 +84,9 @@
 
 ## 1.6 当前的数据保护边界
 
-合同、存证文件、规则、OCR 结果和 PDF 生成都在本机处理，当前版本没有向外部模型、OCR 服务、短信网关或邮件网关发送数据。
+原件、OCR、规则初筛和 PDF 生成均留在本机。用户选择「仅用本地规则」时，风险审查不向外部模型发送数据。
+
+用户可以在预览并授权后，将选中的条文发送到同济模型服务。API 在本地筛除部分敏感内容、替换金额并核对模型返回的引文。自动筛查可能遗漏身份线索，已发送的内容无法撤回。专项追问和下一步建议分别授权，模型调用仅用于合成材料。具体字段见[风险审查](../../app/contracts/RISKS.md)、[专项追问](../../app/contracts/SEMANTIC.md)和[下一步建议](../../app/contracts/AGENT.md)。
 
 文件 SHA-256 用于完整性校验和存证哈希链，属于可复核的本地校验值。存证时间明确标记为模拟时间，不宣称具有第三方可信时间戳效力。本地文件没有对象存储版本、对象锁或跨故障域备份。
 
@@ -107,7 +105,7 @@ A0 至 A3 仍是产品使用的四档自主等级：
 
 人工交接可由争议金额超过 5000 元、案件进入诉讼或仲裁、租客主动请求、低置信页面命中高风险规则触发。待接单任务可以撤回；超过 48 小时仍无人接单时，Worker 通知有效管理员。顾问接单后查看建单快照并填写意见，租客决定是否采纳。
 
-当前没有模型代理运行时，因此“模型只能通过工具注册表执行”的要求在现有原型中体现为固定的服务端函数与角色校验。以后接入模型时，仍以 `requirements/` 中的出域、预算和白名单约束为准。
+模型可以提出风险和追问。服务端校验候选、原文引用、登录身份和当前版本。选择押金、确认核算、采纳意见和导出材料仍由用户操作。
 
 ## 1.8 尚未实现的生产目标
 
@@ -115,11 +113,11 @@ A0 至 A3 仍是产品使用的四档自主等级：
 
 | 方向 | 生产目标 | 当前原型 |
 |---|---|---|
-| 部署 | Docker Compose 或托管组件、TLS 1.3、反向代理、集中日志 | Windows 本机脚本，HTTP 仅监听回环地址 |
+| 部署 | Docker Compose 或托管组件、TLS 1.3、反向代理、集中日志 | 本机进程，HTTP 默认监听回环地址 |
 | 异步队列 | 可恢复的消息队列与独立 OCR 工作池 | PostgreSQL 任务表和单 Worker 轮询 |
 | 对象存储 | 对象锁、版本清单、跨故障域备份 | 本机内容寻址目录 |
 | OCR | 对 PP-StructureV3、Docling 等方案做中文合同对比 | RapidOCR 与 pypdf 的基础组合 |
-| 模型接入 | 通过统一网关使用白名单工具，先完成脱敏、出域校验与供应商合同核验 | 默认不调用外部模型；可选受限语义复核只在用户核对并同意后发送合成片段，尚未接入完整脱敏、出域网关与供应商合同核验 |
+| 模型接入 | 通过统一网关使用白名单工具，先完成脱敏、出域校验与供应商合同核验 | 按次授权，仅允许指定模型和地址。自动脱敏有局限，尚无统一出域网关，供应商数据保留情况未核实 |
 | 外部通知 | 短信或邮件，只接收最小必要提醒 | 仅站内通知 |
 | 可信时间 | 第三方时间戳服务 | 本地 SHA-256 与模拟时间标识 |
 | 恢复目标 | 基础备份、连续 WAL、对象版本和定期恢复演练，达到 RPO/RTO 要求 | 手动 `pg_dump`，没有自动归档和恢复演练 |

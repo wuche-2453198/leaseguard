@@ -28,7 +28,7 @@ export function SemanticPanel({ view, disabled, working, confirmed, onSubmit }: 
   if (confirmed && (preview || view.status === 'blocked')) return null
   return <section className="semantic-panel" aria-label="模型建议复核" aria-busy={working}>
     <div className="panel-head">
-      <div><span className="eyebrow">模型建议 · 可选复核</span>
+      <div><span className="eyebrow">专项追问 · 仅供合成示例测试</span>
         <h2>{preview ? '复核条款中的否定与矛盾' : view.conflicts.length ?
           '发现 ' + view.conflicts.length + ' 组待核对的约定' : '条款语义复核'}</h2>
       </div>

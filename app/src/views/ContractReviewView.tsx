@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { api, ApiError, type ContractReview, type GuidanceAnswer, type ProcessingJob, type SemanticCommand } from '../api'
+import { ArrowDown, ArrowUp, Check, Copy, FilePlus2, FileText, ScanLine, Upload } from 'lucide-react'
+import demoText from '../contract-risks.txt?raw'
+import { api, ApiError, type ServerCase, type ContractReview, type GuidanceAnswer, type ProcessingJob, type RiskFinding, type SemanticCommand } from '../api'
 import { Badge, Button, ConfirmCheck, PageActions } from '../components/ui'
+import { RiskScanPanel } from './RiskScanPanel'
 import { SemanticPanel } from './SemanticPanel'
 import { ReviewAssistant } from './ReviewAssistant'
 import { ReviewGuidancePanel } from './ReviewGuidancePanel'
@@ -10,20 +13,38 @@ import type { AppView } from '../ui-types'
 const riskLabels = { high: '高风险', medium: '中风险', low: '低风险' } as const
 const tone = { high: 'high', medium: 'medium', low: 'low' } as const
 
+function sourceLabel(item: RiskFinding) {
+  if (item.explanation_kind === 'model_verified') return item.matched_rules?.length ? '模型与规则' : '模型发现'
+  return '本地规则'
+}
+
+function shortLocator(locator: string) {
+  return locator.match(/^第[一二三四五六七八九十百零〇0-9]+条/)?.[0] ?? locator
+}
+
 export function ContractReviewView({
   caseId,
   onNavigate,
+  onDemoCreated,
 }: {
   caseId: string
   onNavigate: (view: AppView) => void
+  onDemoCreated: (created: ServerCase) => void
 }) {
   const [reviews, setReviews] = useState<ContractReview[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [findingId, setFindingId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
+  const [pending, setBusy] = useState(false)
+  const [demoBusy, setDemoBusy] = useState(false)
+  const [filter, setFilter] = useState('全部')
+  const [copied, setCopied] = useState('')
+  const textRef = useRef<HTMLTextAreaElement>(null)
+  const detailRef = useRef<HTMLElement>(null)
+  const listRef = useRef<HTMLElement>(null)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [scanning, setScanning] = useState(false)
   const [reviewing, setReviewing] = useState(false)
   const [job, setJob] = useState<ProcessingJob | null>(null)
   const [amountsReviewed, setAmountsReviewed] = useState(false)
@@ -53,9 +74,10 @@ export function ContractReviewView({
   }, [caseId])
 
   const active = reviews.find((item) => item.id === activeId) ?? reviews[0] ?? null
+  const visible = useMemo(() => active?.findings.filter(item => filter === '全部' || sourceLabel(item) === filter) ?? [], [active, filter])
   const finding = useMemo(
-    () => active?.findings.find((item, i) => `${active.id}-${active.revision}-${item.rule_id}-${i}` === findingId) ?? active?.findings[0] ?? null,
-    [active, findingId],
+    () => active && (visible.find((item, i) => `${active.id}-${active.revision}-${item.rule_id}-${i}` === findingId) ?? visible[0] ?? null),
+    [active, visible, findingId],
   )
 
   useEffect(() => {
@@ -68,6 +90,9 @@ export function ContractReviewView({
   }, [active?.id, active?.revision, active?.updated_at])
 
   useEffect(() => {
+    setFilter('全部')
+    setCopied('')
+    setFindingId(null)
     setAssistantPanel(null)
     setGuidanceError('')
   }, [active?.id, active?.revision])
@@ -76,27 +101,61 @@ export function ContractReviewView({
     if (assistantPanel !== 'guidance') setGuidanceError('')
   }, [assistantPanel])
 
-  const waitForReview = async (reviewId: string, firstJob?: ProcessingJob) => {
-    if (firstJob) setJob(firstJob)
-    for (let attempt = 0; attempt < 150; attempt += 1) {
-      await new Promise((resolve) => window.setTimeout(resolve, 1200))
-      const currentJob = firstJob ? await api.getProcessingJob(firstJob.id) : null
-      setJob(currentJob)
-      const current = await api.getContractReview(reviewId)
-      setReviews((rows) => [current, ...rows.filter((item) => item.id !== current.id)])
-      if (current.status === 'completed') {
-        setActiveId(current.id)
-        if (current.pages.some(p => p.needs_review)) setNotice('审查完成，有页面需核对识别结果，请特别检查金额和日期。')
-        else if (current.agent?.reason === 'deposit_conflict') setNotice('发现多笔押金，请先核对原文。')
-        else if (current.agent?.status === 'unavailable' || current.agent?.status === 'failed') setNotice('规则审查已完成，自动核对暂停。')
-        else setNotice('审查完成，可以查看风险并确认。')
-        return
+  const processing = active?.status === 'queued' || active?.status === 'running' || active?.status === 'retrying'
+  const remoteScan = active?.agent?.status !== 'unavailable' && active?.agent?.riskScan?.status === 'running'
+  const busy = pending || remoteScan || processing
+
+  // Restore an in-flight job after navigating away without resubmitting the contract.
+  useEffect(() => {
+    if (!active || (!processing && !remoteScan)) return
+    const id = active.id
+    let cancelled = false
+    let timer: number
+    const refresh = async () => {
+      try {
+        const current = await api.getContractReview(id)
+        if (cancelled) return
+        setReviews(rows => rows.map(row => row.id === id ? current : row))
+        if (current.status === 'failed') setError('合同处理失败，请检查文件后重新上传。')
+        if (current.status === 'completed' && processing) {
+          if (current.pages.some(p => p.needs_review)) setNotice('请先核对标记页面，特别是金额和日期。')
+          else if (current.agent?.reason === 'deposit_conflict') setNotice('发现多笔押金，请先核对原文。')
+        }
+        if (processing && job?.id && current.status !== 'completed') {
+          const latest = await api.getProcessingJob(job.id)
+          if (cancelled) return
+          setJob(latest)
+          if (latest.status === 'failed') {
+            setError(latest.error || '合同处理失败')
+            return
+          }
+        }
+      } catch (reason) {
+        if (!cancelled) setError(reason instanceof ApiError ? reason.message : '无法读取审查进度，请刷新。')
       }
-      if (current.status === 'failed' || currentJob?.status === 'failed') {
-        throw new Error(currentJob?.error || '合同处理失败')
-      }
+      if (!cancelled) timer = window.setTimeout(refresh, 1500)
     }
-    throw new Error('任务仍在处理中，请稍后重新进入页面查看')
+    timer = window.setTimeout(refresh, 900)
+    return () => { cancelled = true; window.clearTimeout(timer) }
+  }, [active?.id, processing, remoteScan, job?.id])
+
+  const tryDemo = async () => {
+    if (busy) return
+    setDemoBusy(true)
+    setBusy(true)
+    setError('')
+    try {
+      const created = await api.createCase('模型审查示例', { schemaVersion: 2 })
+      const file = new File([demoText], '合成租约.txt', { type: 'text/plain' })
+      const stored = await api.uploadFile(created.id, 'contract', file)
+      await api.startContractReview(created.id, stored.id, crypto.randomUUID())
+      onDemoCreated(created)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '创建示例失败，请稍后重试。')
+    } finally {
+      setBusy(false)
+      setDemoBusy(false)
+    }
   }
 
   const uploadAndReview = async (file?: File) => {
@@ -109,7 +168,7 @@ export function ContractReviewView({
       const started = await api.startContractReview(caseId, stored.id, crypto.randomUUID())
       setReviews((rows) => [started.review, ...rows.filter((item) => item.id !== started.review.id)])
       setActiveId(started.review.id)
-      await waitForReview(started.review.id, started.job)
+      setJob(started.job)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '合同上传失败')
     } finally {
@@ -122,8 +181,14 @@ export function ContractReviewView({
   const currentPage = active?.pages.find(page => page.page === editingPage)
   const hints = currentPage?.amount_hints ?? []
   useEffect(() => setAmountsReviewed(false), [editingPage, active?.id, active?.revision, pageText])
-  const dirty = pageText !== (active?.pages.find(p => p.page === editingPage)?.text ?? '')
+  const dirty = pageText !== (currentPage?.text ?? '')
   const plan = active?.agent
+  const scan = plan && plan.status !== 'unavailable' && plan.status !== 'failed' ? plan.riskScan : null
+  const added = active?.findings.filter(item => sourceLabel(item) === '模型发现').length ?? 0
+  const locked = historical ? '历史版本仅供查看，请切换到最新合同。'
+    : active?.confirmed_at ? '已确认的合同不会自动重审。如需使用模型，请上传新版或新建示例案件。'
+    : plan?.status === 'unavailable' && plan.reason === 'too_long' ? '合同超过 12,000 字，请拆分后审查。'
+    : plan?.status === 'unavailable' || plan?.status === 'failed' ? '当前合同无法生成核对计划，请检查原文或申请人工复核。' : ''
   const semanticView = plan && plan.status !== 'unavailable' && plan.status !== 'failed' ? plan.semantic : null
   const planRunId = plan && plan.status !== 'unavailable' ? plan.runId : null
   useEffect(() => {
@@ -143,7 +208,7 @@ export function ContractReviewView({
   const semanticSummary = semanticView
     ? ({
         ready: '待你决定是否复核',
-        blocked: '当前资料不满足外发条件',
+        blocked: '暂无可用追问',
         asking: '有 1 个追问待回答',
         done: '本轮复核已结束',
         fallback: '已降级为本地核对',
@@ -185,6 +250,27 @@ export function ContractReviewView({
       setError(reason instanceof ApiError ? reason.message : '押金选择未保存，请重试。')
     } finally {
       setBusy(false)
+    }
+  }
+
+  const scanRisks = async (passageIds: number[]) => {
+    if (!active || !plan || plan.status === 'unavailable' || (scan?.status !== 'ready' && !scan?.retry) ||
+      busy || historical || dirty || active.confirmed_at) return
+    setBusy(true)
+    setScanning(true)
+    setError('')
+    setNotice('')
+    try {
+      const updated = await api.scanRisks(active.id, plan, passageIds)
+      setReviews(rows => rows.map(row => row.id === updated.id ? updated : row))
+      setFindingId(null)
+      setFilter('全部')
+    } catch (reason) {
+      await load()
+      setError(reason instanceof ApiError ? reason.message : '模型风险审查未完成，请刷新核对。')
+    } finally {
+      setBusy(false)
+      setScanning(false)
     }
   }
 
@@ -291,7 +377,7 @@ export function ContractReviewView({
     try {
       const updated = await api.correctReviewPage(active, editingPage, pageText, amountsReviewed)
       setReviews((rows) => rows.map((item) => (item.id === updated.id ? updated : item)))
-      setNotice('页面文字已更新，风险结果已按当前文本重新计算。')
+      setNotice('已按新文本重算规则结果。如需模型审查，请重新核对预览。')
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : '页面文字保存失败')
     } finally {
@@ -331,58 +417,111 @@ export function ContractReviewView({
     }
   }
 
+  const showFinding = (item: RiskFinding, i: number) => {
+    if (!active) return
+    setFindingId(`${active.id}-${active.revision}-${item.rule_id}-${i}`)
+    setCopied('')
+    if (!dirty && item.page !== editingPage) {
+      setEditingPage(item.page)
+      setPageText(active.pages.find(p => p.page === item.page)?.text ?? '')
+    }
+    requestAnimationFrame(() => detailRef.current?.scrollIntoView({ block: 'nearest' }))
+  }
+
+  const locate = (ref: { page: number; quote: string }) => {
+    if (dirty || !active) return
+    const page = active.pages.find(p => p.page === ref.page)
+    if (!page) return
+    // The extractor trims line endings when it joins multi-line clauses.
+    const pattern = ref.quote.split('\n').map(line => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('\\s+')
+    const match = new RegExp(pattern).exec(page.text)
+    setEditingPage(page.page)
+    setPageText(page.text)
+    requestAnimationFrame(() => {
+      const field = textRef.current
+      if (!field) return
+      field.focus({ preventScroll: true })
+      if (match) field.setSelectionRange(match.index, match.index + match[0].length, 'backward')
+      field.scrollIntoView({ block: 'center' })
+    })
+  }
+
+  const copySuggestion = async () => {
+    if (!finding) return
+    try {
+      await navigator.clipboard.writeText(finding.suggestion)
+      setCopied('已复制')
+    } catch {
+      setCopied('请手动复制')
+    }
+  }
+
+  const demoButton = <Button variant="secondary" disabled={busy || (!!active && dirty)} onClick={tryDemo}>
+    <FilePlus2 size={16} />{demoBusy ? '正在准备示例…' : '新建模型审查示例'}
+  </Button>
+
   if (loading) return <div className="content-loading">正在读取合同审查…</div>
 
   return (
-    <div className="view-stack">
+    <div className="view-stack review-workspace">
       <input ref={inputRef} className="visually-hidden" type="file" accept=".pdf,.txt,.md,image/*" onChange={(event) => void uploadAndReview(event.target.files?.[0])} />
-      {active && (
-        <PageActions>
-          <Button disabled={busy} onClick={() => inputRef.current?.click()}>{busy ? '处理中…' : '上传新版合同'}</Button>
-        </PageActions>
-      )}
-
+      <header className="review-toolbar">
+        <h1>合同审查</h1>
+        {active && <PageActions>
+          {demoButton}
+          <Button variant="secondary" disabled={busy || dirty} onClick={() => inputRef.current?.click()}><Upload size={16} />上传新版合同</Button>
+        </PageActions>}
+      </header>
       {error && <div className="form-error">{error}</div>}
       {notice && <div className="form-success">{notice}</div>}
-      {job && job.status !== 'completed' && job.status !== 'failed' && (
-        <div className="notice-banner notice-blue">
-          <div className="notice-symbol">{job.progress}%</div>
-          <div><strong>后台正在处理合同</strong><p>当前阶段：{job.stage}。可以离开页面，Worker 会继续执行。</p></div>
-        </div>
-      )}
+      {processing && <section className="panel review-progress" role="status">
+        <div><strong>正在提取合同并进行本地初筛</strong><span>{job ? `${job.progress}%` : '处理中'}</span></div>
+        <div className="scan-track"><span style={{ width: `${job?.progress ?? 0}%` }} /></div>
+        <p>正在本地隐藏身份、联系方式、金额和日期。核对预览并授权前，不会调用外部模型。</p>
+      </section>}
 
       {!active ? (
         <section className="empty-state panel">
           <img className="empty-photo" src="/media/review-signing.jpg" alt="手写签署文件的装饰示意图" />
-          <p className="empty-photo-cap">装饰示意图，非案件证据</p>
+
           <Badge tone="neutral">尚未上传合同</Badge>
           <strong>从合同照片或 PDF 开始</strong>
           <p>支持 PDF、图片和文本，单份合同最多 20 页，单个文件不超过 25 MB。</p>
-          <Button disabled={busy} onClick={() => inputRef.current?.click()}>选择合同文件</Button>
+          <div className="button-row">
+            <Button disabled={busy} onClick={() => inputRef.current?.click()}><Upload size={16} />上传我的合同</Button>
+            {demoButton}
+          </div>
+          <p>原文件保存在租安服务端。上传后会自动打开脱敏预览，你可排除条文，再授权大模型审查。示例会在独立案件中打开。</p>
         </section>
+      ) : processing ? null : active.status === 'failed' ? (
+        <div className="form-error">合同未能完成识别，请上传清晰的新版合同。</div>
       ) : (
         <>
           <section className="panel review-summary-panel">
             <div className="panel-head">
-              <div><span className="eyebrow">当前审查 · 修订号 {active.revision}</span><h2>{active.findings.length} 处风险 · {active.missing_terms.length} 项缺失条款</h2></div>
+              <div><span className="eyebrow">{historical ? '历史审查' : '当前审查'} · 修订号 {active.revision}</span><h2>{active.findings.length} 处风险 · {active.missing_terms.length} 项缺失条款</h2></div>
               <Badge tone={active.confirmed_at ? 'ok' : active.status === 'completed' ? 'medium' : 'info'}>{active.confirmed_at ? '已确认' : active.status === 'completed' ? '待核对' : active.status}</Badge>
             </div>
             <div className="meta-strip">
               <span>识别页面 {active.pages.length}</span>
               <span>待核对 {active.pages.filter((page) => page.needs_review).length}</span>
-              <span>规则 {active.findings[0]?.rule_version ?? '服务端规则'}</span>
+              <span>{scan?.status === 'done' ? '大模型主审' : scanning || remoteScan ? '模型审查中' : '本地初筛'}</span>
               <span>{fullDate(active.updated_at)}</span>
             </div>
+            <RiskScanPanel key={`${planRunId ?? active.id}-${scan?.previewDigest}-${scan?.status}`} scan={scan} disabled={busy} dirty={dirty}
+              working={scanning || remoteScan} locked={locked} added={added} onScan={scanRisks} />
             <div className="button-row">
-              <Button variant="secondary" disabled={busy || blocked || !!active.confirmed_at} onClick={confirm}>确认当前审查结果</Button>
-              <Button disabled={busy || historical || dirty || !active.confirmed_at} onClick={exportLetter}>导出修订函 PDF</Button>
+              {!active.confirmed_at && <Button variant={scan?.status === 'done' ? 'primary' : 'secondary'} disabled={busy || blocked} onClick={confirm}>
+                确认当前审查结果{!blocked && scan?.status !== 'done' && '（仅规则）'}
+              </Button>}
+              {active.confirmed_at && <Button disabled={busy || historical || dirty} onClick={exportLetter}><FileText size={16} />导出修订函 PDF</Button>}
               <Button variant="ghost" disabled={busy || historical || dirty} onClick={() => { void api.createHandoff(caseId, 'tenant_request').then(() => onNavigate('handoff')).catch((reason) => setError(reason instanceof ApiError ? reason.message : '创建交接失败')) }}>请求人工复核</Button>
             </div>
           </section>
 
           {reviews.length > 1 && (
             <div className="segmented">
-              {reviews.map((item) => <button key={item.id} disabled={busy} className={item.id === active.id ? 'active' : ''} onClick={() => { setNotice(''); setError(''); setActiveId(item.id) }}>修订 r{item.revision} · {item.status}</button>)}
+              {reviews.map((item, index) => <button key={item.id} disabled={busy || dirty} className={item.id === active.id ? 'active' : ''} onClick={() => { setNotice(''); setError(''); setActiveId(item.id) }}>{index === 0 ? '最新合同' : '历史合同'} · {fullDate(item.created_at)} · {item.confirmed_at ? '已确认' : item.status === 'completed' ? '待核对' : item.status === 'failed' ? '失败' : '处理中'}</button>)}
             </div>
           )}
 
@@ -392,7 +531,7 @@ export function ContractReviewView({
               <div className="assistant-dock-head">
                 <div className="assistant-dock-copy">
                   <span className="eyebrow">辅助核对 · 按需展开</span>
-                  <p><strong>Agent：</strong>{agentSummary}<span className="assistant-dock-sep"> · </span><strong>模型建议：</strong>{semanticSummary}<span className="assistant-dock-sep"> · </span><strong>下一步建议：</strong>{guidanceSummary}</p>
+                  <p><strong>押金：</strong>{agentSummary}<span className="assistant-dock-sep"> · </span><strong>专项追问：</strong>{semanticSummary}<span className="assistant-dock-sep"> · </span><strong>下一步建议：</strong>{guidanceSummary}</p>
                 </div>
                 <div className="assistant-dock-actions">
                   <Button
@@ -462,6 +601,7 @@ export function ContractReviewView({
                   <button
                     key={page.page}
                     type="button"
+                    disabled={dirty && editingPage !== page.page}
                     role="tab"
                     aria-selected={editingPage === page.page}
                     className={`page-chip ${editingPage === page.page ? 'active' : ''}`}
@@ -492,18 +632,18 @@ export function ContractReviewView({
               </section>}
               <label className="doc-textarea-label">
                 第 {editingPage} 页文本
-                <textarea readOnly={historical || busy} rows={16} value={pageText} onChange={(event) => setPageText(event.target.value)} />
+                <textarea ref={textRef} readOnly={historical || busy} rows={16} value={pageText} onChange={(event) => setPageText(event.target.value)} />
               </label>
               {hints.length > 0 && !historical && <ConfirmCheck checked={amountsReviewed} disabled={busy}
                 onChange={setAmountsReviewed}>我已对照原件核对本页金额和日期，确认保存本页修正。</ConfirmCheck>}
               <div className="doc-sheet-actions">
                 <Button disabled={busy || historical || !pageText.trim() || (hints.length > 0 && !amountsReviewed)} onClick={correctPage}>保存修正并重新分析</Button>
-                <span className="doc-sheet-note">重新分析会清除押金选择，并使旧核算和材料失效。</span>
+                <span className="doc-sheet-note">重新分析会清除模型结果和押金选择，并使旧核算和材料失效。</span>
               </div>
             </section>
 
             <aside className="doc-side">
-              <section className="risk-rail panel">
+              <section className="risk-rail panel" ref={listRef}>
                 <div className="summary-ribbon">
                   <div><strong>{active.findings.length} 处风险</strong><span>按高风险优先排列</span></div>
                   <div className="risk-counts">
@@ -512,32 +652,61 @@ export function ContractReviewView({
                     <span className="count-low">低 {active.findings.filter((item) => item.risk_level === 'low').length}</span>
                   </div>
                 </div>
-                <div className="risk-list">
-                  {active.findings.map((item, i) => (
-                    <button key={`${active.id}-${active.revision}-${item.rule_id}-${i}`} className={`risk-row ${finding === item ? 'active' : ''}`} onClick={() => setFindingId(`${active.id}-${active.revision}-${item.rule_id}-${i}`)}>
+                {scan?.status === 'done' && active.findings.length > 0 && (
+                  <div className="risk-filters" aria-label="按风险来源筛选">
+                    {['全部', '模型发现', '模型与规则', '本地规则'].map(label => {
+                      const count = active.findings.filter(item => label === '全部' || sourceLabel(item) === label).length
+                      return count > 0 && <button key={label} aria-pressed={filter === label}
+                        onClick={() => { setFilter(label); setFindingId(null); setCopied('') }}>{label} {count}</button>
+                    })}
+                  </div>
+                )}
+                <div className="risk-list" key={filter + scan?.status}>
+                  {visible.map((item, i) => (
+                    <button key={`${active.id}-${active.revision}-${item.rule_id}-${i}`} className={`risk-row ${finding === item ? 'active' : ''}`} aria-pressed={finding === item} onClick={() => showFinding(item, i)}>
                       <span className={`risk-station risk-${item.risk_level}`} />
-                      <span className="risk-row-copy"><small>{item.rule_id} · {item.locator} · 第 {item.page} 页</small><strong>{item.title}</strong><span>置信度 {item.confidence.toFixed(2)}</span></span>
-                      <span className="risk-row-level">{riskLabels[item.risk_level]}</span>
+                      <span className="risk-row-copy"><small>{item.rule_id} · {shortLocator(item.locator)} · 第 {item.page} 页</small><strong>{item.title}</strong><span>{sourceLabel(item)}</span></span>
+                      <span className={`risk-row-level badge badge-${tone[item.risk_level]}`}>{riskLabels[item.risk_level]} <ArrowDown size={12} /></span>
                     </button>
                   ))}
                 </div>
-                <div className="missing-terms">
-                  <div className="missing-title"><span className="missing-station" /><div><strong>合同没有写清的内容</strong></div></div>
-                  {active.missing_terms.map((item) => <div className="missing-row" key={item.key}><span>{item.label}</span><Badge tone="low">建议补谈</Badge></div>)}
-                </div>
+                {active.missing_terms.length > 0 && <div className="missing-terms">
+                  <div className="missing-title"><span className="missing-station" /><div><strong>系统未识别的必备项，请核对原文</strong></div></div>
+                  {active.missing_terms.map((item) => <div className="missing-row" key={item.key}><span>{item.label}</span><Badge tone="low">待核对</Badge></div>)}
+                </div>}
               </section>
 
-              <section className="risk-card panel">
+              {scan?.status === 'done' && scan.auxiliary?.length > 0 && (
+                <details className="panel rule-notes">
+                  <summary>规则补充提示 · {scan.auxiliary.length} 项</summary>
+                  <p>以下事项未经模型采纳或不在发送范围内，仅供自查，不计入风险总数和修订函。</p>
+                  {scan.auxiliary.map((rule, index) => <article key={index}>
+                    <strong>{rule.title} · 第 {rule.page} 页</strong>
+                    <p>{rule.why}</p><p>{rule.suggestion}</p>
+                    <Button variant="secondary" disabled={dirty || busy} onClick={() => locate(rule)}>定位原文</Button>
+                  </article>)}
+                </details>
+              )}
+              <section className="risk-card panel" ref={detailRef} key={findingId ?? filter + active.id + scan?.status}>
                 {finding ? (
                   <>
-                    <div className="risk-card-head"><div><span className="eyebrow">{finding.rule_id} · {riskLabels[finding.risk_level]}</span><h2>{finding.title}</h2></div><Badge tone={tone[finding.risk_level]}>置信度 {finding.confidence.toFixed(2)}</Badge></div>
-                    <div className="meta-strip"><span>{finding.locator}</span><span>第 {finding.page} 页</span><span>规则 {finding.rule_version}</span></div>
-                    <div className="evidence-block"><span className="block-label">合同原文</span><blockquote>{finding.quote}</blockquote></div>
-                    <div className="card-grid"><article><span className="block-label">为什么是风险</span><p>{finding.why}</p></article><article><span className="block-label">依据与边界</span><p>{finding.basis}</p><small>规则引用，不构成法律意见</small></article></div>
-                    <div className="suggestion-box"><span className="block-label">建议表述</span><p>{finding.suggestion}</p><button className="copy-button" onClick={() => navigator.clipboard?.writeText(finding.suggestion)}>复制建议表述</button></div>
+                    <div className="risk-card-head"><div><span className="eyebrow">{finding.rule_id} · {riskLabels[finding.risk_level]}</span><h2>{finding.title}</h2></div><Badge tone={tone[finding.risk_level]}>{sourceLabel(finding)}</Badge></div>
+                    <div className="meta-strip"><span>{shortLocator(finding.locator)}</span><span>第 {finding.page} 页</span>{finding.rule_version && <span>规则 {finding.rule_version} {finding.matched_rules?.join('、')}</span>}</div>
+                    {[finding, ...(finding.related ?? [])].map((ref, index) => (
+                      <div className="evidence-block" key={index}>
+                        <div className="quote-tools">
+                          <span className="block-label">{index ? `关联原文 · 第 ${ref.page} 页 · ${shortLocator(ref.locator)}` : '合同原文'}</span>
+                          <Button variant="ghost" disabled={busy || dirty} onClick={() => locate(ref)}><ScanLine size={14} />定位原文</Button>
+                        </div>
+                        <blockquote>{ref.quote}</blockquote>
+                      </div>
+                    ))}
+                    <div className="card-grid"><article><span className="block-label">为什么是风险</span><p>{finding.why}</p></article><article><span className="block-label">依据与边界</span><p>{finding.basis}</p><small>仅供核对，不构成法律意见</small></article></div>
+                    <div className="suggestion-box"><span className="block-label">建议表述</span><p>{finding.suggestion}</p><button className="copy-button" onClick={copySuggestion} aria-live="polite">{copied === '已复制' ? <Check size={13} /> : <Copy size={13} />}{copied || '复制建议'}</button></div>
                     <div className="keep-evidence"><span className="block-label">应留证据</span><div className="chip-row">{finding.evidence.map((item) => <span className="evidence-chip" key={item}>{item}</span>)}</div></div>
+                    <Button variant="ghost" className="back-to-risks" onClick={() => listRef.current?.scrollIntoView({ block: 'start' })}><ArrowUp size={14} />返回风险清单</Button>
                   </>
-                ) : <div className="empty-state"><strong>规则没有命中风险条款</strong><p>仍需核对缺失条款和全部合同原文，规则结果只覆盖当前规则库。</p></div>}
+                ) : <div className="empty-state"><strong>{scan?.status === 'done' ? '所选条文中暂无通过复核的模型风险' : '本地规则暂无命中'}</strong><p>请继续核对缺失条款和全部合同原文。</p></div>}
               </section>
             </aside>
           </div>

@@ -11,7 +11,6 @@ class Settings(BaseSettings):
     )
 
     database_url: str
-    test_database_url: str | None = None
     app_secret: str
     environment: str = "development"
     app_origin: str = "http://127.0.0.1:5173"

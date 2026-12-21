@@ -5,7 +5,7 @@ import { fullDate, openDownload } from '../lib/files'
 
 const levels = [
   ['A0', '仅建议', '展示风险、解释和参考金额，不改变业务状态。'],
-  ['A1', '确认后执行', '租客确认当前内容、对象与去向后才导出、确认核算或采纳意见。'],
+  ['A1', '确认后执行', '租客确认当前内容、对象与去向后才发送给模型、导出、确认核算或采纳意见。'],
   ['A2', '授权内自动', 'OCR、规则匹配、哈希计算、建单和站内提醒由后台自动完成。'],
   ['A3', '永久禁用', '不提供代发送、代提交、代签署或法律结论入口。'],
 ] as const
@@ -131,22 +131,22 @@ export function AuthorityView({
 
       <div className="governance-layout">
         <section className="panel ledger-panel">
-          <div className="panel-head"><h2>存储与处理位置</h2><Badge tone="ok">本地处理</Badge></div>
+          <div className="panel-head"><h2>存储与处理位置</h2><Badge tone="ok">按次授权</Badge></div>
           <div className="ledger-summary">
-            <div><span>合同、照片与视频</span><strong>本地保存</strong></div>
+            <div><span>合同、照片与视频</span><strong>租安服务端</strong></div>
             <div><span>规则与字段识别</span><strong>本地引擎</strong></div>
             <div><span>通知</span><strong>站内消息</strong></div>
           </div>
-          <div className="ledger-row"><span>原始文件出域</span><Badge tone="ok">0 次</Badge><small>当前原型未接入外部模型或存储</small></div>
+          <div className="ledger-row"><span>模型风险审查</span><Badge tone="info">单次同意</Badge><small>原文件留在租安服务端。每次发送前可预览、排除片段或仅用本地规则。已发送的内容无法撤回。</small></div>
           <div className="ledger-row"><span>可信时间戳</span><Badge tone="medium">模拟标识</Badge><small>不宣称具有第三方认证效力</small></div>
-          <div className="ledger-row"><span>外部发送</span><Badge tone="neutral">未开放</Badge><small>没有代发、代提交或代签署接口</small></div>
+          <div className="ledger-row"><span>代办提交</span><Badge tone="neutral">未开放</Badge><small>没有代发、代提交或代签署接口</small></div>
         </section>
 
         <section className="panel authority-records">
           <div className="panel-head"><h2>数据与权限原则</h2></div>
           <div className="mini-table-wrap"><table className="mini-table"><tbody>
             <tr><td>A-JR-01</td><td>合同识别与逐页置信度</td><td>A2</td></tr>
-            <tr><td>A-JR-04</td><td>风险规则匹配</td><td>A2</td></tr>
+            <tr><td>A-JR-04</td><td>模型审查与规则辅助</td><td>A1 / A2</td></tr>
             <tr><td>A-JR-06</td><td>存证归档与哈希链</td><td>A2</td></tr>
             <tr><td>A-JR-08</td><td>核算生成与确认失效</td><td>A2 / A1</td></tr>
             <tr><td>A-JR-11</td><td>规则灰度和正式发布</td><td>A1</td></tr>

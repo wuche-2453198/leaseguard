@@ -270,7 +270,13 @@ function Workspace({
       case 'overview':
         return <OverviewView key={caseId} caseId={caseId!} onNavigate={navigate} />
       case 'review':
-        return <ContractReviewView key={caseId} caseId={caseId!} onNavigate={navigate} />
+        return <ContractReviewView key={caseId} caseId={caseId!} onNavigate={navigate}
+          onDemoCreated={created => {
+            setCaseList(rows => [created, ...rows])
+            setCaseId(created.id)
+            setCaseTitle(created.title)
+            window.scrollTo({ top: 0 })
+          }} />
       case 'evidence':
         return <EvidenceView key={caseId} caseId={caseId!} />
       case 'deposit':

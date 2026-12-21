@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from contracts.evidence import Command, Plan
 from agent.priority import Metrics
+from agent.risks import scan as risk_scan
 from agent.semantic import step as semantic_step
 from contracts.orchestration import (
     AnswerQuestion,
@@ -27,6 +28,7 @@ from contracts.orchestration import (
     ResolveDeposit,
 )
 from contracts.review_output import ReviewResponse
+from contracts.risks import POLICY, ReviewRisks
 from contracts.semantic import AnswerSemantic, StartSemantic
 
 from . import evidence_agent, review_agent, storage
@@ -157,13 +159,19 @@ class HandoffDecision(ApiModel):
     decision: Literal["adopted", "declined"]
 
 
+class RuleSample(ApiModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    text: str = Field(min_length=1)
+    expected_rule_ids: list[Annotated[str, Field(min_length=1)]]
+
+
 class RuleCreate(ApiModel):
     yaml_text: str = Field(min_length=20, max_length=500_000)
     city: str = Field(default="上海", min_length=2, max_length=50)
     effective_date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     change_note: str = Field(min_length=2, max_length=10_000)
     legal_basis: str = Field(min_length=2, max_length=20_000)
-    regression_set: list[dict[str, Any]] = Field(min_length=1, max_length=500)
+    regression_set: list[RuleSample] = Field(min_length=1, max_length=500)
 
 
 class MaterialCreate(ApiModel):
@@ -552,6 +560,21 @@ def review_semantics(
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
+    return _model_review(review_id, payload, request, context, db)
+
+
+@router.post("/contract-reviews/{review_id}/agent/risks", response_model=ReviewResponse)
+def review_risks(
+    review_id: uuid.UUID,
+    payload: ReviewRisks,
+    request: Request,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    return _model_review(review_id, payload, request, context, db)
+
+
+def _model_review(review_id, payload, request, context, db):
     review = _edit_review(db, context.user, review_id)
     try:
         reservation = reserve(review, payload)
@@ -561,21 +584,30 @@ def review_semantics(
         return review_payload(review)
 
     token, view, answer = reservation
-    _audit(db, context.user, "申请条款复核" if answer is None else "回答复核追问",
-           "contract_review", str(review.id), {"revision": review.revision, "action": payload.action})
+    is_risk = isinstance(payload, ReviewRisks)
+    event = "申请模型风险审查" if is_risk else ("申请条款复核" if answer is None else "回答复核追问")
+    audit = {"revision": review.revision, "action": payload.action}
+    if is_risk:
+        audit.update(policy=POLICY, consent=payload.modelConsent, preview=payload.previewDigest,
+                     selected=payload.passageIds, skipped=view.view.skipped)
+    _audit(db, context.user, event, "contract_review", str(review.id), audit)
     db.commit()
     db.expire_all()
     metrics = Metrics()
-    result = semantic_step(view, answer, metrics)
+    findings = None
+    if is_risk:
+        result, findings = risk_scan(view, metrics)
+    else:
+        result = semantic_step(view, answer, metrics)
 
     # During inference another tab can correct, confirm or replace the contract.
     user = current_auth(request, db).user
     review = _edit_review(db, user, review_id)
     try:
-        store_result(review, token, payload, result)
+        store_result(review, token, payload, result, findings)
     except Rejected as exc:
         raise HTTPException(409, "合同或核对进度已变化，已丢弃旧版复核结果。") from exc
-    _audit(db, user, "保存条款复核进度", "contract_review", str(review.id),
+    _audit(db, user, "保存模型风险审查" if is_risk else "保存条款复核进度", "contract_review", str(review.id),
            {"revision": review.revision, "status": result.status,
             "provider_outcome": metrics.outcome, "elapsed_ms": metrics.elapsedMs})
     db.commit()
@@ -1624,7 +1656,7 @@ def create_rule_version(
         yaml_text=payload.yaml_text,
         change_note=payload.change_note,
         legal_basis=payload.legal_basis,
-        regression_set=payload.regression_set,
+        regression_set=[sample.model_dump() for sample in payload.regression_set],
         created_by_id=context.user.id,
     )
     db.add(row)

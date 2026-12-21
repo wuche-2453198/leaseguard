@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from uuid import uuid4
 
+from agent import risks
 from agent.guidance import Inventory, assist
 from agent.priority import Metrics
 from agent.semantic import prepare
@@ -19,8 +20,10 @@ from contracts.orchestration import (
     RequestGuidance,
     ResolveDeposit,
 )
+from contracts.risks import RiskScan
 from contracts.semantic import SemanticView
 
+from .documents import split_clauses
 from .models import ContractReview
 
 GUIDANCE_LEASE_SECONDS = 45
@@ -71,7 +74,7 @@ def resolve(review: ContractReview, command: ResolveDeposit) -> bool:
         or any(p["needs_review"] for p in review.pages)
     ):
         raise Rejected("stale")
-    # No inventory in round six. A choice never executes the calculation tool.
+    # Selecting a deposit must not trigger a calculation.
     updated = advance(decision, command, inventory=[])
     review.fields = {
         **review.fields,
@@ -287,6 +290,16 @@ def public_plan(review: ContractReview) -> dict | None:
         }
         for todo in agent.todos
     ]
+    lease = state.get("semanticLease", {})
+    if lease.get("action") == "review_risks" and lease["until"] > time.time():
+        risk_scan = RiskScan(status="running").model_dump()
+    else:
+        risk_scan = state.get("riskScan")
+        if not risk_scan or risk_scan.get("retry"):
+            preview = risk_inputs(review).view.model_dump()
+            if risk_scan and preview["status"] == "ready":
+                preview.update(status="fallback", retry=True, reason=risk_scan["reason"])
+            risk_scan = preview
     return {
         "status": agent.status,
         "reason": agent.reasonCode,
@@ -302,7 +315,12 @@ def public_plan(review: ContractReview) -> dict | None:
         "steps": agent.steps,
         "guidance": agent.guidance.model_dump() if agent.guidance else None,
         "semantic": semantic_view(review).model_dump(),
+        "riskScan": risk_scan,
     }
+
+
+def risk_inputs(review: ContractReview) -> risks.Inputs:
+    return risks.prepare(review.pages, split_clauses(review.pages), review.findings or [])
 
 
 def semantic_view(review: ContractReview) -> SemanticView:
@@ -322,7 +340,7 @@ def semantic_view(review: ContractReview) -> SemanticView:
         reading.ruleMismatch = next(
             (
                 f["rule_id"]
-                for f in review.findings
+                for f in (review.agent_state or {}).get("originalFindings", review.findings)
                 if f["rule_id"] in rules
                 and f["page"] == snippet.page
                 and _semantic_snippet_in_quote(snippet.text, f["quote"])

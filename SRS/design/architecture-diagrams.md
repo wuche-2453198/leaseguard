@@ -1,6 +1,6 @@
 # 架构图
 
-本页描述 `prototype` 分支当前软件版本，图都用 Markdown 内的 Mermaid 代码保存。版本和模块现状见[当前软件版本与实现状态](implementation-status.md)，后续生产目标见[系统架构](architecture.md)第 1.8 节。
+本页展示租安的本地部署和可选模型调用。版本和模块现状见[当前软件版本与实现状态](implementation-status.md)，后续生产目标见[系统架构](architecture.md)第 1.8 节。
 
 ## C4-01 系统上下文
 
@@ -21,11 +21,12 @@ flowchart LR
     A -->|"账号发放、规则发布"| SYS
     SYS --> PG
     SYS --> FS
+    SYS -.->|"按次授权的文本请求"| MODEL["同济模型服务"]
     T -.->|"自行发送或提交导出文件"| L
     T -.->|"自行提交材料"| G
 ```
 
-当前系统只在本机运行，不连接外部模型、短信、邮件或可信时间戳服务。房东、中介、12315、调解机构和法院都在系统边界外接收租客自行保存或提交的文件。
+本地流程不依赖模型。租客可授权系统调用指定的外部模型服务。房东、中介、12315、调解机构和法院都在系统边界外接收租客自行保存或提交的文件。
 
 ## C4-02 容器图
 
@@ -43,6 +44,7 @@ flowchart TB
     T -->|"浏览器访问"| WEB
     WEB -->|"代理 /api"| API
     API -->|"SQLAlchemy 事务"| PG
+    API -.->|"授权后按功能发送"| MODEL["同济模型服务"]
     API -->|"写入或读取文件"| FS
     WEB -.->|"轮询任务与业务记录"| API
     WRK -->|"领取并更新 processing_jobs"| PG
@@ -88,12 +90,15 @@ flowchart LR
     RESULT --> DB
     T --> FIX
     FIX --> DB
+    T -.->|"可选"| REVIEW["预览并授权"]
+    REVIEW --> SCAN["API 调用模型并校验原文引用"]
+    SCAN --> DB
     T --> CONF
     CONF --> PDF
     PDF --> FS
 ```
 
-合同页数超过 20 页时任务失败。单页文字少于 20 个字符时尝试 OCR，置信度低于 0.75 的页面标记为需要人工核对。缺失字段包括押金金额、押金返还时间和维修责任。当前规则匹配使用关键词，不调用外部模型。
+合同页数超过 20 页时任务失败。单页文字少于 20 个字符时尝试 OCR，置信度低于 0.75 的页面标记为需要人工核对。内置 v0.2 检查押金金额、返还时间、月租金、租期和维修责任。本地初筛使用关键词，模型审查由租客另行授权。
 
 ## C4-04 一次合同审查的动态视图
 
@@ -133,6 +138,11 @@ sequenceDiagram
         WEB->>API: POST /api/v1/contract-reviews/{id}/pages/{page}/correct
         API->>DB: 重新匹配规则，提升修订号并清除确认
     end
+    opt 租客选择片段并授权模型审查
+        WEB->>API: POST /api/v1/contract-reviews/{id}/agent/risks
+        API->>API: 核对授权与版本，调用模型，校验引文
+        API-->>WEB: 返回复核结果或保留本地初筛
+    end
     T->>WEB: 确认审查并导出修订函
     WEB->>API: POST /api/v1/contract-reviews/{id}/confirm
     WEB->>API: POST /api/v1/contract-reviews/{id}/revision-letter
@@ -145,7 +155,7 @@ sequenceDiagram
 
 浏览器不直接连接 PostgreSQL 或文件目录。任务完成后，状态和下载链接都以服务端记录为准。
 
-## DEP-01 当前本机部署与故障域
+## DEP-01 Windows 本机部署与故障域
 
 ```mermaid
 flowchart TB
@@ -156,7 +166,7 @@ flowchart TB
         API["FastAPI :8000"]
         WRK["Worker 进程"]
         subgraph DATA["%LOCALAPPDATA%\\LeaseGuard"]
-            PG[("PostgreSQL 16.10<br/>data\\pg16 · :55432")]
+            PG[("PostgreSQL 16<br/>data\\pg16 · :55432")]
             LOG["logs\\postgres.log"]
             BK["backups\\*.sql<br/>手动 pg_dump"]
         end
@@ -204,9 +214,11 @@ flowchart TD
     PDF --> W
     W --> DB
     API -->|"签名下载链接，10 分钟有效"| U
+    API -.->|"用户授权后发送筛选文本或合成诉求"| MODEL["同济模型服务"]
+    MODEL -.->|"候选提示，交由 API 核验"| API
 ```
 
-当前原型没有外部模型调用、云 OCR、外发通知或第三方时间戳接入。合同和存证原件没有出域路径。以后增加外部服务时，需要先实现字段与自由文本校验、出域记录、授权撤回和失败阻断，再开放连接。
+合同与存证原文件保存在本机。选择模型审查时，发送的条文仍可能包含未识别的隐私信息。发送前应逐段检查，发送后无法撤回。详见[授权范围](../../app/contracts/RISKS.md)。
 
 ## LOG-01 租房业务职责与交接
 

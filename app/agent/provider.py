@@ -58,7 +58,7 @@ def settings() -> Settings:
 
 
 def complete(prompt: str, goal: str, *, max_tokens: int = 8) -> bytes:
-    if not 1 <= max_tokens <= 128:
+    if not 1 <= max_tokens <= 128 and max_tokens not in (1024, 3072):
         raise ValueError("invalid output limit")
     config = settings()
     body = json.dumps(
@@ -80,10 +80,10 @@ def complete(prompt: str, goal: str, *, max_tokens: int = 8) -> bytes:
     try:
         # Only this allowlisted endpoint goes direct. Leave the process proxy settings intact.
         opener = build_opener(ProxyHandler({}), NoRedirect())
-        with opener.open(request, timeout=12) as response:
+        with opener.open(request, timeout=45 if max_tokens > 128 else 12) as response:
             if response.status != 200:
                 raise ConnectionError("provider request failed")
-            return response.read(16385)
+            return response.read(32769 if max_tokens > 128 else 16385)
     except HTTPError as error:
         error.close()
         raise RequestFailed(error.code) from None

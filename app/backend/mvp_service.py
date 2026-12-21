@@ -134,7 +134,7 @@ def _run_contract_review(db: Session, job: ProcessingJob) -> dict[str, Any]:
             user_id=owner.id,
             case_id=review.case_id,
             kind="review_ready",
-            message="合同审查已完成，可以查看风险清单并核对原文。",
+            message="合同已在本地解析，请核对脱敏预览并选择是否授权模型审查。",
         )
     )
     if any(page["needs_review"] for page in pages) and any(

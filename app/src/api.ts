@@ -156,6 +156,15 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text, amounts_reviewed: amountsReviewed }),
     }),
+  scanRisks: (reviewId: string, plan: ReviewPlan, passageIds: number[]) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/risks`, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'review_risks', modelConsent: true, requestId: crypto.randomUUID(),
+        previewDigest: plan.riskScan.previewDigest, passageIds,
+        runId: plan.runId, inputRev: plan.inputRev, expectedProgressRev: plan.progressRev,
+      }),
+    }),
   semanticReview: (reviewId: string, plan: ReviewPlan, command: SemanticCommand) =>
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/semantic`, {
       method: 'POST',
@@ -433,12 +442,14 @@ export interface RiskFinding {
   locator: string
   page: number
   quote: string
-  confidence: number
+  confidence: number | null
+  related?: Array<{ page: number; locator: string; quote: string }>
+  matched_rules?: string[]
   why: string
   suggestion: string
   evidence: string[]
   basis: string
-  rule_version: string
+  rule_version: string | null
   explanation_kind: string
 }
 
@@ -484,7 +495,24 @@ export interface ReviewGuidance {
   nextTip: string
 }
 
+export interface RiskScan {
+  status: 'running' | 'ready' | 'blocked' | 'done' | 'fallback'
+  reason: string
+  retry: boolean
+  previewDigest: string
+  excludedSentences: number
+  auxiliary: RiskFinding[]
+  passages: Array<{ id: number; page: number; text: string }>
+  hints: Array<{ id: number; ref: number; title: string }>
+  disputes: Array<{ ruleId: string; title: string; quote: string; page: number; reason: string }>
+  skipped: number
+  reviewed: number
+  accepted: number
+  rejected: number
+}
+
 export interface ReviewPlan {
+  riskScan: RiskScan
   semantic: SemanticView
   guidance?: ReviewGuidance | null
   status: 'ready' | 'waiting_user' | 'failed'

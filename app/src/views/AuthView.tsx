@@ -122,7 +122,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
               <label>再次输入密码<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="两次密码保持一致" autoComplete="new-password" /></label>
               <label className="auth-consent">
                 <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-                <span>我同意租安处理完成合同审查与押金核算所需的个人信息。合同原件不上传出域。</span>
+                <span>我同意租安处理完成合同审查与押金核算所需的个人信息。合同原件保存在租安服务端，外部模型审查另行授权。</span>
               </label>
               <Button className="full-width" disabled={busy || !registrationReady}>{busy ? '正在创建账号…' : '注册并登录'}</Button>
             </form>

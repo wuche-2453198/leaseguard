@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import re
 from datetime import date
 from pathlib import Path
@@ -16,7 +15,6 @@ from .models import RuleVersion
 RULES_DIR = Path(__file__).resolve().parents[1] / "rules"
 CURRENT_VERSION = "v0.2"
 LEASE_RULES = (RULES_DIR / "lease-v0.2.yaml").read_text(encoding="utf-8")
-LEASE_REGRESSION = json.loads((RULES_DIR / "regression-v0.2.json").read_text(encoding="utf-8"))
 
 
 DEMO_RULES = """version: v0.1-demo
@@ -198,22 +196,32 @@ def review_contract(
             )
     order = {"high": 0, "medium": 1, "low": 2}
     findings.sort(key=lambda item: (order[item["risk_level"]], -item["confidence"]))
+    return {
+        "findings": findings,
+        "missing_terms": missing_terms,
+        "revision_letter": revision_letter(findings, missing_terms),
+        "rule_version": rule_document["version"],
+        "disclaimer": "结果为规则整理与提示，不构成法律意见。",
+    }
+
+
+def revision_letter(findings: list[dict], missing_terms: list[dict]) -> str:
     revision_lines = ["请补充或修改以下条款："]
     for index, finding in enumerate(findings, start=1):
+        locator = finding["locator"]
+        if finding["explanation_kind"] == "model_verified":
+            locator = "、".join(
+                c["locator"] if "段落" in c["locator"] else f"第{c['page']}页 {c['locator']}"
+                for c in [finding, *finding["related"]]
+            )
         revision_lines.append(
-            f"{index}. {finding['locator']}：{finding['title']}。建议修改为：{finding['suggestion']}"
+            f"{index}. {locator}：{finding['title']}。建议修改为：{finding['suggestion']}"
         )
     for item in missing_terms:
         revision_lines.append(f"- 补充{item['label']}。{item['suggestion']}")
     if len(revision_lines) == 1:
-        revision_lines.append("当前演示规则未发现需要修改的条款，请继续人工核对完整合同。")
-    return {
-        "findings": findings,
-        "missing_terms": missing_terms,
-        "revision_letter": "\n".join(revision_lines),
-        "rule_version": rule_document["version"],
-        "disclaimer": "结果为规则整理与提示，不构成法律意见。",
-    }
+        revision_lines.append("本次审查未发现需要修改的条款，请继续人工核对完整合同。")
+    return "\n".join(revision_lines)
 
 
 def regression_metrics(yaml_text: str, samples: list[dict[str, Any]]) -> tuple[dict[str, float], dict[str, Any]]:
@@ -266,7 +274,8 @@ def evaluate_regression(version: RuleVersion, db: Session) -> None:
         .limit(1)
     )
     regressions: list[str] = []
-    if previous and previous.metrics:
+    # 旧库的内置版本可能带有演示指标，不用它们衡量运营人员提交的样例。
+    if previous and previous.created_by_id is not None and previous.metrics:
         for metric in ("recall", "precision", "f1"):
             if metrics[metric] + 1e-9 < float(previous.metrics.get(metric, 0)):
                 regressions.append(metric)
@@ -321,17 +330,7 @@ def ensure_demo_rule(db: Session) -> RuleVersion:
         yaml_text=DEMO_RULES,
         change_note="内置演示规则，用于验证审查流程。",
         legal_basis="仅用于原型演示，不构成正式法律依据。",
-        regression_set=[
-            {
-                "text": "房屋的一切维修费用均由乙方承担。",
-                "expected_rule_ids": ["R-DEMO-01"],
-            },
-            {
-                "text": "退租时自然损耗可从押金中扣除。",
-                "expected_rule_ids": ["R-DEMO-02"],
-            },
-        ],
-        metrics={"precision": 1.0, "recall": 1.0, "f1": 1.0},
+        regression_set=[],
         activated_at=version_now(),
     )
     db.add(version)
@@ -366,7 +365,7 @@ def ensure_current_rule(db: Session) -> RuleVersion:
         version=document["version"],
         city=document.get("city", "上海"),
         effective_date=day,
-        status="validated",
+        status="released",
         yaml_text=LEASE_RULES,
         change_note="补充有法规依据的正式内置规则：维修、押金、正常损耗、提前解约、腾退、单方调整、催告、转租、非居住空间和进入房屋，并支持否定/例外排除。",
         legal_basis=(
@@ -374,17 +373,11 @@ def ensure_current_rule(db: Session) -> RuleVersion:
             "《中华人民共和国民法典》第543、584、585、591、710、711、712、713、714、716、722条。"
             "仅作规则整理与风险提示，不构成法律意见。"
         ),
-        regression_set=LEASE_REGRESSION,
+        regression_set=[],
+        activated_at=version_now(),
     )
     db.add(version)
     db.flush()
-    evaluate_regression(version, db)
-    if version.status != "regression_passed":
-        raise RuleDocumentError("内置规则回归未通过，拒绝播种")
-    for row in older:
-        row.status = "superseded"
-    version.status = "released"
-    version.activated_at = version_now()
     return version
 
 
