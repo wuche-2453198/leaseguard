@@ -8,6 +8,7 @@ import { AuthView } from './views/AuthView'
 import { ContractReviewView } from './views/ContractReviewView'
 import { DepositView } from './views/DepositView'
 import { DisputeView } from './views/DisputeView'
+import { EntryView } from './views/EntryView'
 import { EvidenceView } from './views/EvidenceView'
 import { HandoffView } from './views/HandoffView'
 import { OverviewView } from './views/OverviewView'
@@ -35,8 +36,24 @@ const navItems: Record<
   ],
 }
 
+const ENTRY_KEY = 'lg-entry-seen'
+
+// 首次打开先展示进入介绍页；同一浏览器会话内点击进入后不再重复。
+// 自动化脚本可用 ?skip-entry=1 直接进入登录页/工作台。
+function entrySeen() {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    if (params.has('skip-entry')) return true
+    if (params.has('entry')) return false
+    return sessionStorage.getItem(ENTRY_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export function App() {
   const [auth, setAuth] = useState<AuthPayload | null | undefined>(undefined)
+  const [entered, setEntered] = useState(entrySeen)
 
   useEffect(() => {
     void api
@@ -55,6 +72,22 @@ export function App() {
   const authenticated = (payload: AuthPayload) => {
     setCsrfToken(payload.csrf_token)
     setAuth(payload)
+  }
+
+  if (!entered) {
+    return (
+      <EntryView
+        onEnter={() => {
+          try {
+            sessionStorage.setItem(ENTRY_KEY, '1')
+          } catch {
+            /* 会话存储不可用时仍允许进入 */
+          }
+          setEntered(true)
+          window.scrollTo(0, 0)
+        }}
+      />
+    )
   }
 
   if (auth === undefined) {

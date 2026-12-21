@@ -5,7 +5,11 @@ import path from 'node:path'
 import process from 'node:process'
 import puppeteer from 'puppeteer-core'
 
-const baseUrl = process.env.LEASE_GUARD_URL ?? 'http://127.0.0.1:5173/'
+const baseUrl = (() => {
+  const url = new URL(process.env.LEASE_GUARD_URL ?? 'http://127.0.0.1:5173/')
+  if (!url.searchParams.has('skip-entry')) url.searchParams.set('skip-entry', '1')
+  return url.toString()
+})()
 const chromePath =
   process.env.CHROME_PATH ??
   (process.platform === 'darwin'
