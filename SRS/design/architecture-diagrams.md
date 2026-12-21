@@ -2,6 +2,8 @@
 
 本页展示租安的本地部署和可选模型调用。版本和模块现状见[当前软件版本与实现状态](implementation-status.md)，后续生产目标见[系统架构](architecture.md)第 1.8 节。
 
+[查看系统总图](../assets/architecture/leaseguard.svg) · [技术选型、设计理由与接口手册](technical-guide.md)
+
 ## C4-01 系统上下文
 
 ```mermaid

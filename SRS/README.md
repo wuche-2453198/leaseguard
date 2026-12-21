@@ -22,6 +22,7 @@
 
 | 文档 | 内容 |
 |---|---|
+| [租安技术手册](design/technical-guide.md) | 技术选型与设计理由、[系统总图](assets/architecture/leaseguard.svg)、按功能划分的后端接口与 Agent 编排 |
 | [系统架构](design/architecture.md) | 当前运行的组件、任务处理、权限边界和生产目标 |
 | [架构图](design/architecture-diagrams.md) | 当前版本的上下文、容器、合同流程、部署、数据边界和业务职责图 |
 | [领域模型](design/domain-model.md) | 案件、存证、核算、材料与交接对象的概念约束 |

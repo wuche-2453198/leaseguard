@@ -6,6 +6,7 @@
 
 | 要做的事 | 从这里开始 |
 |---|---|
+| 了解技术选型、架构和各项接口 | [技术手册](SRS/design/technical-guide.md) · [系统架构图](SRS/assets/architecture/leaseguard.svg) |
 | 安装、启动、管理账号 | [运行指南](app/README.md) |
 | 确认已实现的功能与限制 | [实现状态](SRS/design/implementation-status.md) |
 | 修改页面或接口 | [React 页面](app/src/views/) · [前端请求](app/src/api.ts) · [FastAPI](app/backend/) |
