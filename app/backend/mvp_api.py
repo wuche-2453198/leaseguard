@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import mimetypes
+import re
 import uuid
+import zipfile
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -31,7 +34,7 @@ from contracts.review_output import ReviewResponse
 from contracts.risks import POLICY, ReviewRisks
 from contracts.semantic import AnswerSemantic, StartSemantic
 
-from . import evidence_agent, review_agent, storage
+from . import evidence_agent, materials, review_agent, storage
 from .db import get_db
 from .documents import extract_fields, render_pdf, split_clauses
 from .main import AuthContext, current_auth, require_csrf, require_roles
@@ -69,7 +72,7 @@ from .rules import (
     parse_rule_document,
     review_contract,
 )
-from .security import utcnow
+from .security import utcnow, verify_password
 from .semantic_service import reserve, store_result
 
 router = APIRouter(prefix="/api/v1")
@@ -147,6 +150,39 @@ class ReconciliationCreate(ApiModel):
 
 class HandoffCreate(ApiModel):
     trigger: str = Field(default="tenant_request", min_length=2, max_length=80)
+    question: str = Field(default="", max_length=2000)
+    focus: str = Field(default="", max_length=100)
+    contact: str = Field(default="", max_length=200)
+    preferred_time: str = Field(default="", max_length=200)
+
+
+class MaterialEventInput(ApiModel):
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    type: str = Field(default="other", max_length=30)
+    description: str = Field(min_length=1, max_length=2000)
+
+
+class MaterialUpdate(ApiModel):
+    fields: dict[str, str] | None = None
+    events: list[MaterialEventInput] | None = Field(default=None, max_length=100)
+
+
+class MaterialExport(ApiModel):
+    include_appendix: bool = False
+
+
+class DepositTotal(ApiModel):
+    todo_id: str = Field(min_length=1, max_length=80)
+    option_ids: list[str] = Field(min_length=1, max_length=20)
+
+
+class NotificationPatch(ApiModel):
+    read: bool | None = None
+    dismissed: bool | None = None
+
+
+class DeletionConfirm(ApiModel):
+    password: str = Field(min_length=1, max_length=128)
 
 
 class CounselOpinion(ApiModel):
@@ -180,6 +216,45 @@ class MaterialCreate(ApiModel):
 
 class CaseAccessGrant(ApiModel):
     user_id: uuid.UUID
+
+
+def _notify(
+    db: Session,
+    *,
+    user_id: uuid.UUID,
+    case_id: uuid.UUID | None,
+    kind: str,
+    message: str,
+    link_view: str | None = None,
+    entity_kind: str | None = None,
+    entity_id: str | None = None,
+) -> Notification:
+    row = Notification(
+        user_id=user_id,
+        case_id=case_id,
+        kind=kind,
+        message=message,
+        link_view=link_view,
+        entity_kind=entity_kind,
+        entity_id=entity_id,
+    )
+    db.add(row)
+    return row
+
+
+def _resolve_notifications(db: Session, user_id: uuid.UUID, case_id: uuid.UUID | None, kinds: tuple[str, ...]) -> None:
+    """Collapse notifications that a later confirmation has made obsolete."""
+    rows = db.scalars(
+        select(Notification).where(
+            Notification.user_id == user_id,
+            Notification.case_id == case_id,
+            Notification.kind.in_(kinds),
+            Notification.dismissed_at.is_(None),
+        )
+    ).all()
+    for row in rows:
+        row.dismissed_at = utcnow()
+        row.read_at = row.read_at or utcnow()
 
 
 def _audit(
@@ -791,7 +866,20 @@ def start_contract_review(
             raise HTTPException(409, "该幂等键已用于其他任务")
         review = db.get(ContractReview, uuid.UUID(str(existing_job.payload["review_id"])))
         return {"review": review_payload(review), "job": job_payload(existing_job)}
+    prior_reconciliations = db.scalars(
+        select(Reconciliation).where(
+            Reconciliation.case_id == case.id,
+            Reconciliation.status.in_(("draft", "confirmed")),
+        )
+    ).all()
+    prior_materials = db.scalars(
+        select(DisputeMaterial).where(
+            DisputeMaterial.case_id == case.id,
+            DisputeMaterial.status.in_(("draft", "confirmed")),
+        )
+    ).all()
     invalidate_reconciliations(db, case.id)
+    _resolve_notifications(db, case.owner_id, case.id, ("review_ready", "review_confirmed"))
     review = ContractReview(case_id=case.id, file_id=file.id)
     db.add(review)
     db.flush()
@@ -805,7 +893,14 @@ def start_contract_review(
     )
     _audit(db, context.user, "提交合同审查", "contract_review", str(review.id))
     db.commit()
-    return {"review": review_payload(review), "job": job_payload(job)}
+    return {
+        "review": review_payload(review),
+        "job": job_payload(job),
+        "invalidated": {
+            "reconciliations": len(prior_reconciliations),
+            "materials": len(prior_materials),
+        },
+    }
 
 
 @router.get("/contract-reviews/{review_id}", response_model=ReviewResponse)
@@ -918,7 +1013,67 @@ def correct_review_page(
     review.confirmed_at = None
     review.confirmed_by_id = None
     invalidate_reconciliations(db, review.case_id)
+    case = db.get(Case, review.case_id)
+    if case:
+        _resolve_notifications(db, case.owner_id, case.id, ("review_confirmed", "review_ready"))
     _audit(db, context.user, "修正识别文本", "contract_review", str(review.id), {"page": page, "revision": review.revision})
+    db.commit()
+    return review_payload(review)
+
+
+@router.post("/contract-reviews/{review_id}/deposit-total", response_model=ReviewResponse)
+def resolve_deposit_total(
+    review_id: uuid.UUID,
+    payload: DepositTotal,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Resolve several deposit candidates at once by summing the selected items."""
+    review = _edit_review(db, context.user, review_id)
+    if review.confirmed_at:
+        raise HTTPException(409, "已确认的合同不能修改押金选择")
+    plan = review_agent.public_plan(review) or {}
+    if plan.get("status") == "unavailable" or plan.get("status") == "failed":
+        raise HTTPException(409, "请先核对合同原文并保存修正")
+    todo = next(
+        (item for item in plan.get("todos", []) if item.get("id") == payload.todo_id and item.get("kind") == "resolve_deposit"),
+        None,
+    )
+    if not todo:
+        raise HTTPException(409, "押金候选已经变化，请刷新后再试")
+    options = {item["id"]: item for item in todo.get("options", [])}
+    unique_ids = list(dict.fromkeys(payload.option_ids))
+    if any(option_id not in options for option_id in unique_ids):
+        raise HTTPException(422, "押金候选无效，请刷新后再试")
+    chosen = [options[option_id] for option_id in unique_ids]
+    total = sum(int(item.get("amountFen", 0)) for item in chosen)
+    if total <= 0:
+        raise HTTPException(422, "所选押金合计必须大于 0")
+    state = dict(review.agent_state or {})
+    state["depositOverride"] = {
+        "amountFen": total,
+        "optionIds": unique_ids,
+        "todoId": payload.todo_id,
+        "refs": [ref for item in chosen for ref in item.get("refs", [])][:6],
+    }
+    review.agent_state = state
+    review.fields = {
+        **review.fields,
+        "deposit": {
+            "value": total / 100,
+            "raw": " + ".join(
+                str(ref.get("text", "")) for item in chosen for ref in item.get("refs", [])[:1]
+            ),
+        },
+    }
+    _audit(
+        db,
+        context.user,
+        "合并多笔押金",
+        "contract_review",
+        str(review.id),
+        {"option_ids": unique_ids, "amount_fen": total},
+    )
     db.commit()
     return review_payload(review)
 
@@ -938,6 +1093,20 @@ def confirm_review(
         raise HTTPException(409, "仍有识别结果需要人工核对")
     review.confirmed_at = utcnow()
     review.confirmed_by_id = context.user.id
+    review.error = None
+    case = db.get(Case, review.case_id)
+    if case:
+        _resolve_notifications(db, case.owner_id, case.id, ("review_ready", "review_confirmed"))
+        _notify(
+            db,
+            user_id=case.owner_id,
+            case_id=case.id,
+            kind="review_confirmed",
+            message=f"合同审查结果（修订号 r{review.revision}）已确认，可以导出修订函或继续核对押金。",
+            link_view="review",
+            entity_kind="contract_review",
+            entity_id=str(review.id),
+        )
     _audit(db, context.user, "确认合同审查", "contract_review", str(review.id), {"revision": review.revision})
     db.commit()
     return review_payload(review)
@@ -952,12 +1121,46 @@ def export_revision_letter(
     review = _edit_review(db, context.user, review_id)
     if not review.confirmed_at:
         raise HTTPException(409, "请先确认当前审查结果")
+    case = db.get(Case, review.case_id)
+    owner = db.get(User, case.owner_id) if case else context.user
+    confirmed = review.confirmed_at
+    day_text = materials.cn_date(confirmed)
+    address = ""
+    if case and isinstance(case.state, dict):
+        address = str(case.state.get("address") or "")
+    party_lines = (
+        f"致：出租方\n承租人：{owner.display_name if owner else ''}\n"
+        f"房屋：{address or (case.title if case else '')}\n确认日期：{day_text}"
+    )
+    missing_count = len(review.missing_terms)
+    conclusion = f"本次审查共识别 {len(review.findings)} 处风险。"
+    if missing_count:
+        conclusion += f"另有 {missing_count} 项必备条款未能自动识别（待核对）。"
+    conclusion += "以下修订建议按合同条款顺序排列，请结合已签署的合同原件核对。"
     pdf = render_pdf(
         "租赁合同修订函",
-        [("修订事项", review.revision_letter), ("说明", "本文件由租客确认后导出，仅供参考，不构成法律意见。")],
-        f"LeaseGuard 修订函 审查版本 r{review.revision} 确认时间 {review.confirmed_at.isoformat()}",
+        [
+            ("当事人与确认日期", party_lines),
+            ("审查结论", conclusion),
+            ("修订建议", review.revision_letter),
+            (
+                "说明",
+                "标为“待核对”的必备条款仅表示系统未自动识别，请核对原文后再决定是否补充。",
+            ),
+            ("签署", f"承租人（签名）：________________\n日期：{day_text}"),
+        ],
+        f"LeaseGuard 修订函 · {case.title if case else ''} · 审查版本 r{review.revision} · {day_text}",
+        cover={
+            "eyebrow": "租赁合同修订函",
+            "title": "租赁合同修订函",
+            "case": f"房屋：{address or (case.title if case else '')}",
+            "date": f"确认日期：{day_text}",
+            "meta": f"共 {len(review.findings)} 处风险" + (f" · {missing_count} 项待核对" if missing_count else ""),
+            "note": "本函由租客确认后导出。",
+        },
     )
-    file = _store_generated(db, context.user, pdf, "contract-revision-letter.pdf", "application/pdf", case_id=review.case_id)
+    filename = f"{materials.safe_filename(case.title if case else '案件')}_修订函_{confirmed.date().isoformat()}.pdf"
+    file = _store_generated(db, context.user, pdf, filename, "application/pdf", case_id=review.case_id)
     _audit(db, context.user, "导出修订函", "contract_review", str(review.id))
     db.commit()
     return _file_view(file)
@@ -1215,14 +1418,49 @@ def export_evidence(
     body = "\n".join(f"{index}. {item['file_name']} · {item['sha256']}" for index, item in enumerate(manifest, start=1))
     pdf_bytes = render_pdf(
         "入住存证包",
-        [("证据清单", body), ("时间戳说明", "MVP 使用本地 SHA-256 与模拟拍摄时间，不代表第三方可信时间戳。")],
+        [("证据清单", body), ("时间说明", "SHA-256 摘要与本地记录时间。")],
         f"LeaseGuard 存证包 {case.title} · 哈希链 {previous[:16]}",
+        cover={
+            "eyebrow": "入住存证包",
+            "title": "入住存证清单",
+            "case": f"案件：{case.title}",
+            "date": f"导出日期：{materials.cn_date()}",
+            "meta": f"已归档 {len(items)} 项",
+            "note": "SHA-256 摘要与本地记录时间。",
+        },
     )
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("evidence-pack.pdf", pdf_bytes)
+        archive.writestr("evidence-manifest.json", json_bytes)
+        archive.writestr("evidence-sha256.txt", hash_bytes)
+        for index, item in enumerate(items, start=1):
+            file = db.get(StoredFile, item.file_id)
+            if not file:
+                continue
+            safe_name = materials.safe_filename(file.original_name, 100)
+            archive.writestr(f"originals/{index:02d}_{safe_name}", storage.read_bytes(file.storage_key))
+        archive.writestr(
+            "README.txt",
+            "本存证包包含：存证清单 PDF、manifest JSON、SHA-256 清单以及 originals/ 下的存证原件。\n"
+            "请解压后对照 evidence-sha256.txt 核验原件摘要。拍摄时间与哈希链为本地记录。\n",
+        )
     outputs = [
+        _store_generated(db, context.user, buffer.getvalue(), f"{materials.safe_filename(case.title)}_存证包（含原件）.zip", "application/zip", case_id=case.id),
         _store_generated(db, context.user, pdf_bytes, "evidence-pack.pdf", "application/pdf", case_id=case.id),
         _store_generated(db, context.user, json_bytes, "evidence-manifest.json", "application/json", case_id=case.id),
         _store_generated(db, context.user, hash_bytes, "evidence-sha256.txt", "text/plain", case_id=case.id),
     ]
+    _notify(
+        db,
+        user_id=case.owner_id,
+        case_id=case.id,
+        kind="evidence_exported",
+        message="存证包（含原件 ZIP）已生成，可在页面下载。",
+        link_view="evidence",
+        entity_kind="case",
+        entity_id=str(case.id),
+    )
     _audit(db, context.user, "导出存证包", "case", str(case.id))
     db.commit()
     return {"files": [_file_view(item) for item in outputs]}
@@ -1371,7 +1609,7 @@ def create_reconciliation(
         "disputed_amount": payload.disputed_amount,
         "litigation": payload.litigation,
         "manual_handoff": payload.manual_handoff,
-        "disclaimer": "参考值，非结论，不构成法律意见。支持程度只表示现有依据与证据是否齐全。",
+        "disclaimer": "支持程度只表示现有依据与证据是否齐全。",
     }
     case_rows = db.scalars(select(Reconciliation).where(Reconciliation.case_id == case.id)).all()
     revision = max((row.revision for row in case_rows), default=0) + 1
@@ -1397,6 +1635,16 @@ def create_reconciliation(
         triggers.append("tenant_request")
     for trigger in triggers:
         _create_handoff(db, case, context.user, trigger, {"reconciliation_id": str(reconciliation.id), **result})
+    _notify(
+        db,
+        user_id=case.owner_id,
+        case_id=case.id,
+        kind="reconciliation_ready",
+        message=f"押金核算 v{revision} 已生成，请逐项核对并确认。",
+        link_view="deposit",
+        entity_kind="reconciliation",
+        entity_id=str(reconciliation.id),
+    )
     _audit(db, context.user, "生成押金核算", "reconciliation", str(reconciliation.id), {"revision": revision})
     db.commit()
     return reconciliation_payload(reconciliation)
@@ -1458,6 +1706,19 @@ def confirm_reconciliation(
     row.status = "confirmed"
     row.confirmed_at = utcnow()
     row.confirmed_by_id = context.user.id
+    case = db.get(Case, row.case_id)
+    if case:
+        _resolve_notifications(db, case.owner_id, case.id, ("reconciliation_ready", "reconciliation_confirmed"))
+        _notify(
+            db,
+            user_id=case.owner_id,
+            case_id=case.id,
+            kind="reconciliation_confirmed",
+            message=f"押金核算 v{row.revision} 已确认，可以组装争议材料。",
+            link_view="deposit",
+            entity_kind="reconciliation",
+            entity_id=str(row.id),
+        )
     _audit(db, context.user, "确认押金核算", "reconciliation", str(row.id), {"revision": row.revision})
     db.commit()
     return reconciliation_payload(row)
@@ -1483,12 +1744,14 @@ def list_handoffs(
 
 
 def _handoff_view(row: HandoffTask) -> dict[str, Any]:
+    snapshot = row.snapshot or {}
     return {
         "id": str(row.id),
         "case_id": str(row.case_id),
         "trigger": row.trigger,
         "status": row.status,
-        "snapshot": row.snapshot,
+        "snapshot": snapshot,
+        "request": snapshot.get("request") if isinstance(snapshot.get("request"), dict) else None,
         "assigned_to_id": str(row.assigned_to_id) if row.assigned_to_id else None,
         "opinion": row.opinion,
         "escalated_at": row.escalated_at.isoformat() if row.escalated_at else None,
@@ -1511,11 +1774,87 @@ def request_handoff(
     latest_reconciliation = db.scalar(
         select(Reconciliation).where(Reconciliation.case_id == case.id).order_by(Reconciliation.revision.desc()).limit(1)
     )
+    question = payload.question.strip()
+    if payload.trigger == "tenant_request" and len(question) < 4:
+        raise HTTPException(422, "请先填写想请顾问复核的问题（至少 4 个字）")
     snapshot = {
         "review": review_payload(latest_review) if latest_review else None,
         "reconciliation": reconciliation_payload(latest_reconciliation) if latest_reconciliation else None,
+        "request": {
+            "question": question,
+            "focus": payload.focus.strip(),
+            "contact": payload.contact.strip(),
+            "preferred_time": payload.preferred_time.strip(),
+        },
     }
     task = _create_handoff(db, case, context.user, payload.trigger, snapshot)
+    if not task.snapshot.get("request"):
+        task.snapshot = {**task.snapshot, "request": snapshot["request"]}
+    counselors = db.scalars(select(User).where(User.role == "counsel", User.status == "active")).all()
+    for counselor in counselors:
+        _notify(
+            db,
+            user_id=counselor.id,
+            case_id=case.id,
+            kind="handoff_new",
+            message=f"有新的租客人工复核申请等待接单：{question[:60]}",
+            link_view="handoff",
+            entity_kind="handoff",
+            entity_id=str(task.id),
+        )
+    if not counselors:
+        admins = db.scalars(select(User).where(User.role == "admin", User.status == "active")).all()
+        for admin in admins:
+            _notify(
+                db,
+                user_id=admin.id,
+                case_id=case.id,
+                kind="handoff_new",
+                message="有新的租客人工复核申请，但当前没有可接单的顾问，请安排。",
+                link_view="handoff",
+                entity_kind="handoff",
+                entity_id=str(task.id),
+            )
+    _notify(
+        db,
+        user_id=case.owner_id,
+        case_id=case.id,
+        kind="handoff_requested",
+        message="人工复核申请已提交，等待顾问接单。可在交接页查看状态或撤回。",
+        link_view="handoff",
+        entity_kind="handoff",
+        entity_id=str(task.id),
+    )
+    db.commit()
+    return _handoff_view(task)
+
+
+@router.patch("/handoffs/{handoff_id}")
+def update_handoff_request(
+    handoff_id: uuid.UUID,
+    payload: HandoffCreate,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    task = db.get(HandoffTask, handoff_id)
+    if not task:
+        raise HTTPException(404, "交接任务不存在")
+    _own_case(db, context.user, task.case_id)
+    if task.status != "pending":
+        raise HTTPException(409, "顾问已接单，不能再修改复核问题")
+    question = payload.question.strip()
+    if len(question) < 4:
+        raise HTTPException(422, "请填写想请顾问复核的问题（至少 4 个字）")
+    task.snapshot = {
+        **(task.snapshot or {}),
+        "request": {
+            "question": question,
+            "focus": payload.focus.strip(),
+            "contact": payload.contact.strip(),
+            "preferred_time": payload.preferred_time.strip(),
+        },
+    }
+    _audit(db, context.user, "修改人工复核问题", "handoff", str(task.id))
     db.commit()
     return _handoff_view(task)
 
@@ -1536,6 +1875,19 @@ def accept_handoff(
         raise HTTPException(409, "该交接任务当前不能接单")
     task.status = "accepted"
     task.assigned_to_id = context.user.id
+    case = db.get(Case, task.case_id)
+    if case:
+        _resolve_notifications(db, case.owner_id, case.id, ("handoff_requested",))
+        _notify(
+            db,
+            user_id=case.owner_id,
+            case_id=case.id,
+            kind="handoff_accepted",
+            message=f"顾问 {context.user.display_name} 已接单，正在复核你提交的问题。",
+            link_view="handoff",
+            entity_kind="handoff",
+            entity_id=str(task.id),
+        )
     _audit(db, context.user, "接受人工交接", "handoff", str(task.id))
     db.commit()
     return _handoff_view(task)
@@ -1556,7 +1908,17 @@ def submit_handoff_opinion(
     task.opinion = {**payload.model_dump(), "submitted_at": utcnow().isoformat()}
     task.status = "opinion_returned"
     case = db.get(Case, task.case_id)
-    db.add(Notification(user_id=case.owner_id, case_id=case.id, kind="handoff_opinion", message="顾问已返回复核意见，请决定是否采纳。"))
+    _resolve_notifications(db, case.owner_id, case.id, ("handoff_accepted",))
+    _notify(
+        db,
+        user_id=case.owner_id,
+        case_id=case.id,
+        kind="handoff_opinion",
+        message="顾问已返回复核意见，请决定是否采纳。",
+        link_view="handoff",
+        entity_kind="handoff",
+        entity_id=str(task.id),
+    )
     _audit(db, context.user, "提交复核意见", "handoff", str(task.id))
     db.commit()
     return _handoff_view(task)
@@ -1596,6 +1958,19 @@ def withdraw_handoff(
     if task.status != "pending":
         raise HTTPException(409, "顾问接单后不能撤回")
     task.status = "withdrawn"
+    case = db.get(Case, task.case_id)
+    if case:
+        _resolve_notifications(db, case.owner_id, case.id, ("handoff_requested",))
+        _notify(
+            db,
+            user_id=case.owner_id,
+            case_id=case.id,
+            kind="handoff_withdrawn",
+            message="人工复核申请已撤回。",
+            link_view="handoff",
+            entity_kind="handoff",
+            entity_id=str(task.id),
+        )
     _audit(db, context.user, "撤回人工交接", "handoff", str(task.id))
     db.commit()
     return _handoff_view(task)
@@ -1791,17 +2166,61 @@ def assemble_material(
     if not reconciliation:
         raise HTTPException(409, "请先确认当前押金核算结果")
     states, manifest = _require_current_packet(db, case, reconciliation)
-    evidence = [entry.item for entry in states.values() if entry.eligible]
-    content = {
-        "title": case.title,
-        "channel": payload.channel,
-        "requirements": CHANNELS[payload.channel],
-        "evidence_directory": [entry["name"] for entry in manifest],
-        "evidence_manifest": manifest,
-        "timeline": [{"at": item.archived_at.isoformat() if item.archived_at else "", "event": f"归档存证 {item.checklist_key}"} for item in evidence],
-        "reconciliation": {"id": str(reconciliation.id), "revision": reconciliation.revision, **reconciliation.result},
-        "draft": f"{case.title}的争议材料草稿。押金参考返还区间为 {reconciliation.result['refund_low']} 至 {reconciliation.result['refund_high']} 元。",
-    }
+    previous_same_rows = db.scalars(
+        select(DisputeMaterial)
+        .where(DisputeMaterial.case_id == case.id, DisputeMaterial.channel == payload.channel)
+        .order_by(DisputeMaterial.created_at.desc(), DisputeMaterial.id.desc())
+    ).all()
+    previous_any_rows = db.scalars(
+        select(DisputeMaterial)
+        .where(DisputeMaterial.case_id == case.id)
+        .order_by(DisputeMaterial.created_at.desc(), DisputeMaterial.id.desc())
+    ).all()
+    source = previous_same_rows[0] if previous_same_rows else (previous_any_rows[0] if previous_any_rows else None)
+    # Merge the newest non-empty value for each field across previous materials.
+    # This also recovers content that an older reassembly had dropped, while a
+    # newer deliberate edit still wins.
+    inherited_fields: dict[str, str] = {}
+    for rows in (previous_same_rows, previous_any_rows):
+        for row in rows:
+            fields = row.content.get("fields") if isinstance(row.content.get("fields"), dict) else {}
+            for key, value in fields.items():
+                if isinstance(value, str) and value.strip() and key not in inherited_fields:
+                    inherited_fields[key] = value
+    inherited_events: list[dict[str, Any]] = []
+    for rows in (previous_same_rows, previous_any_rows):
+        for row in rows:
+            events = row.content.get("manual_events")
+            if isinstance(events, list) and events:
+                inherited_events = events
+                break
+        if inherited_events:
+            break
+    content = materials.build_content(
+        db, case, payload.channel, reconciliation, states, manifest,
+        fields=inherited_fields or None,
+        manual_events=inherited_events or None,
+        owner=context.user,
+    )
+    if source:
+        content["inherited"] = {
+            "from_material_id": str(source.id),
+            "same_channel": source.channel == payload.channel,
+            "fields": [key for key, value in inherited_fields.items() if value.strip()],
+            "events": len(inherited_events),
+        }
+    # A new draft for the same channel replaces earlier active versions.
+    active_same = db.scalars(
+        select(DisputeMaterial).where(
+            DisputeMaterial.case_id == case.id,
+            DisputeMaterial.channel == payload.channel,
+            DisputeMaterial.status.in_(("draft", "confirmed")),
+        )
+    ).all()
+    for row in active_same:
+        row.status = "invalidated"
+    if active_same:
+        _resolve_notifications(db, case.owner_id, case.id, ("material_confirmed", "material_exported"))
     material = DisputeMaterial(
         case_id=case.id,
         reconciliation_id=reconciliation.id,
@@ -1829,6 +2248,39 @@ def _material_view(row: DisputeMaterial) -> dict[str, Any]:
     }
 
 
+def _derived_content(db: Session, row: DisputeMaterial, *, persist: bool = False) -> dict[str, Any]:
+    """Rebuild structured content for materials assembled before the upgrade."""
+    case = db.get(Case, row.case_id)
+    reconciliation = db.get(Reconciliation, row.reconciliation_id)
+    if not case or not reconciliation:
+        return row.content
+    states = evidence_agent.admissions(db, case)
+    manifest = row.content.get("evidence_manifest")
+    if manifest is None:
+        manifest = evidence_agent.snapshot(states)
+    content = materials.build_content(
+        db,
+        case,
+        row.channel,
+        reconciliation,
+        states,
+        manifest,
+        fields=row.content.get("fields") if isinstance(row.content.get("fields"), dict) else None,
+        manual_events=row.content.get("manual_events") if isinstance(row.content.get("manual_events"), list) else None,
+        owner=db.get(User, case.owner_id),
+    )
+    if persist:
+        row.content = content
+    return content
+
+
+def _enriched_material_view(db: Session, row: DisputeMaterial) -> dict[str, Any]:
+    view = _material_view(row)
+    if row.content.get("version") != 4:
+        view["content"] = _derived_content(db, row)
+    return view
+
+
 @router.get("/cases/{case_id}/materials")
 def list_materials(
     case_id: uuid.UUID,
@@ -1843,7 +2295,7 @@ def list_materials(
     manifest = evidence_agent.snapshot(states)
     result = []
     for row in rows:
-        view = _material_view(row)
+        view = _enriched_material_view(db, row)
         if row.status in {"draft", "confirmed"}:
             recon = db.get(Reconciliation, row.reconciliation_id)
             if (row.content.get("evidence_manifest") != manifest or not recon
@@ -1851,6 +2303,60 @@ def list_materials(
                 view.update(status="invalidated", confirmed_at=None)
         result.append(view)
     return result
+
+
+@router.patch("/materials/{material_id}")
+def update_material(
+    material_id: uuid.UUID,
+    payload: MaterialUpdate,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    material = db.get(DisputeMaterial, material_id)
+    if not material:
+        raise HTTPException(404, "材料不存在")
+    _own_case(db, context.user, material.case_id)
+    case = evidence_agent.lock(db, material.case_id)
+    db.refresh(material)
+    if material.status == "invalidated":
+        raise HTTPException(409, "材料已失效，请重新组装后再编辑")
+    reconciliation = db.get(Reconciliation, material.reconciliation_id)
+    if not reconciliation or reconciliation.status != "confirmed":
+        raise HTTPException(409, "核算结果已经变化，请重新组装材料")
+    states, manifest = _require_current_packet(db, case, reconciliation, material)
+    content = material.content if material.content.get("version") == 4 else _derived_content(db, material)
+    fields = dict(content.get("fields") or {})
+    if payload.fields is not None:
+        allowed = {"applicant", "contact", "respondent", "address", "lease_term", "move_out_date", "facts", "requests"}
+        for key, value in payload.fields.items():
+            if key not in allowed:
+                continue
+            if len(value) > 8000:
+                raise HTTPException(422, "补充内容过长，请精简后再保存")
+            fields[key] = value
+    events = content.get("manual_events") or []
+    if payload.events is not None:
+        events = [item.model_dump() for item in payload.events]
+    content = materials.build_content(
+        db,
+        case,
+        material.channel,
+        reconciliation,
+        states,
+        manifest,
+        fields=fields,
+        manual_events=events,
+        owner=db.get(User, case.owner_id),
+    )
+    material.content = content
+    if material.status == "confirmed":
+        material.status = "draft"
+        material.confirmed_at = None
+        material.confirmed_by_id = None
+        _resolve_notifications(db, case.owner_id, case.id, ("material_confirmed", "material_exported"))
+    _audit(db, context.user, "编辑争议材料", "material", str(material.id))
+    db.commit()
+    return _enriched_material_view(db, material)
 
 
 @router.post("/materials/{material_id}/confirm")
@@ -1870,10 +2376,36 @@ def confirm_material(
         raise HTTPException(409, "核算结果已经变化，请重新组装材料")
     if material.status != "draft":
         raise HTTPException(409, "该材料当前不能确认")
-    _require_current_packet(db, case, reconciliation, material)
+    states, manifest = _require_current_packet(db, case, reconciliation, material)
+    content = materials.build_content(
+        db,
+        case,
+        material.channel,
+        reconciliation,
+        states,
+        manifest,
+        fields=material.content.get("fields") if isinstance(material.content.get("fields"), dict) else None,
+        manual_events=material.content.get("manual_events") if isinstance(material.content.get("manual_events"), list) else None,
+        owner=db.get(User, case.owner_id),
+    )
+    missing = materials.missing_requirements(content["requirement_status"])
+    if missing:
+        raise HTTPException(409, "材料尚缺：" + "、".join(missing) + "。请先补齐后再确认。")
+    material.content = content
     material.status = "confirmed"
     material.confirmed_at = utcnow()
     material.confirmed_by_id = context.user.id
+    _resolve_notifications(db, case.owner_id, case.id, ("material_confirmed", "material_exported"))
+    _notify(
+        db,
+        user_id=case.owner_id,
+        case_id=case.id,
+        kind="material_confirmed",
+        message=f"争议材料（{materials.CHANNEL_NAMES.get(material.channel, material.channel)}，核算 v{reconciliation.revision}）已确认，可以导出 PDF。",
+        link_view="dispute",
+        entity_kind="dispute_material",
+        entity_id=str(material.id),
+    )
     _audit(db, context.user, "确认争议材料", "material", str(material.id))
     db.commit()
     return _material_view(material)
@@ -1882,6 +2414,7 @@ def confirm_material(
 @router.post("/materials/{material_id}/export")
 def export_material(
     material_id: uuid.UUID,
+    payload: MaterialExport | None = None,
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
@@ -1895,19 +2428,133 @@ def export_material(
     if material.status != "confirmed" or not reconciliation or reconciliation.status != "confirmed":
         raise HTTPException(409, "只能导出当前有效且已确认的材料")
     _require_current_packet(db, case, reconciliation, material)
-    content = material.content
-    body = content["draft"] + "\n\n材料清单：\n" + "\n".join(f"- {item}" for item in content["requirements"])
-    body += "\n\n证据目录：\n" + ("\n".join(f"- {item}" for item in content["evidence_directory"]) or "暂无已归档证据")
+    content = material.content if material.content.get("version") == 4 else _derived_content(db, material)
+    draft = content.get("draft") or ""
+    appendix = content.get("appendix") or ""
+    include_appendix = bool(payload and payload.include_appendix)
+    title = content.get("title") or f"{material.channel} 争议材料"
+    sections: list[tuple[str, str]] = [("", draft)]
+    if include_appendix and appendix:
+        sections.append(("", appendix))
+    channel_short = {"12315": "12315投诉材料", "mediation": "人民调解申请书", "small-claims": "小额诉讼起诉状草稿"}.get(material.channel, "争议材料")
+    edition = "完整版" if include_appendix else "正文版"
     pdf = render_pdf(
-        f"{material.channel} 争议材料",
-        [("材料正文", body), ("免责声明", "材料由租客核对后自行导出和提交，系统不代为提交，也不提供法律结论。")],
-        f"LeaseGuard 版本水印 · 材料 {material.id} · 核算 r{reconciliation.revision} · 不构成法律意见",
+        title,
+        sections,
+        f"LeaseGuard 版本水印 · 材料 {material.id} · 核算 r{reconciliation.revision} · {materials.cn_date()}",
+        cover={
+            "eyebrow": f"{materials.CHANNEL_NAMES.get(material.channel, material.channel)} · 争议材料",
+            "title": title,
+            "case": f"案件：{case.title}",
+            "date": f"日期：{materials.cn_date()}",
+            "meta": f"核算版本 v{reconciliation.revision} · {edition}",
+            "note": "本文件由租客核对后导出。",
+        },
     )
-    stored = _store_generated(db, context.user, pdf, f"dispute-material-{material.id}.pdf", "application/pdf", case_id=material.case_id)
+    filename = f"{materials.safe_filename(case.title)}_争议材料_{channel_short}_{edition}_{materials.cn_date().replace('年','-').replace('月','-').replace('日','')}.pdf"
+    stored = _store_generated(db, context.user, pdf, filename, "application/pdf", case_id=material.case_id)
     material.exported_file_id = stored.id
+    if material.content.get("version") != 4:
+        material.content = content
+    _resolve_notifications(db, case.owner_id, case.id, ("material_exported",))
+    _notify(
+        db,
+        user_id=case.owner_id,
+        case_id=case.id,
+        kind="material_exported",
+        message=f"争议材料 PDF（{edition}，核算 v{reconciliation.revision}）已生成。",
+        link_view="dispute",
+        entity_kind="dispute_material",
+        entity_id=str(material.id),
+    )
     _audit(db, context.user, "导出争议材料", "material", str(material.id))
     db.commit()
     return _file_view(stored)
+
+
+def _notification_still_current(db: Session, row: Notification) -> bool:
+    """Check the entity behind a notification, including legacy rows without ids."""
+    kind = row.kind
+    entity_id = row.entity_id
+    if entity_id and row.entity_kind == "contract_review":
+        try:
+            review = db.get(ContractReview, uuid.UUID(entity_id))
+        except ValueError:
+            return False
+        if not review:
+            return False
+        latest = _latest_review(db, review.case_id)
+        if kind == "review_ready":
+            return review.status == "completed" and review.confirmed_at is None and latest is not None and latest.id == review.id
+        if kind == "review_confirmed":
+            return review.confirmed_at is not None and latest is not None and latest.id == review.id
+    if entity_id and row.entity_kind == "reconciliation":
+        try:
+            reconciliation = db.get(Reconciliation, uuid.UUID(entity_id))
+        except ValueError:
+            return False
+        if not reconciliation:
+            return False
+        latest = db.scalar(
+            select(Reconciliation).where(Reconciliation.case_id == reconciliation.case_id).order_by(Reconciliation.revision.desc()).limit(1)
+        )
+        if kind == "reconciliation_ready":
+            return reconciliation.status == "draft" and latest is not None and latest.id == reconciliation.id
+        if kind == "reconciliation_confirmed":
+            return reconciliation.status == "confirmed" and latest is not None and latest.id == reconciliation.id
+    if entity_id and row.entity_kind == "dispute_material":
+        try:
+            material = db.get(DisputeMaterial, uuid.UUID(entity_id))
+        except ValueError:
+            return False
+        if not material:
+            return False
+        if kind == "material_confirmed":
+            return material.status == "confirmed"
+        if kind == "material_exported":
+            return material.status == "confirmed" and material.exported_file_id is not None
+    if entity_id and row.entity_kind == "handoff":
+        try:
+            task = db.get(HandoffTask, uuid.UUID(entity_id))
+        except ValueError:
+            return False
+        if not task:
+            return False
+        if kind == "handoff_new":
+            return task.status == "pending"
+        if kind in ("handoff_requested", "handoff_accepted", "handoff_opinion"):
+            return task.status in ("pending", "accepted", "opinion_returned")
+    # Legacy notifications created before entity ids existed.
+    if row.case_id and not entity_id:
+        if kind == "material_confirmed":
+            return db.scalar(
+                select(DisputeMaterial.id).where(DisputeMaterial.case_id == row.case_id, DisputeMaterial.status == "confirmed").limit(1)
+            ) is not None
+        if kind == "material_exported":
+            return db.scalar(
+                select(DisputeMaterial.id).where(
+                    DisputeMaterial.case_id == row.case_id,
+                    DisputeMaterial.status == "confirmed",
+                    DisputeMaterial.exported_file_id.is_not(None),
+                ).limit(1)
+            ) is not None
+        if kind == "reconciliation_confirmed":
+            latest = db.scalar(
+                select(Reconciliation).where(Reconciliation.case_id == row.case_id).order_by(Reconciliation.revision.desc()).limit(1)
+            )
+            return bool(latest and latest.status == "confirmed")
+        if kind == "reconciliation_ready":
+            latest = db.scalar(
+                select(Reconciliation).where(Reconciliation.case_id == row.case_id).order_by(Reconciliation.revision.desc()).limit(1)
+            )
+            return bool(latest and latest.status == "draft")
+        if kind == "review_confirmed":
+            latest = _latest_review(db, row.case_id)
+            return bool(latest and latest.confirmed_at)
+        if kind == "review_ready":
+            latest = _latest_review(db, row.case_id)
+            return bool(latest and latest.status == "completed" and not latest.confirmed_at)
+    return True
 
 
 @router.get("/notifications")
@@ -1918,16 +2565,95 @@ def list_notifications(
     rows = db.scalars(
         select(Notification).where(Notification.user_id == context.user.id).order_by(Notification.created_at.desc()).limit(100)
     ).all()
+    changed = False
+    for row in rows:
+        if row.dismissed_at is None and not _notification_still_current(db, row):
+            row.dismissed_at = utcnow()
+            row.read_at = row.read_at or utcnow()
+            changed = True
+    # Legacy rows have no entity id; keep only the newest notice of each kind
+    # per case so old versions collapse into history.
+    collapse_kinds = {
+        "review_ready", "review_confirmed", "reconciliation_ready",
+        "reconciliation_confirmed", "material_confirmed", "material_exported",
+    }
+    seen: set[tuple[str | None, str]] = set()
+    for row in rows:
+        if row.dismissed_at is not None or row.kind not in collapse_kinds:
+            continue
+        key = (str(row.case_id) if row.case_id else None, row.kind)
+        if key in seen:
+            row.dismissed_at = utcnow()
+            row.read_at = row.read_at or utcnow()
+            changed = True
+        else:
+            seen.add(key)
+    if changed:
+        db.commit()
     return [
         {
             "id": str(row.id),
             "case_id": str(row.case_id) if row.case_id else None,
             "kind": row.kind,
             "message": row.message,
+            "link_view": row.link_view,
+            "read_at": row.read_at.isoformat() if row.read_at else None,
+            "dismissed_at": row.dismissed_at.isoformat() if row.dismissed_at else None,
             "created_at": row.created_at.isoformat(),
         }
         for row in rows
     ]
+
+
+@router.patch("/notifications/{notification_id}")
+def update_notification(
+    notification_id: uuid.UUID,
+    payload: NotificationPatch,
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    row = db.get(Notification, notification_id)
+    if not row or row.user_id != context.user.id:
+        raise HTTPException(404, "通知不存在")
+    if payload.read is True and row.read_at is None:
+        row.read_at = utcnow()
+    if payload.read is False:
+        row.read_at = None
+    if payload.dismissed is True:
+        row.dismissed_at = utcnow()
+        row.read_at = row.read_at or utcnow()
+    if payload.dismissed is False:
+        row.dismissed_at = None
+    db.commit()
+    return {
+        "id": str(row.id),
+        "case_id": str(row.case_id) if row.case_id else None,
+        "kind": row.kind,
+        "message": row.message,
+        "link_view": row.link_view,
+        "read_at": row.read_at.isoformat() if row.read_at else None,
+        "dismissed_at": row.dismissed_at.isoformat() if row.dismissed_at else None,
+        "created_at": row.created_at.isoformat(),
+    }
+
+
+@router.post("/notifications/read-all")
+def mark_all_notifications_read(
+    context: AuthContext = Depends(require_csrf),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    rows = db.scalars(
+        select(Notification).where(
+            Notification.user_id == context.user.id,
+            Notification.read_at.is_(None),
+            Notification.dismissed_at.is_(None),
+        )
+    ).all()
+    now = utcnow()
+    for row in rows:
+        row.read_at = now
+    db.commit()
+    return {"marked": len(rows)}
 
 
 def _json_default(value: Any) -> str:
@@ -2002,18 +2728,58 @@ def request_data_export(
     stored = _store_generated(db, context.user, encoded, "leaseguard-personal-data.json", "application/json", case_id=None)
     request = DataRequest(user_id=context.user.id, kind="export", status="completed", result_file_id=stored.id, completed_at=utcnow())
     db.add(request)
+    _notify(
+        db,
+        user_id=context.user.id,
+        case_id=None,
+        kind="data_exported",
+        message="个人数据 JSON 已生成。",
+        link_view="authority",
+    )
     _audit(db, context.user, "导出个人数据", "user", str(context.user.id))
     db.commit()
     return {"request_id": str(request.id), "file": _file_view(stored)}
 
 
+@router.get("/me/deletion-preview")
+def deletion_preview(
+    context: AuthContext = Depends(current_auth),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    if context.user.role != "tenant":
+        raise HTTPException(403, "当前原型只开放租客自助删除")
+    cases = db.scalars(select(Case).where(Case.owner_id == context.user.id)).all()
+    case_ids = [case.id for case in cases]
+    def count(model, column):
+        query = select(func.count(model.id)).where(column.in_(case_ids)) if case_ids else select(func.count(model.id)).where(column.is_(None))
+        return int(db.scalar(query) or 0)
+    files = int(db.scalar(select(func.count(StoredFile.id)).where(
+        (StoredFile.uploaded_by_id == context.user.id) | (StoredFile.case_id.in_(case_ids))
+    )) or 0) if case_ids else int(db.scalar(select(func.count(StoredFile.id)).where(StoredFile.uploaded_by_id == context.user.id)) or 0)
+    audit_rows = int(db.scalar(select(func.count(AuditEvent.id)).where(AuditEvent.actor_user_id == context.user.id)) or 0)
+    return {
+        "cases": len(cases),
+        "files": files,
+        "evidence": count(EvidenceItem, EvidenceItem.case_id),
+        "reconciliations": count(Reconciliation, Reconciliation.case_id),
+        "materials": count(DisputeMaterial, DisputeMaterial.case_id),
+        "handoffs": count(HandoffTask, HandoffTask.case_id),
+        "audit_events": audit_rows,
+        "audit_retained": "删除后仅保留最小审计事件（匿名化，不再关联到你的身份）。",
+        "reminder": "删除不可恢复。建议先导出个人数据，并下载仍需保留的合同、存证和争议材料。",
+    }
+
+
 @router.post("/me/deletion", status_code=202)
 def request_data_deletion(
+    payload: DeletionConfirm,
     context: AuthContext = Depends(require_csrf),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     if context.user.role != "tenant":
         raise HTTPException(403, "当前原型只开放租客自助删除")
+    if not verify_password(payload.password, context.user.password_hash):
+        raise HTTPException(403, "密码不正确，无法删除个人数据")
     cases = db.scalars(select(Case).where(Case.owner_id == context.user.id)).all()
     storage_keys = set()
     files = db.scalars(

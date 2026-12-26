@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type EvidenceResponse, type ServerFile } from '../api'
-import { Badge, Button, Modal, PageActions } from '../components/ui'
-import { fullDate, openDownload, shortDate } from '../lib/files'
+import { Badge, Button, Checkbox, DownloadLink, Modal, Notice, PageHeader } from '../components/ui'
+import { formatBytes, fullDate, openDownload, shortDate } from '../lib/files'
 import { EvidenceAgentPanel } from './EvidenceAgentPanel'
 
 function inlinePreviewUrl(url: string) {
@@ -111,8 +111,8 @@ export function EvidenceView({ caseId }: { caseId: string }) {
           selectMany(evidenceIds, false)
           setNotice(
             evidenceIds.length === 1
-              ? `${area}照片已归档并写入哈希链。核算与争议材料需要按新证据重新确认。`
-              : `${area}的 ${evidenceIds.length} 张照片已全部归档。核算与争议材料需要按新证据重新确认。`,
+              ? `${area}照片已归档并写入哈希链。如已有核算或争议材料，请按新证据重新生成并确认。`
+              : `${area}的 ${evidenceIds.length} 张照片已全部归档。如已有核算或争议材料，请按新证据重新生成并确认。`,
           )
           return
         }
@@ -154,8 +154,9 @@ export function EvidenceView({ caseId }: { caseId: string }) {
     setError('')
     try {
       const result = await api.exportEvidence(caseId)
-      setExports(result.files)
-      setNotice('存证包已生成，导出的三个文件均使用十分钟有效的签名链接。')
+      const expiresAt = Date.now() + (result.files[0]?.expires_in || 600) * 1000
+      setExports(result.files.map((file) => ({ ...file, expires_at: expiresAt })))
+      setNotice('存证包已生成：含原件的 ZIP、清单 PDF、JSON 与 SHA-256 清单。')
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : '导出失败')
     } finally {
@@ -187,31 +188,33 @@ export function EvidenceView({ caseId }: { caseId: string }) {
 
   return (
     <div className="view-stack">
-      <PageActions>
+      <PageHeader title="入住存证" description="按区域上传入住照片，归档后写入 SHA-256 哈希链，可作为押金核算与争议材料的证据。">
         <Button
           variant="ghost"
           aria-expanded={agentOpen}
           onClick={() => setAgentOpen(open => !open)}
         >
-          {agentOpen ? '收起 Agent 补证' : 'Agent 物件补证'}
+          {agentOpen ? '收起补证建议' : '智能补证建议'}
         </Button>
         <Button variant="secondary" disabled={busyKey === 'export' || archived.length === 0} onClick={exportPack}>
-          {busyKey === 'export' ? '正在校验…' : '导出存证包'}
+          {busyKey === 'export' ? '正在校验…' : '导出存证包（含原件）'}
         </Button>
-      </PageActions>
+      </PageHeader>
 
-      {error && <div className="form-error">{error}</div>}
-      {notice && <div className="form-success">{notice}</div>}
+      <Notice tone="error" message={error} onClose={() => setError('')} />
+      <Notice message={notice} onClose={() => setNotice('')} autoDismissMs={6000} />
       {exports.length > 0 && (
         <div className="notice-banner notice-blue">
           <div className="notice-symbol">✓</div>
           <div>
-            <strong>存证包文件已就绪</strong>
+            <strong>存证包文件已就绪（含原件 ZIP）</strong>
             <p>
               {exports.map((file) => (
-                <button key={file.id} className="text-link" onClick={() => openDownload(file.download_url)}>
-                  {file.original_name}
-                </button>
+                <DownloadLink
+                  key={file.id}
+                  file={file}
+                  label={`${file.original_name}（${formatBytes(file.size_bytes)}）`}
+                />
               ))}
             </p>
           </div>
@@ -220,24 +223,19 @@ export function EvidenceView({ caseId }: { caseId: string }) {
 
       <section className="evidence-summary">
         <div className="evidence-stat evidence-stat-main">
-          <span>最近归档</span>
-          <strong>{archived.length}</strong>
-          <small>{archived.at(-1)?.archived_at ? fullDate(archived.at(-1)!.archived_at!) : '尚未归档'}</small>
-        </div>
-        <div className="evidence-stat">
           <span>已归档</span>
           <strong>{archived.length}</strong>
-          <small>{archivedKeys.size} / {data.checklist.length} 类已覆盖</small>
+          <small>{archivedKeys.size} / {data.checklist.length} 类已覆盖{archived.at(-1)?.archived_at ? ` · 最近 ${fullDate(archived.at(-1)!.archived_at!)} · 已归档照片` : ''}</small>
         </div>
         <div className="evidence-stat">
           <span>必拍缺口</span>
           <strong>{missing.length}</strong>
-          <small>{missing.length ? missing.map((item) => item.label).join('、') : '必拍项已覆盖'}</small>
+          <small>{missing.length ? '还有必拍项待补齐，详见下方提示' : '必拍项已覆盖'}</small>
         </div>
         <div className="evidence-stat">
           <span>暂存待归档</span>
           <strong>{staged.length}</strong>
-          <small>归档后旧核算确认失效</small>
+          <small>核对后点击归档</small>
         </div>
       </section>
 
@@ -292,14 +290,13 @@ export function EvidenceView({ caseId }: { caseId: string }) {
                 </div>
                 <div className="area-actions">
                   {areaMedia.length > 0 && (
-                    <label className="area-select-all">
-                      <input
-                        type="checkbox"
-                        checked={allSelected}
-                        onChange={(event) => selectMany(areaMedia.map((record) => record.id), event.target.checked)}
-                      />
-                      <span>全选</span>
-                    </label>
+                    <Checkbox
+                      className="area-select-all"
+                      checked={allSelected}
+                      onChange={(checked) => selectMany(areaMedia.map((record) => record.id), checked)}
+                    >
+                      全选
+                    </Checkbox>
                   )}
                   <input
                     ref={(element) => {
@@ -353,14 +350,14 @@ export function EvidenceView({ caseId }: { caseId: string }) {
                           className={`evidence-photo-card ${selected ? 'is-selected' : ''}`}
                           key={record.id}
                         >
-                          <label className="evidence-photo-select">
-                            <input
-                              type="checkbox"
+                          <div className="evidence-photo-select">
+                            <Checkbox
                               checked={selected}
-                              onChange={(event) => toggleSelected(record.id, event.target.checked)}
-                            />
-                            <span>选择</span>
-                          </label>
+                              onChange={(checked) => toggleSelected(record.id, checked)}
+                            >
+                              选择
+                            </Checkbox>
+                          </div>
                           <button
                             type="button"
                             className="evidence-photo-open"

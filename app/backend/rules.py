@@ -36,7 +36,7 @@ rules:
     why: 该表述可能把房屋主体和固定设施的自然损坏也交给租客承担。
     suggestion: 区分租客使用不当造成的损坏与房屋主体、固定设施原有故障。
     evidence: ["入住时设施状态记录", "故障发生时的照片或报修记录"]
-    basis: 演示规则，仅用于原型流程，不构成法律意见。
+    basis: 演示规则，仅用于原型流程。
   - id: R-DEMO-02
     title: 押金与自然损耗一并扣除
     risk_level: high
@@ -46,7 +46,7 @@ rules:
     why: 条款未区分人为损坏和正常使用产生的磨损。
     suggestion: 明确正常使用磨损不属于押金扣除范围。
     evidence: ["交房清单", "入住时各区域照片或视频", "退租时对照记录"]
-    basis: 演示规则，仅用于原型流程，不构成法律意见。
+    basis: 演示规则，仅用于原型流程。
   - id: R-DEMO-03
     title: 提前解约同时没收押金并收取违约金
     risk_level: medium
@@ -56,7 +56,7 @@ rules:
     why: 两项责任叠加后，租客需要核对总金额是否明显高于可能损失。
     suggestion: 约定提前通知期限，并明确押金抵扣实际损失后的结算方法。
     evidence: ["提前通知记录", "实际损失凭证", "同类房源租金记录"]
-    basis: 演示规则，仅用于原型流程，不构成法律意见。
+    basis: 演示规则，仅用于原型流程。
 """
 
 
@@ -191,7 +191,7 @@ def review_contract(
                 {
                     "key": required["key"],
                     "label": required["label"],
-                    "suggestion": f"请与出租方补充确认{required['label']}，以书面形式写入合同。",
+                    "suggestion": f"系统未自动识别到{required['label']}，请核对合同原文；如确实没有约定，再与出租方协商补充并写入合同。",
                 }
             )
     order = {"high": 0, "medium": 1, "low": 2}
@@ -201,13 +201,42 @@ def review_contract(
         "missing_terms": missing_terms,
         "revision_letter": revision_letter(findings, missing_terms),
         "rule_version": rule_document["version"],
-        "disclaimer": "结果为规则整理与提示，不构成法律意见。",
+        "disclaimer": "结果为规则整理与提示。",
     }
 
 
+_CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+
+
+def _clause_rank(locator: str) -> int:
+    """Sort revision items in contract-clause order, not rule-id order."""
+    match = re.search(r"第([一二三四五六七八九十百零〇0-9]+)条", locator or "")
+    if not match:
+        return 10**6
+    value = match.group(1)
+    if value.isdigit():
+        return int(value)
+    total = 0
+    current = 0
+    for char in value:
+        if char in _CN_DIGITS:
+            current = _CN_DIGITS[char]
+        elif char == "十":
+            total += (current or 1) * 10
+            current = 0
+        elif char == "百":
+            total += (current or 1) * 100
+            current = 0
+    return total + current
+
+
 def revision_letter(findings: list[dict], missing_terms: list[dict]) -> str:
-    revision_lines = ["请补充或修改以下条款："]
-    for index, finding in enumerate(findings, start=1):
+    revision_lines = ["请重点核对并修改以下条款："]
+    ordered = sorted(
+        findings,
+        key=lambda item: (item.get("page", 0), _clause_rank(item.get("locator", "")), item.get("rule_id", "")),
+    )
+    for index, finding in enumerate(ordered, start=1):
         locator = finding["locator"]
         if finding["explanation_kind"] == "model_verified":
             locator = "、".join(
@@ -217,8 +246,11 @@ def revision_letter(findings: list[dict], missing_terms: list[dict]) -> str:
         revision_lines.append(
             f"{index}. {locator}：{finding['title']}。建议修改为：{finding['suggestion']}"
         )
-    for item in missing_terms:
-        revision_lines.append(f"- 补充{item['label']}。{item['suggestion']}")
+    if missing_terms:
+        revision_lines.append("")
+        revision_lines.append("以下必备条款系统未能自动识别，请核对合同原文后确认是否需要补充（不是直接要求补充）：")
+        for item in missing_terms:
+            revision_lines.append(f"- {item['label']}（待核对）：{item['suggestion']}")
     if len(revision_lines) == 1:
         revision_lines.append("本次审查未发现需要修改的条款，请继续人工核对完整合同。")
     return "\n".join(revision_lines)
@@ -329,7 +361,7 @@ def ensure_demo_rule(db: Session) -> RuleVersion:
         status="released",
         yaml_text=DEMO_RULES,
         change_note="内置演示规则，用于验证审查流程。",
-        legal_basis="仅用于原型演示，不构成正式法律依据。",
+        legal_basis="用于原型演示。",
         regression_set=[],
         activated_at=version_now(),
     )
@@ -371,7 +403,6 @@ def ensure_current_rule(db: Session) -> RuleVersion:
         legal_basis=(
             "《住房租赁条例》（国务院令第812号）第7、9、10、12条；"
             "《中华人民共和国民法典》第543、584、585、591、710、711、712、713、714、716、722条。"
-            "仅作规则整理与风险提示，不构成法律意见。"
         ),
         regression_set=[],
         activated_at=version_now(),

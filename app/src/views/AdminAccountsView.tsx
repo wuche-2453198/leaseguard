@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, type AuthUser } from '../api'
-import { Badge, Button } from '../components/ui'
+import { Badge, Button, Notice, PageHeader } from '../components/ui'
 
 export function AdminAccountsView() {
   const [accounts, setAccounts] = useState<AuthUser[]>([])
@@ -54,8 +54,9 @@ export function AdminAccountsView() {
 
   return (
     <div className="view-stack">
-      {success && <div className="form-success">{success}</div>}
-      {error && <div className="form-error">{error}</div>}
+      <PageHeader title="账号发放" description="发放、停用法律顾问、运营和管理员账号；租客账号由租客自行注册。" />
+      <Notice message={success} onClose={() => setSuccess('')} autoDismissMs={6000} />
+      <Notice tone="error" message={error} onClose={() => setError('')} />
       <div className="accounts-layout">
         <section className="panel issue-account">
           <h2>发放工作人员账号</h2>

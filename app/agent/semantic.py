@@ -7,7 +7,7 @@ from contracts.review import Model
 from contracts.semantic import Conflict, FollowUp, Reading, SemanticView, Snippet, Turn
 
 from .priority import Metrics, infer
-from .tools import AMOUNT, decimal_amount
+from .tools import AMOUNT, MONTHLY, decimal_amount
 
 QUESTIONS = {
     "version": "双方是否签署过修改这些约定的补充协议？",
@@ -63,9 +63,11 @@ def prepare(pages: list[dict]) -> SemanticView:
     aliases = {}
     snippets = []
 
-    def alias(match):
-        value = decimal_amount(match[1])
-        return "押金金额" + aliases.setdefault(value, f"#{len(aliases) + 1}")
+    def alias(prefix):
+        def replace(match):
+            value = decimal_amount(match[1])
+            return prefix + aliases.setdefault(value, f"#{len(aliases) + 1}")
+        return replace
 
     for page in pages:
         for line in re.split(r"[。！？；;\n]", page["text"]):
@@ -82,9 +84,14 @@ def prepare(pages: list[dict]) -> SemanticView:
                 return block("screened")
             if "#" in line:
                 return block("screened")
-            redacted = AMOUNT.sub(alias, line)
+            # Both deposit and monthly rent amounts are replaced by stable aliases.
+            # The demo contract contains a monthly rent figure; leaving it in place
+            # blocked every built-in example from semantic review.
+            redacted = MONTHLY.sub(alias("月租金额"), line)
+            redacted = AMOUNT.sub(alias("押金金额"), redacted)
             if re.search(
-                r"\d|[^\u3400-\u9fff，、：“”‘’（）()：,: \t]", re.sub(r"押金金额#\d+", "", redacted)
+                r"\d|[^\u3400-\u9fff，、：“”‘’（）()：,: \t]",
+                re.sub(r"(?:押金|月租)金额#\d+", "", redacted),
             ):
                 return block("screened")
             snippets.append(

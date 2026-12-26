@@ -10,7 +10,7 @@ import {
   type EvidencePlan,
   type EvidenceTopic,
 } from '../api'
-import { Badge, Button } from '../components/ui'
+import { Badge, Button, Notice } from '../components/ui'
 import {
   answerLabels,
   focusedQuestion,
@@ -384,8 +384,8 @@ export function EvidenceAgentPanel({ caseId, onFilesChanged }: { caseId: string;
         回答“能提供 / 暂时没有”只记录线索。文件上传后先暂存，点击确认归档并由 Worker 写入哈希链后才算归档；
         归档后仍需用户核对“与当前物件相符”。同一份文件内容不能同时关联两个核对项。
       </p>
-      {error && <div className="form-error">{error}</div>}
-      {notice && <div className="form-success">{notice}</div>}
+      <Notice tone="error" message={error} onClose={() => setError('')} />
+      <Notice message={notice} onClose={() => setNotice('')} autoDismissMs={6000} />
 
       <div className="evidence-agent-question" aria-live="polite">
         <strong>

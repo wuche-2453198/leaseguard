@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, ArrowRight, CheckCircle2, ChevronUp, LoaderCircle, ScanText, ShieldCheck } from 'lucide-react'
 import type { RiskScan } from '../api'
-import { Button, ConfirmCheck } from '../components/ui'
+import { Button, Checkbox, ConfirmCheck } from '../components/ui'
 
 const reasons: Record<string, string> = {
   low_confidence: '请先核对标记页面并保存修正。',
@@ -22,7 +22,7 @@ export function RiskScanPanel({ scan, disabled, dirty, working, locked, added, o
   added: number
   onScan: (ids: number[]) => Promise<void>
 }) {
-  const [expanded, setExpanded] = useState(scan?.status === 'ready' && !locked)
+  const [expanded, setExpanded] = useState(false)
   const [excluded, setExcluded] = useState<number[]>([])
   const selected = scan?.passages.filter(p => !excluded.includes(p.id)).map(p => p.id) ?? []
   const hints = scan?.hints.filter(h => selected.includes(h.ref)) ?? []
@@ -52,7 +52,7 @@ export function RiskScanPanel({ scan, disabled, dirty, working, locked, added, o
   const description = working ? '正在分析条文并核对风险依据，完成后清单会自动更新。'
     : state === 'done' && scan ? `审查 ${scan.reviewed} 段，模型新增 ${added} 项，与规则合并 ${scan.accepted - added} 项。${scan.rejected ? `另有 ${scan.rejected} 项未采纳。` : ''}${skipped}`
     : locked || (dirty ? '请先保存原文修改，再开始模型审查。'
-    : state === 'ready' ? `已在本地脱敏，尚未发送。模型将独立找出风险并复核，规则仅作补充。${skipped}`
+    : state === 'ready' ? `已在本地脱敏，尚未发送。模型将独立找出风险并复核，规则仅作补充。${skipped}${expanded ? '' : '也可以不使用模型，直接确认下方的本地规则结果继续。'}`
     : scan ? reasons[scan.reason] : '当前接口未提供模型审查，请检查 API 版本或重新上传合同。')
   return <section className={`risk-scan scan-${state}`} aria-label="大模型风险审查">
     <div className="scan-head">
@@ -65,8 +65,8 @@ export function RiskScanPanel({ scan, disabled, dirty, working, locked, added, o
       {canScan && <Button className="scan-trigger" variant={expanded ? 'secondary' : 'primary'}
         aria-controls="scan-preview" aria-expanded={expanded} disabled={disabled || dirty}
         onClick={() => { setExpanded(!expanded); setConsent(false); setElapsed(0) }}>
-        {expanded ? <>仅用本地规则 <ChevronUp size={16} /></> :
-          <>{scan.retry ? '重试模型审查' : '用大模型审查'} <ArrowRight size={16} /></>}
+        {expanded ? <>收起预览 <ChevronUp size={16} /></> :
+          <>{scan.retry ? '重试模型审查' : '预览并授权模型审查'} <ArrowRight size={16} /></>}
       </Button>}
     </div>
     {working && <div className="scan-track" aria-hidden="true"><span /></div>}
@@ -75,15 +75,18 @@ export function RiskScanPanel({ scan, disabled, dirty, working, locked, added, o
       <p>请逐段检查姓名、地址等信息，取消勾选仍含隐私的片段。金额和日期已尽量用编号代替，自动识别可能遗漏。</p>
       <div className="scan-excerpts" tabIndex={0} aria-label="选择要发送的脱敏条文">
         {scan.passages.map(p => <div key={p.id}>
-          <label className="scan-choice">
-            <input type="checkbox" checked={selected.includes(p.id)} disabled={disabled}
-              aria-label={`发送片段 ${p.id}`}
-              onChange={e => {
+          <div className="scan-choice">
+            <Checkbox
+              checked={selected.includes(p.id)}
+              disabled={disabled}
+              ariaLabel={`发送片段 ${p.id}`}
+              onChange={(checked) => {
                 setConsent(false)
-                setExcluded(e.target.checked ? excluded.filter(id => id !== p.id) : [...excluded, p.id])
-              }} />
-            <span><small>第 {p.page} 页 · 片段 {p.id}</small>{p.text}</span>
-          </label>
+                setExcluded(checked ? excluded.filter(id => id !== p.id) : [...excluded, p.id])
+              }}
+            />
+            <span className={selected.includes(p.id) ? '' : 'is-excluded'}><small>第 {p.page} 页 · 片段 {p.id}</small>{p.text}</span>
+          </div>
         </div>)}
         {hints.length > 0 && <div>
           <small>复核时还会发送以下规则标题</small>

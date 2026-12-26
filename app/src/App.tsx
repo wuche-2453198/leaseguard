@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, ApiError, setCsrfToken, type AuthPayload, type AuthUser, type ServerCase } from './api'
-import { Badge, Button, Modal } from './components/ui'
+import { Badge, BrandMark, Button, Modal } from './components/ui'
+import { shortDate } from './lib/files'
 import type { AppRole, AppView } from './ui-types'
 import { AdminAccountsView } from './views/AdminAccountsView'
 import { AuthorityView } from './views/AuthorityView'
@@ -35,6 +36,59 @@ const navItems: Record<
   ],
 }
 
+const LAST_CASE_KEY = 'leaseguard.lastCaseId'
+const LAST_VIEW_KEY = 'leaseguard.lastView'
+
+function validView(role: AppRole, value: string | null | undefined): AppView | null {
+  if (!value) return null
+  return navItems[role].some((item) => item.id === value) ? (value as AppView) : null
+}
+
+function readRoute(role: AppRole): { caseId: string | null; view: AppView | null } {
+  const parts = window.location.pathname.split('/').filter(Boolean).map((part) => decodeURIComponent(part))
+  if (parts[0] === 'cases' && parts[1]) {
+    return { caseId: parts[1], view: validView(role, parts[2]) }
+  }
+  if (parts[0] === role && parts[1]) {
+    return { caseId: null, view: validView(role, parts[1]) }
+  }
+  return { caseId: null, view: null }
+}
+
+function buildPath(role: AppRole, view: AppView, caseId: string | null): string {
+  if ((role === 'tenant' || role === 'counsel') && caseId) {
+    return `/cases/${encodeURIComponent(caseId)}/${view}`
+  }
+  return `/${role}/${view}`
+}
+
+function readStored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writeStored(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, value)
+  } catch {
+    // Private browsing or disabled storage: routing still works via the URL.
+  }
+}
+
+function suggestCaseTitle(cases: ServerCase[]): string {
+  const titles = new Set(cases.map((item) => item.title))
+  if (cases.length === 0) return '我的租赁案件'
+  for (let index = cases.length + 1; index < cases.length + 200; index += 1) {
+    const candidate = `租赁案件 ${index}`
+    if (!titles.has(candidate)) return candidate
+  }
+  return `租赁案件 ${Date.now().toString().slice(-4)}`
+}
+
 export function App() {
   const [auth, setAuth] = useState<AuthPayload | null | undefined>(undefined)
 
@@ -57,10 +111,14 @@ export function App() {
     setAuth(payload)
   }
 
+  useEffect(() => {
+    if (auth === null) document.title = '登录 · 租安 LeaseGuard'
+  }, [auth])
+
   if (auth === undefined) {
     return (
       <div className="auth-loading">
-        <span className="brand-mark"><i /><i /><i /><i /></span>
+        <BrandMark size={48} />
         <p>正在检查登录会话…</p>
       </div>
     )
@@ -80,11 +138,24 @@ function Workspace({
   user: AuthUser
   onLoggedOut: () => void
 }) {
-  const [view, setView] = useState<AppView>(navItems[user.role][0].id)
+  const initialRoute = readRoute(user.role)
+  const [view, setView] = useState<AppView>(() => {
+    if (initialRoute.view) return initialRoute.view
+    if (user.role === 'tenant') {
+      const stored = validView(user.role, readStored(LAST_VIEW_KEY))
+      if (stored) return stored
+    }
+    return navItems[user.role][0].id
+  })
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [ready, setReady] = useState(false)
-  const [caseId, setCaseId] = useState<string | null>(null)
+  const [caseId, setCaseId] = useState<string | null>(initialRoute.caseId)
   const [caseTitle, setCaseTitle] = useState('')
+  const [createOpen, setCreateOpen] = useState(false)
+  const [createTitle, setCreateTitle] = useState('')
+  const [createAddress, setCreateAddress] = useState('')
+  const [createLeaseTerm, setCreateLeaseTerm] = useState('')
+  const [createError, setCreateError] = useState('')
   const [caseList, setCaseList] = useState<ServerCase[]>([])
   const [caseBusy, setCaseBusy] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<ServerCase | null>(null)
@@ -110,13 +181,23 @@ function Workspace({
           const cases = await api.listCases()
           if (!active) return
           setCaseList(cases)
-          if (cases[0]) {
-            setCaseId(cases[0].id)
-            setCaseTitle(cases[0].title)
+          const route = readRoute(role)
+          const storedCase = role === 'tenant' ? readStored(LAST_CASE_KEY) : null
+          const chosen =
+            cases.find((item) => item.id === route.caseId) ??
+            cases.find((item) => item.id === storedCase) ??
+            cases[0] ??
+            null
+          if (chosen) {
+            setCaseId(chosen.id)
+            setCaseTitle(chosen.title)
+            writeStored(LAST_CASE_KEY, chosen.id)
           } else {
             setCaseId(null)
             setCaseTitle('')
+            writeStored(LAST_CASE_KEY, null)
           }
+          if (route.view) setView(route.view)
         }
         if (active) setReady(true)
       } catch (reason) {
@@ -132,8 +213,46 @@ function Workspace({
     }
   }, [role, user.id])
 
+  useEffect(() => {
+    if (!ready) return
+    const path = buildPath(role, view, role === 'tenant' || role === 'counsel' ? caseId : null)
+    if (window.location.pathname !== path) window.history.replaceState({}, '', path)
+    if (role === 'tenant') writeStored(LAST_VIEW_KEY, view)
+  }, [ready, role, view, caseId])
+
+  useEffect(() => {
+    const current = items.find((item) => item.id === view) ?? items[0]
+    document.title =
+      role === 'tenant' || role === 'counsel'
+        ? `${current?.label ?? '租安'} · ${caseTitle || '案件'} · 租安 LeaseGuard`
+        : `${current?.label ?? '租安'} · 租安 LeaseGuard`
+  }, [role, view, caseTitle, items])
+
+  useEffect(() => {
+    const onPop = () => {
+      const route = readRoute(role)
+      setView(route.view ?? items[0].id)
+      if (route.caseId) {
+        const found = caseList.find((item) => item.id === route.caseId)
+        if (found) {
+          setCaseId(found.id)
+          setCaseTitle(found.title)
+        }
+      }
+      setMobileNavOpen(false)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [role, items, caseList])
+
+  const go = (nextView: AppView, nextCaseId: string | null) => {
+    const path = buildPath(role, nextView, role === 'tenant' || role === 'counsel' ? nextCaseId : null)
+    if (window.location.pathname !== path) window.history.pushState({}, '', path)
+  }
+
   const navigate = (nextView: AppView) => {
     setView(nextView)
+    go(nextView, caseId)
     setMobileNavOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -143,26 +262,57 @@ function Workspace({
     setCaseTitle(item.title)
     setBootError('')
     setView(items[0].id)
+    writeStored(LAST_CASE_KEY, item.id)
+    go(items[0].id, item.id)
     setMobileNavOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const createNewCase = () => {
+  const openCreateCase = () => {
+    setCreateTitle(suggestCaseTitle(caseList))
+    setCreateAddress('')
+    setCreateLeaseTerm('')
+    setCreateError('')
+    setCreateOpen(true)
+  }
+
+  const confirmCreateCase = () => {
     if (caseBusy) return
+    const title = createTitle.trim()
+    if (title.length < 2) {
+      setCreateError('案件名称至少需要 2 个字符')
+      return
+    }
+    if (title.length > 160) {
+      setCreateError('案件名称不能超过 160 个字符')
+      return
+    }
+    if (caseList.some((item) => item.title === title)) {
+      setCreateError('已有同名案件，请换一个名称以便区分')
+      return
+    }
     setCaseBusy(true)
+    setCreateError('')
     setBootError('')
     void api
-      .createCase(caseList.length === 0 ? '我的租赁案件' : `租赁案件 ${caseList.length + 1}`, { schemaVersion: 2 })
+      .createCase(title, {
+        schemaVersion: 2,
+        address: createAddress.trim(),
+        lease_term: createLeaseTerm.trim(),
+      })
       .then((created) => {
         setCaseList((rows) => [...rows, created])
         setCaseId(created.id)
         setCaseTitle(created.title)
         setView(items[0].id)
+        writeStored(LAST_CASE_KEY, created.id)
+        go(items[0].id, created.id)
+        setCreateOpen(false)
         setMobileNavOpen(false)
         window.scrollTo({ top: 0, behavior: 'smooth' })
       })
       .catch((reason) => {
-        setBootError(reason instanceof ApiError ? reason.message : '创建案件失败')
+        setCreateError(reason instanceof ApiError ? reason.message : '创建案件失败')
       })
       .finally(() => setCaseBusy(false))
   }
@@ -225,6 +375,8 @@ function Workspace({
           setCaseId(next?.id ?? null)
           setCaseTitle(next?.title ?? '')
           setView(items[0].id)
+          writeStored(LAST_CASE_KEY, next?.id ?? null)
+          go(items[0].id, next?.id ?? null)
           window.scrollTo({ top: 0, behavior: 'smooth' })
         }
       })
@@ -240,6 +392,8 @@ function Workspace({
       .catch(() => undefined)
       .finally(() => {
         setCsrfToken('')
+        writeStored(LAST_CASE_KEY, null)
+        writeStored(LAST_VIEW_KEY, null)
         onLoggedOut()
       })
   }
@@ -251,7 +405,7 @@ function Workspace({
           <Badge tone="neutral">暂无案件</Badge>
           <strong>还没有租赁案件</strong>
           <p>新建案件后，可以整理合同、入住存证、押金核算和争议材料。</p>
-          <Button disabled={caseBusy} onClick={createNewCase}>{caseBusy ? '正在创建…' : '新建案件'}</Button>
+          <Button disabled={caseBusy} onClick={openCreateCase}>{caseBusy ? '正在创建…' : '新建案件'}</Button>
         </div>
       )
     }
@@ -259,7 +413,6 @@ function Workspace({
       return (
         <div className="empty-state panel">
           <img className="empty-photo" src="/media/advisor-handover.jpg" alt="交接钥匙的装饰示意图" />
-          <p className="empty-photo-cap">装饰示意图，非案件证据</p>
           <Badge tone="medium">尚无获授权案件</Badge>
           <strong>当前账号还没有进入工作台的案件</strong>
           <p>租客或管理员将具体案件授权给该顾问后，交接任务才会显示。</p>
@@ -270,11 +423,13 @@ function Workspace({
       case 'overview':
         return <OverviewView key={caseId} caseId={caseId!} onNavigate={navigate} />
       case 'review':
-        return <ContractReviewView key={caseId} caseId={caseId!} onNavigate={navigate}
+        return <ContractReviewView key={caseId} caseId={caseId!} caseTitle={currentCase?.title ?? caseTitle} caseDemo={Boolean(currentCase?.state?.demo) || (currentCase?.title ?? caseTitle).includes('示例')} onNavigate={navigate}
           onDemoCreated={created => {
             setCaseList(rows => [created, ...rows])
             setCaseId(created.id)
             setCaseTitle(created.title)
+            writeStored(LAST_CASE_KEY, created.id)
+            go('review', created.id)
             window.scrollTo({ top: 0 })
           }} />
       case 'evidence':
@@ -300,7 +455,7 @@ function Workspace({
     <div className="app-shell">
       <aside className={`sidebar ${mobileNavOpen ? 'mobile-open' : ''}`}>
         <button className="brand" onClick={() => navigate(items[0].id)}>
-          <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
+          <BrandMark size={40} />
           <span><strong>租安</strong><small>LeaseGuard</small></span>
         </button>
         <div className="case-chip">
@@ -319,6 +474,9 @@ function Workspace({
                   : '尚无获授权案件'
               : 'LeaseGuard 后台'}
           </strong>
+          {currentCase && typeof currentCase.state?.address === 'string' && currentCase.state.address && (
+            <small className="case-chip-address" title={currentCase.state.address}>{currentCase.state.address}</small>
+          )}
           <small>{user.display_name} · {user.role_label}</small>
         </div>
         {(role === 'tenant' || role === 'counsel') && (
@@ -333,11 +491,16 @@ function Workspace({
                     key={item.id}
                     className={`case-history-item ${caseId === item.id ? 'active' : ''}`}
                   >
-                    <button type="button" className="case-history-select" onClick={() => selectCase(item)} title={item.id}>
+                    <button
+                      type="button"
+                      className="case-history-select"
+                      onClick={() => selectCase(item)}
+                      title={`${item.title}${typeof item.state?.address === 'string' && item.state.address ? ` · ${item.state.address}` : ''} · 更新于 ${shortDate(item.updated_at)}`}
+                    >
                       <span className="case-history-dot" aria-hidden="true" />
                       <span>
                         <strong>{item.title}</strong>
-                        <small>案件 #{item.id.slice(0, 8)}</small>
+                        <small>更新于 {shortDate(item.updated_at)}</small>
                       </span>
                     </button>
                     {role === 'tenant' && (
@@ -356,7 +519,7 @@ function Workspace({
               </div>
             )}
             {role === 'tenant' && (
-              <button type="button" className="case-history-new" disabled={caseBusy} onClick={createNewCase}>
+              <button type="button" className="case-history-new" disabled={caseBusy} onClick={openCreateCase}>
                 {caseBusy ? '正在创建…' : '＋ 新建案件'}
               </button>
             )}
@@ -402,16 +565,68 @@ function Workspace({
         </header>
         {bootError && <div className="global-error">{bootError}<button onClick={() => setBootError('')}>关闭</button></div>}
         <main className="content">{!ready ? <div className="content-loading">正在从服务端加载…</div> : renderView()}</main>
-        <footer className="app-footer">
-          {role !== 'tenant' && (
-            <>
-              <span>本工具提供信息整理与风险提示，不构成法律意见。</span>
-              <span>账户、会话与业务记录保存在本机 PostgreSQL 16。</span>
-            </>
-          )}
-          {items.some((item) => item.id === 'authority') && <Button variant="ghost" onClick={() => navigate('authority')}>查看授权边界</Button>}
-        </footer>
+        {items.some((item) => item.id === 'authority') && (
+          <footer className="app-footer">
+            <Button variant="ghost" onClick={() => navigate('authority')}>查看授权边界</Button>
+          </footer>
+        )}
       </div>
+      <Modal
+        open={createOpen}
+        onClose={() => {
+          if (!caseBusy) setCreateOpen(false)
+        }}
+        title="新建案件"
+        footer={
+          <>
+            <Button variant="ghost" disabled={caseBusy} onClick={() => setCreateOpen(false)}>取消</Button>
+            <Button disabled={caseBusy || createTitle.trim().length < 2} onClick={confirmCreateCase}>
+              {caseBusy ? '正在创建…' : '创建案件'}
+            </Button>
+          </>
+        }
+      >
+        <div className="create-case-form">
+          <label className="case-rename-field">
+            案件名称（必填）
+            <input
+              autoFocus
+              value={createTitle}
+              maxLength={160}
+              onChange={(event) => {
+                setCreateTitle(event.target.value)
+                setCreateError('')
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  confirmCreateCase()
+                }
+              }}
+            />
+          </label>
+          <label className="case-rename-field">
+            房屋地址（选填，用于争议材料）
+            <input
+              value={createAddress}
+              maxLength={200}
+              placeholder="例如：上海市浦东新区张江路 100 弄 2 号 301 室"
+              onChange={(event) => setCreateAddress(event.target.value)}
+            />
+          </label>
+          <label className="case-rename-field">
+            租赁期限（选填）
+            <input
+              value={createLeaseTerm}
+              maxLength={80}
+              placeholder="例如：2026 年 1 月至 2026 年 12 月"
+              onChange={(event) => setCreateLeaseTerm(event.target.value)}
+            />
+          </label>
+          <p className="modal-paragraph small">之后仍可在侧边栏“改名”，地址和租期可在争议材料中补充修改。</p>
+          {createError && <div className="form-error">{createError}</div>}
+        </div>
+      </Modal>
       <Modal
         open={renameOpen}
         onClose={() => {

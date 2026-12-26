@@ -536,7 +536,13 @@ def create_case(
 ) -> dict:
     if len(json.dumps(payload.state, ensure_ascii=False).encode()) > 1_000_000:
         raise HTTPException(status_code=413, detail="案件内容超过原型存储上限")
-    case = Case(owner_id=context.user.id, title=payload.title.strip(), state=payload.state, revision=1)
+    title = payload.title.strip()
+    duplicate = db.scalar(
+        select(Case.id).where(Case.owner_id == context.user.id, Case.title == title).limit(1)
+    )
+    if duplicate:
+        raise HTTPException(status_code=409, detail="已有同名案件，请换一个名称以便区分")
+    case = Case(owner_id=context.user.id, title=title, state=payload.state, revision=1)
     db.add(case)
     db.flush()
     audit(db, context.user, "tenant", "创建案件", "case", str(case.id))

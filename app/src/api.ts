@@ -138,7 +138,7 @@ export const api = {
   listContractReviews: (caseId: string) =>
     request<ContractReview[]>(`/api/v1/cases/${caseId}/contract-reviews`),
   startContractReview: (caseId: string, fileId: string, idempotencyKey: string) =>
-    request<{ review: ContractReview; job: ProcessingJob }>(
+    request<{ review: ContractReview; job: ProcessingJob; invalidated?: { reconciliations: number; materials: number } }>(
       `/api/v1/cases/${caseId}/contract-reviews`,
       {
         method: 'POST',
@@ -180,6 +180,11 @@ export const api = {
         action: 'resolve_deposit', requestId: crypto.randomUUID(), runId: plan.runId,
         inputRev: plan.inputRev, expectedProgressRev: plan.progressRev, todoId, optionId,
       }),
+    }),
+  resolveDepositTotal: (reviewId: string, todoId: string, optionIds: string[]) =>
+    request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/deposit-total`, {
+      method: 'POST',
+      body: JSON.stringify({ todo_id: todoId, option_ids: optionIds }),
     }),
   requestGuidance: (
     reviewId: string,
@@ -290,10 +295,15 @@ export const api = {
       method: 'POST',
     }),
   listHandoffs: () => request<HandoffTask[]>('/api/v1/handoffs'),
-  createHandoff: (caseId: string, trigger: string) =>
+  createHandoff: (caseId: string, payload: { trigger: string; question?: string; focus?: string; contact?: string; preferred_time?: string }) =>
     request<HandoffTask>(`/api/v1/cases/${caseId}/handoffs`, {
       method: 'POST',
-      body: JSON.stringify({ trigger }),
+      body: JSON.stringify(payload),
+    }),
+  updateHandoff: (handoffId: string, payload: { trigger: string; question?: string; focus?: string; contact?: string; preferred_time?: string }) =>
+    request<HandoffTask>(`/api/v1/handoffs/${handoffId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     }),
   acceptHandoff: (handoffId: string) =>
     request<HandoffTask>(`/api/v1/handoffs/${handoffId}/accept`, { method: 'POST' }),
@@ -344,8 +354,16 @@ export const api = {
     }),
   confirmMaterial: (materialId: string) =>
     request<DisputeMaterial>(`/api/v1/materials/${materialId}/confirm`, { method: 'POST' }),
-  exportMaterial: (materialId: string) =>
-    request<ServerFile>(`/api/v1/materials/${materialId}/export`, { method: 'POST' }),
+  updateMaterial: (materialId: string, payload: { fields?: Record<string, string>; events?: Array<{ date: string; type: string; description: string }> }) =>
+    request<DisputeMaterial>(`/api/v1/materials/${materialId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  exportMaterial: (materialId: string, includeAppendix = false) =>
+    request<ServerFile>(`/api/v1/materials/${materialId}/export`, {
+      method: 'POST',
+      body: JSON.stringify({ include_appendix: includeAppendix }),
+    }),
   listAudit: () =>
     request<
       Array<{
@@ -358,10 +376,14 @@ export const api = {
         created_at: string
       }>
     >('/api/audit'),
-  listNotifications: () =>
-    request<Array<{ id: string; case_id: string | null; kind: string; message: string; created_at: string }>>(
-      '/api/v1/notifications',
-    ),
+  listNotifications: () => request<NotificationItem[]>('/api/v1/notifications'),
+  updateNotification: (id: string, payload: { read?: boolean; dismissed?: boolean }) =>
+    request<NotificationItem>(`/api/v1/notifications/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  markAllNotificationsRead: () =>
+    request<{ marked: number }>('/api/v1/notifications/read-all', { method: 'POST' }),
   listCounselors: () =>
     request<Array<{ id: string; username: string | null; display_name: string }>>(
       '/api/v1/counselors',
@@ -383,10 +405,11 @@ export const api = {
     ),
   exportPersonalData: () =>
     request<{ request_id: string; file: ServerFile }>('/api/v1/me/export', { method: 'POST' }),
-  deletePersonalData: () =>
+  deletionPreview: () => request<DeletionPreview>('/api/v1/me/deletion-preview'),
+  deletePersonalData: (password: string) =>
     request<{ request_id: string; status: string; deleted_cases: number }>(
       '/api/v1/me/deletion',
-      { method: 'POST' },
+      { method: 'POST', body: JSON.stringify({ password }) },
     ),
 }
 
@@ -403,17 +426,44 @@ export interface ServerFile {
   created_at: string
   download_url: string
   expires_in: number
+  expires_at?: number
 }
 
 export interface ProcessingJob {
   id: string
   kind: string
-  status: 'queued' | 'running' | 'completed' | 'failed'
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled'
   stage: string
   progress: number
   result: Record<string, unknown> | null
   error: string | null
   attempts: number
+  created_at?: string
+  started_at?: string | null
+  finished_at?: string | null
+}
+
+export interface NotificationItem {
+  id: string
+  case_id: string | null
+  kind: string
+  message: string
+  link_view?: string | null
+  read_at?: string | null
+  dismissed_at?: string | null
+  created_at: string
+}
+
+export interface DeletionPreview {
+  cases: number
+  files: number
+  evidence: number
+  reconciliations: number
+  materials: number
+  handoffs: number
+  audit_events: number
+  audit_retained: string
+  reminder: string
 }
 
 export interface ReviewPage {
@@ -547,6 +597,7 @@ export interface ContractReview {
   findings: RiskFinding[]
   missing_terms: Array<{ key: string; label: string; suggestion: string }>
   revision_letter: string
+  error?: string | null
   confirmed_at: string | null
   created_at: string
   updated_at: string
@@ -700,6 +751,7 @@ export interface HandoffTask {
   trigger: string
   status: 'pending' | 'withdrawn' | 'accepted' | 'opinion_returned' | 'adopted' | 'declined'
   snapshot: Record<string, unknown>
+  request?: { question: string; focus: string; contact: string; preferred_time: string } | null
   assigned_to_id: string | null
   opinion: { opinion: string; basis: string; next_action: string; submitted_at: string } | null
   escalated_at: string | null
@@ -730,13 +782,21 @@ export interface DisputeMaterial {
   channel: '12315' | 'mediation' | 'small-claims'
   status: 'draft' | 'confirmed' | 'invalidated'
   content: {
+    version?: number
     title: string
     channel: string
+    channel_name?: string
     requirements: string[]
+    requirement_status?: Array<{ name: string; status: 'ready' | 'missing' | 'self_prepare'; note: string }>
     evidence_directory: string[]
     evidence_manifest?: Array<{ id: string; sha256: string; name: string; claim_id: string | null; reason: string }>
-    timeline: Array<{ at: string; event: string }>
+    timeline: Array<{ at: string; event: string; type?: string; source?: string; date?: string; scope?: 'fact' | 'system' }>
     reconciliation: Record<string, unknown>
+    fields?: Record<string, string>
+    manual_events?: Array<{ date: string; type: string; description: string }>
+    appendix?: string
+    inherited?: { from_material_id: string; same_channel: boolean; fields: string[]; events: number }
+    word_count?: number
     draft: string
   }
   confirmed_at: string | null

@@ -70,6 +70,21 @@ def job_payload(job: ProcessingJob) -> dict[str, Any]:
     }
 
 
+def dismiss_notifications(db: Session, case_id: uuid.UUID, kinds: tuple[str, ...]) -> None:
+    """Mark confirmation notices as obsolete when the state they describe changes."""
+    rows = db.scalars(
+        select(Notification).where(
+            Notification.case_id == case_id,
+            Notification.kind.in_(kinds),
+            Notification.dismissed_at.is_(None),
+        )
+    ).all()
+    now = utcnow()
+    for row in rows:
+        row.dismissed_at = now
+        row.read_at = row.read_at or now
+
+
 def invalidate_materials(db: Session, case_id: uuid.UUID) -> None:
     materials = db.scalars(
         select(DisputeMaterial).where(
@@ -79,6 +94,7 @@ def invalidate_materials(db: Session, case_id: uuid.UUID) -> None:
     ).all()
     for material in materials:
         material.status = "invalidated"
+    dismiss_notifications(db, case_id, ("material_confirmed", "material_exported"))
 
 
 def invalidate_reconciliations(db: Session, case_id: uuid.UUID) -> None:
@@ -91,6 +107,48 @@ def invalidate_reconciliations(db: Session, case_id: uuid.UUID) -> None:
     for row in rows:
         row.status = "superseded"
     invalidate_materials(db, case_id)
+    dismiss_notifications(
+        db,
+        case_id,
+        ("reconciliation_ready", "reconciliation_confirmed", "material_confirmed", "material_exported"),
+    )
+
+
+def friendly_error(exc: Exception) -> str:
+    """Translate worker failures into an actionable, user-facing message."""
+    raw = str(exc)
+    lowered = raw.lower()
+    if "unsupported unicode escape" in lowered or "\x00" in raw or "nul" in lowered:
+        return "这份 PDF 的文字编码无法读取。请尝试重新导出 PDF，或上传图片/文本版合同。"
+    if "超过 20 页" in raw:
+        return raw
+    if "仅支持" in raw:
+        return raw
+    if "encrypted" in lowered or "密码" in raw:
+        return "这份 PDF 已加密，请去除密码保护后重新上传。"
+    if "pdf" in lowered or "eof" in lowered or "stream" in lowered:
+        return "PDF 文件无法打开或已损坏，请重新导出后上传。"
+    if "未定位" in raw or "无法" in raw:
+        return raw
+    return f"合同处理未完成：{raw[:160]}。可以重试，或上传图片/文本版合同。"
+
+
+NON_RETRYABLE = (
+    "unsupported unicode escape",
+    "nul",
+    "超过 20 页",
+    "仅支持",
+    "已加密",
+    "无法打开或已损坏",
+)
+
+# Fatal, already-explained failures that the tenant must fix by re-uploading.
+FATAL_PREFIXES = (
+    "这份 PDF",
+    "PDF 文件",
+    "合同超过 20 页",
+    "仅支持",
+)
 
 
 def _run_contract_review(db: Session, job: ProcessingJob) -> dict[str, Any]:
@@ -128,6 +186,7 @@ def _run_contract_review(db: Session, job: ProcessingJob) -> dict[str, Any]:
     review.fields = fields
     review_agent.plan(review)
     review.status = "completed"
+    review.error = None
     owner = db.get(User, review.confirmed_by_id or db.get(Case, review.case_id).owner_id)
     db.add(
         Notification(
@@ -135,6 +194,8 @@ def _run_contract_review(db: Session, job: ProcessingJob) -> dict[str, Any]:
             case_id=review.case_id,
             kind="review_ready",
             message="合同已在本地解析，请核对脱敏预览并选择是否授权模型审查。",
+            entity_kind="contract_review",
+            entity_id=str(review.id),
         )
     )
     if any(page["needs_review"] for page in pages) and any(
@@ -254,10 +315,16 @@ def execute_job(db: Session, job: ProcessingJob) -> dict[str, Any]:
         return result
     except Exception as exc:
         db.rollback()
-        job.error = str(exc)[:1000]
-        if job.attempts < 3:
+        message = friendly_error(exc)
+        job.error = message[:1000]
+        retryable = not (
+            any(marker in str(exc).lower() for marker in NON_RETRYABLE)
+            or message.startswith(FATAL_PREFIXES)
+        )
+        if job.attempts < 3 and retryable:
             job.status = "queued"
-            job.available_at = utcnow() + timedelta(seconds=30 * job.attempts)
+            # Short backoff: the user is watching a progress bar.
+            job.available_at = utcnow() + timedelta(seconds=2 * job.attempts)
             job.stage = "retry_wait"
         else:
             job.status = "failed"
@@ -267,6 +334,7 @@ def execute_job(db: Session, job: ProcessingJob) -> dict[str, Any]:
             review = db.get(ContractReview, uuid.UUID(str(job.payload["review_id"])))
             if review:
                 review.status = "failed" if job.status == "failed" else "retrying"
+                review.error = job.error if job.status == "failed" else None
         db.commit()
         return {"error": job.error}
 
@@ -326,6 +394,7 @@ def review_payload(review: ContractReview) -> dict[str, Any]:
         "findings": review.findings,
         "missing_terms": review.missing_terms,
         "revision_letter": review.revision_letter,
+        "error": review.error,
         "confirmed_at": review.confirmed_at.astimezone(timezone.utc).isoformat() if review.confirmed_at else None,
         "created_at": review.created_at.astimezone(timezone.utc).isoformat(),
         "updated_at": review.updated_at.astimezone(timezone.utc).isoformat(),

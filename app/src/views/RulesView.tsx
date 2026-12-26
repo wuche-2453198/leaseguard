@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type RuleVersion } from '../api'
-import { Badge, Button, InfoStrip } from '../components/ui'
+import { Badge, Button, InfoStrip, Notice, PageHeader } from '../components/ui'
 import { fullDate } from '../lib/files'
 import type { AppRole } from '../ui-types'
 
@@ -107,8 +107,12 @@ export function RulesView({ role }: { role: AppRole }) {
 
   return (
     <div className="view-stack">
-      {error && <div className="form-error">{error}</div>}
-      {notice && <div className="form-success">{notice}</div>}
+      <PageHeader
+        title={role === 'operator' ? '规则运营' : '规则发布'}
+        description="创建、校验、回归、灰度并发布规则版本；发布和回滚都会留下操作记录。"
+      />
+      <Notice tone="error" message={error} onClose={() => setError('')} />
+      <Notice message={notice} onClose={() => setNotice('')} autoDismissMs={6000} />
 
       <div className="rules-lower">
         <section className="panel rule-list-panel">

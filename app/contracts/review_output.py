@@ -65,6 +65,7 @@ class ReviewResponse(BaseModel):
     missing_terms: list[dict]
     agent: ReviewPlan | Unavailable | None
     revision_letter: str
+    error: str | None = None
     confirmed_at: str | None
     created_at: str
     updated_at: str

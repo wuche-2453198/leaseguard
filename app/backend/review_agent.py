@@ -300,7 +300,7 @@ def public_plan(review: ContractReview) -> dict | None:
             if risk_scan and preview["status"] == "ready":
                 preview.update(status="fallback", retry=True, reason=risk_scan["reason"])
             risk_scan = preview
-    return {
+    result = {
         "status": agent.status,
         "reason": agent.reasonCode,
         "runId": agent.runId,
@@ -317,6 +317,22 @@ def public_plan(review: ContractReview) -> dict | None:
         "semantic": semantic_view(review).model_dump(),
         "riskScan": risk_scan,
     }
+    # A tenant may need to sum several deposits (rent + utilities + furniture).
+    # The override is explicit and only applies while the original conflict todo
+    # is still unresolved; editing the text or re-planning discards it.
+    override = state.get("depositOverride")
+    if override and decision.review.depositFen is None:
+        result["depositFen"] = int(override.get("amountFen", 0))
+        result["depositRef"] = " + ".join(
+            str(ref.get("text", "")) for ref in override.get("refs", [])[:6]
+        )
+        result["selectedOptionId"] = "+".join(override.get("optionIds", []))
+        result["todos"] = [
+            todo for todo in result["todos"] if todo.get("id") != override.get("todoId")
+        ]
+        result["status"] = "ready"
+        result["reason"] = "deposit_resolved"
+    return result
 
 
 def risk_inputs(review: ContractReview) -> risks.Inputs:
