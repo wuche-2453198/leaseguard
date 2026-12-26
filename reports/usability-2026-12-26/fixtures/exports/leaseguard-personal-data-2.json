@@ -1,0 +1,1238 @@
+{
+  "account": {
+    "id": "667ef80c-7728-449b-b4b9-4766cbee9ccb",
+    "phone": "13912345678",
+    "display_name": "林试用",
+    "role": "tenant"
+  },
+  "exported_at": "2026-12-26T14:02:35.558077+00:00",
+  "cases": [
+    {
+      "id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "title": "张江一居室 · 2026 退租",
+      "state": {
+        "schemaVersion": 2
+      },
+      "created_at": "2026-12-26T21:49:24.052784+08:00"
+    }
+  ],
+  "contract_reviews": [
+    {
+      "id": "42ce78f7-8c46-4f3a-94f0-337efe49627f",
+      "case_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "file_id": "8bc6aa87-cc6d-4381-83a9-3a5aebb8c26e",
+      "rule_version_id": null,
+      "status": "failed",
+      "revision": 1,
+      "pages": [],
+      "fields": {},
+      "agent": null,
+      "findings": [],
+      "missing_terms": [],
+      "revision_letter": "",
+      "confirmed_at": null,
+      "created_at": "2026-12-26T13:50:40.888055+00:00",
+      "updated_at": "2026-12-26T13:52:11.609999+00:00"
+    },
+    {
+      "id": "61580541-4ef3-4963-8844-d8117dc9e330",
+      "case_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "file_id": "ca62a0ed-9621-4b6e-9f0c-179867d30da5",
+      "rule_version_id": "8ef469ab-6b84-4534-8696-7112f88159aa",
+      "status": "completed",
+      "revision": 1,
+      "pages": [
+        {
+          "page": 1,
+          "text": "房屋租赁合同（合成测试材料，非真实租赁）\n甲方（出租方）：张测试\n乙方（承租方）：林试用\n身份证号仅为测试占位：甲方 310000199001010000，乙方 310000199202020000\n签订地点：上海市测试区测试路 100 号\n第一条 房屋基本情况\n甲方将位于上海市测试路 100 弄 1 号 101 室的房屋出租给乙方居住使用，建筑面积 45 平方米。\n第二条 租赁期限\n租赁期限为 12 个月，自 2026 年 12 月 1 日起至 2027 年 11 月 30 日止。\n第三条 租金\n每月租金人民币 5000 元。乙方应于每月 5 日前向甲方支付当月租金。\n第四条 押金\n乙方于本合同签订时向甲方支付押金人民币 10000 元。租赁期满或合同解除后，甲方应在退租验收后 7\n个工作日内返还押金。\n第五条 维修责任\n租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担。\n第六条 押金扣减\n退租时，房屋的自然损耗、正常磨损均从押金中扣除。\n第七条 提前解除合同\n乙方提前解除本合同的，押金不予退还，并应支付两个月租金作为违约金。\n第八条 房屋检查\n甲方有权随时进入房屋检查，无需提前通知乙方。\n第九条 逾期付款\n乙方逾期支付租金超过 3 日的，甲方有权采取断水、断电、更换门锁等方式收回房屋。",
+          "confidence": 0.99,
+          "needs_review": false
+        },
+        {
+          "page": 2,
+          "text": "第十条 其他\n本合同一式两份，甲乙双方各执一份，自双方签字之日起生效。\n甲方（签字）：张测试            乙方（签字）：林试用\n签订日期：2026 年 11 月 20 日",
+          "confidence": 0.99,
+          "needs_review": false
+        }
+      ],
+      "fields": {
+        "repair": {
+          "raw": "发现维修条款",
+          "value": true
+        },
+        "deposit": {
+          "raw": "乙方于本合同签订时向甲方支付押金人民币 10000 元。",
+          "value": 10000.0
+        },
+        "penalty": {
+          "raw": "发现违约金或赔偿条款",
+          "value": true
+        },
+        "lease_term": {
+          "raw": "租赁期限为 12 个月",
+          "value": "租赁期限为 12 个月"
+        },
+        "monthly_rent": {
+          "raw": "每月租金人民币 5000 元",
+          "value": 5000.0
+        }
+      },
+      "agent": {
+        "status": "ready",
+        "reason": "unclear_clause",
+        "runId": "87f7fda2717143ea9aadeef912af4caf",
+        "inputRev": 1,
+        "progressRev": 1,
+        "depositFen": 1000000,
+        "depositRef": "乙方于本合同签订时向甲方支付押金人民币 10000 元。",
+        "selectedOptionId": null,
+        "clauseRisk": "review",
+        "selectedRefs": [],
+        "todos": [
+          {
+            "id": "clause-1",
+            "kind": "check_clause",
+            "message": "自然损耗责任无法确定，请核对原文。需要时可主动申请复核。",
+            "options": []
+          }
+        ],
+        "steps": [
+          "extract",
+          "classify",
+          "explain_clause"
+        ],
+        "guidance": null,
+        "semantic": {
+          "status": "ready",
+          "reason": "",
+          "snippets": [
+            {
+              "id": 1,
+              "page": 1,
+              "topic": "deposit",
+              "text": "乙方于本合同签订时向甲方支付押金金额#1"
+            },
+            {
+              "id": 2,
+              "page": 1,
+              "topic": "repair",
+              "text": "维修责任"
+            },
+            {
+              "id": 3,
+              "page": 1,
+              "topic": "repair",
+              "text": "租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担"
+            },
+            {
+              "id": 4,
+              "page": 1,
+              "topic": "wear",
+              "text": "退租时，房屋的自然损耗、正常磨损均从押金中扣除"
+            }
+          ],
+          "readings": [],
+          "conflicts": [],
+          "question": null,
+          "history": [],
+          "source": "none",
+          "calls": 0
+        },
+        "riskScan": {
+          "status": "ready",
+          "reason": "",
+          "retry": false,
+          "previewDigest": "925115f0bc91788895b81eac6168fb29a7d18bf322a80002445bb45214f79626",
+          "passages": [
+            {
+              "id": 1,
+              "page": 1,
+              "text": "房屋租赁合同（合成测试材料，非真实租赁）\n甲方（出租方）：当事人\n乙方（承租方）：当事人"
+            },
+            {
+              "id": 2,
+              "page": 1,
+              "text": "第一条 房屋基本情况"
+            },
+            {
+              "id": 3,
+              "page": 1,
+              "text": "第二条 租赁期限"
+            },
+            {
+              "id": 4,
+              "page": 1,
+              "text": "第三条 租金\n每月租金人民币 金额#1。"
+            },
+            {
+              "id": 5,
+              "page": 1,
+              "text": "第四条 押金\n乙方于本合同签订时向甲方支付押金人民币 金额#2。\n个工作日内返还押金。"
+            },
+            {
+              "id": 6,
+              "page": 1,
+              "text": "第五条 维修责任\n租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担。"
+            },
+            {
+              "id": 7,
+              "page": 1,
+              "text": "第六条 押金扣减\n退租时，房屋的自然损耗、正常磨损均从押金中扣除。"
+            },
+            {
+              "id": 8,
+              "page": 1,
+              "text": "第七条 提前解除合同\n乙方提前解除本合同的，押金不予退还，并应支付两个月租金作为违约金。"
+            },
+            {
+              "id": 9,
+              "page": 1,
+              "text": "第八条 房屋检查\n甲方有权随时进入房屋检查，无需提前通知乙方。"
+            },
+            {
+              "id": 10,
+              "page": 1,
+              "text": "第九条 逾期付款"
+            },
+            {
+              "id": 11,
+              "page": 2,
+              "text": "第十条 其他"
+            }
+          ],
+          "hints": [
+            {
+              "id": 1,
+              "ref": 6,
+              "title": "维修责任全部由承租方承担"
+            },
+            {
+              "id": 2,
+              "ref": 7,
+              "title": "押金扣减包含自然损耗或正常磨损"
+            },
+            {
+              "id": 3,
+              "ref": 8,
+              "title": "提前解约同时没收押金并收取违约金"
+            },
+            {
+              "id": 5,
+              "ref": 9,
+              "title": "出租人可随时进入已出租房屋"
+            }
+          ],
+          "disputes": [],
+          "auxiliary": [],
+          "excludedSentences": 10,
+          "skipped": 0,
+          "reviewed": 0,
+          "accepted": 0,
+          "rejected": 0
+        }
+      },
+      "findings": [
+        {
+          "why": "房屋主体和固定设施自然老化、原有故障等通常不属于承租人过错；把全部维修费用转给承租方，可能扩大租客责任。",
+          "page": 1,
+          "basis": "《民法典》第712条（出租人负维修义务，当事人另有约定除外）、第713条（因承租人过错致维修的，出租人不承担该义务）。仅提示核对责任范围，不判断条款效力。",
+          "quote": "第五条 维修责任\n租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担。",
+          "title": "维修责任全部由承租方承担",
+          "locator": "第五条 维修责任",
+          "rule_id": "R-LEASE-01",
+          "evidence": [
+            "入住时设施状态记录",
+            "故障发生时的照片或报修记录",
+            "维修项目与报价明细"
+          ],
+          "confidence": 0.9702,
+          "risk_level": "high",
+          "suggestion": "区分承租人使用不当造成的损坏与房屋主体、固定设施自然老化或原有故障，分别约定维修责任、响应时限和费用承担。",
+          "rule_version": "v0.2",
+          "explanation_kind": "rule_template"
+        },
+        {
+          "why": "正常使用产生的自然损耗通常不属于承租人赔偿范围；将其列入押金扣减，可能扩大出租人的扣款空间。",
+          "page": 1,
+          "basis": "《住房租赁条例》第10条（押金数额、返还时间和扣减情形应约定；除约定情形外，出租人无正当理由不得扣减押金）、《民法典》第710条（按约定或租赁物性质使用致损耗，不承担赔偿责任）。",
+          "quote": "第六条 押金扣减\n退租时，房屋的自然损耗、正常磨损均从押金中扣除。",
+          "title": "押金扣减包含自然损耗或正常磨损",
+          "locator": "第六条 押金扣减",
+          "rule_id": "R-LEASE-02",
+          "evidence": [
+            "交房清单",
+            "入住时各区域照片或视频",
+            "退租时对照记录",
+            "维修票据与扣款明细"
+          ],
+          "confidence": 0.9702,
+          "risk_level": "high",
+          "suggestion": "明确自然损耗、正常磨损不属于押金扣除情形，并逐项列明可扣除情形、金额依据和凭证要求。",
+          "rule_version": "v0.2",
+          "explanation_kind": "rule_template"
+        },
+        {
+          "why": "押金不退与违约金同时适用，可能形成双重扣减；两项合计是否明显高于出租人的实际损失，需要结合通知期、重新出租情况和损失凭证核对。",
+          "page": 1,
+          "basis": "《民法典》第585条（约定的违约金过分高于造成的损失的，可请求适当减少）。规则仅提示核对双重责任与损失是否相当，不直接判断违约金是否过高。",
+          "quote": "第七条 提前解除合同\n乙方提前解除本合同的，押金不予退还，并应支付两个月租金作为违约金。",
+          "title": "提前解约同时没收押金并收取违约金",
+          "locator": "第七条 提前解除合同",
+          "rule_id": "R-LEASE-04",
+          "evidence": [
+            "提前通知记录",
+            "与出租人的沟通记录",
+            "实际损失凭证",
+            "同地段租金行情"
+          ],
+          "confidence": 0.9702,
+          "risk_level": "high",
+          "suggestion": "约定提前通知期限；押金在扣除实际损失后退还；违约金与实际损失相当并设置合理上限，明确二者不重复计算。",
+          "rule_version": "v0.2",
+          "explanation_kind": "rule_template"
+        },
+        {
+          "why": "出租人即使主张欠租或合同解除，也应通过催告、协商或依法解决；以断水断电、换锁、威胁、强行清退等方式迫使腾退，可能构成《住房租赁条例》第12条禁止的暴力、威胁或其他非法方式，需结合具体情境核对。",
+          "page": 1,
+          "basis": "《住房租赁条例》第12条（出租人依法解除合同应通知并留合理腾退时间；不得采取暴力、威胁或者其他非法方式迫使解除合同或腾退）。断水断电、换锁是否属于“其他非法方式”需结合情境判断，规则不直接认定违法。",
+          "quote": "第九条 逾期付款\n乙方逾期支付租金超过 3 日的，甲方有权采取断水、断电、更换门锁等方式收回房屋。",
+          "title": "以断水断电、换锁或强行搬离迫使腾退",
+          "locator": "第九条 逾期付款",
+          "rule_id": "R-LEASE-05",
+          "evidence": [
+            "催缴与解除通知",
+            "双方沟通记录",
+            "现场照片或视频",
+            "报警或投诉记录"
+          ],
+          "confidence": 0.9702,
+          "risk_level": "high",
+          "suggestion": "删除断水断电、换锁、强行搬离等约定；改为书面催告、协商或依法申请调解、仲裁、诉讼，并给合理腾退时间。",
+          "rule_version": "v0.2",
+          "explanation_kind": "rule_template"
+        },
+        {
+          "why": "出租人不得擅自进入已出租房屋；约定可随时进入、保留钥匙自由出入或无需通知，可能影响租客的居住安宁和隐私。合同是否构成承租人同意需结合签署、告知和实际使用情境个案判断。",
+          "page": 1,
+          "basis": "《住房租赁条例》第9条第3项（出租人不得擅自进入租赁住房，经承租人同意或者依法可以进入的除外）。规则仅提示核对进入条款，不判断合同约定是否已构成有效同意。",
+          "quote": "第八条 房屋检查\n甲方有权随时进入房屋检查，无需提前通知乙方。",
+          "title": "出租人可随时进入已出租房屋",
+          "locator": "第八条 房屋检查",
+          "rule_id": "R-LEASE-12",
+          "evidence": [
+            "合同与补充协议",
+            "进入通知与同意记录",
+            "门锁与钥匙交接记录",
+            "沟通记录"
+          ],
+          "confidence": 0.9702,
+          "risk_level": "medium",
+          "suggestion": "改为非紧急情况应提前通知并取得承租人同意；紧急抢修等依法可以进入的情形单独列明，并保留进入记录。",
+          "rule_version": "v0.2",
+          "explanation_kind": "rule_template"
+        },
+        {
+          "why": "承租人逾期付租时，一般应先给予合理催告或补正期限；未留催告期即可解除或没收押金，可能使轻微逾期承担过重后果。",
+          "page": 1,
+          "basis": "《民法典》第722条（承租人无正当理由未支付或迟延支付租金，出租人可请求在合理期限内支付；逾期不支付的，可解除合同）。",
+          "quote": "第九条 逾期付款\n乙方逾期支付租金超过 3 日的，甲方有权采取断水、断电、更换门锁等方式收回房屋。",
+          "title": "逾期支付租金即可解除合同或没收押金",
+          "locator": "第九条 逾期付款",
+          "rule_id": "R-LEASE-08",
+          "evidence": [
+            "付款记录",
+            "催告通知与送达记录",
+            "沟通记录",
+            "实际损失凭证"
+          ],
+          "confidence": 0.9702,
+          "risk_level": "medium",
+          "suggestion": "约定书面催告、合理补正期限和明确的解除条件；押金按实际损失结算，并保留付款与催告记录。",
+          "rule_version": "v0.2",
+          "explanation_kind": "rule_template"
+        }
+      ],
+      "missing_terms": [
+        {
+          "key": "deposit_return_time",
+          "label": "押金返还时间",
+          "suggestion": "请与出租方补充确认押金返还时间，以书面形式写入合同。"
+        }
+      ],
+      "revision_letter": "请补充或修改以下条款：\n1. 第五条 维修责任：维修责任全部由承租方承担。建议修改为：区分承租人使用不当造成的损坏与房屋主体、固定设施自然老化或原有故障，分别约定维修责任、响应时限和费用承担。\n2. 第六条 押金扣减：押金扣减包含自然损耗或正常磨损。建议修改为：明确自然损耗、正常磨损不属于押金扣除情形，并逐项列明可扣除情形、金额依据和凭证要求。\n3. 第七条 提前解除合同：提前解约同时没收押金并收取违约金。建议修改为：约定提前通知期限；押金在扣除实际损失后退还；违约金与实际损失相当并设置合理上限，明确二者不重复计算。\n4. 第九条 逾期付款：以断水断电、换锁或强行搬离迫使腾退。建议修改为：删除断水断电、换锁、强行搬离等约定；改为书面催告、协商或依法申请调解、仲裁、诉讼，并给合理腾退时间。\n5. 第八条 房屋检查：出租人可随时进入已出租房屋。建议修改为：改为非紧急情况应提前通知并取得承租人同意；紧急抢修等依法可以进入的情形单独列明，并保留进入记录。\n6. 第九条 逾期付款：逾期支付租金即可解除合同或没收押金。建议修改为：约定书面催告、合理补正期限和明确的解除条件；押金按实际损失结算，并保留付款与催告记录。\n- 补充押金返还时间。请与出租方补充确认押金返还时间，以书面形式写入合同。",
+      "confirmed_at": "2026-12-26T13:53:23.574549+00:00",
+      "created_at": "2026-12-26T13:52:44.851006+00:00",
+      "updated_at": "2026-12-26T13:53:23.575337+00:00"
+    }
+  ],
+  "claims": [
+    {
+      "id": "2f577578-1427-4d2b-a153-f78f832c0861",
+      "title": "墙面污渍修复费",
+      "amount": 1800.0,
+      "category": "repair",
+      "description": "房东称客厅墙面有污渍，要求整面墙重新粉刷，未提供维修票据。",
+      "contract_basis": "合同第六条：退租时，房屋的自然损耗、正常磨损均从押金中扣除。",
+      "evidence_item_id": "f0b26a92-3227-49d3-beff-05eb68ed7a66",
+      "created_at": "2026-12-26T21:58:53.032165+08:00"
+    },
+    {
+      "id": "48a98803-d032-49a7-9493-b0770e51b9cc",
+      "title": "窗帘清洗费",
+      "amount": 300.0,
+      "category": "cleaning",
+      "description": "房东要求承担全屋窗帘拆洗费，未提供清洗发票或价目依据。",
+      "contract_basis": null,
+      "evidence_item_id": null,
+      "created_at": "2026-12-26T21:59:10.560676+08:00"
+    }
+  ],
+  "reconciliations": [
+    {
+      "id": "9c9a7fd6-b73e-4209-9200-8c63a656cd67",
+      "case_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "revision": 1,
+      "deposit_amount": 10000.0,
+      "status": "confirmed",
+      "result": {
+        "claims": [
+          {
+            "title": "墙面污渍修复费",
+            "amount": 1800.0,
+            "support": "supported",
+            "claim_id": "2f577578-1427-4d2b-a153-f78f832c0861",
+            "deduction_low": 0.0,
+            "contract_basis": "合同第六条：退租时，房屋的自然损耗、正常磨损均从押金中扣除。",
+            "deduction_high": 1800.0,
+            "evidence_item_id": "f0b26a92-3227-49d3-beff-05eb68ed7a66"
+          },
+          {
+            "title": "窗帘清洗费",
+            "amount": 300.0,
+            "support": "insufficient",
+            "claim_id": "48a98803-d032-49a7-9493-b0770e51b9cc",
+            "deduction_low": 0.0,
+            "contract_basis": null,
+            "deduction_high": 0.0,
+            "evidence_item_id": null
+          }
+        ],
+        "review_id": "61580541-4ef3-4963-8844-d8117dc9e330",
+        "disclaimer": "参考值，非结论，不构成法律意见。支持程度只表示现有依据与证据是否齐全。",
+        "litigation": false,
+        "refund_low": 8200.0,
+        "refund_high": 10000.0,
+        "total_claims": 2100.0,
+        "manual_handoff": false,
+        "disputed_amount": 0.0,
+        "review_revision": 1
+      },
+      "input_hash": "16da390ade49b367fce06456a8fe2eca524b056ca3736d3b4ec6153ad1388add",
+      "confirmed_at": "2026-12-26T22:00:21.894386+08:00",
+      "created_at": "2026-12-26T21:59:37.855502+08:00"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "4811b92d-31ed-4704-b7f7-16847b2f4796",
+      "file_id": "fc358a56-c71c-43fe-9c86-3681a8490baf",
+      "checklist_key": "entry",
+      "captured_at": "2026-12-26T21:54:16.749000+08:00",
+      "timestamp_kind": "simulated",
+      "status": "archived",
+      "chain_hash": "cf4f5213e0fdcd36581634ec467d232ab5a41ad32f786c08383974e346ee6d87"
+    },
+    {
+      "id": "f0b26a92-3227-49d3-beff-05eb68ed7a66",
+      "file_id": "65cb9b93-7e78-4a7d-9cdf-a4749d6454b3",
+      "checklist_key": "living",
+      "captured_at": "2026-12-26T21:55:05.303000+08:00",
+      "timestamp_kind": "simulated",
+      "status": "archived",
+      "chain_hash": "f57a3b5413499edac7afada12747b4cc8fe7d7553169512ff8d5786548b32f33"
+    },
+    {
+      "id": "24bb255f-07e9-4956-8df4-8a5a4a4168c0",
+      "file_id": "f18586e2-6f45-4613-973e-7cb8d0346e73",
+      "checklist_key": "bedroom",
+      "captured_at": "2026-12-26T21:55:13.394000+08:00",
+      "timestamp_kind": "simulated",
+      "status": "archived",
+      "chain_hash": "1aafb865a96824578bf5f40f9f027a0058fb95bb2b8b9ff5dfe6415b38037d83"
+    },
+    {
+      "id": "5fc3203e-0ff8-4c4f-8fcc-b4942eabfdec",
+      "file_id": "3b1239f3-2e56-4f6e-ae6a-71b89d309845",
+      "checklist_key": "kitchen",
+      "captured_at": "2026-12-26T21:55:21.483000+08:00",
+      "timestamp_kind": "simulated",
+      "status": "archived",
+      "chain_hash": "2d9f93834c2886ca5a1a136fdf3c6b4bffaac92ed326c34560cfd451fb9251b4"
+    },
+    {
+      "id": "1ede5bbf-3571-4b96-aee9-35c34af3597d",
+      "file_id": "5e4df190-ffb3-4409-ab4a-e87f099cfbe3",
+      "checklist_key": "bathroom",
+      "captured_at": "2026-12-26T21:55:29.562000+08:00",
+      "timestamp_kind": "simulated",
+      "status": "archived",
+      "chain_hash": "50691ddf1f72b5a3bfa058145ef0d0e7ddbc8a4fad7e2d94b18b4907e4842947"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "811154f1-1d48-4a3d-aa65-bbd1863d61d8",
+      "case_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "trigger": "tenant_request",
+      "status": "pending",
+      "snapshot": {
+        "review": {
+          "id": "61580541-4ef3-4963-8844-d8117dc9e330",
+          "agent": {
+            "runId": "87f7fda2717143ea9aadeef912af4caf",
+            "steps": [
+              "extract",
+              "classify",
+              "explain_clause"
+            ],
+            "todos": [
+              {
+                "id": "clause-1",
+                "kind": "check_clause",
+                "message": "自然损耗责任无法确定，请核对原文。需要时可主动申请复核。",
+                "options": []
+              }
+            ],
+            "reason": "unclear_clause",
+            "status": "ready",
+            "guidance": null,
+            "inputRev": 1,
+            "riskScan": {
+              "hints": [
+                {
+                  "id": 1,
+                  "ref": 6,
+                  "title": "维修责任全部由承租方承担"
+                },
+                {
+                  "id": 2,
+                  "ref": 7,
+                  "title": "押金扣减包含自然损耗或正常磨损"
+                },
+                {
+                  "id": 3,
+                  "ref": 8,
+                  "title": "提前解约同时没收押金并收取违约金"
+                },
+                {
+                  "id": 5,
+                  "ref": 9,
+                  "title": "出租人可随时进入已出租房屋"
+                }
+              ],
+              "retry": false,
+              "reason": "",
+              "status": "ready",
+              "skipped": 0,
+              "accepted": 0,
+              "disputes": [],
+              "passages": [
+                {
+                  "id": 1,
+                  "page": 1,
+                  "text": "房屋租赁合同（合成测试材料，非真实租赁）\n甲方（出租方）：当事人\n乙方（承租方）：当事人"
+                },
+                {
+                  "id": 2,
+                  "page": 1,
+                  "text": "第一条 房屋基本情况"
+                },
+                {
+                  "id": 3,
+                  "page": 1,
+                  "text": "第二条 租赁期限"
+                },
+                {
+                  "id": 4,
+                  "page": 1,
+                  "text": "第三条 租金\n每月租金人民币 金额#1。"
+                },
+                {
+                  "id": 5,
+                  "page": 1,
+                  "text": "第四条 押金\n乙方于本合同签订时向甲方支付押金人民币 金额#2。\n个工作日内返还押金。"
+                },
+                {
+                  "id": 6,
+                  "page": 1,
+                  "text": "第五条 维修责任\n租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担。"
+                },
+                {
+                  "id": 7,
+                  "page": 1,
+                  "text": "第六条 押金扣减\n退租时，房屋的自然损耗、正常磨损均从押金中扣除。"
+                },
+                {
+                  "id": 8,
+                  "page": 1,
+                  "text": "第七条 提前解除合同\n乙方提前解除本合同的，押金不予退还，并应支付两个月租金作为违约金。"
+                },
+                {
+                  "id": 9,
+                  "page": 1,
+                  "text": "第八条 房屋检查\n甲方有权随时进入房屋检查，无需提前通知乙方。"
+                },
+                {
+                  "id": 10,
+                  "page": 1,
+                  "text": "第九条 逾期付款"
+                },
+                {
+                  "id": 11,
+                  "page": 2,
+                  "text": "第十条 其他"
+                }
+              ],
+              "rejected": 0,
+              "reviewed": 0,
+              "auxiliary": [],
+              "previewDigest": "925115f0bc91788895b81eac6168fb29a7d18bf322a80002445bb45214f79626",
+              "excludedSentences": 10
+            },
+            "semantic": {
+              "calls": 0,
+              "reason": "",
+              "source": "none",
+              "status": "ready",
+              "history": [],
+              "question": null,
+              "readings": [],
+              "snippets": [
+                {
+                  "id": 1,
+                  "page": 1,
+                  "text": "乙方于本合同签订时向甲方支付押金金额#1",
+                  "topic": "deposit"
+                },
+                {
+                  "id": 2,
+                  "page": 1,
+                  "text": "维修责任",
+                  "topic": "repair"
+                },
+                {
+                  "id": 3,
+                  "page": 1,
+                  "text": "租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担",
+                  "topic": "repair"
+                },
+                {
+                  "id": 4,
+                  "page": 1,
+                  "text": "退租时，房屋的自然损耗、正常磨损均从押金中扣除",
+                  "topic": "wear"
+                }
+              ],
+              "conflicts": []
+            },
+            "clauseRisk": "review",
+            "depositFen": 1000000,
+            "depositRef": "乙方于本合同签订时向甲方支付押金人民币 10000 元。",
+            "progressRev": 1,
+            "selectedRefs": [],
+            "selectedOptionId": null
+          },
+          "pages": [
+            {
+              "page": 1,
+              "text": "房屋租赁合同（合成测试材料，非真实租赁）\n甲方（出租方）：张测试\n乙方（承租方）：林试用\n身份证号仅为测试占位：甲方 310000199001010000，乙方 310000199202020000\n签订地点：上海市测试区测试路 100 号\n第一条 房屋基本情况\n甲方将位于上海市测试路 100 弄 1 号 101 室的房屋出租给乙方居住使用，建筑面积 45 平方米。\n第二条 租赁期限\n租赁期限为 12 个月，自 2026 年 12 月 1 日起至 2027 年 11 月 30 日止。\n第三条 租金\n每月租金人民币 5000 元。乙方应于每月 5 日前向甲方支付当月租金。\n第四条 押金\n乙方于本合同签订时向甲方支付押金人民币 10000 元。租赁期满或合同解除后，甲方应在退租验收后 7\n个工作日内返还押金。\n第五条 维修责任\n租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担。\n第六条 押金扣减\n退租时，房屋的自然损耗、正常磨损均从押金中扣除。\n第七条 提前解除合同\n乙方提前解除本合同的，押金不予退还，并应支付两个月租金作为违约金。\n第八条 房屋检查\n甲方有权随时进入房屋检查，无需提前通知乙方。\n第九条 逾期付款\n乙方逾期支付租金超过 3 日的，甲方有权采取断水、断电、更换门锁等方式收回房屋。",
+              "confidence": 0.99,
+              "needs_review": false
+            },
+            {
+              "page": 2,
+              "text": "第十条 其他\n本合同一式两份，甲乙双方各执一份，自双方签字之日起生效。\n甲方（签字）：张测试            乙方（签字）：林试用\n签订日期：2026 年 11 月 20 日",
+              "confidence": 0.99,
+              "needs_review": false
+            }
+          ],
+          "fields": {
+            "repair": {
+              "raw": "发现维修条款",
+              "value": true
+            },
+            "deposit": {
+              "raw": "乙方于本合同签订时向甲方支付押金人民币 10000 元。",
+              "value": 10000.0
+            },
+            "penalty": {
+              "raw": "发现违约金或赔偿条款",
+              "value": true
+            },
+            "lease_term": {
+              "raw": "租赁期限为 12 个月",
+              "value": "租赁期限为 12 个月"
+            },
+            "monthly_rent": {
+              "raw": "每月租金人民币 5000 元",
+              "value": 5000.0
+            }
+          },
+          "status": "completed",
+          "case_id": "96c217ce-164f-497d-818e-eaff303d1763",
+          "file_id": "ca62a0ed-9621-4b6e-9f0c-179867d30da5",
+          "findings": [
+            {
+              "why": "房屋主体和固定设施自然老化、原有故障等通常不属于承租人过错；把全部维修费用转给承租方，可能扩大租客责任。",
+              "page": 1,
+              "basis": "《民法典》第712条（出租人负维修义务，当事人另有约定除外）、第713条（因承租人过错致维修的，出租人不承担该义务）。仅提示核对责任范围，不判断条款效力。",
+              "quote": "第五条 维修责任\n租赁期间，房屋主体结构维修费用及固定设施维修费用全部由乙方承担。",
+              "title": "维修责任全部由承租方承担",
+              "locator": "第五条 维修责任",
+              "rule_id": "R-LEASE-01",
+              "evidence": [
+                "入住时设施状态记录",
+                "故障发生时的照片或报修记录",
+                "维修项目与报价明细"
+              ],
+              "confidence": 0.9702,
+              "risk_level": "high",
+              "suggestion": "区分承租人使用不当造成的损坏与房屋主体、固定设施自然老化或原有故障，分别约定维修责任、响应时限和费用承担。",
+              "rule_version": "v0.2",
+              "explanation_kind": "rule_template"
+            },
+            {
+              "why": "正常使用产生的自然损耗通常不属于承租人赔偿范围；将其列入押金扣减，可能扩大出租人的扣款空间。",
+              "page": 1,
+              "basis": "《住房租赁条例》第10条（押金数额、返还时间和扣减情形应约定；除约定情形外，出租人无正当理由不得扣减押金）、《民法典》第710条（按约定或租赁物性质使用致损耗，不承担赔偿责任）。",
+              "quote": "第六条 押金扣减\n退租时，房屋的自然损耗、正常磨损均从押金中扣除。",
+              "title": "押金扣减包含自然损耗或正常磨损",
+              "locator": "第六条 押金扣减",
+              "rule_id": "R-LEASE-02",
+              "evidence": [
+                "交房清单",
+                "入住时各区域照片或视频",
+                "退租时对照记录",
+                "维修票据与扣款明细"
+              ],
+              "confidence": 0.9702,
+              "risk_level": "high",
+              "suggestion": "明确自然损耗、正常磨损不属于押金扣除情形，并逐项列明可扣除情形、金额依据和凭证要求。",
+              "rule_version": "v0.2",
+              "explanation_kind": "rule_template"
+            },
+            {
+              "why": "押金不退与违约金同时适用，可能形成双重扣减；两项合计是否明显高于出租人的实际损失，需要结合通知期、重新出租情况和损失凭证核对。",
+              "page": 1,
+              "basis": "《民法典》第585条（约定的违约金过分高于造成的损失的，可请求适当减少）。规则仅提示核对双重责任与损失是否相当，不直接判断违约金是否过高。",
+              "quote": "第七条 提前解除合同\n乙方提前解除本合同的，押金不予退还，并应支付两个月租金作为违约金。",
+              "title": "提前解约同时没收押金并收取违约金",
+              "locator": "第七条 提前解除合同",
+              "rule_id": "R-LEASE-04",
+              "evidence": [
+                "提前通知记录",
+                "与出租人的沟通记录",
+                "实际损失凭证",
+                "同地段租金行情"
+              ],
+              "confidence": 0.9702,
+              "risk_level": "high",
+              "suggestion": "约定提前通知期限；押金在扣除实际损失后退还；违约金与实际损失相当并设置合理上限，明确二者不重复计算。",
+              "rule_version": "v0.2",
+              "explanation_kind": "rule_template"
+            },
+            {
+              "why": "出租人即使主张欠租或合同解除，也应通过催告、协商或依法解决；以断水断电、换锁、威胁、强行清退等方式迫使腾退，可能构成《住房租赁条例》第12条禁止的暴力、威胁或其他非法方式，需结合具体情境核对。",
+              "page": 1,
+              "basis": "《住房租赁条例》第12条（出租人依法解除合同应通知并留合理腾退时间；不得采取暴力、威胁或者其他非法方式迫使解除合同或腾退）。断水断电、换锁是否属于“其他非法方式”需结合情境判断，规则不直接认定违法。",
+              "quote": "第九条 逾期付款\n乙方逾期支付租金超过 3 日的，甲方有权采取断水、断电、更换门锁等方式收回房屋。",
+              "title": "以断水断电、换锁或强行搬离迫使腾退",
+              "locator": "第九条 逾期付款",
+              "rule_id": "R-LEASE-05",
+              "evidence": [
+                "催缴与解除通知",
+                "双方沟通记录",
+                "现场照片或视频",
+                "报警或投诉记录"
+              ],
+              "confidence": 0.9702,
+              "risk_level": "high",
+              "suggestion": "删除断水断电、换锁、强行搬离等约定；改为书面催告、协商或依法申请调解、仲裁、诉讼，并给合理腾退时间。",
+              "rule_version": "v0.2",
+              "explanation_kind": "rule_template"
+            },
+            {
+              "why": "出租人不得擅自进入已出租房屋；约定可随时进入、保留钥匙自由出入或无需通知，可能影响租客的居住安宁和隐私。合同是否构成承租人同意需结合签署、告知和实际使用情境个案判断。",
+              "page": 1,
+              "basis": "《住房租赁条例》第9条第3项（出租人不得擅自进入租赁住房，经承租人同意或者依法可以进入的除外）。规则仅提示核对进入条款，不判断合同约定是否已构成有效同意。",
+              "quote": "第八条 房屋检查\n甲方有权随时进入房屋检查，无需提前通知乙方。",
+              "title": "出租人可随时进入已出租房屋",
+              "locator": "第八条 房屋检查",
+              "rule_id": "R-LEASE-12",
+              "evidence": [
+                "合同与补充协议",
+                "进入通知与同意记录",
+                "门锁与钥匙交接记录",
+                "沟通记录"
+              ],
+              "confidence": 0.9702,
+              "risk_level": "medium",
+              "suggestion": "改为非紧急情况应提前通知并取得承租人同意；紧急抢修等依法可以进入的情形单独列明，并保留进入记录。",
+              "rule_version": "v0.2",
+              "explanation_kind": "rule_template"
+            },
+            {
+              "why": "承租人逾期付租时，一般应先给予合理催告或补正期限；未留催告期即可解除或没收押金，可能使轻微逾期承担过重后果。",
+              "page": 1,
+              "basis": "《民法典》第722条（承租人无正当理由未支付或迟延支付租金，出租人可请求在合理期限内支付；逾期不支付的，可解除合同）。",
+              "quote": "第九条 逾期付款\n乙方逾期支付租金超过 3 日的，甲方有权采取断水、断电、更换门锁等方式收回房屋。",
+              "title": "逾期支付租金即可解除合同或没收押金",
+              "locator": "第九条 逾期付款",
+              "rule_id": "R-LEASE-08",
+              "evidence": [
+                "付款记录",
+                "催告通知与送达记录",
+                "沟通记录",
+                "实际损失凭证"
+              ],
+              "confidence": 0.9702,
+              "risk_level": "medium",
+              "suggestion": "约定书面催告、合理补正期限和明确的解除条件；押金按实际损失结算，并保留付款与催告记录。",
+              "rule_version": "v0.2",
+              "explanation_kind": "rule_template"
+            }
+          ],
+          "revision": 1,
+          "created_at": "2026-12-26T13:52:44.851006+00:00",
+          "updated_at": "2026-12-26T13:53:23.575337+00:00",
+          "confirmed_at": "2026-12-26T13:53:23.574549+00:00",
+          "missing_terms": [
+            {
+              "key": "deposit_return_time",
+              "label": "押金返还时间",
+              "suggestion": "请与出租方补充确认押金返还时间，以书面形式写入合同。"
+            }
+          ],
+          "revision_letter": "请补充或修改以下条款：\n1. 第五条 维修责任：维修责任全部由承租方承担。建议修改为：区分承租人使用不当造成的损坏与房屋主体、固定设施自然老化或原有故障，分别约定维修责任、响应时限和费用承担。\n2. 第六条 押金扣减：押金扣减包含自然损耗或正常磨损。建议修改为：明确自然损耗、正常磨损不属于押金扣除情形，并逐项列明可扣除情形、金额依据和凭证要求。\n3. 第七条 提前解除合同：提前解约同时没收押金并收取违约金。建议修改为：约定提前通知期限；押金在扣除实际损失后退还；违约金与实际损失相当并设置合理上限，明确二者不重复计算。\n4. 第九条 逾期付款：以断水断电、换锁或强行搬离迫使腾退。建议修改为：删除断水断电、换锁、强行搬离等约定；改为书面催告、协商或依法申请调解、仲裁、诉讼，并给合理腾退时间。\n5. 第八条 房屋检查：出租人可随时进入已出租房屋。建议修改为：改为非紧急情况应提前通知并取得承租人同意；紧急抢修等依法可以进入的情形单独列明，并保留进入记录。\n6. 第九条 逾期付款：逾期支付租金即可解除合同或没收押金。建议修改为：约定书面催告、合理补正期限和明确的解除条件；押金按实际损失结算，并保留付款与催告记录。\n- 补充押金返还时间。请与出租方补充确认押金返还时间，以书面形式写入合同。",
+          "rule_version_id": "8ef469ab-6b84-4534-8696-7112f88159aa"
+        },
+        "reconciliation": {
+          "id": "9c9a7fd6-b73e-4209-9200-8c63a656cd67",
+          "result": {
+            "claims": [
+              {
+                "title": "墙面污渍修复费",
+                "amount": 1800.0,
+                "support": "supported",
+                "claim_id": "2f577578-1427-4d2b-a153-f78f832c0861",
+                "deduction_low": 0.0,
+                "contract_basis": "合同第六条：退租时，房屋的自然损耗、正常磨损均从押金中扣除。",
+                "deduction_high": 1800.0,
+                "evidence_item_id": "f0b26a92-3227-49d3-beff-05eb68ed7a66"
+              },
+              {
+                "title": "窗帘清洗费",
+                "amount": 300.0,
+                "support": "insufficient",
+                "claim_id": "48a98803-d032-49a7-9493-b0770e51b9cc",
+                "deduction_low": 0.0,
+                "contract_basis": null,
+                "deduction_high": 0.0,
+                "evidence_item_id": null
+              }
+            ],
+            "review_id": "61580541-4ef3-4963-8844-d8117dc9e330",
+            "disclaimer": "参考值，非结论，不构成法律意见。支持程度只表示现有依据与证据是否齐全。",
+            "litigation": false,
+            "refund_low": 8200.0,
+            "refund_high": 10000.0,
+            "total_claims": 2100.0,
+            "manual_handoff": false,
+            "disputed_amount": 0.0,
+            "review_revision": 1
+          },
+          "status": "confirmed",
+          "case_id": "96c217ce-164f-497d-818e-eaff303d1763",
+          "revision": 1,
+          "created_at": "2026-12-26T21:59:37.855502+08:00",
+          "input_hash": "16da390ade49b367fce06456a8fe2eca524b056ca3736d3b4ec6153ad1388add",
+          "confirmed_at": "2026-12-26T22:00:21.894386+08:00",
+          "deposit_amount": 10000.0
+        }
+      },
+      "assigned_to_id": null,
+      "opinion": null,
+      "escalated_at": null,
+      "created_at": "2026-12-26T22:01:54.811364+08:00",
+      "updated_at": "2026-12-26T22:01:54.811366+08:00"
+    }
+  ],
+  "materials": [
+    {
+      "id": "b1b49301-76ad-449e-b635-34d28d17d2df",
+      "case_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "reconciliation_id": "9c9a7fd6-b73e-4209-9200-8c63a656cd67",
+      "channel": "12315",
+      "status": "confirmed",
+      "content": {
+        "draft": "张江一居室 · 2026 退租的争议材料草稿。押金参考返还区间为 8200.0 至 10000.0 元。",
+        "title": "张江一居室 · 2026 退租",
+        "channel": "12315",
+        "timeline": [
+          {
+            "at": "2026-12-26T21:54:52.655695+08:00",
+            "event": "归档存证 entry"
+          },
+          {
+            "at": "2026-12-26T21:55:07.761279+08:00",
+            "event": "归档存证 living"
+          },
+          {
+            "at": "2026-12-26T21:55:15.823898+08:00",
+            "event": "归档存证 bedroom"
+          },
+          {
+            "at": "2026-12-26T21:55:23.880277+08:00",
+            "event": "归档存证 kitchen"
+          },
+          {
+            "at": "2026-12-26T21:55:31.930891+08:00",
+            "event": "归档存证 bathroom"
+          }
+        ],
+        "requirements": [
+          "租赁合同",
+          "押金核算表",
+          "入住存证包",
+          "房东主张与沟通记录",
+          "身份证明"
+        ],
+        "reconciliation": {
+          "id": "9c9a7fd6-b73e-4209-9200-8c63a656cd67",
+          "claims": [
+            {
+              "title": "墙面污渍修复费",
+              "amount": 1800.0,
+              "support": "supported",
+              "claim_id": "2f577578-1427-4d2b-a153-f78f832c0861",
+              "deduction_low": 0.0,
+              "contract_basis": "合同第六条：退租时，房屋的自然损耗、正常磨损均从押金中扣除。",
+              "deduction_high": 1800.0,
+              "evidence_item_id": "f0b26a92-3227-49d3-beff-05eb68ed7a66"
+            },
+            {
+              "title": "窗帘清洗费",
+              "amount": 300.0,
+              "support": "insufficient",
+              "claim_id": "48a98803-d032-49a7-9493-b0770e51b9cc",
+              "deduction_low": 0.0,
+              "contract_basis": null,
+              "deduction_high": 0.0,
+              "evidence_item_id": null
+            }
+          ],
+          "revision": 1,
+          "review_id": "61580541-4ef3-4963-8844-d8117dc9e330",
+          "disclaimer": "参考值，非结论，不构成法律意见。支持程度只表示现有依据与证据是否齐全。",
+          "litigation": false,
+          "refund_low": 8200.0,
+          "refund_high": 10000.0,
+          "total_claims": 2100.0,
+          "manual_handoff": false,
+          "disputed_amount": 0.0,
+          "review_revision": 1
+        },
+        "evidence_manifest": [
+          {
+            "id": "4811b92d-31ed-4704-b7f7-16847b2f4796",
+            "name": "evidence-entry.jpg",
+            "reason": "legacy",
+            "sha256": "5739a60fb38408917849738440b613cc9268f2c2e9937ddad76fd7a226cd3b96",
+            "claim_id": null
+          },
+          {
+            "id": "f0b26a92-3227-49d3-beff-05eb68ed7a66",
+            "name": "evidence-living.jpg",
+            "reason": "legacy",
+            "sha256": "0ca48fb40b7159c892fa8dd85ee24881e913989c233f8f5a5ac10bcacf31e8d6",
+            "claim_id": null
+          },
+          {
+            "id": "24bb255f-07e9-4956-8df4-8a5a4a4168c0",
+            "name": "evidence-bedroom.jpg",
+            "reason": "legacy",
+            "sha256": "f121425def2d5af62aacbf470378721ad23b42df5efdc0a63ecfd8f9d4c21be0",
+            "claim_id": null
+          },
+          {
+            "id": "5fc3203e-0ff8-4c4f-8fcc-b4942eabfdec",
+            "name": "evidence-kitchen.jpg",
+            "reason": "legacy",
+            "sha256": "9419b2d54efae8292513697c33067bb99f19948ddf1678516bbc9136713a7eda",
+            "claim_id": null
+          },
+          {
+            "id": "1ede5bbf-3571-4b96-aee9-35c34af3597d",
+            "name": "evidence-bathroom.jpg",
+            "reason": "legacy",
+            "sha256": "df3e613bc9aad276663cf602528252d8ed994a18b7297b8e041bd0bbfd2a76b6",
+            "claim_id": null
+          }
+        ],
+        "evidence_directory": [
+          "evidence-entry.jpg",
+          "evidence-living.jpg",
+          "evidence-bedroom.jpg",
+          "evidence-kitchen.jpg",
+          "evidence-bathroom.jpg"
+        ]
+      },
+      "confirmed_at": "2026-12-26T22:01:25.991395+08:00",
+      "exported_file_id": "33bd74d8-8f30-4346-b277-f55d7d338258",
+      "created_at": "2026-12-26T22:00:47.623723+08:00"
+    }
+  ],
+  "audit": [
+    {
+      "action": "注册租客账号",
+      "resource_type": "user",
+      "resource_id": "667ef80c-7728-449b-b4b9-4766cbee9ccb",
+      "detail": {
+        "role": "tenant",
+        "method": "phone_password"
+      },
+      "created_at": "2026-12-26T21:49:05.737627+08:00"
+    },
+    {
+      "action": "登录",
+      "resource_type": "user",
+      "resource_id": "667ef80c-7728-449b-b4b9-4766cbee9ccb",
+      "detail": {
+        "method": "password"
+      },
+      "created_at": "2026-12-26T21:49:05.737628+08:00"
+    },
+    {
+      "action": "创建案件",
+      "resource_type": "case",
+      "resource_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "detail": {},
+      "created_at": "2026-12-26T21:49:24.053870+08:00"
+    },
+    {
+      "action": "更新案件",
+      "resource_type": "case",
+      "resource_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "detail": {
+        "revision": 2
+      },
+      "created_at": "2026-12-26T21:49:32.898625+08:00"
+    },
+    {
+      "action": "上传案件文件",
+      "resource_type": "file",
+      "resource_id": "8bc6aa87-cc6d-4381-83a9-3a5aebb8c26e",
+      "detail": {
+        "kind": "contract",
+        "sha256": "466f015f9077706e27f4384c01d90c0d3d7650719da90eb1f4f9ea86dc28415c"
+      },
+      "created_at": "2026-12-26T21:50:40.875188+08:00"
+    },
+    {
+      "action": "提交合同审查",
+      "resource_type": "contract_review",
+      "resource_id": "42ce78f7-8c46-4f3a-94f0-337efe49627f",
+      "detail": {},
+      "created_at": "2026-12-26T21:50:40.889435+08:00"
+    },
+    {
+      "action": "上传案件文件",
+      "resource_type": "file",
+      "resource_id": "ca62a0ed-9621-4b6e-9f0c-179867d30da5",
+      "detail": {
+        "kind": "contract",
+        "sha256": "dc071059d1b544e321121381723bb0e4d533104868cf519e059c7bdee503a189"
+      },
+      "created_at": "2026-12-26T21:52:44.845504+08:00"
+    },
+    {
+      "action": "提交合同审查",
+      "resource_type": "contract_review",
+      "resource_id": "61580541-4ef3-4963-8844-d8117dc9e330",
+      "detail": {},
+      "created_at": "2026-12-26T21:52:44.851624+08:00"
+    },
+    {
+      "action": "确认合同审查",
+      "resource_type": "contract_review",
+      "resource_id": "61580541-4ef3-4963-8844-d8117dc9e330",
+      "detail": {
+        "revision": 1
+      },
+      "created_at": "2026-12-26T21:53:23.574709+08:00"
+    },
+    {
+      "action": "导出修订函",
+      "resource_type": "contract_review",
+      "resource_id": "61580541-4ef3-4963-8844-d8117dc9e330",
+      "detail": {},
+      "created_at": "2026-12-26T21:53:28.662118+08:00"
+    },
+    {
+      "action": "上传案件文件",
+      "resource_type": "file",
+      "resource_id": "fc358a56-c71c-43fe-9c86-3681a8490baf",
+      "detail": {
+        "kind": "evidence",
+        "sha256": "5739a60fb38408917849738440b613cc9268f2c2e9937ddad76fd7a226cd3b96"
+      },
+      "created_at": "2026-12-26T21:54:16.747810+08:00"
+    },
+    {
+      "action": "暂存存证",
+      "resource_type": "evidence",
+      "resource_id": "4811b92d-31ed-4704-b7f7-16847b2f4796",
+      "detail": {},
+      "created_at": "2026-12-26T21:54:16.759224+08:00"
+    },
+    {
+      "action": "上传案件文件",
+      "resource_type": "file",
+      "resource_id": "65cb9b93-7e78-4a7d-9cdf-a4749d6454b3",
+      "detail": {
+        "kind": "evidence",
+        "sha256": "0ca48fb40b7159c892fa8dd85ee24881e913989c233f8f5a5ac10bcacf31e8d6"
+      },
+      "created_at": "2026-12-26T21:55:05.300950+08:00"
+    },
+    {
+      "action": "暂存存证",
+      "resource_type": "evidence",
+      "resource_id": "f0b26a92-3227-49d3-beff-05eb68ed7a66",
+      "detail": {},
+      "created_at": "2026-12-26T21:55:05.313536+08:00"
+    },
+    {
+      "action": "上传案件文件",
+      "resource_type": "file",
+      "resource_id": "f18586e2-6f45-4613-973e-7cb8d0346e73",
+      "detail": {
+        "kind": "evidence",
+        "sha256": "f121425def2d5af62aacbf470378721ad23b42df5efdc0a63ecfd8f9d4c21be0"
+      },
+      "created_at": "2026-12-26T21:55:13.392397+08:00"
+    },
+    {
+      "action": "暂存存证",
+      "resource_type": "evidence",
+      "resource_id": "24bb255f-07e9-4956-8df4-8a5a4a4168c0",
+      "detail": {},
+      "created_at": "2026-12-26T21:55:13.403977+08:00"
+    },
+    {
+      "action": "上传案件文件",
+      "resource_type": "file",
+      "resource_id": "3b1239f3-2e56-4f6e-ae6a-71b89d309845",
+      "detail": {
+        "kind": "evidence",
+        "sha256": "9419b2d54efae8292513697c33067bb99f19948ddf1678516bbc9136713a7eda"
+      },
+      "created_at": "2026-12-26T21:55:21.480754+08:00"
+    },
+    {
+      "action": "暂存存证",
+      "resource_type": "evidence",
+      "resource_id": "5fc3203e-0ff8-4c4f-8fcc-b4942eabfdec",
+      "detail": {},
+      "created_at": "2026-12-26T21:55:21.495959+08:00"
+    },
+    {
+      "action": "上传案件文件",
+      "resource_type": "file",
+      "resource_id": "5e4df190-ffb3-4409-ab4a-e87f099cfbe3",
+      "detail": {
+        "kind": "evidence",
+        "sha256": "df3e613bc9aad276663cf602528252d8ed994a18b7297b8e041bd0bbfd2a76b6"
+      },
+      "created_at": "2026-12-26T21:55:29.557762+08:00"
+    },
+    {
+      "action": "暂存存证",
+      "resource_type": "evidence",
+      "resource_id": "1ede5bbf-3571-4b96-aee9-35c34af3597d",
+      "detail": {},
+      "created_at": "2026-12-26T21:55:29.573438+08:00"
+    },
+    {
+      "action": "导出存证包",
+      "resource_type": "case",
+      "resource_id": "96c217ce-164f-497d-818e-eaff303d1763",
+      "detail": {},
+      "created_at": "2026-12-26T21:55:51.396130+08:00"
+    },
+    {
+      "action": "添加房东主张",
+      "resource_type": "claim",
+      "resource_id": "2f577578-1427-4d2b-a153-f78f832c0861",
+      "detail": {},
+      "created_at": "2026-12-26T21:58:53.033675+08:00"
+    },
+    {
+      "action": "添加房东主张",
+      "resource_type": "claim",
+      "resource_id": "48a98803-d032-49a7-9493-b0770e51b9cc",
+      "detail": {},
+      "created_at": "2026-12-26T21:59:10.561311+08:00"
+    },
+    {
+      "action": "生成押金核算",
+      "resource_type": "reconciliation",
+      "resource_id": "9c9a7fd6-b73e-4209-9200-8c63a656cd67",
+      "detail": {
+        "revision": 1
+      },
+      "created_at": "2026-12-26T21:59:37.856088+08:00"
+    },
+    {
+      "action": "确认押金核算",
+      "resource_type": "reconciliation",
+      "resource_id": "9c9a7fd6-b73e-4209-9200-8c63a656cd67",
+      "detail": {
+        "revision": 1
+      },
+      "created_at": "2026-12-26T22:00:21.894486+08:00"
+    },
+    {
+      "action": "组装争议材料",
+      "resource_type": "material",
+      "resource_id": "b1b49301-76ad-449e-b635-34d28d17d2df",
+      "detail": {
+        "channel": "12315"
+      },
+      "created_at": "2026-12-26T22:00:47.624997+08:00"
+    },
+    {
+      "action": "确认争议材料",
+      "resource_type": "material",
+      "resource_id": "b1b49301-76ad-449e-b635-34d28d17d2df",
+      "detail": {},
+      "created_at": "2026-12-26T22:01:25.991494+08:00"
+    },
+    {
+      "action": "导出争议材料",
+      "resource_type": "material",
+      "resource_id": "b1b49301-76ad-449e-b635-34d28d17d2df",
+      "detail": {},
+      "created_at": "2026-12-26T22:01:27.258581+08:00"
+    },
+    {
+      "action": "创建人工交接",
+      "resource_type": "handoff",
+      "resource_id": "811154f1-1d48-4a3d-aa65-bbd1863d61d8",
+      "detail": {
+        "trigger": "tenant_request"
+      },
+      "created_at": "2026-12-26T22:01:54.812926+08:00"
+    }
+  ]
+}
