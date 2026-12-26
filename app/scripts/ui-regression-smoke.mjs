@@ -13,7 +13,7 @@ const chromePath =
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe')
 const phone = `137${String(Date.now()).slice(-8)}`
-const contractFile = path.resolve('demo', 'contract-3500.txt')
+const contractFile = path.resolve('demo', '演示上传文件/01_合同审查/主流程合同-3500元.txt')
 
 const browser = await puppeteer.launch({
   executablePath: chromePath,
@@ -158,7 +158,7 @@ try {
   await waitForText('按物件和材料类型核对缺口', 15000)
 
   const photoInput = await page.$('.area-list input[type="file"]')
-  await photoInput.uploadFile(path.resolve('demo/evidence-01-entry.png'), path.resolve('demo/evidence-02-living.png'))
+  await photoInput.uploadFile(path.resolve('demo/演示上传文件/02_入住存证照片/01_玄关-入住照片.png'), path.resolve('demo/演示上传文件/02_入住存证照片/02_客厅-入住照片.png'))
   await waitForText('2 张照片已暂存')
   await page.click('.evidence-photo-open')
   await page.waitForFunction(() => document.querySelector('.evidence-preview-media')?.naturalWidth > 0)

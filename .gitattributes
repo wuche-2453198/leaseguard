@@ -1,0 +1,7 @@
+# Demo PDFs and images are binary; never apply CRLF conversion on checkout.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary

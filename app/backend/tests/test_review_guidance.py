@@ -19,7 +19,7 @@ from backend.tests.test_mvp_domain import _create_case, _drain_jobs, _register
 from backend.tests.test_review_agent import DEMO, submit
 
 CONFLICT = "第一条 押金为6200元。\n第二条 补充协议约定押金6500元。乙方无需赔偿自然损耗。"
-DEMO_TEXT = (DEMO / "contract-3500.txt").read_text(encoding="utf-8")
+DEMO_TEXT = (DEMO / "演示上传文件/01_合同审查/主流程合同-3500元.txt").read_text(encoding="utf-8")
 PAYMENT_FINDING = "原文有 2 个不同押金金额，共 2 处引用，尚未选定。"
 PAYMENT_AFTER_PICK = "合同中已定位押金约定，实际付款仍需对照凭证。"
 PAYMENT_PLAN = {"gap": "payment", "tool": "deposit_refs", "ask": "receipt", "ifMissing": "transfer"}

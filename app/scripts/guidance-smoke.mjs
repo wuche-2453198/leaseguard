@@ -14,7 +14,7 @@ const chromePath =
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe')
 const phone = `136${String(Date.now()).slice(-8)}`
-const contractFile = path.resolve('demo', 'contract-agent-conflict.txt')
+const contractFile = path.resolve('demo', '演示上传文件/01_合同审查/Agent双押金合同-6200与6500元.txt')
 const shotsDir = process.env.GUIDANCE_SHOTS_DIR
 if (shotsDir) await mkdir(shotsDir, { recursive: true })
 

@@ -62,14 +62,14 @@
 
 ## 第七轮 · 可选模型建议复核
 
-在第六轮环境中配置模型服务，使用[双冲突合成样例](demo/contract-semantic.txt)。用户先查看将发送的片段并同意，模型再辅助检查自然损耗、维修责任和押金矛盾，最多追问两次。无需新数据库迁移。原有本地流程可以独立运行。
+在第六轮环境中配置模型服务，使用[双冲突合成样例](demo/演示上传文件/01_合同审查/模型建议合同-语义冲突.txt)。用户先查看将发送的片段并同意，模型再辅助检查自然损耗、维修责任和押金矛盾，最多追问两次。无需新数据库迁移。原有本地流程可以独立运行。
 
 - [服务配置、HTTP 契约与前端状态](contracts/SEMANTIC.md)
 - [实验输入、服务调用、失败样例和复测](evidence/agent/round7.md)
 
 ## agent-integration 第六轮
 
-进入 app 后先备份已有数据并运行 `npm run db:migrate`，再启动 API、Worker 和网页。新迁移为 `af6100de0001`。用[双押金合成合同](demo/contract-agent-conflict.txt)体验候选核对、刷新恢复与核算联动。旧审查需重新分析才会生成待办。本轮运行本地编排，无需模型密钥。
+进入 app 后先备份已有数据并运行 `npm run db:migrate`，再启动 API、Worker 和网页。新迁移为 `af6100de0001`。用[双押金合成合同](demo/演示上传文件/01_合同审查/Agent双押金合同-6200与6500元.txt)体验候选核对、刷新恢复与核算联动。旧审查需重新分析才会生成待办。本轮运行本地编排，无需模型密钥。
 
 - [前后端接口与接入步骤](contracts/AGENT.md)
 - [开发过程、七组 PoC 结果及失败复测](evidence/agent/round6.md)
@@ -195,7 +195,14 @@ backend\.venv\Scripts\python.exe -m backend.cli reset-password --username counse
 
 ## 演示文件
 
-[`demo/`](demo/README.md) 里放了一整套浏览器演示用的**合成输入文件**：`contract-3500.txt` / `.pdf` / `.png`（合成租赁合同，命中 3 条 v0.2 高风险规则：维修责任、自然损耗扣押金、提前解约双重责任）和 `evidence-01-entry.png` 至 `evidence-06-balcony.png`（对应玄关/客厅/卧室/厨房/卫生间/阳台六个存证区域，图上带「合成样例 · 非真实证据」标识）；另有 `rule-v0.2-demo.yaml` 与 `regression-v0.2-demo.json` 供「规则运营」页粘贴演示。在页面上传时直接选择 `app/demo/` 下的文件即可，推荐路线见 [`demo/README.md`](demo/README.md)。
+[`demo/演示上传文件/`](demo/演示上传文件/README.md) 已按场景整理成中文目录和中文文件名，可直接在浏览器上传框里选择：
+
+- `01_合同审查/`：主流程合同 `主流程合同-3500元.txt/.pdf/.png`、`Agent双押金合同-6200与6500元.txt`、`模型建议合同-语义冲突.txt`
+- `02_入住存证照片/`：玄关、客厅、卧室、厨房、卫生间、阳台六类合成存证图
+- `03_Agent物件补证/`：原房出租权限、换房与交接、换锁等核对项对应的合成 PDF 和门锁照片
+- `04_规则运营-可选/`：规则库 YAML 与回归集 JSON
+
+完整对应表、上传顺序和注意事项见 [`demo/演示上传文件/README.md`](demo/演示上传文件/README.md)。文件均为合成演示材料，不包含真实个人信息。
 
 ## 测试
 

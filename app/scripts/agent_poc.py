@@ -55,11 +55,11 @@ def replay(name, pages):
 
 
 def run():
-    demo = (DEMO / "contract-3500.txt").read_text(encoding="utf-8")
+    demo = (DEMO / "演示上传文件/01_合同审查/主流程合同-3500元.txt").read_text(encoding="utf-8")
     inputs = {
         "original": demo,
         "negation": demo.replace("自然损耗可从", "自然损耗不得从"),
-        "supplement": (DEMO / "contract-agent-conflict.txt").read_text(encoding="utf-8"),
+        "supplement": (DEMO / "演示上传文件/01_合同审查/Agent双押金合同-6200与6500元.txt").read_text(encoding="utf-8"),
         "repeat": "押金为2,500.50元。保证金为2500.50元。",
         "missing": "月租5000元，押金金额另议。",
         "over-limit": "甲" * 12001 + "押金为3500元。",
@@ -68,8 +68,8 @@ def run():
         replay(name, extract_pages(text.encode(), "text/plain", "case.txt"))
         for name, text in inputs.items()
     ]
-    pdf = (DEMO / "contract-3500.pdf").read_bytes()
-    rows.append(replay("pdf", extract_pages(pdf, "application/pdf", "contract-3500.pdf")))
+    pdf = (DEMO / "演示上传文件/01_合同审查/主流程合同-3500元.pdf").read_bytes()
+    rows.append(replay("pdf", extract_pages(pdf, "application/pdf", "演示上传文件/01_合同审查/主流程合同-3500元.pdf")))
     return rows
 
 

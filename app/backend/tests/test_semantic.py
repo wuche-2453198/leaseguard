@@ -15,7 +15,7 @@ from backend.main import app
 from backend.review_agent import semantic_view
 from backend.tests.test_review_agent import DEMO, _create_case, _register, submit
 
-SAMPLE = (DEMO / "contract-semantic.txt").read_text(encoding="utf-8")
+SAMPLE = (DEMO / "演示上传文件/01_合同审查/模型建议合同-语义冲突.txt").read_text(encoding="utf-8")
 GOOD = {
     "labels": ["amount", "deduct", "amount", "exempt"],
     "pairs": [[1, 3], [2, 4]],

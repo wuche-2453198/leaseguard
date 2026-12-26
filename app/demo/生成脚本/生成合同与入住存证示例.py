@@ -1,11 +1,13 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 import fitz
 
-OUT = Path(__file__).resolve().parent
+OUT = Path(__file__).resolve().parents[1] / "演示上传文件"
+CONTRACTS = OUT / "01_合同审查"
+PHOTOS = OUT / "02_入住存证照片"
 FONT_REGULAR = next((p for p in [r"C:\Windows\Fonts\msyh.ttc", r"C:\Windows\Fonts\simhei.ttf", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"] if Path(p).exists()), None)
 FONT_BOLD = next((p for p in [r"C:\Windows\Fonts\msyhbd.ttc", r"C:\Windows\Fonts\simhei.ttf", "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"] if Path(p).exists()), None)
 if not FONT_REGULAR or not FONT_BOLD:
@@ -24,17 +26,18 @@ CONTRACT = """房屋租赁合同（合成演示文本 · 非真实合同）
 """
 
 EVIDENCE = [
-    ("evidence-01-entry.png", "玄关", "入户门、门框与门锁", "拍清门锁、门框边缘和开合范围", "#e9e4d8", "#cfc6b4", "#7c5a3c"),
-    ("evidence-02-living.png", "客厅", "墙面、地面、家具与设备", "从入口连续拍摄，保留已有划痕", "#e6e9e6", "#c9d0c8", "#4d6b5c"),
-    ("evidence-03-bedroom.png", "卧室", "衣柜、床架、床垫与窗户", "打开柜门，记录内部和表面状态", "#ece4dd", "#d6c5b6", "#7a5648"),
-    ("evidence-04-kitchen.png", "厨房", "台面、橱柜、水槽、灶具与冰箱", "记录台面缝隙、水槽和电器外观", "#e8ebee", "#c9d2d8", "#4a6478"),
-    ("evidence-05-bathroom.png", "卫生间", "洁具、淋浴、地漏与墙面缝隙", "近拍地漏和墙地砖接缝", "#e2eaec", "#c0d2d6", "#3f6a74"),
-    ("evidence-06-balcony.png", "阳台", "门窗、护栏、地面与排水", "记录玻璃、锁扣、护栏和排水口", "#edf0e6", "#d3dbc4", "#5c6e43"),
+    ("01_玄关-入住照片.png", "玄关", "入户门、门框与门锁", "拍清门锁、门框边缘和开合范围", "#e9e4d8", "#cfc6b4", "#7c5a3c"),
+    ("02_客厅-入住照片.png", "客厅", "墙面、地面、家具与设备", "从入口连续拍摄，保留已有划痕", "#e6e9e6", "#c9d0c8", "#4d6b5c"),
+    ("03_卧室-入住照片.png", "卧室", "衣柜、床架、床垫与窗户", "打开柜门，记录内部和表面状态", "#ece4dd", "#d6c5b6", "#7a5648"),
+    ("04_厨房-入住照片.png", "厨房", "台面、橱柜、水槽、灶具与冰箱", "记录台面缝隙、水槽和电器外观", "#e8ebee", "#c9d2d8", "#4a6478"),
+    ("05_卫生间-入住照片.png", "卫生间", "洁具、淋浴、地漏与墙面缝隙", "近拍地漏和墙地砖接缝", "#e2eaec", "#c0d2d6", "#3f6a74"),
+    ("06_阳台-入住照片-选拍.png", "阳台", "门窗、护栏、地面与排水", "记录玻璃、锁扣、护栏和排水口", "#edf0e6", "#d3dbc4", "#5c6e43"),
 ]
 
 
 def write_contract_files() -> None:
-    (OUT / "contract-3500.txt").write_text(CONTRACT, encoding="utf-8")
+    CONTRACTS.mkdir(parents=True, exist_ok=True)
+    (CONTRACTS / "主流程合同-3500元.txt").write_text(CONTRACT, encoding="utf-8")
 
     # PDF：用 PyMuPDF 内嵌 TrueType 中文字体（含 ToUnicode），保证 pypdf 能正确抽取文字（演示 PDF 上传路径）
     ttf = next((p for p in [r"C:\Windows\Fonts\simhei.ttf", r"C:\Windows\Fonts\msyh.ttf", "/usr/share/fonts/truetype/arphic/uming.ttc"] if Path(p).exists()), None)
@@ -49,7 +52,7 @@ def write_contract_files() -> None:
         y += 28
     page.insert_text((62, 790), "仅用于 LeaseGuard 原型演示，非真实合同。", fontname="F0", fontfile=ttf, fontsize=8)
     doc.subset_fonts()
-    doc.save(OUT / "contract-3500.pdf")
+    doc.save(CONTRACTS / "主流程合同-3500元.pdf")
     doc.close()
 
     # 合同图片：走 OCR 演示路径（图片识别可能有误差，优先推荐 txt/PDF）
@@ -81,7 +84,7 @@ def write_contract_files() -> None:
             d.text((90, y), current, font=body_font, fill="#24231f")
             y += 52
     d.text((90, height - 88), "仅用于 LeaseGuard 原型演示，非真实合同；图片识别可能有误差。", font=small_font, fill="#6b6b66")
-    img.save(OUT / "contract-3500.png")
+    img.save(CONTRACTS / "主流程合同-3500元.png")
 
 
 def draw_room(draw: ImageDraw.ImageDraw, area: str, wall: str, floor: str, accent: str) -> None:
@@ -151,6 +154,7 @@ def draw_room(draw: ImageDraw.ImageDraw, area: str, wall: str, floor: str, accen
 
 
 def write_evidence_files() -> None:
+    PHOTOS.mkdir(parents=True, exist_ok=True)
     w, h = 1200, 800
     title_font = ImageFont.truetype(FONT_BOLD, 44)
     body_font = ImageFont.truetype(FONT_REGULAR, 28)
@@ -169,10 +173,10 @@ def write_evidence_files() -> None:
         d.text((68, 674), label, font=body_font, fill="#24231f")
         d.text((68, 718), f"{hint} · 仅用于原型演示", font=small_font, fill="#6b6b66")
         d.text((68, 750), "模拟拍摄时间：2026-03-18 10:00", font=small_font, fill="#6b6b66")
-        img.save(OUT / filename)
+        img.save(PHOTOS / filename)
 
 
 if __name__ == "__main__":
     write_contract_files()
     write_evidence_files()
-    print("generated:", len(list(OUT.glob("*.png"))) + len(list(OUT.glob("*.pdf"))) + len(list(OUT.glob("*.txt"))), "files")
+    print("generated:", len(list(CONTRACTS.glob("*"))) + len(list(PHOTOS.glob("*"))), "files")

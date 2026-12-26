@@ -97,7 +97,7 @@ node scripts/evidence-smoke.mjs
 
 ## 补记：材料证据目录准入回归
 
-演示中曾把 `app/demo/evidence-01-entry.png` 作为换锁维修凭证上传、归档但未核对，随后解除关联；押金核算没有关联它，但 12315 材料草稿的 `evidence_directory` 仍列出了它。原因是 `assemble_material` 原先把本案所有 `archived` 且非 `simulation` 的存证都列入材料，没有检查第八轮的物件关联与用户核对状态。
+演示中曾把 `app/demo/演示上传文件/02_入住存证照片/01_玄关-入住照片.png` 作为换锁维修凭证上传、归档但未核对，随后解除关联；押金核算没有关联它，但 12315 材料草稿的 `evidence_directory` 仍列出了它。原因是 `assemble_material` 原先把本案所有 `archived` 且非 `simulation` 的存证都列入材料，没有检查第八轮的物件关联与用户核对状态。
 
 现在的规则（见 [EVIDENCE.md](../../contracts/EVIDENCE.md#材料证据目录的准入)）：
 

@@ -190,7 +190,7 @@ def test_missing_duplicate_and_oversized(client, text, fen, reason):
 def test_rules_and_agent_are_distinct(client):
     headers = _register(client)
     case = _create_case(client, headers)
-    text = (DEMO / "contract-3500.txt").read_text(encoding="utf-8")
+    text = (DEMO / "演示上传文件/01_合同审查/主流程合同-3500元.txt").read_text(encoding="utf-8")
     for sample in (text, text.replace("自然损耗可从", "自然损耗不得从")):
         _, review = submit(client, headers, case, sample)
         assert review["agent"]["depositFen"] == 350000

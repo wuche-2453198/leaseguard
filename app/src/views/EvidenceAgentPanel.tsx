@@ -168,9 +168,22 @@ export function EvidenceAgentPanel({ caseId, onFilesChanged }: { caseId: string;
         captured_at: new Date().toISOString(),
       })
       onFilesChanged()
+      // The server binds only to the focused item. Uploading from a card should
+      // move the focus there first, otherwise the file is stored but never linked.
+      let revision = plan.revision
+      if (plan.focusId !== itemId) {
+        const focused = await api.sendItemCommand(caseId, {
+          action: 'focus',
+          expectedRev: revision,
+          requestId: requestId(),
+          itemId,
+        })
+        revision = focused.revision
+        setPlan(focused)
+      }
       const next = await api.sendItemCommand(caseId, {
         action: 'bind',
-        expectedRev: plan.revision,
+        expectedRev: revision,
         requestId: requestId(),
         itemId,
         kind,

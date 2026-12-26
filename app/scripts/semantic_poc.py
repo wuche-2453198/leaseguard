@@ -31,7 +31,7 @@ SAMPLES = {
         [],
     ),
     "dual": (
-        (ROOT / "demo/contract-semantic.txt").read_text(encoding="utf-8"),
+        (ROOT / "demo/演示上传文件/01_合同审查/模型建议合同-语义冲突.txt").read_text(encoding="utf-8"),
         ["amount", "deduct", "amount", "exempt"],
         [[1, 3], [2, 4]],
     ),
