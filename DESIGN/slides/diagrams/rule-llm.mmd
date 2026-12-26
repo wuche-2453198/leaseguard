@@ -1,0 +1,17 @@
+%%{init: {"theme":"base","themeVariables":{
+  "primaryColor":"#FFFFFF","primaryTextColor":"#171717","primaryBorderColor":"#0A0A0A",
+  "lineColor":"#0A0A0A","secondaryColor":"#FAFAFA","tertiaryColor":"#FFFFFF",
+  "fontFamily":"Inter, PingFang SC, Microsoft YaHei, sans-serif","fontSize":"16px",
+  "edgeLabelBackground":"#FFFFFF","clusterBkg":"#FAFAFA",
+  "actorBkg":"#FFFFFF","actorBorder":"#0A0A0A",
+  "noteBkgColor":"#FAFAFA","noteBorderColor":"#E5E5E5"
+}}}%%
+%% 决策 2：三段式（LLM 只抽取与解释，规则裁决）
+flowchart LR
+    C["合同文本<br/>+ 定位 bbox"] --> E["① LLM 抽取<br/>字段 + 置信度"]
+    E --> R["② 规则引擎裁决<br/>命中 / 等级 / 法条依据"]
+    R --> X["③ LLM 解释<br/>条号只从规则库取"]
+    R -. 版本快照 .-> V[("规则库<br/>YAML + semver")]
+    X --> G{"条号存在性校验"}
+    G -- 通过 --> OUT["风险卡 / 修订函"]
+    G -- 失败 --> H["降级人工复核"]

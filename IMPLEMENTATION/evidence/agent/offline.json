@@ -1,0 +1,508 @@
+{
+  "mode": "synthetic-offline",
+  "baseline": "206b051",
+  "ruleVersion": "demo-2",
+  "summary": {
+    "routes": 11,
+    "matched": 11,
+    "sentences": 12,
+    "keywordMatches": 4,
+    "ruleMatches": 10
+  },
+  "routing": [
+    {
+      "name": "unique",
+      "text": "押金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "completed"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify"
+      ],
+      "toolCalls": 2,
+      "status": "ready",
+      "expected": [
+        "reviewed",
+        []
+      ],
+      "actual": [
+        "reviewed",
+        []
+      ],
+      "match": true
+    },
+    {
+      "name": "conflict",
+      "text": "押金6200元。押金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "check_deposit",
+        "classify",
+        "manual_review"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "ask_deposit"
+      ],
+      "toolCalls": 2,
+      "status": "waiting_user",
+      "expected": [
+        "deposit_conflict",
+        []
+      ],
+      "actual": [
+        "deposit_conflict",
+        []
+      ],
+      "match": true
+    },
+    {
+      "name": "missing",
+      "text": "租金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "check_deposit",
+        "classify",
+        "manual_review"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "ask_deposit"
+      ],
+      "toolCalls": 2,
+      "status": "waiting_user",
+      "expected": [
+        "missing_deposit",
+        []
+      ],
+      "actual": [
+        "missing_deposit",
+        []
+      ],
+      "match": true
+    },
+    {
+      "name": "unclear",
+      "text": "押金6500元。自然损耗责任另议。",
+      "event": {
+        "kind": "review_started",
+        "now": 0
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "manual_review"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "explain_clause"
+      ],
+      "toolCalls": 2,
+      "status": "ready",
+      "expected": [
+        "unclear_clause",
+        []
+      ],
+      "actual": [
+        "unclear_clause",
+        []
+      ],
+      "match": true
+    },
+    {
+      "name": "threshold",
+      "text": "押金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0,
+        "facts": {
+          "disputeAmountFen": 500000,
+          "disputeRef": "模拟清单"
+        }
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "completed"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify"
+      ],
+      "toolCalls": 2,
+      "status": "ready",
+      "expected": [
+        "reviewed",
+        []
+      ],
+      "actual": [
+        "reviewed",
+        []
+      ],
+      "match": true
+    },
+    {
+      "name": "over",
+      "text": "押金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0,
+        "facts": {
+          "disputeAmountFen": 500001,
+          "disputeRef": "模拟清单"
+        }
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "completed"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "human_handoff"
+      ],
+      "toolCalls": 3,
+      "status": "ready",
+      "expected": [
+        "reviewed",
+        [
+          "dispute_over_limit"
+        ]
+      ],
+      "actual": [
+        "reviewed",
+        [
+          "dispute_over_limit"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "name": "arbitration",
+      "text": "押金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0,
+        "facts": {
+          "proceeding": "arbitration"
+        }
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "completed"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "human_handoff"
+      ],
+      "toolCalls": 3,
+      "status": "ready",
+      "expected": [
+        "reviewed",
+        [
+          "arbitration"
+        ]
+      ],
+      "actual": [
+        "reviewed",
+        [
+          "arbitration"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "name": "litigation",
+      "text": "押金6200元。押金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0,
+        "facts": {
+          "proceeding": "litigation"
+        }
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "check_deposit",
+        "classify",
+        "manual_review"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "human_handoff",
+        "ask_deposit"
+      ],
+      "toolCalls": 3,
+      "status": "waiting_user",
+      "expected": [
+        "deposit_conflict",
+        [
+          "litigation"
+        ]
+      ],
+      "actual": [
+        "deposit_conflict",
+        [
+          "litigation"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "name": "combined",
+      "text": "押金6500元。乙方应赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0,
+        "extractionQuality": "low",
+        "severity": "high"
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "completed"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "human_handoff"
+      ],
+      "toolCalls": 3,
+      "status": "ready",
+      "expected": [
+        "reviewed",
+        [
+          "low_confidence_high_risk"
+        ]
+      ],
+      "actual": [
+        "reviewed",
+        [
+          "low_confidence_high_risk"
+        ]
+      ],
+      "match": true
+    },
+    {
+      "name": "partial",
+      "text": "押金6500元。乙方应赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0,
+        "severity": "high"
+      },
+      "command": null,
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "completed"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify"
+      ],
+      "toolCalls": 2,
+      "status": "ready",
+      "expected": [
+        "reviewed",
+        []
+      ],
+      "actual": [
+        "reviewed",
+        []
+      ],
+      "match": true
+    },
+    {
+      "name": "request",
+      "text": "押金6500元。乙方无需赔偿自然损耗。",
+      "event": {
+        "kind": "review_started",
+        "now": 0
+      },
+      "command": {
+        "requestId": "one",
+        "runId": "demo",
+        "inputRev": 1,
+        "expectedProgressRev": 1,
+        "action": "request_handoff"
+      },
+      "fixedSteps": [
+        "extract",
+        "classify",
+        "completed"
+      ],
+      "dynamicSteps": [
+        "extract",
+        "classify",
+        "human_handoff"
+      ],
+      "toolCalls": 3,
+      "status": "ready",
+      "expected": [
+        "reviewed",
+        [
+          "user_request"
+        ]
+      ],
+      "actual": [
+        "reviewed",
+        [
+          "user_request"
+        ]
+      ],
+      "match": true
+    }
+  ],
+  "clauses": [
+    {
+      "text": "押金7500元。乙方须赔偿地板的自然损耗。",
+      "expected": "hit",
+      "keyword": "hit",
+      "rule": "hit"
+    },
+    {
+      "text": "押金7500元。自然损耗由承租人承担赔偿责任。",
+      "expected": "hit",
+      "keyword": "hit",
+      "rule": "hit"
+    },
+    {
+      "text": "押金7500元。乙方应赔偿门锁自然损耗。",
+      "expected": "hit",
+      "keyword": "hit",
+      "rule": "hit"
+    },
+    {
+      "text": "押金7500元。自然损耗的修复费由乙方全额支付。",
+      "expected": "hit",
+      "keyword": "hit",
+      "rule": "review"
+    },
+    {
+      "text": "押金7500元。承租人不承担墙漆自然损耗。",
+      "expected": "clear",
+      "keyword": "hit",
+      "rule": "clear"
+    },
+    {
+      "text": "押金7500元。乙方无须赔偿柜门自然损耗。",
+      "expected": "clear",
+      "keyword": "hit",
+      "rule": "clear"
+    },
+    {
+      "text": "押金7500元。乙方不负责赔偿正常使用产生的自然损耗。",
+      "expected": "clear",
+      "keyword": "hit",
+      "rule": "clear"
+    },
+    {
+      "text": "押金7500元。地砖自然损耗免收承租人赔偿金。",
+      "expected": "clear",
+      "keyword": "hit",
+      "rule": "review"
+    },
+    {
+      "text": "押金7500元。自然损耗视情况另议。",
+      "expected": "review",
+      "keyword": "hit",
+      "rule": "review"
+    },
+    {
+      "text": "押金7500元。自然损耗责任由双方协商。",
+      "expected": "review",
+      "keyword": "hit",
+      "rule": "review"
+    },
+    {
+      "text": "押金7500元。乙方并非一律应赔偿自然损耗。",
+      "expected": "review",
+      "keyword": "hit",
+      "rule": "review"
+    },
+    {
+      "text": "押金7500元。如有自然损耗，赔偿比例另签协议。",
+      "expected": "review",
+      "keyword": "hit",
+      "rule": "review"
+    }
+  ],
+  "planner": [
+    {
+      "simulation": "allowed",
+      "steps": [
+        "extract",
+        "classify",
+        "explain_clause"
+      ],
+      "intent": "none",
+      "questions": [
+        "check_clause",
+        "resolve_deposit"
+      ],
+      "deposit": null
+    },
+    {
+      "simulation": "forbidden",
+      "steps": [
+        "extract",
+        "classify",
+        "planner_fallback",
+        "ask_deposit"
+      ],
+      "intent": "none",
+      "questions": [
+        "resolve_deposit",
+        "check_clause"
+      ],
+      "deposit": null
+    },
+    {
+      "simulation": "timeout",
+      "steps": [
+        "extract",
+        "classify",
+        "planner_fallback",
+        "ask_deposit"
+      ],
+      "intent": "none",
+      "questions": [
+        "resolve_deposit",
+        "check_clause"
+      ],
+      "deposit": null
+    }
+  ]
+}

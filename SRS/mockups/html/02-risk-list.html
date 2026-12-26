@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>租安 LeaseGuard · 02 风险清单</title>
+<link rel="stylesheet" href="../mockup.css">
+<style>
+  .risk-row{display:flex;align-items:flex-start;gap:14px}
+  .risk-row>.row-index{flex:0 0 24px}
+  .risk-row>.row-meta{flex:0 0 104px}
+  .risk-row>.row-main{flex:1 1 auto;min-width:0}
+  .risk-row .row-side{flex:0 0 auto;gap:12px}
+  .risk-row .row-desc{max-width:620px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .legend{display:flex;flex-direction:column;gap:10px;padding:16px 0 0;border-top:1px solid var(--color-hairline)}
+  .legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--color-mid-gray)}
+  .missing{display:flex;flex-direction:column}
+  .missing-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--color-hairline)}
+  .missing-item:first-child{border-top:0;padding-top:0}
+  .missing-t{font-size:14px;font-weight:500;color:var(--color-ink-soft)}
+  .missing-d{font-size:12px;color:var(--color-mid-gray);line-height:1.5;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="../assets/leaseguard-app-icon-128.png" alt="" width="32" height="32">
+      <div>
+        <div class="brand-name">租安 LeaseGuard</div>
+        <div class="brand-sub">案卷工作台</div>
+      </div>
+    </div>
+    <div class="case-box">
+      <div class="case-label">当前案件</div>
+      <div class="case-name mono">LG-2026-1023</div>
+      <div class="case-meta">上海·徐汇 · 整租一居<br>押金 ¥3,000 · 12 页合同</div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item active"><i class="ic i-scan ic-16"></i>合同审查<span class="nav-meta">8</span></a>
+      <a class="nav-item"><i class="ic i-camera ic-16"></i>入住存证<span class="nav-meta">6/14</span></a>
+      <a class="nav-item"><i class="ic i-receipt ic-16"></i>退租核算</a>
+      <a class="nav-item"><i class="ic i-folder ic-16"></i>争议材料<span class="nav-meta">8</span></a>
+    </nav>
+    <div class="nav-divider"></div>
+    <div class="sb-label">处理进度</div>
+    <div class="sb-step done"><span class="n">01</span>收件与解析<span class="st"><span class="sb-dot soft"></span></span></div>
+    <div class="sb-step done"><span class="n">02</span>本地 OCR<span class="st"><span class="sb-dot soft"></span></span></div>
+    <div class="sb-step done"><span class="n">03</span>要素抽取<span class="st"><span class="sb-dot soft"></span></span></div>
+    <div class="sb-step done"><span class="n">04</span>规则匹配<span class="st"><span class="sb-dot soft"></span></span></div>
+    <div class="sb-step active"><span class="n">05</span>风险清单<span class="st"><span class="sb-dot"></span></span></div>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="user-av">黄</div>
+        <div>
+          <div class="user-name">黄**</div>
+          <div class="user-role">租客 · 已实名</div>
+        </div>
+        <i class="ic i-settings ic-16" style="margin-left:auto;color:var(--color-mid-gray)"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topline">
+      <div class="crumbs"><span>合同审查</span><span class="sep">/</span><b>风险清单</b></div>
+      <div class="topline-actions">
+        <span class="badge badge-soft"><i class="ic i-check"></i>审查完成</span>
+        <button class="btn btn-quiet"><i class="ic i-download"></i>下载清单</button>
+      </div>
+    </div>
+
+    <div class="pagehead">
+      <div>
+        <h1 class="page-title">合同风险清单</h1>
+        <p class="page-desc">审查完成于 2026-10-28 21:40 · 12 页 · 规则库 v0.9 · 共 8 项发现，其中 2 项需在签约前书面修订。</p>
+      </div>
+      <div class="pagehead-actions">
+        <button class="btn btn-outline"><i class="ic i-download"></i>导出 PDF</button>
+        <button class="btn btn-primary"><i class="ic i-pen"></i>生成修订函</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">高风险 · 优先修订</div>
+          <div class="stat-value">2</div>
+          <div class="stat-sub">命中 2 条规则 · 需书面修订</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">中风险 · 建议协商</div>
+          <div class="stat-value">3</div>
+          <div class="stat-sub">可协商或补充约定</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">低风险 · 留意即可</div>
+          <div class="stat-value">1</div>
+          <div class="stat-sub">口头承诺，建议书面化</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">缺失条款</div>
+          <div class="stat-value">2</div>
+          <div class="stat-sub">建议写入合同</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg">
+          <a class="seg-item active">全部<span class="n">8</span></a>
+          <a class="seg-item">高风险<span class="n">2</span></a>
+          <a class="seg-item">中风险<span class="n">3</span></a>
+          <a class="seg-item">低风险<span class="n">1</span></a>
+          <a class="seg-item">缺失条款<span class="n">2</span></a>
+        </div>
+        <div class="field search" style="width:300px"><i class="ic i-search ic-16"></i><span style="white-space:nowrap">搜索条款或关键词</span><span class="kbd">⌘K</span></div>
+      </div>
+
+      <div class="grow" style="display:grid;grid-template-columns:1fr 360px;gap:24px;min-height:0">
+        <div class="card">
+          <div class="card-hd bordered">
+            <div class="card-title"><i class="ic i-list"></i>风险项</div>
+            <div class="card-sub">按风险等级排序 · 置信度 &lt; 0.80 需人工确认</div>
+          </div>
+          <div class="card-bd">
+            <div class="rows">
+              <div class="row-item risk-row">
+                <div class="row-index">01</div>
+                <div class="row-meta mono" style="line-height:1.6">第 7 条 · 押金<br>第 3 页</div>
+                <div class="row-main">
+                  <div class="row-title">押金条款：扣减标准与返还期限均缺失</div>
+                  <div class="row-desc">「退租时甲方有权自行决定扣除金额，乙方不得异议」——扣减情形与返还时间均未约定。</div>
+                </div>
+                <div class="row-side">
+                  <span class="badge badge-solid">高风险</span>
+                  <div class="conf">置信度<b>0.94</b></div>
+                  <i class="ic i-chev-r ic-16" style="color:#a3a3a3"></i>
+                </div>
+              </div>
+
+              <div class="row-item risk-row">
+                <div class="row-index">02</div>
+                <div class="row-meta mono" style="line-height:1.6">第 9 条 · 租金<br>第 4 页</div>
+                <div class="row-main">
+                  <div class="row-title">单方随时涨租：租期内租金可由甲方调整</div>
+                  <div class="row-desc">「甲方可根据市场情况随时调整租金，乙方应无条件接受」——可能构成不公平格式条款。</div>
+                </div>
+                <div class="row-side">
+                  <span class="badge badge-solid">高风险</span>
+                  <div class="conf">置信度<b>0.93</b></div>
+                  <i class="ic i-chev-r ic-16" style="color:#a3a3a3"></i>
+                </div>
+              </div>
+
+              <div class="row-item risk-row">
+                <div class="row-index">03</div>
+                <div class="row-meta mono" style="line-height:1.6">第 12 条 · 维修<br>第 5 页</div>
+                <div class="row-main">
+                  <div class="row-title">维修责任整体转嫁：一切设施损坏均由乙方承担</div>
+                  <div class="row-desc">「房屋内一切设施损坏均由乙方负责维修并承担费用，是否属于自然损耗由甲方认定」。</div>
+                </div>
+                <div class="row-side">
+                  <span class="badge badge-soft">中风险</span>
+                  <div class="conf">置信度<b>0.91</b></div>
+                  <i class="ic i-chev-r ic-16" style="color:#a3a3a3"></i>
+                </div>
+              </div>
+
+              <div class="row-item risk-row">
+                <div class="row-index">04</div>
+                <div class="row-meta mono" style="line-height:1.6">第 15 条 · 解约<br>第 6 页</div>
+                <div class="row-main">
+                  <div class="row-title">提前解约：押金不退并另付 1 个月违约金</div>
+                  <div class="row-desc">「乙方提前解约，押金不予退还，并另行支付一个月租金作为违约金」——存在重复惩罚风险。</div>
+                </div>
+                <div class="row-side">
+                  <span class="badge badge-soft">中风险</span>
+                  <div class="conf">置信度<b>0.88</b></div>
+                  <i class="ic i-chev-r ic-16" style="color:#a3a3a3"></i>
+                </div>
+              </div>
+
+              <div class="row-item risk-row">
+                <div class="row-index">05</div>
+                <div class="row-meta mono" style="line-height:1.6">第 11 条 · 转租<br>第 4 页</div>
+                <div class="row-main">
+                  <div class="row-title">转租限制：未经书面同意转租即没收押金</div>
+                  <div class="row-desc">「未经甲方书面同意不得转租，否则押金不予返还」——限制范围与解约后果需分别约定。</div>
+                </div>
+                <div class="row-side">
+                  <span class="badge badge-soft">中风险</span>
+                  <div class="conf">置信度<b>0.82</b></div>
+                  <i class="ic i-chev-r ic-16" style="color:#a3a3a3"></i>
+                </div>
+              </div>
+
+              <div class="row-item risk-row" style="border-bottom:0">
+                <div class="row-index">06</div>
+                <div class="row-meta mono" style="line-height:1.6">未落入条款<br>聊天记录</div>
+                <div class="row-main">
+                  <div class="row-title">口头承诺未写入合同：中介称「退租押金全退」</div>
+                  <div class="row-desc">仅有聊天记录可作为证据线索；建议在补充协议中写明退租条件与返还时间。</div>
+                </div>
+                <div class="row-side">
+                  <span class="badge badge-outline">低风险</span>
+                  <div class="conf">置信度<b>0.78</b></div>
+                  <i class="ic i-chev-r ic-16" style="color:#a3a3a3"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col gap24" style="min-height:0">
+          <div class="card">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-alert"></i>缺失条款</div>
+              <span class="badge badge-outline">2 项</span>
+            </div>
+            <div class="card-bd">
+              <div class="missing">
+                <div class="missing-item">
+                  <div>
+                    <div class="missing-t">押金返还期限未约定</div>
+                    <div class="missing-d">建议补充：退租验收完成后 7 日内返还，并写明逾期责任。</div>
+                    <div class="row-meta mono mt4">《住房租赁条例》第十条</div>
+                  </div>
+                  <span class="badge badge-muted">待补充</span>
+                </div>
+                <div class="missing-item">
+                  <div>
+                    <div class="missing-t">房屋交割清单未填写</div>
+                    <div class="missing-d">附件为空白模板；入住前应逐项拍照、双方签字。</div>
+                    <div class="row-meta mono mt4">规则库：交割清单核验</div>
+                  </div>
+                  <span class="badge badge-muted">待补充</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card grow">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-scale"></i>判定口径</div>
+            </div>
+            <div class="card-bd">
+              <div class="legend">
+                <div class="legend-item"><span class="badge badge-solid">高风险</span>可能导致押金损失或权利显著受限</div>
+                <div class="legend-item"><span class="badge badge-soft">中风险</span>条款不利，可通过协商或补充约定降低</div>
+                <div class="legend-item"><span class="badge badge-outline">低风险</span>表述风险，建议书面确认</div>
+                <div class="divider" style="margin:6px 0"></div>
+                <div class="row-meta" style="line-height:1.6">依据《住房租赁条例》与《民法典》相关条文，规则库 v0.9；置信度 &lt; 0.80 标记为需人工确认，不直接给出结论。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

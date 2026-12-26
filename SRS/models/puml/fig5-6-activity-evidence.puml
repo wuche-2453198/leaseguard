@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam swimlaneBorderColor #6B7280
+skinparam ArrowColor #6B7280
+skinparam ActivityBorderColor #1D4ED8
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam ActivityDiamondBorderColor #B45309
+|#EFF6FF|租客|
+start
+:选择租约与房间，发起入住存证（UC-06）;
+|#F0FDF4|Agent|
+:生成逐项核验清单并关联交割清单;
+|#EFF6FF|租客|
+:按清单逐项拍照或录像;
+|#F0FDF4|Agent|
+:受控环境计算哈希并记录时间（MVP 模拟）;
+:与合同附件（交割清单）比对，生成缺口清单;
+if (存在证据缺口？) then
+  |#EFF6FF|租客|
+  :查看缺口并补拍，或说明无法补拍原因;
+  |#F0FDF4|Agent|
+  :更新缺口状态并推送补拍提醒;
+endif
+|#F0FDF4|Agent|
+:封装存证包并校验完整性;
+|#EFF6FF|租客|
+:确认归档；需要导出时另行确认;
+stop
+@enduml

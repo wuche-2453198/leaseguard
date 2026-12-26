@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam swimlaneBorderColor #6B7280
+skinparam ArrowColor #6B7280
+skinparam ActivityBorderColor #1D4ED8
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam ActivityDiamondBorderColor #B45309
+|#EFF6FF|租客|
+start
+:上传合同照片或 PDF（≤20 页）;
+|#F0FDF4|Agent|
+:受控环境 OCR 与版式还原（原图不出域）;
+:校验页数、清晰度与 OCR 置信度（异常见 M-07）;
+if (输入完整且可处理？) then (是)
+else (否)
+  :标出未审查范围，等待补录或转人工;
+  stop
+endif
+:条款抽取（仅脱敏文本出域）;
+:规则逐条比对（当前规则版本）;
+:生成风险卡、缺失条款与修订建议;
+if (低置信且高风险，或用户主动要求？) then
+  :系统自动创建交接任务（A2），打包脱敏快照;
+  |#FFF7ED|法律顾问|
+  :接单复核并回填意见（A1，UC-11）;
+endif
+|#EFF6FF|租客|
+:查看风险清单与风险卡（UC-03）;
+:决定是否生成修订函;
+if (需要修订函？) then
+  |#F0FDF4|Agent|
+  :生成修订函草稿（不自动发送）;
+  |#EFF6FF|租客|
+  :确认后导出并自行发送;
+endif
+|#F0FDF4|Agent|
+:记录审计日志、token 与成本;
+stop
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+' SEQ-03：UC-10/11/16，延续 SEQ-02 的合成押金争议案例
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 13
+skinparam participantPadding 10
+skinparam sequenceArrowColor #475569
+skinparam sequenceLifeLineBorderColor #94A3B8
+skinparam sequenceParticipantBorderColor #476385
+skinparam sequenceParticipantBackgroundColor #EFF6FF
+skinparam sequenceGroupBorderColor #64748B
+skinparam sequenceGroupBackgroundColor #F1F5F9
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+hide footbox
+
+actor "租客" as T
+participant "争议材料服务" as D
+participant "材料组装工具" as G
+database "案件仓储" as R
+participant "交接服务" as H
+
+par 材料组装与导出
+  T -> D : 选择通道，按 v2 组装
+  D -> R : 校验现行核算及 确认记录
+  alt 现行核算已确认
+    D -> G : 当前核算、证据和缺口
+    G --> D : 返回材料草稿
+    D -> R : 版本仍匹配才保存材料
+    D --> T : 展示当前草稿
+    T -> D : 逐项确认并申请导出（确认后执行）\n事实、金额、诉求和去向
+    D -> R : 校验当前版本、权限与确认\n绑定指纹，保存审计
+    D -> D : 核对引用证据的哈希
+    alt 仍符合导出条件
+      D --> T : 下载材料包，租客自行提交
+    else 版本变化或证据校验失败
+      D --> T : 阻断导出，提示重算、确认或复核
+    end
+  else 无现行核算确认
+    D --> T : 阻断组装，返回核算确认
+  end
+else 并行交接 · 争议金额大于 ¥5,000
+  R -->> H : 持久化阈值事件\n经 outbox 投递
+  H -> R : 去重建单（授权内自动）\n保留投递意图
+  H --> T : 显示接单进度，通知失败仍保留请求
+  note over R, H
+    从建单起 48 h 未接单则升级，
+    接单前可撤回。状态细节见 STM-02。
+  end note
+end
+@enduml

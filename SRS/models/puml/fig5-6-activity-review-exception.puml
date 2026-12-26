@@ -1,0 +1,36 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam swimlaneBorderColor #6B7280
+skinparam ArrowColor #6B7280
+skinparam ActivityBorderColor #1D4ED8
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam ActivityDiamondBorderColor #B45309
+|#EFF6FF|租客|
+start
+:收到校验未通过提示;
+|#F0FDF4|Agent|
+:标注失败原因（页数/清晰度/OCR 置信度）;
+repeat
+  |#EFF6FF|租客|
+  :按提示重拍或拆分上传;
+  |#F0FDF4|Agent|
+  :重新 OCR 与校验;
+repeat while (仍不达标且预算允许重试？) is (是)
+|#F0FDF4|Agent|
+:判定是否仍不达标;
+if (仍不达标？) then
+  |#F0FDF4|Agent|
+  :系统自动创建交接任务（A2），\n或告知无法处理并保留请求记录;
+  |#FFF7ED|法律顾问|
+  :接单处理后回填意见（A1，UC-11）;
+else
+  |#F0FDF4|Agent|
+  :已达标：返回主流程条款抽取（图 5-5）;
+endif
+stop
+@enduml

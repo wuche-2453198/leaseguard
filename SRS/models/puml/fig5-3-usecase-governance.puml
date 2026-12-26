@@ -1,0 +1,30 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam nodesep 8
+skinparam ranksep 45
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam usecaseBorderColor #065F46
+skinparam usecaseBackgroundColor #F0FDF4
+left to right direction
+title 治理与人工侧用例图
+actor "法律顾问\nLegal Counsel" as L
+actor "运营标注员\nAnnotation Operator" as O
+actor "系统管理员\nAdministrator" as A
+usecase "UC-16 处理人工复核任务" as U16
+usecase "UC-11 转人工法律顾问复核" as U11
+usecase "UC-15 发布规则库版本并跑回归" as U15
+L --> U16
+L --> U11
+O --> U15
+A --> U15
+note bottom of U11
+  自动建单后进入待接单状态；
+  UC-16 为后续人工处理，可撤回或超时。
+end note
+@enduml

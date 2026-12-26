@@ -1,0 +1,30 @@
+{
+  "text": "第二条 押金为6200元。补充条款约定押金6500元。乙方无需赔偿自然损耗。",
+  "review": {
+    "caseId": "example",
+    "contractVersion": 1,
+    "depositFen": null,
+    "depositRef": null,
+    "clauseRef": "乙方无需赔偿自然损耗。",
+    "ruleVersion": "demo-2",
+    "risk": "clear",
+    "coverage": "partial"
+  },
+  "agent": {
+    "runId": "example",
+    "status": "waiting_user",
+    "reasonCode": "deposit_conflict",
+    "steps": ["extract", "classify", "ask_deposit"],
+    "remainingSteps": 6,
+    "todos": [{
+      "id": "deposit-1",
+      "kind": "resolve_deposit",
+      "message": "发现多笔不同的押金。请根据已签署的合同和付款记录核对，暂时无法确定时可以保留待办。",
+      "blocks":["calculate","assemble","export"],
+      "options": [
+        {"id":"opt-1","amountFen":620000,"refs":[{"text":"第二条 押金为6200元。","start":0,"end":13}]},
+        {"id":"opt-2","amountFen":650000,"refs":[{"text":"补充条款约定押金6500元。","start":13,"end":27}]}
+      ]
+    }]
+  }
+}

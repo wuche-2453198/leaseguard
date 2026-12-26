@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>租安 LeaseGuard · 04 入住存证</title>
+<link rel="stylesheet" href="../mockup.css">
+<style>
+  .checklist .table th{padding:0 16px 9px}
+  .checklist .table td{padding:7px 16px;height:auto;font-size:13px}
+  .checklist .table th:first-child,.checklist .table td:first-child{padding-left:20px}
+  .checklist .table th:last-child,.checklist .table td:last-child{padding-right:20px}
+  .ev-cell{display:flex;align-items:center;gap:8px}
+  .pkg-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--color-hairline);font-size:13px}
+  .pkg-row:first-child{border-top:0;padding-top:0}
+  .pkg-row .k{color:var(--color-mid-gray)}
+  .pkg-row .v{font-weight:500;color:var(--color-ink-soft);font-variant-numeric:tabular-nums}
+  .gap-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--color-hairline)}
+  .gap-item:first-child{border-top:0;padding-top:0}
+  .gap-t{font-size:13px;font-weight:500;color:var(--color-ink-soft)}
+  .gap-d{font-size:11px;color:var(--color-mid-gray);margin-top:1px;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="../assets/leaseguard-app-icon-128.png" alt="" width="32" height="32">
+      <div>
+        <div class="brand-name">租安 LeaseGuard</div>
+        <div class="brand-sub">案卷工作台</div>
+      </div>
+    </div>
+    <div class="case-box">
+      <div class="case-label">当前案件</div>
+      <div class="case-name mono">LG-2026-1023</div>
+      <div class="case-meta">上海·徐汇 · 整租一居<br>入住 2026-11-01 · 押金 ¥3,000</div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item"><i class="ic i-scan ic-16"></i>合同审查<span class="nav-meta">8</span></a>
+      <a class="nav-item active"><i class="ic i-camera ic-16"></i>入住存证<span class="nav-meta">9/14</span></a>
+      <a class="nav-item"><i class="ic i-receipt ic-16"></i>退租核算</a>
+      <a class="nav-item"><i class="ic i-folder ic-16"></i>争议材料<span class="nav-meta">8</span></a>
+    </nav>
+    <div class="nav-divider"></div>
+    <div class="sb-label">存证进度</div>
+    <div class="sb-step done"><span class="n">01</span>拍摄清单<span class="st"><span class="sb-dot soft"></span></span></div>
+    <div class="sb-step active"><span class="n">02</span>逐项核验<span class="st"><span class="sb-dot"></span></span></div>
+    <div class="sb-step"><span class="n">03</span>生成存证包</div>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="user-av">黄</div>
+        <div>
+          <div class="user-name">黄**</div>
+          <div class="user-role">租客 · 已实名</div>
+        </div>
+        <i class="ic i-settings ic-16" style="margin-left:auto;color:var(--color-mid-gray)"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topline">
+      <div class="crumbs"><span>入住存证</span><span class="sep">/</span><b>交割核验单</b></div>
+      <div class="topline-actions">
+        <span class="badge badge-soft"><i class="ic i-shield-check"></i>哈希归档已开启</span>
+        <button class="btn btn-quiet"><i class="ic i-clock"></i>拍摄时间线</button>
+      </div>
+    </div>
+
+    <div class="pagehead">
+      <div>
+        <h1 class="page-title">入住存证</h1>
+        <p class="page-desc">2026-11-01 入住 · 交割核验单覆盖 6 个区域、14 个项目；已存证 9 项，待补拍 5 项。</p>
+      </div>
+      <div class="pagehead-actions">
+        <button class="btn btn-outline"><i class="ic i-list"></i>补拍清单</button>
+        <button class="btn btn-primary"><i class="ic i-download"></i>导出存证包</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">核验项</div>
+          <div class="stat-value">14</div>
+          <div class="stat-sub">6 个区域 · 逐项对照</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">已存证</div>
+          <div class="stat-value">9</div>
+          <div class="stat-sub">含照片、模拟时间记录与哈希</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">待补拍</div>
+          <div class="stat-value">5</div>
+          <div class="stat-sub">建议入住 48 小时内完成</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">存证包</div>
+          <div class="stat-value">24.6<span class="unit">MB</span></div>
+          <div class="stat-sub">可导出 · 可校验</div>
+        </div>
+      </div>
+
+      <div class="grow" style="display:grid;grid-template-columns:1fr 380px;gap:24px;min-height:0">
+        <div class="card checklist">
+          <div class="card-hd bordered">
+            <div class="card-title"><i class="ic i-camera"></i>交割核验单</div>
+            <div class="row gap8">
+              <span class="badge badge-soft">已存证 9</span>
+              <span class="badge badge-outline">待补拍 5</span>
+            </div>
+          </div>
+          <div class="card-bd flush">
+            <table class="table">
+              <thead>
+                <tr><th style="width:88px">区域</th><th style="width:104px">项目</th><th>要求 / 现状</th><th style="width:104px">状态</th><th style="width:150px">证据</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>玄关</td><td>门锁</td><td>钥匙 2 把，门锁完好</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-01</span><i class="ic i-image ic-14"></i></div><div class="exhibit-sm"><span class="ex-no">EX-02</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>玄关</td><td>墙面</td><td>无破损、无污渍</td><td><span class="badge badge-outline">待补拍</span></td><td><span class="row-meta">—</span></td></tr>
+                <tr><td>客厅</td><td>沙发</td><td>无明显磨损，坐垫回弹正常</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-03</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>客厅</td><td>墙面</td><td>无钉眼、无开裂</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-04</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>厨房</td><td>灶台</td><td>可正常点火，无油污堆积</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-05</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>厨房</td><td>水槽</td><td>无渗漏、无异味</td><td><span class="badge badge-outline">待补拍</span></td><td><span class="row-meta">—</span></td></tr>
+                <tr><td>卧室</td><td>衣柜</td><td>门轨顺滑，柜体无变形</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-06</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>卫生间</td><td>花洒</td><td>水压正常，无滴漏</td><td><span class="badge badge-soft">已存证</span></td><td><div class="ev-cell"><div class="exhibit-sm"><span class="ex-no">EX-07</span><i class="ic i-image ic-14"></i></div></div></td></tr>
+                <tr><td>卫生间</td><td>地漏</td><td>无堵塞、无异味</td><td><span class="badge badge-outline">待补拍</span></td><td><span class="row-meta">—</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-ft">
+            <span class="f12 muted">已含模拟时间与 SHA-256；补拍暂存，确认后归档，不覆盖原图。</span>
+            <button class="btn btn-quiet btn-sm">查看全部 14 项<i class="ic i-chev-r"></i></button>
+          </div>
+        </div>
+
+        <div class="col gap24" style="min-height:0">
+          <div class="card">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-folder"></i>存证包</div>
+              <span class="badge badge-soft">9 / 14</span>
+            </div>
+            <div class="card-bd">
+              <div class="progress"><i style="width:64%"></i></div>
+              <div class="mt12">
+                <div class="pkg-row"><span class="k">照片</span><span class="v">9 张 · 已哈希</span></div>
+                <div class="pkg-row"><span class="k">模拟时间</span><span class="v mono">2026-11-01 14:22</span></div>
+                <div class="pkg-row"><span class="k">文件包</span><span class="v mono">24.6 MB · zip</span></div>
+                <div class="pkg-row"><span class="k">校验</span><span class="v mono">SHA-256 已生成</span></div>
+              </div>
+            </div>
+            <div class="card-ft">
+              <span class="f12 muted">导出后可在争议材料中引用</span>
+              <button class="btn btn-outline btn-sm"><i class="ic i-download"></i>导出</button>
+            </div>
+          </div>
+
+          <div class="card grow">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-alert"></i>证据缺口</div>
+              <span class="badge badge-outline">5 项</span>
+            </div>
+            <div class="card-bd">
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">玄关墙面</div>
+                  <div class="gap-d">未拍摄；退租时易被主张污渍扣款。</div>
+                </div>
+                <span class="badge badge-muted">待补拍</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">厨房水槽</div>
+                  <div class="gap-d">未拍摄；建议拍排水与接口。</div>
+                </div>
+                <span class="badge badge-muted">待补拍</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">卫生间地漏</div>
+                  <div class="gap-d">未拍摄；建议拍水封与排水速度。</div>
+                </div>
+                <span class="badge badge-muted">待补拍</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">房屋交割清单签字</div>
+                  <div class="gap-d">清单仍为空白，需与房东共同确认。</div>
+                </div>
+                <span class="badge badge-outline">待确认</span>
+              </div>
+              <div class="gap-item">
+                <div>
+                  <div class="gap-t">水电气读数</div>
+                  <div class="gap-d">未记录入住当日读数，建议补拍表盘。</div>
+                </div>
+                <span class="badge badge-outline">待确认</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

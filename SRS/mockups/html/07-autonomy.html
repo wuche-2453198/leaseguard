@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>租安 LeaseGuard · 07 授权与自主边界</title>
+<link rel="stylesheet" href="../mockup.css">
+<style>
+  .lv-table th{padding:0 14px 12px}
+  .lv-table td{padding:6px 14px}
+  .lv-table th:first-child,.lv-table td:first-child{padding-left:20px}
+  .lv-table th:last-child,.lv-table td:last-child{padding-right:20px}
+  .lv-name{font-weight:500;color:var(--color-ink)}
+  .lv-desc{font-size:11px;color:var(--color-mid-gray);margin-top:1px;line-height:1.4}
+  .act-row{display:grid;grid-template-columns:1fr 92px 88px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--color-hairline)}
+  .act-row:first-child{border-top:0;padding-top:0}
+  .act-t{font-size:13px;font-weight:500;color:var(--color-ink-soft)}
+  .act-d{font-size:11px;color:var(--color-mid-gray);margin-top:1px}
+  .hand-item{padding:6px 0;border-top:1px solid var(--color-hairline);font-size:12.5px}
+  .hand-item:first-child{border-top:0;padding-top:0}
+  .hand-t{font-weight:500;color:var(--color-ink-soft)}
+  .hand-d{font-size:10.5px;color:var(--color-mid-gray);line-height:1.35;margin-top:1px}
+  .right-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--color-hairline);font-size:12.5px}
+  .right-row:first-child{border-top:0;padding-top:0}
+  .right-row .k{color:var(--color-ink-soft);font-weight:500}
+  .right-row .d{font-size:11px;color:var(--color-mid-gray);margin-top:2px;line-height:1.5}
+  .audit-row{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--color-hairline);font-size:12px}
+  .audit-row:first-child{border-top:0;padding-top:0}
+  .audit-row .t{color:var(--color-mid-gray);font-variant-numeric:tabular-nums;font-size:11px;padding-top:1px}
+  .audit-row .e{color:var(--color-ink-soft)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="../assets/leaseguard-app-icon-128.png" alt="" width="32" height="32">
+      <div>
+        <div class="brand-name">租安 LeaseGuard</div>
+        <div class="brand-sub">案卷工作台</div>
+      </div>
+    </div>
+    <div class="case-box">
+      <div class="case-label">当前案件</div>
+      <div class="case-name mono">LG-2026-1023</div>
+      <div class="case-meta">上海·徐汇 · 整租一居<br>押金 ¥3,000 · 审计 12 条</div>
+    </div>
+    <nav class="nav">
+      <a class="nav-item"><i class="ic i-scan ic-16"></i>合同审查<span class="nav-meta">8</span></a>
+      <a class="nav-item"><i class="ic i-camera ic-16"></i>入住存证<span class="nav-meta">9/14</span></a>
+      <a class="nav-item"><i class="ic i-receipt ic-16"></i>退租核算</a>
+      <a class="nav-item"><i class="ic i-folder ic-16"></i>争议材料<span class="nav-meta">8</span></a>
+      <a class="nav-item active"><i class="ic i-shield"></i>授权与边界<span class="nav-meta">A0–A3</span></a>
+    </nav>
+    <div class="nav-divider"></div>
+    <div class="sb-label">授权概览</div>
+    <div class="sb-step active"><span class="n">01</span>动作授权<span class="st"><span class="sb-dot"></span></span></div>
+    <div class="sb-step"><span class="n">02</span>数据权利</div>
+    <div class="sb-step"><span class="n">03</span>审计记录</div>
+    <div class="sidebar-foot">
+      <div class="user">
+        <div class="user-av">黄</div>
+        <div>
+          <div class="user-name">黄**</div>
+          <div class="user-role">租客 · 已实名</div>
+        </div>
+        <i class="ic i-settings ic-16" style="margin-left:auto;color:var(--color-mid-gray)"></i>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topline">
+      <div class="crumbs"><span>设置</span><span class="sep">/</span><b>授权与自主边界</b></div>
+      <div class="topline-actions">
+        <span class="badge badge-soft"><i class="ic i-shield-check"></i>审计已开启</span>
+        <button class="btn btn-quiet"><i class="ic i-clock"></i>审计日志</button>
+      </div>
+    </div>
+
+    <div class="pagehead">
+      <div>
+        <h1 class="page-title">授权与自主边界</h1>
+        <p class="page-desc">按 A0–A3 划分动作自主等级；对外发送、代提交与法律结论永久禁用，开关为只读展示。</p>
+      </div>
+      <div class="pagehead-actions">
+        <button class="btn btn-outline"><i class="ic i-download"></i>导出授权说明</button>
+        <button class="btn btn-primary"><i class="ic i-clock"></i>查看审计</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grow" style="display:grid;grid-template-columns:1fr 380px;gap:24px;min-height:0">
+        <div class="col gap24" style="min-height:0">
+          <div class="card">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-shield"></i>自主等级</div>
+              <span class="f12 muted">A0–A3</span>
+            </div>
+            <div class="card-bd flush">
+              <table class="table lv-table">
+                <thead>
+                  <tr><th style="width:120px">等级</th><th>权限范围</th><th style="width:240px">示例动作</th><th style="width:110px">状态</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><span class="badge badge-outline">A0</span></td><td class="lv-name">仅建议<div class="lv-desc">只在本机展示，不改变任何数据</div></td><td>生成风险清单与解释</td><td><span class="badge badge-soft">已启用</span></td></tr>
+                  <tr><td><span class="badge badge-outline">A1</span></td><td class="lv-name">需确认<div class="lv-desc">必须由你确认后才执行</div></td><td>确认导出修订函与材料包</td><td><span class="badge badge-soft">已启用</span></td></tr>
+                  <tr><td><span class="badge badge-outline">A2</span></td><td class="lv-name">自动可逆<div class="lv-desc">自动执行、可撤销、留痕</div></td><td>哈希归档、自动创建交接任务</td><td><span class="badge badge-soft">已启用</span></td></tr>
+                  <tr><td><span class="badge badge-destructive">A3</span></td><td class="lv-name">禁用<div class="lv-desc">高影响动作，本系统永不提供</div></td><td>对外发送、代提交、法律结论</td><td><span class="badge badge-destructive">禁用</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card grow">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-sliders"></i>动作授权</div>
+              <span class="badge badge-outline">只读展示</span>
+            </div>
+            <div class="card-bd">
+              <div class="act-row">
+                <div><div class="act-t">生成风险清单与解释</div><div class="act-d">只在本机展示，不对外</div></div>
+                <span class="badge badge-outline">A0 仅建议</span>
+                <span class="switch on"></span>
+              </div>
+              <div class="act-row">
+                <div><div class="act-t">存证照片哈希归档</div><div class="act-d">哈希自动计算，归档需确认</div></div>
+                <span class="badge badge-outline">A2 自动可逆</span>
+                <span class="switch on"></span>
+              </div>
+              <div class="act-row">
+                <div><div class="act-t">证据缺口补拍提醒</div><div class="act-d">自动提醒，可关闭</div></div>
+                <span class="badge badge-outline">A2 自动可逆</span>
+                <span class="switch on"></span>
+              </div>
+              <div class="act-row">
+                <div><div class="act-t">导出修订函 / 对账说明</div><div class="act-d">确认后导出，不自动发送</div></div>
+                <span class="badge badge-outline">A1 需确认</span>
+                <span class="switch on"></span>
+              </div>
+              <div class="act-row">
+                <div><div class="act-t">创建人工交接任务</div><div class="act-d">命中阈值自动创建（A2），可撤回</div></div>
+                <span class="badge badge-outline">A2 自动可逆</span>
+                <span class="switch on"></span>
+              </div>
+              <div class="act-row">
+                <div><div class="act-t">代提交 12315 / 法院材料</div><div class="act-d">仅生成材料，不代提交</div></div>
+                <span class="badge badge-destructive">A3 禁用</span>
+                <span class="switch"></span>
+              </div>
+            </div>
+            <div class="card-ft">
+              <span class="f12 muted">开关状态仅用于说明；真实授权需在确认页逐次确认。</span>
+              <button class="btn btn-quiet btn-sm">授权记录<i class="ic i-chev-r"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col gap24" style="min-height:0">
+          <div class="card">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-user"></i>人工交接</div>
+              <span class="badge badge-outline">系统自动创建（A2）</span>
+            </div>
+            <div class="card-bd">
+              <div class="hand-item"><div class="hand-t">争议金额 &gt; ¥5,000</div><div class="hand-d">系统自动创建交接任务（A2），接单前可撤回。</div></div>
+              <div class="hand-item"><div class="hand-t">进入诉讼 / 仲裁</div><div class="hand-d">仅生成材料包，不提供诉讼代理；命中即自动创建（A2）。</div></div>
+              <div class="hand-item"><div class="hand-t">高风险且置信度低于阈值</div><div class="hand-d">风险卡标注「建议人工复核」，并自动创建任务（A2）。</div></div>
+              <div class="hand-item"><div class="hand-t">你主动要求</div><div class="hand-d">任意环节可要求；任务由系统自动创建（A2）。</div></div>
+            </div>
+            <div class="card-ft">
+              <span class="f12 muted">自动建单；顾问人工处理，你决定采纳；确认导出后自行提交。</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-database"></i>我的数据</div>
+              <span class="badge badge-soft">境内存储</span>
+            </div>
+            <div class="card-bd">
+              <div class="right-row"><div><div class="k">导出</div><div class="d">JSON + PDF（含证据目录）</div></div><button class="btn btn-quiet btn-sm">立即导出</button></div>
+              <div class="right-row"><div><div class="k">删除</div><div class="d">申请后 ≤ 15 个工作日，不可恢复</div></div><button class="btn btn-destructive">申请删除</button></div>
+              <div class="right-row"><div><div class="k">保存期限</div><div class="d">案件关闭后 3 年，可提前删除</div></div></div>
+            </div>
+          </div>
+
+          <div class="card grow">
+            <div class="card-hd bordered">
+              <div class="card-title"><i class="ic i-clock"></i>最近审计</div>
+              <span class="badge badge-outline">12 条</span>
+            </div>
+            <div class="card-bd">
+              <div class="audit-row"><div class="t mono">11-03 14:32</div><div class="e">生成争议材料包（12315）<span class="muted"> · 用户确认</span></div></div>
+              <div class="audit-row"><div class="t mono">11-03 14:05</div><div class="e">向房东代发催告<span class="muted"> · 产品不提供，未执行</span></div></div>
+              <div class="audit-row"><div class="t mono">11-02 10:24</div><div class="e">导出对账说明<span class="muted"> · 用户确认</span></div></div>
+            </div>
+            <div class="card-ft">
+              <span class="f12 muted">全部审计只读</span>
+              <button class="btn btn-quiet btn-sm">查看全部<i class="ic i-chev-r"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

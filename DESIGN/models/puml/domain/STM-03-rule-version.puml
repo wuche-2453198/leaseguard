@@ -1,0 +1,38 @@
+@startuml
+' STM-03 规则版本 RuleVersion 状态机 · Part II Design Models
+' 回归门禁 + 灰度 + 管理员审批（确认后执行）；发布后不可改写；回滚 ≤30 min
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam state {
+  BackgroundColor #EFF6FF
+  BorderColor #1D4ED8
+  ArrowColor #475569
+  FontSize 11
+}
+skinparam noteBackgroundColor #FFFBEB
+skinparam noteBorderColor #B45309
+hide empty description
+[*] --> Draft : 建立隔离分支（YAML 变更）
+Draft --> Validated : 结构/操作符白名单校验通过
+Validated --> RegressionPassed : 标注回归集过门禁
+Validated --> Draft : 校验失败/未过门禁（列退化样例）
+RegressionPassed --> Gray : 灰度发布（授权内自动）
+Gray --> Released : 灰度指标达标 + 管理员审批（确认后执行）
+Gray --> RolledBack : 灰度异常（授权内自动）
+Released --> Deprecated : 被新版本替代
+Released --> RolledBack : 线上异常（≤30 min，授权内自动）
+RolledBack --> Deprecated : 登记并归档
+Deprecated --> [*]
+
+note right of Validated
+  INV-02：必须经 RegressionPassed
+  才能 Released；门禁依据 RegressionReport
+end note
+note bottom of Released
+  运行时只读已发布快照；已发布版本不可改写；
+  旧案件保留生成时 ruleVersion（INV-01）
+end note
+@enduml

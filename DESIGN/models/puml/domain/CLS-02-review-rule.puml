@@ -1,0 +1,141 @@
+@startuml
+' CLS-02 审查与规则类图切片 · Part II Design Models
+' 约定：类名与属性英文；虚线下方为中文职责注释；不画 getter/setter
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty methods
+hide circle
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam classFontSize 11
+skinparam defaultFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #475569
+  ArrowColor #475569
+}
+
+class RiskCard <<AR>> #EFF6FF {
+  + cardId : UUID
+  + riskLevel : RiskLevel
+  + confidence : Confidence
+  + ruleVersionId : RuleVersionId
+  --
+  风险结论与依据载体
+}
+class MissingTerm <<Entity>> {
+  + expectedType : String
+  + riskLevel : RiskLevel
+  + suggestedWording : String
+  --
+  缺失条款与风险提示
+}
+class RevisionLetter <<AR>> #EFF6FF {
+  + letterId : UUID
+  + state : RevisionLetterState
+  --
+  逐条确认后才可导出
+}
+class RevisionItem <<Entity>> {
+  + originalText : String
+  + suggestedText : String
+  + confirmed : boolean
+  --
+  原条款/建议/理由
+}
+class LegalBasisRef <<VO>> #F5F3FF {
+  + regulation : String
+  + articleNo : String
+  + verified : boolean
+  --
+  已核验条号引用
+}
+class RuleLibrary <<AR>> #EFF6FF {
+  + libraryId : UUID
+  + gitRef : String
+  --
+  规则库与变更入口
+}
+class RuleVersion <<AR>> #EFF6FF {
+  + versionId : RuleVersionId
+  + semver : String
+  + state : RuleVersionState
+  --
+  不可改写的发布版本
+}
+class Rule <<Entity>> {
+  + ruleId : UUID
+  + category : RuleCategory
+  + riskLevel : RiskLevel
+  --
+  单条可执行规则
+}
+class RuleSetSnapshot <<VO>> #F5F3FF {
+  + snapshotId : UUID
+  + contentHash : String
+  --
+  运行时只读快照
+}
+class RuleChangeProposal <<Entity>> {
+  + branch : String
+  + author : UserId
+  --
+  隔离分支上的变更
+}
+class LabeledRegressionSet <<Entity>> {
+  + datasetVersion : String
+  + kappa : double
+  --
+  冻结的标注回归集
+}
+class RegressionReport <<Entity>> {
+  + reportId : UUID
+  + metrics : RegressionMetrics
+  + gateResult : GateResult
+  --
+  发布门禁证据
+}
+class RuleMatchingService <<Service>> #ECFDF5 {
+  --
+  按冻结版本逐条比对
+}
+class RiskCardComposer <<Service>> #ECFDF5 {
+  --
+  组装风险卡/缺依据降级
+}
+class LegalBasisValidator <<Service>> #ECFDF5 {
+  --
+  条号存在性校验
+}
+
+RiskCard *-- "1..*" LegalBasisRef
+RiskCard ..> RuleVersion : 绑定生成时版本
+RiskCard ..> MissingTerm : 同批产出
+MissingTerm ..> LegalBasisRef : 依据
+RevisionLetter *-- "1..*" RevisionItem : 含条目
+RevisionItem ..> RiskCard : 勾选风险项
+RuleLibrary *-- "1..*" RuleVersion : 版本序列
+RuleLibrary *-- "0..*" RuleChangeProposal : 变更提案
+RuleVersion *-- "1..*" Rule : 含规则
+RuleVersion *-- "1" RuleSetSnapshot
+RuleVersion o-- "0..*" RegressionReport : 门禁证据
+RegressionReport ..> LabeledRegressionSet
+RuleChangeProposal ..> RuleVersion
+Rule *-- "0..*" LegalBasisRef : 规则依据
+RuleMatchingService ..> RuleSetSnapshot
+RuleMatchingService ..> Rule
+RiskCardComposer ..> RiskCard : 创建
+LegalBasisValidator ..> LegalBasisRef : 校验
+
+note bottom of RuleVersion
+  INV-02：Draft→Released 必须经
+  RegressionPassed 门禁；发布后不可改写
+end note
+note bottom of RiskCard
+  INV-03：100% 含定位/版本/已核验条号/
+  改法/置信度；缺依据不得输出改法
+end note
+@enduml

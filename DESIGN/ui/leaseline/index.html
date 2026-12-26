@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 112'%3E%3Cpath fill='%2314213D' fill-rule='evenodd' d='M33 6H57V33Q57 40 64 40H76V61C76 77 65 89 48 103C31 89 20 77 20 61V19Q20 6 33 6Z M63 6L76 34H63Z M27 58L44 75L68 49L74 55L44 87L21 64Z'/%3E%3C/svg%3E">
+<title>租安 LeaseGuard · LeaseLine 全量闭环原型</title>
+</head>
+<body style="margin:0;background:#E8E6E0;">
+<style>
+/* ============ LeaseLine · 选定主方向 · 全量闭环 ============ */
+.lgL{
+  --paper:#F6F4EF;--surface:#FFFFFF;--ink:#17181A;--muted:#6B6B66;--line:#DDD9CF;
+  --navy:#14213D;--navy2:#1D2F52;
+  --L1:#D5382E;--L2:#1F8A5B;--L3:#E0A11B;--L4:#2456C4;
+  --high:#D5382E;--high-bg:#FBE9E7;--mid:#B26A0B;--mid-bg:#F8EEDC;
+  --low:#5A7184;--low-bg:#EAEFF3;--miss:#8A877E;--miss-bg:#EFEEE8;
+  --ok:#1F8A5B;--ok-bg:#E6F2EB;
+  /* 文本色：彩色标签在浅底上需 ≥4.5:1（WCAG 1.4.3）；图形与线路仍用上面的原色 */
+  --high-ink:#B3261E;--mid-ink:#8A5000;--low-ink:#4A5F73;--miss-ink:#63615A;--ok-ink:#146B45;
+  --L2-deep:#17734C;
+  --font-ui:-apple-system,"SF Pro Text","PingFang SC","Noto Sans SC",sans-serif;
+  --font-num:"DIN Alternate","DIN Condensed Bold","Avenir Next Condensed","PingFang SC",sans-serif;
+  --font-serif:"Noto Serif SC","Songti SC",serif;
+  --font-mono:"Cascadia Mono","SF Mono",Menlo,monospace;
+  font-family:var(--font-ui);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.6;position:relative;min-height:100%;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;
+}
+.lgL *,.lgL *::before,.lgL *::after{box-sizing:border-box;}
+.lgL button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+.lgL :focus-visible{outline:3px solid var(--L4);outline-offset:2px;}
+.lgL .tnum{font-variant-numeric:tabular-nums lining-nums;}
+.lgL .mono{font-family:var(--font-mono);}
+.lgL .num{font-family:var(--font-num);}
+.lgL .muted{color:var(--muted);}
+.lgL .small{font-size:13px;}
+.lgL .hide{display:none !important;}
+.lgL input,.lgL select,.lgL textarea{font:inherit;color:var(--ink);}
+
+/* header */
+.lgL .h{background:var(--navy);color:#F5F6F8;padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:40;flex-wrap:wrap;}
+.lgL .h .lb{background:var(--L1);color:#fff;border-radius:6px;padding:2px 9px;font-family:var(--font-num);font-size:16px;}
+.lgL .h .brand{font-size:18px;font-weight:700;}
+.lgL .h .brand small{font-weight:500;opacity:.7;font-size:12px;margin-left:6px;}
+.lgL .h .sp{flex:1;}
+.lgL .h .chip{border:1px solid rgba(255,255,255,.28);border-radius:6px;padding:2px 9px;font-size:12px;}
+.lgL .h select{font-size:12px;background:var(--navy2);color:#F5F6F8;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:4px 8px;}
+/* line nav */
+.lgL .lines{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 24px;}
+.lgL .line{flex:1;display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:8px;text-align:left;transition:background .15s;}
+.lgL .line:hover{background:var(--paper);}
+.lgL .line .no{font-family:var(--font-num);font-size:15px;color:#fff;border-radius:5px;padding:1px 7px;}
+.lgL .line .lab{font-size:13px;font-weight:700;white-space:nowrap;}
+.lgL .line .rail{height:6px;border-radius:3px;flex:1;position:relative;}
+.lgL .line .rail::after{content:"";position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid currentColor;}
+.lgL .line.cur{background:var(--paper);box-shadow:inset 0 0 0 2px var(--line);}
+.lgL .case-progress{max-width:1020px;margin:16px auto 0;padding:0 24px;}
+.lgL .case-progress dl{display:grid;grid-template-columns:1fr 1.3fr 1.6fr 1.2fr;margin:0;border:1px solid var(--line);border-radius:12px;background:var(--surface);}
+.lgL .case-progress dl>div{min-width:0;padding:10px 14px;}
+.lgL .case-progress dl>div+div{border-left:1px solid var(--line);}
+.lgL .case-progress dt{font-size:13px;color:var(--muted);}
+.lgL .case-progress dd{margin:0;font-weight:650;overflow-wrap:anywhere;}
+.lgL .case-progress .goto{padding:0;font-weight:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;}
+.lgL .case-progress .goto:hover{color:var(--L4);}
+.lgL .photo-note{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+.lgL .photo-note img{width:156px;border-radius:6px;border:1px solid var(--line);}
+@media(max-width:720px){
+  .lgL .case-progress{padding:0 16px;margin-top:12px;}
+  .lgL .case-progress dl{grid-template-columns:1fr 1fr;}
+  .lgL .case-progress dl>div{padding:7px 10px;}
+  .lgL .case-progress dl>div:nth-child(3){border-left:0;}
+  .lgL .case-progress dl>div:nth-child(n+3){border-top:1px solid var(--line);}
+  .lgL .case-progress .goto{min-height:44px;}
+}
+/* layout */
+.lgL .body{max-width:1020px;margin:0 auto;padding:24px 24px 44px;}
+.lgL .sec{display:flex;align-items:baseline;gap:12px;margin:0 0 16px;flex-wrap:wrap;}
+.lgL .sec h2{margin:0;font-size:20px;font-weight:800;}
+.lgL .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:16px;}
+.lgL .panel h3{margin:0 0 12px;font-size:13px;letter-spacing:2px;color:var(--L1);font-weight:800;}
+.lgL .badge{border-radius:6px;padding:2px 9px;font-weight:700;font-size:12.5px;}
+.lgL .badge.high{background:var(--high-bg);color:var(--high-ink);}
+.lgL .badge.mid{background:var(--mid-bg);color:var(--mid-ink);}
+.lgL .badge.low{background:var(--low-bg);color:var(--low-ink);}
+.lgL .badge.miss{background:var(--miss-bg);color:var(--miss-ink);}
+.lgL .badge.ok{background:var(--ok-bg);color:var(--ok-ink);}
+.lgL .badge.warn{background:var(--mid-bg);color:var(--mid-ink);}
+.lgL .badge.navy{background:var(--navy);color:#fff;}
+/* buttons */
+.lgL .btn{display:inline-flex;align-items:center;gap:8px;border-radius:9px;padding:10px 18px;font-weight:700;font-size:14.5px;min-height:44px;transition:transform .15s,background .15s;}
+.lgL .btn-p{background:var(--L1);color:#fff;}
+.lgL .btn-p:hover{background:#B32B22;transform:translateY(-1px);}
+.lgL .btn-p:disabled{background:#DCD8CE;color:#6B6B66;cursor:not-allowed;transform:none;}
+.lgL .btn-n{background:var(--navy);color:#fff;}
+.lgL .btn-n:hover{background:var(--navy2);}
+.lgL .btn-s{background:var(--surface);border:1px solid var(--line);}
+.lgL .btn-s:hover{border-color:var(--navy);}
+.lgL .btn-ghost{color:var(--L4);padding:10px 12px;}
+.lgL .btn-ghost:hover{background:var(--low-bg);}
+.lgL .btn-xs{padding:4px 10px;font-size:12px;min-height:36px;}
+.lgL .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+/* summary */
+.lgL .sum{background:var(--navy);color:#F5F6F8;border-radius:14px;padding:18px 22px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:18px;}
+.lgL .sum .big{font-family:var(--font-num);font-size:48px;line-height:1;}
+.lgL .sum .big small{font-size:15px;font-family:var(--font-ui);font-weight:600;margin-left:6px;}
+.lgL .sum .txt{flex:1;min-width:240px;font-size:15.5px;font-weight:600;}
+.lgL .sum .txt em{font-style:normal;color:#FFB4A8;}
+.lgL .counts{display:flex;gap:8px;flex-wrap:wrap;}
+.lgL .count{display:flex;align-items:center;gap:6px;background:var(--navy2);border-radius:8px;padding:5px 10px;font-size:13px;}
+.lgL .count b{font-family:var(--font-num);font-size:19px;color:#fff;}
+/* spine */
+.lgL .spine{position:relative;}
+.lgL .spine::before{content:"";position:absolute;left:27px;top:14px;bottom:14px;width:6px;border-radius:3px;background:var(--L1);}
+.lgL .stop{position:relative;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:9px 0;}
+.lgL .stop .dot{position:relative;z-index:1;width:34px;height:34px;margin-left:11px;display:flex;align-items:center;justify-content:center;}
+.lgL .stop .board{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--L1);border-radius:10px;padding:12px 16px;transition:transform .15s,box-shadow .15s;}
+.lgL .stop:hover .board{transform:translateX(3px);box-shadow:0 6px 16px rgba(23,24,26,.10);}
+.lgL .stop .board h4{margin:0 0 4px;font-size:15.5px;font-weight:700;line-height:1.45;}
+.lgL .stop .meta{font-size:12.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.lgL .stop .lv{font-size:12px;font-weight:800;border-radius:5px;padding:1px 8px;}
+.lgL .stop .right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:12px;color:var(--muted);}
+.lgL .stop .mconf{display:none;}
+.lgL .stop.lv-high .board{border-left-color:var(--high);}
+.lgL .stop.lv-mid .board{border-left-color:var(--mid);}
+.lgL .stop.lv-low .board{border-left-color:var(--low);}
+.lgL .stop.lv-miss .board{border-left-color:var(--miss);border-style:dashed;background:var(--miss-bg);}
+.lgL .lv-high .lv{background:var(--high-bg);color:var(--high-ink);}
+.lgL .lv-mid .lv{background:var(--mid-bg);color:var(--mid-ink);}
+.lgL .lv-low .lv{background:var(--low-bg);color:var(--low-ink);}
+.lgL .lv-miss .lv{background:var(--miss-bg);color:var(--miss-ink);}
+/* card */
+.lgL .back{display:inline-flex;gap:6px;align-items:center;color:var(--L4);font-weight:700;font-size:14px;margin-bottom:14px;padding:6px 8px;border-radius:8px;min-height:44px;}
+.lgL .back:hover{background:var(--low-bg);}
+.lgL .sign{background:var(--navy);color:#fff;border-radius:14px 14px 0 0;padding:16px 22px;display:flex;gap:16px;align-items:center;}
+.lgL .sign .stno{font-family:var(--font-num);font-size:32px;background:var(--L1);border-radius:10px;padding:4px 14px;}
+.lgL .sign h1{margin:0;font-size:19px;font-weight:800;line-height:1.4;}
+.lgL .sign .sub{font-size:12.5px;opacity:.8;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;}
+.lgL .minispine{background:var(--navy2);padding:12px 22px;display:flex;align-items:center;}
+.lgL .minispine .seg{flex:1;height:4px;background:rgba(255,255,255,.25);}
+.lgL .minispine .nd{width:14px;height:14px;border-radius:50%;background:var(--navy2);border:3px solid rgba(255,255,255,.5);flex:none;position:relative;z-index:1;}
+.lgL .minispine .nd.cur{background:#fff;border-color:var(--L1);width:18px;height:18px;}
+.lgL .minispine .nd.passed{border-color:var(--L1);}
+.lgL .cpanel{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:20px 22px;margin-bottom:16px;}
+.lgL .cpanel h3{margin:0 0 12px;font-size:13px;letter-spacing:2px;color:var(--L1);font-weight:800;}
+.lgL .orig{font-family:var(--font-serif);font-size:16.5px;line-height:2;background:var(--paper);border-radius:10px;padding:14px 18px;border-left:4px solid var(--L1);}
+.lgL .orig mark{background:linear-gradient(transparent 55%,#F6C6B8 55%);color:var(--high-ink);font-weight:700;}
+.lgL .judge{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.lgL .judge .j{background:var(--paper);border-radius:8px;padding:10px 12px;}
+.lgL .judge .k{font-size:12px;color:var(--muted);}
+.lgL .judge .v{font-size:14.5px;font-weight:700;margin-top:2px;}
+.lgL .suggest{font-family:var(--font-serif);font-size:16px;line-height:1.95;background:var(--ok-bg);border:1px solid #CBE3D2;border-radius:10px;padding:14px 18px;margin:0;}
+.lgL .ev{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.lgL .ev li{display:flex;gap:10px;background:var(--paper);border-radius:8px;padding:10px 12px;font-size:14px;}
+.lgL .ev input{width:20px;height:20px;accent-color:var(--ok);margin-top:2px;flex:none;}
+/* evidence trace (borrowed from C, metro-styled) */
+.lgL .trace{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px;}
+.lgL .trace h3{margin:0 0 12px;font-size:13px;letter-spacing:2px;color:var(--L4);font-weight:800;}
+.lgL .trace .row{display:flex;align-items:center;}
+.lgL .trace .node{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;padding:6px 10px;border-radius:10px;}
+.lgL .trace .node:hover{background:var(--low-bg);}
+.lgL .trace .node .d{width:16px;height:16px;border-radius:50%;border:3px solid var(--L1);background:#fff;}
+.lgL .trace .node[data-t="rule"] .d{border-color:var(--L4);}
+.lgL .trace .node[data-t="suggest"] .d{border-color:var(--L3);}
+.lgL .trace .node[data-t="evidence"] .d{border-color:var(--L2);}
+.lgL .trace .node .lab{font-size:12.5px;font-weight:700;}
+.lgL .trace .node .sub{font-size:11px;color:var(--muted);font-family:var(--font-mono);}
+.lgL .trace .link{flex:1;height:3px;background:repeating-linear-gradient(90deg,var(--L4) 0 6px,transparent 6px 11px);animation:lFlow 1.2s linear infinite;}
+@keyframes lFlow{to{background-position:11px 0;}}
+.lgL .flash{box-shadow:0 0 0 3px var(--low-bg),0 0 0 5px var(--L4);}
+/* A1 gates */
+.lgL .a1{border:2px solid var(--navy);border-radius:14px;background:var(--surface);padding:20px 22px;margin-top:14px;}
+.lgL .a1 h3{margin:0 0 4px;font-size:17px;font-weight:800;color:var(--navy);letter-spacing:0;}
+.lgL .a1 h3:focus{outline:none;}
+.lgL .a1 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0;}
+.lgL .a1 .grid .j{background:var(--paper);border-radius:8px;padding:8px 10px;}
+.lgL .a1 .grid .k{font-size:11.5px;color:var(--muted);}
+.lgL .a1 .grid .v{font-size:14px;font-weight:700;}
+.lgL .gate{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;cursor:pointer;}
+.lgL .gate.on{border-color:var(--ok);background:var(--ok-bg);}
+.lgL .gate input{width:22px;height:22px;accent-color:var(--ok);flex:none;}
+.lgL .gate .arm{width:46px;height:8px;border-radius:4px;background:var(--L1);flex:none;transform-origin:left center;transition:transform .3s;}
+.lgL .gate.on .arm{transform:rotate(-60deg);background:var(--ok);}
+.lgL .gate .txt{font-size:14px;flex:1;}
+.lgL .success{border:2px solid var(--ok);background:var(--ok-bg);border-radius:14px;padding:18px 22px;margin-top:14px;}
+.lgL .success h3{margin:0 0 8px;color:var(--ok);font-size:17px;letter-spacing:0;}
+.lgL .hash{font-family:var(--font-mono);font-size:12.5px;background:var(--surface);border-radius:8px;padding:8px 12px;display:inline-block;max-width:100%;overflow-wrap:anywhere;word-break:break-word;margin-top:8px;color:var(--muted);}
+/* tables */
+.lgL table{overflow-wrap:anywhere;width:100%;border-collapse:collapse;font-size:14px;}
+.lgL th{ text-align:left;font-size:12px;letter-spacing:1px;color:var(--muted);border-bottom:2px solid var(--navy);padding:8px 10px;}
+.lgL td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:top;}
+.lgL tr:last-child td{border-bottom:0;}
+/* forms */
+.lgL .field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.lgL .field label{font-size:12.5px;color:var(--muted);font-weight:600;}
+.lgL .field input,.lgL .field select,.lgL .field textarea{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface);}
+.lgL .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+/* evidence grid */
+.lgL .regions{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.lgL .region{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--L2);border-radius:10px;padding:12px 14px;box-shadow:0 2px 10px rgba(23,24,26,.08);}
+.lgL .region h4{margin:0 0 10px;font-size:14px;font-weight:800;display:flex;justify-content:space-between;align-items:center;color:var(--navy);background:var(--ok-bg);border-radius:8px;padding:6px 10px;}
+.lgL .item{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:6px 0;border-top:1px dashed var(--line);}
+.lgL .item .st{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.lgL .item.cap .st{background:var(--ok);color:#fff;}
+.lgL .item.gap .st{background:var(--high);color:#fff;}
+.lgL .item.pend .st{background:var(--line);color:#4A4A45;}
+.lgL .item .nm{flex:1;}
+.lgL .item .hs{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);}
+.lgL .item .btn-s{background:var(--paper);}
+/* timeline */
+.lgL .tl{list-style:none;margin:0;padding:0;position:relative;}
+.lgL .tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:3px;background:var(--line);}
+.lgL .tl li{position:relative;padding:0 0 16px 32px;}
+.lgL .tl li::before{content:"";position:absolute;left:2px;top:4px;width:17px;height:17px;border-radius:50%;background:#fff;border:3px solid var(--line);}
+.lgL .tl li.done::before{border-color:var(--ok);background:var(--ok);}
+.lgL .tl li.cur::before{border-color:var(--L3);}
+.lgL .tl .t{font-weight:700;font-size:14.5px;}
+.lgL .tl .d{font-size:13px;color:var(--muted);}
+/* banner / toast / foot */
+.lgL .banner{display:flex;gap:14px;align-items:flex-start;background:var(--mid-bg);border:1px solid #E4C98F;border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.lgL .banner .t{font-weight:700;font-size:15px;}
+.lgL .banner p{margin:4px 0 0;font-size:13.5px;}
+.lgL .toast{margin:14px auto 0;max-width:760px;background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;font-size:13.5px;}
+.lgL .foot{border-top:1px solid var(--line);background:var(--surface);padding:14px 24px;display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);}
+.lgL .foot .disc{flex:1;min-width:240px;}
+.lgL .mbar{display:none;}
+.lgL .lg-logo{display:block;flex:none;}
+.lgL .mnav{display:none;}
+.lgL .tabbar{display:none;}
+.lgL .sheet{background:var(--surface);border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-direction:column;gap:10px;}
+.lgL .sheet .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.lgL .sheet .sgrid .btn{justify-content:center;min-height:40px;font-size:13px;}
+.lgL .sheet .sdemo{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);}
+.lgL .sheet .sdemo select{flex:1;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--paper);}
+.lgL .bignum{font-family:var(--font-num);font-size:42px;color:var(--navy);}
+.lgL .steps{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px;}
+.lgL .steps li{display:flex;gap:10px;align-items:center;font-size:14px;background:var(--paper);border-radius:8px;padding:9px 12px;}
+.lgL .steps .st{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;}
+.lgL .steps .done .st{background:var(--ok);color:#fff;}
+.lgL .steps .run .st{background:var(--L3);color:var(--ink);}
+.lgL .steps .wait .st{background:var(--line);color:var(--muted);}
+.lgL .steps .pct{margin-left:auto;font-family:var(--font-mono);font-size:12.5px;color:var(--muted);}
+/* upload */
+.lgL .drop{border:2px dashed var(--navy);border-radius:14px;background:var(--surface);padding:34px 22px;text-align:center;}
+.lgL .drop .big{font-size:18px;font-weight:800;}
+/* wireframe (consultant) */
+.lgL .wire{filter:grayscale(1);opacity:.92;}
+.lgL .wire .panel{border-style:dashed;}
+.lgL .wirelab{display:inline-block;background:var(--ink);color:#fff;font-size:11px;letter-spacing:1px;border-radius:5px;padding:2px 8px;margin-bottom:10px;}
+
+@container (max-width:640px){
+  .lgL{font-size:15.5px;}
+  .lgL .h{padding:10px 16px;flex-wrap:nowrap;gap:10px;}
+  .lgL .h .chip.opt{display:none;}
+  .lgL .h .chip.mono{font-size:11px;padding:2px 7px;}
+  .lgL .h select{display:none;}
+  .lgL .h .brand{font-size:16px;}
+  .lgL .h .brand small{display:none;}
+  .lgL .lines{display:none;}
+  .lgL .body{padding:18px 16px 20px;}
+  .lgL main{padding-bottom:132px;}
+  .lgL .mnav{display:block;position:sticky;bottom:0;z-index:30;box-shadow:0 -4px 16px rgba(23,24,26,.08);}
+  .lgL .mbar{display:flex;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px;gap:10px;}
+  .lgL .mbar .btn{flex:1;justify-content:center;}
+  .lgL .btn-xs{min-height:44px;}
+  .lgL .tabbar{display:flex;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));}
+  .lgL .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:10px;position:relative;}
+  .lgL .tab .tno{font-family:var(--font-num);color:#fff;border-radius:6px;padding:1px 8px;font-size:14px;line-height:1.4;}
+  .lgL .tab .tlab{font-size:11px;font-weight:600;color:var(--muted);}
+  .lgL .tab.cur{background:var(--paper);}
+  .lgL .tab.cur .tlab{color:var(--ink);font-weight:800;}
+  .lgL .tab.cur::before{content:"";position:absolute;top:0;left:20%;right:20%;height:3px;border-radius:2px;background:var(--tc);}
+  .lgL .sum{padding:16px;gap:12px;}
+  .lgL .sum .big{font-size:38px;}
+  .lgL .stop{grid-template-columns:44px 1fr;gap:10px;}
+  .lgL .stop .dot{margin-left:5px;width:30px;height:30px;}
+  .lgL .spine::before{left:20px;}
+  .lgL .stop .right{display:none;}
+  .lgL .stop .mconf{display:inline;font-size:12.5px;color:var(--muted);}
+  .lgL .judge{grid-template-columns:1fr 1fr;}
+  .lgL .ev{grid-template-columns:1fr;}
+  .lgL .a1 .grid{grid-template-columns:1fr 1fr;}
+  .lgL .regions{grid-template-columns:1fr;}
+  .lgL .frow{grid-template-columns:1fr;}
+  .lgL .trace .row{flex-wrap:wrap;gap:8px;}
+  .lgL .trace .link{display:none;}
+  .lgL .sign{padding:14px 16px;}
+  .lgL .sign h1{font-size:17px;}
+  .lgL .cpanel{padding:16px;}
+  .lgL .foot{padding:12px 16px;}
+  .lgL table{overflow-wrap:anywhere;font-size:13px;}
+  .lgL th,.lgL td{padding:7px 6px;}
+}
+@media (prefers-reduced-motion:reduce){.lgL *,.lgL *::before,.lgL *::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}}
+</style>
+
+<div class="lg-shell" id="lgL" style="container-type:inline-size;"></div>
+
+<script>
+"use strict";
+const LG_DATA = {
+  product:"租安 LeaseGuard",
+  disclaimer:"本工具提供信息整理与风险提示，不构成法律意见。",
+  ruleVer:"v0.5",
+  case:{ id:"沪租 2026-03-018", home:"上海市徐汇区 · 田林街道 · 两室一厅 · 72 m²",
+    deposit:"¥6,200", rent:"¥6,200 / 月", term:"2026-03-20 至 2026-09-19",
+    contract:"《住房租赁合同》18 页 · 2026-03-18 签署 · 合成示例",
+    reviewed:"2026-11-11", duration:"142 s", cap:"180 s" },
+  conclusion:"6 处风险，其中 3 处可能改变你的成本。建议在签约前协商第 4 条、第 3 条、第 5 条。",
+  counts:{high:3,mid:1,low:2,miss:2},
+  missing:["押金返还时限","维修响应时限"],
+  risks:[
+    {id:"R-01",level:"high",clause:"第 4 条 第 2 款",page:"P3",conf:0.91,
+     title:"提前解约：押金不退并另付一个月违约金",
+     original:"第四条 第 2 款　租赁期内，乙方因自身原因提前解除本合同的，已付租金及押金不予退还，并应另行支付相当于一个月租金的违约金。",
+     highlights:["已付租金及押金不予退还","另行支付相当于一个月租金的违约金"],
+     rule:"规则库 v0.5 · R-04", basis:"《民法典》第 585 条（违约金调整）· 规则引用，非法律意见",
+     why:"押金与违约金在这里是双重扣减：押金不退的同时再付一个月租金，单方解约成本可能被放大。违约金是否过分高于实际损失，需要与实际损失比对后才能判断。",
+     suggest:"乙方提前解除的，应提前三十日书面通知；押金在扣除实际损失后退还，违约金不超过一个月租金。",
+     evidence:["提前通知记录（书面 / 聊天记录）","与房东的沟通记录","实际损失凭证","同地段租金行情"]},
+    {id:"R-02",level:"high",clause:"第 3 条 第 1 款",page:"P2",conf:0.87,
+     title:"押金扣减范围过宽，自然损耗也要赔",
+     original:"第三条 第 1 款　租赁期满或合同解除时，甲方有权从押金中扣除房屋及设施设备的损坏赔偿、清洁费用及乙方应付未付的各项费用；房屋及设施设备的自然损耗亦由乙方承担赔偿责任。",
+     highlights:["自然损耗亦由乙方承担赔偿责任"],
+     rule:"规则库 v0.5 · R-02", basis:"规则引用，非法律意见",
+     why:"把自然损耗也计入扣减范围，可能让押金在退租时被过度扣减。哪些属于自然损耗、哪些属于使用不当造成的损坏，需要对照入住时的交割记录逐项判断。",
+     suggest:"押金扣减以乙方过错造成的损坏及应付未付费用为限；自然损耗不属于扣减范围，双方以入住交割清单为对照依据。",
+     evidence:["入住交割清单与照片","退租时房屋状况记录","押金支付凭证","与房东的扣减沟通记录"]},
+    {id:"R-03",level:"high",clause:"第 5 条",page:"P4",conf:0.82,
+     title:"维修责任全部由承租人承担",
+     original:"第五条　租赁期内，房屋及附属设施设备的维修、养护费用均由乙方承担；乙方未及时维修造成损失的，甲方有权从押金中扣除。",
+     highlights:["维修、养护费用均由乙方承担"],
+     rule:"规则库 v0.5 · R-06", basis:"规则引用，非法律意见",
+     why:"维修责任不分原因全部由你承担，可能把房屋本身老化、质量问题带来的维修成本也算到你头上。哪些该你修、哪些该房东修，需要按损坏原因区分。",
+     suggest:"因乙方使用不当造成的损坏由乙方维修；房屋自然老化及主体结构、固定设施的维修由甲方负责，甲方应在接到通知后合理期限内响应。",
+     evidence:["报修记录","维修费用凭证","损坏原因照片","与房东的责任沟通记录"]},
+    {id:"R-04",level:"mid",clause:"第 12 条",page:"P7",conf:0.78,
+     title:"转租需房东书面同意，未约定协商机制",
+     original:"第十二条　未经甲方书面同意，乙方不得将房屋转租、转借给第三人。",
+     highlights:["未经甲方书面同意"],
+     rule:"规则库 v0.5 · R-09", basis:"规则引用，非法律意见",
+     why:"转租需书面同意本身常见，但合同没有写房东多久答复、不同意时怎么办。如果你因工作变动需要转租，可能陷入没有期限的等待。",
+     suggest:"乙方转租应提前书面申请，甲方应在收到申请后十五日内书面答复；逾期未答复的，双方另行协商处理。",
+     evidence:["转租申请记录","房东答复记录","沟通聊天记录","新租客信息"]},
+    {id:"R-05",level:"low",clause:"第 8 条",page:"P5",conf:0.62,lowConf:true,
+     title:"未约定押金返还时间与方式",
+     original:"第八条　租赁期满，乙方结清应付费用并交还房屋后，甲方退还押金。",
+     highlights:["甲方退还押金"],
+     rule:"规则库 v0.5 · R-01", basis:"规则引用，非法律意见",
+     why:"合同没有写押金多久退、怎么退。退租后如果房东拖延，你缺少明确的时间依据，催退时也缺少可对照的约定。",
+     suggest:"甲方应在租赁期满且乙方交还房屋、结清费用后十五日内，将押金余额原路退还乙方。",
+     evidence:["押金支付凭证","退租交接记录","费用结清凭证","催退沟通记录"]},
+    {id:"R-06",level:"low",clause:"第 9 条 第 2 款",page:"P6",conf:0.58,lowConf:true,
+     title:"未约定提前解约的通知期",
+     original:"第九条 第 2 款　乙方提前解除合同的，应结清实际租住期间的租金及费用。",
+     highlights:["应结清实际租住期间的租金及费用"],
+     rule:"规则库 v0.5 · R-08", basis:"规则引用，非法律意见",
+     why:"没有写提前多久通知。临时解约时，房东可能以未及时通知为由主张更多扣减；一个明确的提前通知期能让双方都有预期。",
+     suggest:"乙方提前解除合同的，应提前三十日书面通知甲方，并结清实际租住期间的租金及费用。",
+     evidence:["解约通知记录","送达凭证","沟通记录","费用结清凭证"]}
+  ],
+  a1:{ object:"导出修订函", qty:"2 页 / 1 条风险", dest:"本机下载", revocable:"否（导出即留痕）",
+    checks:["我已核对第 4 条原文与建议表述","我理解修订函是沟通参考，不构成法律意见"],
+    note:"系统不代发、不代提交；此处为合成示例确认记录。" },
+  states:{
+    loading:{title:"正在审查合同",desc:"五步进度：上传 ✓ · 版面分析 ✓ · 条款抽取 68% · 规则匹配 排队 · 解释生成 待。预计剩余 38 s（上限 180 s）。可离开，完成后通知你。"},
+    lowconf:{title:"低置信 · 需人工确认",desc:"第 6 条 OCR 置信度 0.62，字迹模糊，需人工确认。可重拍该页或手动补录，其余 5 条不受影响。"},
+    failed:{title:"解析中断",desc:"解析中断：网络连接已断开。继续已保存步骤，未明费用需先核对。"},
+    empty:{title:"还没有案件",desc:"还没有案件。上传一份租赁合同，约 3 分钟得到风险清单。"},
+    a1:{title:"A1 确认",desc:"导出修订函 · 2 页 · 1 条风险 · 不含合同原件 · 勾选后可用"}
+  },
+  handoffThresholds:"争议金额 > ¥5,000 · 进入诉讼或仲裁 · 用户主动要求 · 低置信且命中高风险"
+};
+
+function lgEsc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+const LG_LV={high:{t:"高",full:"高风险",c:"var(--high)"},mid:{t:"中",full:"中风险",c:"var(--mid)"},low:{t:"低",full:"低风险",c:"var(--low)"},miss:{t:"缺",full:"缺失条款",c:"var(--miss)"}};
+function lgLvIcon(level,size){
+  const s=size||22;
+  if(level==="high")return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z" fill="var(--high)"/><rect x="11" y="9" width="2" height="6" rx="1" fill="#FFFDF8"/><rect x="11" y="16.4" width="2" height="2" rx="1" fill="#FFFDF8"/></svg>`;
+  if(level==="mid")return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--mid)" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="var(--mid)"/></svg>`;
+  if(level==="low")return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--low)" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="var(--low)"/></svg>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="var(--miss)" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
+}
+</script>
+<script>
+"use strict";
+</script>
+<script>
+"use strict";
+/* EXT: synthetic content for screens 04-10, consistent with design-canon / 05-uiux */
+const EXT = {
+  regions:[
+    {name:"玄关",items:[["入户门与锁具",true],["墙面与地面",true]]},
+    {name:"客厅",items:[["沙发与茶几",true],["空调与遥控",true],["墙面污渍对照",false]]},
+    {name:"卧室",items:[["床与床垫",true],["衣柜内部",true],["窗户与纱窗",true]]},
+    {name:"厨房",items:[["灶具与油烟机",true],["橱柜与台面",true]]},
+    {name:"卫生间",items:[["热水器与花洒",true],["洁具与排水",true]]},
+    {name:"阳台",items:[["洗衣机与晾晒",true],["护栏与玻璃",false]]}
+  ],
+  claims:[
+    {name:"墙面污渍清洁费",amt:800,basis:"合同第 3 条",ev:"退租照片",concl:"部分支持",note:"清洁费可扣，但需对照入住记录"},
+    {key:"floor",name:"地板划痕修复",amt:1500,basis:"合同第 3 条",ev:"缺入住对照",concl:"依据不足",note:"暂不计入扣减"},
+    {name:"热水器维修",amt:1200,basis:"合同第 5 条",ev:"维修单+照片",concl:"支持",note:"使用不当损坏，证据齐"}
+  ],
+  floorEvidence:{key:"玄关|墙面与地面",file:"png/ll-demo-movein-floor.jpg",captured:"2026-03-20",source:"入住时已拍摄 · 合成示例"},
+  opinion:"请按入住对照与退租记录复核地板项，保留材料来源和核算口径。",
+  channels:["12315 投诉","人民调解","小额诉讼"],
+  channelChecklists:[["投诉事项及联系记录",true],["调解申请及事实说明",true],["诉讼文书草稿",true]],
+  timeline:[["2026-03-18","签署合同"],["2026-03-20","入住"],["2026-09-19","退租交接"],["2026-09-25","房东提出扣减主张"],["2026-11-11","发起押金核算"]],
+  egress:[["2026-11-11 10:02","clause_extract","脱敏条款文本","LLM 网关","成功"],["2026-11-11 10:03","解释生成","脱敏摘要","LLM 网关","成功"],["2026-11-11 10:05","notice_send","—","—","阻断（未确认）"]],
+  agency:[["导出修订函","A1","2026-11-11 10:12","否（导出即留痕）"],["创建交接任务","A2","2026-11-11 10:20","是"],["哈希归档","A2","2026-03-20 09:00","是（内部）"]],
+  consultantQueue:[["沪租 2026-03-018","押金争议 ¥6,200","待接单"],["沪租 2026-03-011","维修责任","处理中"],["沪租 2026-02-097","转租协商","已回填"]]
+};
+function mountL(root){
+  root.classList.add("lgL");
+  const params=new URLSearchParams(location.search);
+  const noEvidence=params.get("scenario")==="no-evidence";
+  const sampleItems=EXT.regions.flatMap(r=>r.items.map(([item])=>r.name+"|"+item));
+  const seedEvidence=noEvidence?{}:Object.fromEntries(sampleItems.filter(key=>key!==EXT.floorEvidence.key).map((key,i)=>[key,{hash:`演示-${i+1}`}]));
+  const S={view:"list",risk:null,letter:["R-01"],a1:null,a1checks:[false,false],a1done:null,
+    handoff:"waiting",handoffReason:"示例争议额 ¥6,200 > ¥5,000",handoffUntil:Date.now()+48*3600*1000,toast:null,evidence:{},lowFixed:false,
+    cap:seedEvidence,pendingEvidence:null,evidenceVersion:noEvidence?0:1,evVerified:false,
+    claims:EXT.claims.map(c=>({...c})),claimName:"",claimAmt:"",
+    reconVersion:1,recConfirmed:null,needsReconfirm:false,invalidReason:"",channel:0,packet:null,exportedPacket:null,dispChecks:[false,false,false],
+    a1binding:null,a1serial:0,a1busy:false,receipts:[],
+    upName:"",consultSel:0,consultNote:"",more:"",moreMenu:false};
+  const validViews=["upload","list","card","letter","evidence","reconcile","dispute","autonomy","failed","handoff","consultant"];
+  if(params.get("frame"))root.style.width=params.get("frame")+"px";
+  if(params.get("risk"))S.risk=params.get("risk");
+  if(validViews.includes(params.get("view")))S.view=params.get("view");
+  const $=s=>root.querySelector(s);const $$=s=>Array.from(root.querySelectorAll(s));
+  const LV=LG_LV;
+  const money=n=>"¥"+n.toLocaleString("zh-CN");
+  const reconLabel=()=>`核算 v${S.reconVersion}`;
+  const handoffLabel=()=>({waiting:"待顾问接单",failed:"通知失败 · 任务保留",accepted:"顾问已接单",awaiting:"意见已回填 · 待租客处理",adopted:"租客已采纳",withdrawn:"已撤回",escalated:"已升级运营",self:"已结束 · 自行咨询"})[S.handoff];
+  const handoffCanWithdraw=()=>["waiting","failed","escalated"].includes(S.handoff);
+  const handoffAccepted=()=>["accepted","awaiting","adopted"].includes(S.handoff);
+
+  function recBinding(){return JSON.stringify({caseId:LG_DATA.case.id,ruleVersion:LG_DATA.ruleVer,reconVersion:S.reconVersion,claims:S.claims,evidenceVersion:S.evidenceVersion});}
+  function recIsCurrent(){return S.recConfirmed===recBinding();}
+  function packetIsCurrent(){return recIsCurrent()&&S.packet?.reconVersion===S.reconVersion&&S.packet.channel===S.channel;}
+  function disputeReady(){return packetIsCurrent()&&S.dispChecks.every(Boolean);}
+  function a1Binding(kind){
+    const common={caseId:LG_DATA.case.id,ruleVersion:LG_DATA.ruleVer,kind};
+    if(kind==="rec")return recBinding();
+    if(kind==="dispute")return JSON.stringify({...common,reconciliation:recBinding(),packet:S.packet,destination:"本机下载"});
+    if(kind==="letter")return JSON.stringify({...common,risks:S.letter.slice().sort().map(id=>LG_DATA.risks.find(r=>r.id===id)),destination:"本机下载"});
+    if(kind==="archive")return JSON.stringify({...common,evidenceVersion:S.evidenceVersion,item:S.pendingEvidence,destination:"本案存证包"});
+    if(kind==="evpack")return JSON.stringify({...common,items:Object.entries(S.cap).sort(([a],[b])=>a.localeCompare(b)),verified:S.evVerified,destination:"本机下载"});
+    if(kind==="adopt")return JSON.stringify({...common,task:LG_DATA.case.id+"-H01",opinion:EXT.opinion,destination:"当前案件"});
+    return JSON.stringify({...common,scope:"当前案件",destination:kind==="delete"?"私有处理域内各副本清理":"本机下载"});
+  }
+  function closeA1(){S.a1=null;S.a1binding=null;S.a1checks=[];S.a1serial++;S.a1busy=false;}
+  function invalidateConfirmation(scope){
+    if(scope==="reconciliation"){S.reconVersion++;S.needsReconfirm=Boolean(S.recConfirmed)||S.needsReconfirm;S.recConfirmed=null;}
+    if(scope==="reconciliation"||scope==="material"){S.packet=null;S.dispChecks=[false,false,false];}
+    closeA1();S.a1done=null;
+  }
+  function a1Allowed(kind){
+    if(kind==="dispute")return disputeReady()&&S.exportedPacket!==S.packet;
+    if(kind==="letter")return S.letter.length>0;
+    if(kind==="archive")return Boolean(S.pendingEvidence);
+    if(kind==="evpack")return S.evVerified&&!gaps().length;
+    if(kind==="adopt")return S.handoff==="awaiting";
+    return ["rec","delete","export"].includes(kind);
+  }
+  function openA1(kind){
+    if(!a1Allowed(kind)){toast("当前内容尚未完成确认或校验，请先完成前置步骤。");return;}
+    closeA1();S.a1=kind;S.a1done=null;S.a1binding=a1Binding(kind);S.a1checks=a1Checks(kind).map(()=>false);render();focusA1();
+  }
+  function a1Ready(kind){return !!kind&&!S.a1busy&&a1Allowed(kind)&&S.a1binding===a1Binding(kind)&&S.a1checks.length===a1Checks(kind).length&&S.a1checks.every(Boolean);}
+
+  function logoSVG(s){
+    return `<svg class="lg-logo" width="${s}" height="${Math.round(s*112/96)}" viewBox="0 0 96 112" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M33 6H57V33Q57 40 64 40H76V61C76 77 65 89 48 103C31 89 20 77 20 61V19Q20 6 33 6Z M63 6L76 34H63Z M27 58L44 75L68 49L74 55L44 87L21 64Z"/></svg>`;
+  }
+  function stationSVG(level){
+    if(level==="high")return `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="13" fill="#fff" stroke="var(--high)" stroke-width="4"/><circle cx="17" cy="17" r="6" fill="var(--high)"/></svg>`;
+    if(level==="mid")return `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="12" fill="#fff" stroke="var(--mid)" stroke-width="4"/><path d="M17 5a12 12 0 0 1 0 24Z" fill="var(--mid)"/></svg>`;
+    if(level==="low")return `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="11" fill="#fff" stroke="var(--low)" stroke-width="4"/></svg>`;
+    return `<svg width="34" height="34" viewBox="0 0 34 34"><rect x="7" y="7" width="20" height="20" rx="4" fill="#fff" stroke="var(--miss)" stroke-width="3" stroke-dasharray="5 4"/></svg>`;
+  }
+  function head(){
+    return `<header class="h">${logoSVG(24)}<span class="brand">租安<small>LeaseGuard · LeaseLine</small></span>
+      <div class="sp"></div><span class="chip">${LG_DATA.case.id} · 退租在办合成案</span><span class="chip opt">规则库 ${LG_DATA.ruleVer}</span>
+      <select data-act="more" aria-label="更多屏幕"><option value="">更多屏幕</option><option value="autonomy">07 授权与数据</option><option value="handoff">09 人工交接</option><option value="failed">08 失败与降级</option><option value="consultant">10 顾问线框</option></select>
+      <select data-act="demo" aria-label="演示状态"><option value="">演示</option><option value="loading">加载</option><option value="lowconf">低置信</option><option value="failed">失败</option><option value="handoff">交接</option><option value="empty">空态</option></select></header>`;
+  }
+  function lines(){
+    const L=[["1","合同审查","var(--L1)","list","var(--L1)","#fff"],["2","入住存证","var(--L2)","evidence","var(--L2-deep)","#fff"],["3","退租核算","var(--L3)","reconcile","var(--L3)","#17181A"],["4","争议材料","var(--L4)","dispute","var(--L4)","#fff"]];
+    const cur={list:"1",card:"1",letter:"1",upload:"1",evidence:"2",reconcile:"3",dispute:"4"}[S.view]||"";
+    return `<nav class="lines" aria-label="四段闭环">${L.map(l=>`<button class="line ${cur===l[0]?"cur":""}" ${cur===l[0]?'aria-current="page"':""} data-act="nav" data-view="${l[3]}" style="color:${l[2]}"><span class="no" style="background:${l[4]};color:${l[5]}">${l[0]}</span><span class="lab" style="color:var(--ink)">${l[1]}</span><span class="rail" style="background:${l[2]}"></span></button>`).join("")}</nav>`;
+  }
+  function caseProgress(){
+    const viewLabels={list:"L1 合同审查",card:"L1 合同审查",letter:"L1 合同审查",upload:"L1 合同审查",evidence:"L2 入住存证",reconcile:"L3 退租核算",dispute:"L4 争议材料",autonomy:"授权与数据",failed:"审查恢复",handoff:"人工交接",consultant:"顾问工作台"};
+    const currentExport=packetIsCurrent()&&S.exportedPacket===S.packet;
+    let progress,next,route;
+    if(!recIsCurrent()){
+      progress=`${reconLabel()} · 待确认`;
+      next=S.invalidReason?"复核更新并确认核算":"核对主张并确认核算";
+      route="reconcile";
+    }else{
+      progress=currentExport?"材料已下载":packetIsCurrent()?"材料已组装":`${reconLabel()} · 已确认`;
+      next=currentExport?"核对下载文件并自行提交":packetIsCurrent()?"逐项确认并下载材料":"选择通道并组装材料";
+      route="dispute";
+    }
+    return `<section class="case-progress" aria-label="案件进度与待办"><dl>
+      <div><dt>正在浏览</dt><dd>${viewLabels[S.view]}</dd></div>
+      <div><dt>案件进度</dt><dd data-case-stage>${progress}</dd></div>
+      <div><dt>待办 · 租客</dt><dd><button class="goto" data-act="nav" data-view="${route}">${next}</button></dd></div>
+      <div><dt>并行人工交接</dt><dd><button class="goto" data-act="nav" data-view="handoff">${handoffLabel()}</button></dd></div>
+      </dl></section>`;
+  }
+  function fmtLeft(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(x).padStart(2,"0");}
+  function origHTML(r){let t=lgEsc(r.original);(r.highlights||[]).forEach(h=>{t=t.replace(lgEsc(h),`<mark>${lgEsc(h)}</mark>`);});return t;}
+
+  /* ---- 02 list ---- */
+  function list(){
+    const c=LG_DATA.counts;
+    const miss=LG_DATA.missing.map((m,i)=>({id:"M-0"+(i+1),level:"miss",title:"缺失条款："+m,clause:"全文未约定",page:"—",conf:null}));
+    const all=LG_DATA.risks.concat(miss);
+    return `<div class="body">
+      <div class="sum"><div class="big num tnum">6<small>处风险</small></div><div class="txt">6 处风险，其中 <em>3 处</em>可能改变你的成本。建议在签约前协商第 4 条、第 3 条、第 5 条。</div>
+        <div class="counts">${["high","mid","low","miss"].map(k=>`<span class="count"><span>${LV[k].full}</span><b class="tnum">${c[k]}</b></span>`).join("")}</div></div>
+      <div class="sec"><h2>本次行程 · 风险站点</h2><span class="muted small">点按站点查看「为什么—怎么改—留什么证据」</span></div>
+      <div class="spine">${all.map(r=>stop(r)).join("")}</div>
+      <div class="actions" style="margin-top:18px"><button class="btn btn-p" data-act="open-letter">查看修订函（${S.letter.length}）</button><button class="btn btn-s" data-act="nav" data-view="upload">上传新合同</button><button class="btn btn-ghost" data-act="handoff-ask">需要人工复核？</button></div>
+    </div>`;
+  }
+  function stop(r){
+    const added=S.letter.includes(r.id);
+    return `<article class="stop lv-${r.level}" role="button" tabindex="0" data-act="open-risk" data-id="${r.id}">
+      <span class="dot">${stationSVG(r.level)}</span>
+      <span class="board"><h4>${lgEsc(r.title)} ${added?'<span class="badge ok">已入函</span>':""}</h4>
+        <span class="meta"><span class="lv">${LV[r.level].t}</span><span class="mono">${r.id}</span><span>${r.clause}</span><span class="mono">${r.page}</span>${r.conf!=null?`<span class="mconf">置信度 <b class="tnum">${r.conf.toFixed(2)}</b></span>`:`<span class="mconf">建议补充</span>`}${r.lowConf?'<span class="badge warn">需人工确认</span>':""}</span></span>
+      <span class="right">${r.conf!=null?`<span>置信度 <b class="tnum">${r.conf.toFixed(2)}</b></span>`:"<span>建议补充</span>"}</span></article>`;
+  }
+  /* ---- 01 upload ---- */
+  function upload(){
+    return `<div class="body"><div class="sec"><h2>01 · 上传与解析</h2><span class="muted small">原件不出域 · 本地 OCR · ≤20 页 / ≤30 张</span></div>
+      <div class="drop"><div class="big">把合同交给租安</div><p class="muted small">约 3 分钟（上限 180 s）得到风险清单。上传前明示：原件仅在本机处理，出域只送脱敏字段。</p>
+        <div class="actions" style="justify-content:center"><button class="btn btn-p" data-act="up-file">选择文件</button><button class="btn btn-s" data-act="up-camera">拍照上传</button><button class="btn btn-s" data-act="up-paste">粘贴文本</button></div>
+        <input type="file" data-file accept=".pdf,.png,.jpg,.jpeg" class="hide" aria-label="选择合同文件"></div>
+      ${S.upName?`<div class="panel" style="margin-top:16px"><h3>已选择</h3><p class="mono small">${lgEsc(S.upName)}</p><div class="actions"><button class="btn btn-p" data-act="up-start">开始审查</button></div></div>`:""}
+      <div class="panel" style="margin-top:16px"><h3>解析五步</h3><ul class="steps"><li class="wait"><span class="st">1</span>上传</li><li class="wait"><span class="st">2</span>版面分析</li><li class="wait"><span class="st">3</span>条款抽取</li><li class="wait"><span class="st">4</span>规则匹配</li><li class="wait"><span class="st">5</span>解释生成</li></ul><p class="small muted">首屏 ≤3 s 反馈；低置信页标「需人工确认」；失败保留已完成步骤。</p></div>
+    </div>`;
+  }
+  /* ---- 03 card ---- */
+  function minispine(cur){const ids=LG_DATA.risks.map(r=>r.id);const idx=ids.indexOf(cur);let h="";ids.forEach((id,i)=>{if(i>0)h+=`<span class="seg"></span>`;h+=`<span class="nd ${i===idx?"cur":i<idx?"passed":""}"></span>`;});return `<div class="minispine">${h}</div>`;}
+  function card(){
+    const r=LG_DATA.risks.find(x=>x.id===S.risk)||LG_DATA.risks[0];
+    const added=S.letter.includes(r.id);const evDone=(S.evidence[r.id]||[]).length;const low=r.lowConf&&!S.lowFixed;
+    return `<div class="body"><button class="back" data-act="nav" data-view="list">← 返回线路</button>
+      <div class="sign"><span class="stno num">${r.id.replace("R-","")}</span><div><h1>${lgEsc(r.title)}</h1><div class="sub"><span>${r.clause} · ${r.page}</span><span>置信度 ${r.conf.toFixed(2)}</span><span>${r.rule}</span></div></div></div>
+      ${minispine(r.id)}
+      <div class="cpanel">
+        ${low?`<div class="banner" role="alert"><div style="flex:1"><div class="t">OCR ${r.conf.toFixed(2)} · 需人工确认</div><p>可重拍该页或手动补录，其余 5 条不受影响。</p></div><button class="btn btn-s" data-act="reocr">重拍该页</button></div>`:""}
+        <h3>合同原文 · 逐字</h3><p class="orig" data-sec="orig">${origHTML(r)}</p>
+        <h3 style="margin-top:16px">判定</h3><div class="judge" data-sec="judge">
+          <div class="j"><div class="k">等级</div><div class="v">${LV[r.level].full}</div></div>
+          <div class="j"><div class="k">置信度</div><div class="v tnum">${r.conf.toFixed(2)}</div></div>
+          <div class="j"><div class="k">规则</div><div class="v" style="font-size:13px">${r.rule}</div></div>
+          <div class="j"><div class="k">依据</div><div class="v" style="font-size:12px;line-height:1.5">${r.basis}</div></div></div>
+        <h3 style="margin-top:16px">为什么是风险</h3><p style="margin:0;font-size:15px" data-sec="why">${r.why}</p>
+        <h3 style="margin-top:16px">建议表述 <span class="badge ok">非法律意见</span></h3><p class="suggest" data-sec="suggest">${r.suggest}</p>
+        <h3 style="margin-top:16px">应留证据 · ${evDone}/4</h3><ul class="ev" data-sec="evidence">${r.evidence.map((e,i)=>`<li><input type="checkbox" data-act="ev" data-id="${r.id}" data-i="${i}" ${(S.evidence[r.id]||[]).includes(i)?"checked":""} aria-label="标记已留：${lgEsc(e)}"><span>${lgEsc(e)}</span></li>`).join("")}</ul>
+      </div>
+      <div class="trace"><h3>证据链 · 点按节点追溯（借自透视审阅）</h3><div class="row">
+        <button class="node" data-t="orig" data-act="trace" data-target="orig"><span class="d"></span><span class="lab">原文</span><span class="sub">${r.page}</span></button><span class="link"></span>
+        <button class="node" data-t="rule" data-act="trace" data-target="judge"><span class="d"></span><span class="lab">规则</span><span class="sub">${(r.rule.split("·")[1]||"v0.5").trim()}</span></button><span class="link"></span>
+        <button class="node" data-t="suggest" data-act="trace" data-target="suggest"><span class="d"></span><span class="lab">建议</span><span class="sub">A0</span></button><span class="link"></span>
+        <button class="node" data-t="evidence" data-act="trace" data-target="evidence"><span class="d"></span><span class="lab">证据</span><span class="sub">${evDone}/4</span></button></div></div>
+      <div class="actions"><button class="btn ${added?"btn-s":"btn-n"}" data-act="toggle-letter" data-id="${r.id}">${added?"已入函 · 移除":"加入修订函（A0）"}</button><button class="btn btn-p" data-act="a1-open" data-kind="letter">导出修订函（A1）</button><button class="btn btn-ghost" data-act="handoff-ask">需要人工复核？</button></div>
+      <p class="small muted" style="margin-top:10px">转人工 = 系统自动创建交接任务（A2，可撤回）。${LG_DATA.a1.note}</p>
+      ${S.a1==="letter"?a1Panel("letter"):""}${S.a1done&&S.a1done.kind==="letter"?successPanel():""}
+    </div>`;
+  }
+  /* ---- A1 ---- */
+  function a1Checks(kind){
+    if(kind==="letter")return LG_DATA.a1.checks;
+    if(kind==="archive")return ["我已核对材料来源与对应位置","我确认将此项归档到本案"];
+    if(kind==="evpack")return ["我已核对存证包清单与哈希一致","我理解时间戳为模拟，不具法律效力"];
+    if(kind==="dispute")return ["我已逐项核对事实、金额与诉求","我理解材料包由我自行提交，系统不代提交"];
+    if(kind==="delete")return ["我已核对当前案件与删除范围","我理解原文及各副本清理后才算完成，最迟15个工作日反馈"];
+    return ["我已核对对象与去向","我理解该动作确认后写入审计"];
+  }
+  function a1Meta(kind){
+    if(kind==="letter")return {obj:"导出修订函",qty:`2 页 / ${S.letter.length} 条风险`,dest:"本机下载",rev:"否（导出即留痕）"};
+    if(kind==="archive")return {obj:"确认归档证据",qty:"1 项",dest:"本案存证包",rev:"归档后可补充新版本"};
+    if(kind==="evpack")return {obj:"导出存证包",qty:"14 项 / 6 区域",dest:"本机下载",rev:"否"};
+    if(kind==="dispute")return {obj:"导出争议材料包",qty:`${reconLabel()} · ${S.packet.materials.length} 类材料`,dest:`本机下载 · ${EXT.channels[S.channel]}`,rev:"内容或通道变化后须重新确认"};
+    if(kind==="delete")return {obj:"删除案件数据",qty:"1 案件",dest:"本机+服务端",rev:"否（哈希留）"};
+    if(kind==="rec")return {obj:"确认当前核算结果",qty:`${reconLabel()} · ${S.claims.length} 项主张`,dest:"当前案件材料",rev:"内容变化后须重新确认"};
+    if(kind==="adopt")return {obj:"采纳当前顾问意见",qty:"1 份意见",dest:"当前案件",rev:"后续材料仍须单独确认"};
+    if(kind==="export")return {obj:"导出当前案件数据",qty:"1 案件",dest:"本机下载",rev:"否"};
+    return {obj:"确认",qty:"1",dest:"本机",rev:"否"};
+  }
+  function a1Panel(kind){
+    const m=a1Meta(kind);const checks=a1Checks(kind);const ready=a1Ready(kind);
+    return `<section class="a1" aria-labelledby="a1-title"><h3 id="a1-title" tabindex="-1">A1 确认 · 过闸 · ${m.obj}</h3>
+      <div class="grid"><div class="j"><div class="k">对象</div><div class="v">${m.obj}</div></div><div class="j"><div class="k">数量</div><div class="v tnum">${m.qty}</div></div><div class="j"><div class="k">去向</div><div class="v">${m.dest}</div></div><div class="j"><div class="k">可撤回</div><div class="v">${m.rev}</div></div></div>
+      ${checks.map((c,i)=>`<label class="gate ${S.a1checks[i]?"on":""}"><input type="checkbox" data-act="a1-check" data-i="${i}" ${S.a1checks[i]?"checked":""}><span class="arm"></span><span class="txt">${c}</span></label>`).join("")}
+      <div class="actions"><button class="btn btn-p" data-act="a1-confirm" ${ready?"":"disabled"}>出闸 · ${m.obj}</button><button class="btn btn-s" data-act="a1-cancel">取消</button><span class="small muted">${ready?"闸机已开启。":"逐项勾选开启闸机；不允许一键全选。"}</span></div>
+      <p class="small muted" style="margin-top:8px">${LG_DATA.a1.note}</p></section>`;
+  }
+  function successPanel(){return `<div class="success" role="status"><h3 tabindex="-1">已出闸 · ${S.a1done.obj} · 演示确认记录</h3><p class="small" style="margin:0">${S.a1done.msg||"文件已下载到本机（演示生成真实文件）。"}</p><div class="hash">内容 sha256 ${S.a1done.hash} · ${S.a1done.time} · 规则库 ${LG_DATA.ruleVer}</div><div class="actions" style="margin-top:12px"><button class="btn btn-s" data-act="a1-reset">返回</button></div></div>`;}
+  function letter(){
+    const items=LG_DATA.risks.filter(r=>S.letter.includes(r.id));
+    return `<div class="body"><button class="back" data-act="nav" data-view="list">← 返回线路</button>
+      <div class="panel" style="font-family:var(--font-serif)"><h3 style="font-family:var(--font-ui)">合同修订建议函</h3>
+      <p class="small muted" style="font-family:var(--font-ui);text-align:center">${LG_DATA.case.id} · 合成示例 · 建议表述，非法律意见 · 系统不代发、不代提交</p>
+      ${items.length?items.map(r=>`<div style="border-top:1px solid var(--line);padding:12px 0"><h4 style="margin:0 0 6px;font-family:var(--font-ui)">${r.id} · ${r.clause}（${r.page}）</h4><p class="muted" style="font-size:14.5px;line-height:1.9;margin:0 0 6px">原条款：${lgEsc(r.original)}</p><p class="suggest" style="font-size:15px">建议表述：${r.suggest}</p></div>`).join(""):`<p class="muted" style="text-align:center">修订函为空。</p>`}</div>
+      <div class="actions"><button class="btn btn-p" data-act="a1-open" data-kind="letter">导出修订函（A1）</button></div>
+      ${S.a1==="letter"?a1Panel("letter"):""}${S.a1done&&S.a1done.kind==="letter"?successPanel():""}</div>`;
+  }
+  /* ---- 04 evidence ---- */
+  function capCount(){let n=0;EXT.regions.forEach(r=>r.items.forEach(it=>{if(S.cap[r.name+"|"+it[0]])n++;}));return n;}
+  function gaps(){const g=[];EXT.regions.forEach(r=>r.items.forEach(it=>{if(it[1]&&!S.cap[r.name+"|"+it[0]])g.push(r.name+" · "+it[0]);}));return g;}
+  function evidence(){
+    const total=EXT.regions.reduce((a,r)=>a+r.items.length,0);const done=capCount();const g=gaps();
+    const floor=EXT.floorEvidence;
+    const floorArchived=S.cap[floor.key]?.file;
+    return `<div class="body"><div class="sec"><h2>02 · 入住存证</h2><span class="muted small">6 区域 ${total} 项 · 样例校验记录 · 时间戳为模拟</span></div>
+      <div class="panel" data-floor-evidence><h3>地板划痕 · 关联入住对照</h3>
+        <p>关联房东主张 <b>地板划痕修复 ¥1,500</b> · 玄关墙面与地面</p>
+        ${floorArchived?'<p class="badge ok">入住旧照已归档 · 请复核更新后的核算结果</p>':S.pendingEvidence?.file?'<p class="badge warn">入住旧照已暂存 · 请确认归档</p>':'<p class="badge warn">缺入住对照 · 可补录入住时拍摄的旧照</p>'}
+        ${floorArchived||S.pendingEvidence?.file?`<div class="photo-note"><img src="${floor.file}" alt="合成旧照，玄关木地板上可见一道划痕"><p class="small">${floor.captured} · ${floor.source}<br>画面中同一位置已有划痕。记录时间为示例。</p></div>`:""}
+        <div class="actions">
+        ${!floorArchived&&!S.pendingEvidence?.file?'<button class="btn btn-p" data-act="attach-floor">补录入住旧照（合成示例）</button>':""}
+        ${S.pendingEvidence?.file?'<button class="btn btn-p" data-act="a1-open" data-kind="archive">确认归档（A1）</button>':""}
+        <button class="btn btn-s" data-act="nav" data-view="reconcile">${floorArchived?"查看更新后核算":"返回核算"}</button>
+        </div>
+        ${S.pendingEvidence?.file&&S.a1==="archive"?a1Panel("archive"):""}
+      </div>
+      <div class="sum" style="background:var(--L2-deep)"><div class="big num tnum">${done}<small>/ ${total} 已存档</small></div><div class="txt">${S.evidenceVersion?"存证包 v"+S.evidenceVersion:"本案尚无入住存证"}。可上传或补录已拍材料，确认归档后计入存证。</div></div>
+      <div class="regions">${EXT.regions.map(r=>`<div class="region"><h4>${r.name}<span class="muted small">${r.items.filter(it=>S.cap[r.name+"|"+it[0]]).length}/${r.items.length}</span></h4>
+        ${r.items.map(it=>{const k=r.name+"|"+it[0];const c=S.cap[k];const cls=c?"cap":(it[1]?"gap":"pend");return `<div class="item ${cls}"><span class="st">${c?"✓":(it[1]?"!":"·")}</span><span class="nm">${it[0]}${it[1]?"":"（选拍）"}</span>${c?`<span class="hs">${c.hash}</span>`:""}${k!==floor.key?`<button class="btn btn-s btn-xs" data-act="cap" data-k="${k}">${c?"补录":"上传（演示）"}</button>`:""}</div>`;}).join("")}</div>`).join("")}</div>
+      ${S.pendingEvidence&&!S.pendingEvidence.file?`<div class="panel"><h3>待归档材料</h3><p>${lgEsc(S.pendingEvidence.key.replace("|"," · "))}</p><button class="btn btn-p" data-act="a1-open" data-kind="archive">确认归档（A1）</button>${S.a1==="archive"?a1Panel("archive"):""}</div>`:""}
+      <div class="panel" style="margin-top:16px"><h3>缺口 · ${g.length}</h3>${g.length?`<p class="small">${g.map(x=>`<span class="badge high">${x}</span>`).join(" ")}</p>`:`<p class="small muted">必拍项已齐。</p>`}
+        <div class="actions"><button class="btn btn-n" data-act="ev-verify">演示存证包校验</button>${S.evVerified?'<span class="badge ok">合成清单校验通过</span>':'<span class="badge warn">未校验</span>'}</div></div>
+      <div class="actions"><button class="btn btn-p" data-act="a1-open" data-kind="evpack" ${S.evVerified?"":"disabled"}>导出存证包（A1）</button><span class="small muted">演示校验覆盖清单必拍项。</span></div>
+      ${S.a1==="evpack"?a1Panel("evpack"):""}${S.a1done&&S.a1done.kind==="evpack"?successPanel():""}</div>`;
+  }
+  /* ---- 05 reconcile ---- */
+  function recRange(){
+    let sup=0,part=0;S.claims.forEach(c=>{if(c.concl==="支持")sup+=c.amt;else if(c.concl==="部分支持")part+=c.amt;});
+    const high=6200-sup;const low=6200-sup-part;return [Math.max(low,0),Math.max(high,0)];
+  }
+  function reconcile(){
+    const [lo,hi]=recRange();
+    return `<div class="body"><div class="sec"><h2>03 · 退租押金核算</h2><span class="muted small">${reconLabel()} · 押金 ¥6,200 · 参考值、非结论</span></div>
+      ${S.invalidReason&&!recIsCurrent()?`<div class="banner" role="status"><div><div class="t">${S.needsReconfirm?"旧确认已失效":"核算依据已更新"} · ${reconLabel()} 待确认</div><p>${S.invalidReason}。请复核当前结果，再组装争议材料。</p></div></div>`:""}
+      ${S.evidenceVersion===0?'<div class="banner"><div><div class="t">无入住存证 · 可继续核算</div><p>按现有条款与其他材料核算，相关证据缺口逐项标注。</p></div></div>':""}
+      <div class="panel" data-claim-comparison><h3>房东主张 · 逐条对照</h3><table><thead><tr><th>主张</th><th>金额</th><th>依据</th><th>证据</th><th>结论</th></tr></thead><tbody>
+        ${S.claims.map(c=>`<tr><td>${lgEsc(c.name)}</td><td class="tnum">${money(c.amt)}</td><td>${c.basis}</td><td>${c.ev}${c.key==="floor"?`<br><button class="btn btn-s btn-xs" data-act="nav" data-view="evidence">${S.cap[EXT.floorEvidence.key]?.file?"查看入住旧照":"去入住存证"}</button>`:""}</td><td><span class="badge ${c.concl==="支持"?"high":c.concl==="部分支持"?"mid":"low"}">${c.concl}</span><div class="small muted">${c.note}</div></td></tr>`).join("")}</tbody></table>
+        <div class="frow" style="margin-top:12px"><div class="field"><label>新增主张</label><input data-cn placeholder="如：钥匙丢失" value="${lgEsc(S.claimName)}"></div><div class="field"><label>金额（¥）</label><input data-ca type="number" placeholder="0" value="${lgEsc(S.claimAmt)}"></div></div>
+        <div class="actions"><button class="btn btn-s" data-act="claim-add">录入主张</button></div></div>
+      <div class="sum" style="background:var(--L3);color:var(--ink)"><div class="big num tnum" style="color:var(--ink)">${money(lo)}–${money(hi)}</div><div class="txt" style="color:var(--ink)">应退区间（参考值、非结论）。依据不足项不作扣减结论；自然损耗疑似项需入住对照。</div></div>
+      <div class="panel"><h3>时效卡</h3><p class="small">合同未约定押金返还时限（缺失条款）。不宣称统一法定期限；建议补充约定并以合同约定与可校正来源为准。</p></div>
+      <div class="actions"><button class="btn btn-p" data-act="rec-confirm" ${recIsCurrent()?"disabled":""}>${recIsCurrent()?`${reconLabel()} · 已确认`:"确认核算结果（A1）"}</button>${recIsCurrent()?'<button class="btn btn-n" data-act="nav" data-view="dispute">进入争议材料 →</button>':""}</div>
+      ${S.a1==="rec"?a1Panel("rec"):""}${S.a1done&&S.a1done.kind==="rec"?successPanel():""}</div>`;
+  }
+  /* ---- 06 dispute ---- */
+  function assemblePacket(){
+    if(!recIsCurrent())return;
+    const floorPresent=Boolean(S.cap[EXT.floorEvidence.key]?.file);
+    const evidenceStatus=S.evidenceVersion?`存证包 v${S.evidenceVersion}`:"无入住存证";
+    S.packet={
+      reconVersion:S.reconVersion,channel:S.channel,range:recRange(),timeline:EXT.timeline,
+      materials:[["租赁合同",true],["入住存证包",S.evidenceVersion>0],["地板入住对照",floorPresent],["押金核算表",true],["沟通记录",true],["身份证明",false],EXT.channelChecklists[S.channel]],
+      evidenceStatus
+    };
+    S.dispChecks=[false,false,false];
+  }
+  function dispute(){
+    const confirmed=recIsCurrent();
+    const current=packetIsCurrent();
+    const canExport=disputeReady()&&S.exportedPacket!==S.packet;
+    return `<div class="body"><div class="sec"><h2>04 · 争议材料</h2><span class="muted small">选通道 → 组装 → 草稿 → 逐项确认 → 导出 · 不代提交</span></div>
+      ${!confirmed?`<div class="banner" data-material-block role="status"><div style="flex:1"><div class="t">${S.needsReconfirm?"材料需重新组装 · 旧确认失效":"先确认核算，再组装本案材料"}</div><p>${S.invalidReason?`${S.invalidReason}。请先确认 ${reconLabel()}。`:`${reconLabel()} 尚未确认。你可预览通道模板。`}</p></div><button class="btn btn-n" data-act="nav" data-view="reconcile">去核算</button></div>`:""}
+      ${S.exportedPacket&&!current?`<p class="small muted">历史下载 · 核算 v${S.exportedPacket.reconVersion} · ${EXT.channels[S.exportedPacket.channel]}。本机已下载文件可查，请以当前版本组装新材料。</p>`:""}
+      <div class="panel" data-assemble-panel><h3>通道模板 · ${reconLabel()}${confirmed?" 已确认":" 待确认"}</h3>
+        <div class="actions">${EXT.channels.map((c,i)=>`<button class="btn ${S.channel===i?"btn-n":"btn-s"}" aria-pressed="${S.channel===i}" data-act="channel" data-i="${i}">${c}</button>`).join("")}</div>
+        <p class="small muted">模板包含 ${EXT.channelChecklists[S.channel][0]}。${current?"当前材料已按此通道组装。":"组装后查看本案草稿与缺口。"}</p>
+        <div class="actions"><button class="btn btn-p" data-act="assemble" ${confirmed&&!current?"":"disabled"}>组装本案材料</button></div>
+      </div>
+      ${current?`<div class="panel" data-packet><h3>材料清单 · ${reconLabel()} · ${S.packet.evidenceStatus}</h3><table><thead><tr><th>材料</th><th>状态</th></tr></thead><tbody>${S.packet.materials.map(m=>`<tr><td>${m[0]}</td><td>${m[1]?'<span class="badge ok">齐备</span>':'<span class="badge high">缺口 · 附清单不阻断</span>'}</td></tr>`).join("")}</tbody></table></div>
+      <div class="panel"><h3>事实时间线</h3><ul class="tl">${S.packet.timeline.map(t=>`<li class="done"><div class="t mono">${t[0]}</div><div class="d">${t[1]}</div></li>`).join("")}</ul></div>
+      <div class="panel"><h3>草稿预览 · 掩码</h3><p class="small">申请人：张**（掩码）。诉求：退还押金余额，核算参考区间 ${S.packet.range.map(money).join("–")}。通道：${EXT.channels[S.packet.channel]}。事实与金额以当前核算及材料清单为准。</p></div>
+      <div class="panel"><h3>逐项确认（A1）</h3>${["事实陈述无误","金额与应退区间为参考值","诉求与通道选择正确"].map((c,i)=>`<label class="gate ${S.dispChecks[i]?"on":""}"><input type="checkbox" data-act="disp-check" data-i="${i}" ${S.dispChecks[i]?"checked":""}><span class="arm"></span><span class="txt">${c}</span></label>`).join("")}
+        <div class="actions"><button class="btn btn-p" data-act="a1-open" data-kind="dispute" ${canExport?"":"disabled"}>导出材料包（A1）</button><span class="small muted">逐项确认后下载，由你自行提交。</span></div></div>`:""}
+      ${S.a1==="dispute"?a1Panel("dispute"):""}${S.a1done&&S.a1done.kind==="dispute"?successPanel():""}</div>`;
+  }
+  /* ---- 07 autonomy ---- */
+  function autonomy(){
+    return `<div class="body"><div class="sec"><h2>07 · 授权与数据</h2><span class="muted small">自主边界 · 授权记录 · 出域台账</span></div>
+      <div class="panel"><h3>自主等级 A0–A3</h3><table><thead><tr><th>等级</th><th>含义</th><th>界面</th></tr></thead><tbody>
+        <tr><td><span class="badge low">A0</span></td><td>仅建议</td><td>查看 / 编辑</td></tr>
+        <tr><td><span class="badge mid">A1</span></td><td>确认后执行</td><td>逐项确认闸机</td></tr>
+        <tr><td><span class="badge ok">A2</span></td><td>授权内自动（可逆/内部/低影响）</td><td>结果通知 · 可撤回</td></tr>
+        <tr><td><span class="badge high">A3</span></td><td>高影响自动 · 永久禁用</td><td>无按钮 / 无路由 / 无状态</td></tr></tbody></table></div>
+      <div class="panel"><h3>授权记录</h3><table><thead><tr><th>对象</th><th>等级</th><th>时间</th><th>可撤回</th></tr></thead><tbody>${EXT.agency.map(a=>`<tr><td>${a[0]}</td><td><span class="badge ${a[1]==="A1"?"mid":"ok"}">${a[1]}</span></td><td class="mono">${a[2]}</td><td>${a[3]}</td></tr>`).join("")}</tbody></table></div>
+      <div class="panel"><h3>出域台账 · 原件出域 0</h3><table><thead><tr><th>时间</th><th>工具</th><th>字段</th><th>去向</th><th>结果</th></tr></thead><tbody>${EXT.egress.map(e=>`<tr><td class="mono">${e[0]}</td><td class="mono">${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td><td>${e[4].startsWith("阻断")?'<span class="badge high">'+e[4]+'</span>':'<span class="badge ok">'+e[4]+'</span>'}</td></tr>`).join("")}</tbody></table></div>
+      <div class="actions"><button class="btn btn-s" data-act="a1-open" data-kind="export">导出我的数据（A1）</button><button class="btn btn-p" style="background:var(--high)" data-act="a1-open" data-kind="delete">删除案件数据（A1）</button></div>
+      <p class="small muted" style="margin-top:10px">删除优先级：用户删除 &gt; 争议保留 &gt; 3 年；哈希留、原文删；删除 ≤15 工作日。</p>
+      ${S.a1==="delete"||S.a1==="export"?a1Panel(S.a1):""}${S.a1done&&(S.a1done.kind==="delete"||S.a1done.kind==="export")?successPanel():""}</div>`;
+  }
+  /* ---- 08 failed ---- */
+  function failed(){
+    return `<div class="body"><div class="sec"><h2>08 · 失败与降级</h2></div>
+      <div class="panel"><h3>发生了什么</h3><ul class="steps"><li class="done"><span class="st">✓</span>已完成 4/5 步，进度已保留</li><li class="wait"><span class="st">!</span>解释生成 · 网络连接已断开</li></ul>
+        <p class="small">继续已保存步骤，未明费用需先核对。规则输入完整且仅解释失败时显示「AI 解释缺失」。</p>
+        <div class="actions"><button class="btn btn-p" data-act="retry">重试</button><button class="btn btn-s" data-act="nav" data-view="list">稍后继续</button><button class="btn btn-ghost" data-act="handoff-ask">转人工交接</button></div></div></div>`;
+  }
+  /* ---- 09 handoff ---- */
+  function handoff(){
+    const countdown=S.handoff==="waiting"?fmtLeft(Math.max(0,Math.floor((S.handoffUntil-Date.now())/1000))):"";
+    return `<div class="body"><div class="sec"><h2>09 · 人工交接</h2><span class="muted small">并行流程 · 合成情境</span></div>
+      <div class="sum"><div class="big" style="font-size:26px">${handoffLabel()}</div><div class="txt">建单原因：${lgEsc(S.handoffReason)}。接单目标为 48 h，超时升级。</div></div>
+      <div class="panel" data-handoff-state><h3>交接时间线</h3><ul class="tl">
+        <li class="done"><div class="t">自动建单（A2）</div><div class="d">交接请求已创建 · 沪租 2026-03-018-H01。</div></li>
+        <li class="${handoffCanWithdraw()?"cur":handoffAccepted()?"done":""}"><div class="t">${S.handoff==="failed"?"通知失败，仍未接单":"等待接单"}</div><div class="d">${S.handoff==="failed"?"任务已保留。可继续等待或自行咨询。":S.handoff==="escalated"?"已升级运营，可继续等待或自行咨询。":countdown?`剩余 <span class="mono" data-countdown>${countdown}</span>（演示）`:""}</div></li>
+        <li class="${S.handoff==="accepted"?"cur":handoffAccepted()?"done":""}"><div class="t">${handoffAccepted()?"顾问已接单":"顾问处理"}</div><div class="d">接单后顾问处理并结构化回填。</div></li>
+        <li class="${S.handoff==="awaiting"?"cur":S.handoff==="adopted"?"done":""}"><div class="t">租客采纳意见（A1）</div><div class="d">${["awaiting","adopted"].includes(S.handoff)?`模拟意见：${EXT.opinion}`:"顾问回填意见后，租客再核对。"}</div></li></ul>
+        <p class="small muted">四类阈值：${LG_DATA.handoffThresholds}。费用边界：交接不额外计费，完整案件 ≤¥1.50（参考值）。</p>
+        <div class="actions">${handoffCanWithdraw()?'<button class="btn btn-s" data-act="handoff-revoke">撤回任务</button>':""}
+          ${["failed","escalated"].includes(S.handoff)?'<button class="btn btn-n" data-act="handoff-wait">继续等待</button><button class="btn btn-s" data-act="handoff-self">自行咨询</button>':""}
+          ${S.handoff==="waiting"?'<button class="btn btn-s" data-act="handoff-fail">演示通知失败</button>':""}
+          ${["waiting","escalated"].includes(S.handoff)?'<button class="btn btn-s" data-act="handoff-accept">演示顾问接单</button>':""}
+          ${S.handoff==="accepted"?'<button class="btn btn-s" data-act="handoff-return">演示顾问回填</button>':""}
+          ${S.handoff==="awaiting"?'<button class="btn btn-p" data-act="a1-open" data-kind="adopt">采纳该意见（A1）</button>':""}
+          <button class="btn btn-s" data-act="nav" data-view="reconcile">返回退租核算</button>
+        </div></div>${S.a1==="adopt"?a1Panel("adopt"):""}${S.a1done?.kind==="adopt"?successPanel():""}</div>`;
+  }
+  /* ---- 10 consultant ---- */
+  function consultant(){
+    return `<div class="body wire"><span class="wirelab">后台线框 · 不进入租客导航</span>
+      <div class="sec"><h2>10 · 顾问工作台</h2><span class="muted small">只看被指派案件的脱敏快照</span></div>
+      <div class="panel"><h3>任务队列</h3><table><thead><tr><th>案件</th><th>摘要</th><th>状态</th><th></th></tr></thead><tbody>${EXT.consultantQueue.map((q,i)=>`<tr><td class="mono">${q[0]}</td><td>${q[1]}</td><td>${q[2]}</td><td><button class="btn btn-s btn-xs" data-act="consult-sel" data-i="${i}">查看</button></td></tr>`).join("")}</tbody></table></div>
+      <div class="panel"><h3>结构化回填 · ${EXT.consultantQueue[S.consultSel][0]}</h3>
+        <div class="field"><label>结论摘要（脱敏）</label><textarea data-cnote rows="3" placeholder="仅就押金扣减范围给出核对意见…">${lgEsc(S.consultNote)}</textarea></div>
+        <div class="actions"><button class="btn btn-n" data-act="consult-submit">回填（A1）</button><button class="btn btn-s" data-act="consult-reject">越界退回</button></div></div></div>`;
+  }
+  /* ---- states ---- */
+  function stateView(){
+    const k=S.more;const st=LG_DATA.states[k]||{title:k,desc:""};let body="";
+    if(k==="loading"){const steps=[["上传","done","✓"],["版面分析","done","✓"],["条款抽取","run","68%"],["规则匹配","wait","排队"],["解释生成","wait","待"]];
+      body=`<ul class="steps">${steps.map(s=>`<li class="${s[1]}"><span class="st">${s[1]==="done"?"✓":s[1]==="run"?"…":"·"}</span>${s[0]}<span class="pct">${s[2]}</span></li>`).join("")}</ul><p class="small muted">预计剩余 38 s（上限 180 s）。可离开，完成后通知你。</p><div class="actions"><button class="btn btn-p" data-act="demo-done">完成审查（演示）</button></div>`;}
+    else if(k==="lowconf"){body=`<div class="bignum tnum">0.62</div><p class="small">第 6 条 OCR 置信度 0.62，字迹模糊，需人工确认。可重拍该页或手动补录，其余 5 条不受影响。</p><div class="actions"><button class="btn btn-p" data-act="demo-fix">重拍该页（演示）</button></div>`;}
+    else if(k==="empty"){body=`<p class="small">还没有案件。上传一份租赁合同，约 3 分钟得到风险清单。</p><div class="actions"><button class="btn btn-p" data-act="nav" data-view="upload">上传合同</button><button class="btn btn-s" data-act="demo-done">查看合成示例</button></div>`;}
+    else if(k==="failed"){return failed();}
+    else if(k==="handoff"){return handoff();}
+    return `<div class="body"><div class="panel"><h3>${st.title}</h3>${body}</div></div>`;
+  }
+
+  function foot(){return `<footer class="foot"><span class="disc">${LG_DATA.disclaimer}</span><span>规则库 ${LG_DATA.ruleVer}</span><span>A0 仅建议 · A1 确认后执行 · A2 授权内自动 · A3 永久禁用</span></footer>`;}
+  function tabbar(){
+    const cur={list:"1",card:"1",letter:"1",upload:"1",evidence:"2",reconcile:"3",dispute:"4"}[S.view]||"";
+    const T=[["1","审查","var(--L1)","list","var(--L1)","#fff"],["2","存证","var(--L2)","evidence","var(--L2-deep)","#fff"],["3","核算","var(--L3)","reconcile","var(--L3)","#17181A"],["4","争议","var(--L4)","dispute","var(--L4)","#fff"]];
+    return `<nav class="tabbar" aria-label="线路导航">${T.map(t=>`<button class="tab ${cur===t[0]?"cur":""}" ${cur===t[0]?'aria-current="page"':""} data-act="nav" data-view="${t[3]}" style="--tc:${t[2]}"><span class="tno" style="background:${t[4]};color:${t[5]}">${t[0]}</span><span class="tlab">${t[1]}</span></button>`).join("")}<button class="tab ${S.moreMenu?"cur":""}" data-act="moremenu" style="--tc:var(--navy)"><span class="tno" style="background:var(--navy);color:#fff">⋯</span><span class="tlab">更多</span></button></nav>`;
+  }
+  function moreSheet(){
+    if(!S.moreMenu)return "";
+    return `<div class="sheet"><div class="sgrid">${[["autonomy","07 授权与数据"],["failed","08 失败与降级"],["handoff","09 人工交接"],["consultant","10 顾问线框"]].map(x=>`<button class="btn btn-s" data-act="nav" data-view="${x[0]}">${x[1]}</button>`).join("")}</div>
+      <label class="sdemo">演示状态 <select data-act="demo" aria-label="切换演示状态"><option value="">正常</option><option value="loading">加载</option><option value="lowconf">低置信</option><option value="failed">失败</option><option value="handoff">交接</option><option value="empty">空态</option></select></label></div>`;
+  }
+  function mbar(){
+    if(S.view==="card")return `<div class="mbar"><button class="btn btn-s" data-act="toggle-letter" data-id="${S.risk}">${S.letter.includes(S.risk)?"移出修订函":"加入修订函"}</button><button class="btn btn-p" data-act="a1-open" data-kind="letter">导出（A1）</button></div>`;
+    if(S.view==="list")return `<div class="mbar"><button class="btn btn-p" data-act="open-letter">查看修订函（${S.letter.length}）</button></div>`;
+    if(S.view==="evidence")return `<div class="mbar"><button class="btn btn-p" data-act="a1-open" data-kind="evpack" ${S.evVerified?"":"disabled"}>导出存证包（A1）</button></div>`;
+    if(S.view==="dispute"&&packetIsCurrent())return `<div class="mbar"><button class="btn btn-p" data-act="a1-open" data-kind="dispute" ${a1Allowed("dispute")?"":"disabled"}>导出材料包（A1）</button></div>`;
+    return "";
+  }
+  function render(){
+    let main="";
+    if(S.more)main=stateView();
+    else if(S.view==="list")main=list();
+    else if(S.view==="upload")main=upload();
+    else if(S.view==="card")main=card();
+    else if(S.view==="letter")main=letter();
+    else if(S.view==="evidence")main=evidence();
+    else if(S.view==="reconcile")main=reconcile();
+    else if(S.view==="dispute")main=dispute();
+    else if(S.view==="autonomy")main=autonomy();
+    else if(S.view==="failed")main=failed();
+    else if(S.view==="handoff")main=handoff();
+    else if(S.view==="consultant")main=consultant();
+    root.innerHTML=head()+lines()+(S.more?"":caseProgress())+`<main>${main}</main>`+(S.toast?`<div class="toast" role="status" aria-live="polite">${lgEsc(S.toast)}</div>`:"")+`<div class="mnav">${moreSheet()}${mbar()}${tabbar()}</div>`+foot();
+    $$('[data-act="demo"]').forEach(d=>d.value=S.more||"");
+    const m=$('[data-act="more"]');if(m)m.value=["autonomy","handoff","failed","consultant"].includes(S.view)?S.view:"";
+    wire();
+  }
+  function toast(m){S.toast=m;render();clearTimeout(S.tt);S.tt=setTimeout(()=>{S.toast=null;render();},2600);}
+  function goTo(view){
+    S.view=view;S.more="";S.moreMenu=false;
+    closeA1();S.a1done=null;render();
+    const heading=$("main h2");
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+    window.scrollTo({top:0});
+  }
+  function archiveEvidence(digest){
+    const item=S.pendingEvidence;
+    S.cap[item.key]={...item,hash:digest.slice(0,8)};
+    S.pendingEvidence=null;
+    S.evidenceVersion++;
+    S.evVerified=false;
+    if(item.file){
+      const claim=S.claims.find(c=>c.key==="floor");
+      claim.ev="入住旧照 · 2026-03-20";
+      claim.concl="暂不扣减";
+      claim.note="合成对照显示该处划痕入住时已存在";
+    }
+    S.invalidReason=item.file?"已归档入住旧照，地板划痕的证据依据已更新":"已归档新证据";
+    invalidateConfirmation("reconciliation");
+  }
+  function download(name,txt){try{const b=new Blob([txt],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}catch(e){}}
+  async function doExport(kind){
+    if(!a1Ready(kind))return;
+    const binding=S.a1binding,serial=S.a1serial;
+    S.a1busy=true;render();
+    let digest;
+    try{
+      const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(binding));
+      digest=Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,"0")).join("");
+    }catch(e){if(serial===S.a1serial){closeA1();toast("确认记录生成失败，未执行操作。请重新确认。");}return;}
+    if(serial!==S.a1serial||S.a1!==kind)return;
+    if(binding!==a1Binding(kind)||!a1Allowed(kind)){closeA1();toast("内容或去向已变化，未执行操作。请重新逐项确认。");return;}
+    const m=a1Meta(kind);let msg="文件已下载到本机（演示生成真实文件）。";
+    if(kind==="letter"){const items=LG_DATA.risks.filter(r=>S.letter.includes(r.id));let t=`合同修订建议函（合成示例·非法律意见）\n案件 ${LG_DATA.case.id}\n\n`;items.forEach(r=>{t+=`${r.id} ${r.clause}\n原条款：${r.original}\n建议：${r.suggest}\n\n`;});download("LeaseGuard-修订函.txt",t);}
+    else if(kind==="archive"){archiveEvidence(digest);msg=`归档完成。${reconLabel()}已更新，请复核并确认。`;}
+    else if(kind==="evpack"){download("LeaseGuard-存证包清单.txt",`存证包清单（模拟时间戳，不具法律效力）\n${EXT.regions.map(r=>r.name+"："+r.items.map(it=>it[0]+(S.cap[r.name+"|"+it[0]]?" ✓"+S.cap[r.name+"|"+it[0]].hash:" 缺口")).join("；")).join("\n")}`);}
+    else if(kind==="dispute"){
+      const {channel,range,timeline,materials,evidenceStatus}=S.packet;
+      const channelName=EXT.channels[channel];
+      download(`LeaseGuard-争议材料-v${S.reconVersion}.txt`,[
+        "争议材料包 · 合成示例 · 由租客自行提交",`案件：${LG_DATA.case.id}`,`核算版本：v${S.reconVersion}`,
+        `通道：${channelName}`,`应退区间：${range.map(money).join("–")}（参考值、非结论）`,
+        `入住证据：${evidenceStatus}`,"","证据及材料清单",...materials.map(([name,present])=>`${name}：${present?"齐备":"缺口，可能影响受理"}`),
+        "","事实时间线",...timeline.map(([date,event])=>`${date} · ${event}`),
+        "","草稿","申请人：张**（掩码）。诉求：退还经核对的押金余额。请核对核算表、事实时间线和证据目录。",LG_DATA.disclaimer
+      ].join("\n"));
+      S.exportedPacket=S.packet;
+    }
+    else if(kind==="delete"){msg="删除请求已记录（演示）：哈希留、原文删，≤15 工作日。";}
+    else if(kind==="export"){download("LeaseGuard-我的数据.txt",`案件 ${LG_DATA.case.id} 数据导出（演示）。`);}
+    else if(kind==="rec"){S.recConfirmed=recBinding();S.needsReconfirm=false;S.invalidReason="";msg=`${reconLabel()}已确认（A1），可进入争议材料。`;}
+    else if(kind==="adopt"){S.handoff="adopted";msg="采纳已记录（合成演示）；如需调整材料，请另行核对。";}
+    const receipt=Object.freeze({kind,obj:m.obj,hash:digest,time:new Date().toISOString(),msg});
+    S.receipts.push(receipt);closeA1();S.a1done=receipt;render();
+    const h=$(".success h3");if(h)h.focus({preventScroll:true});
+  }
+  function focusA1(){const p=$(".a1");if(!p)return;p.scrollIntoView({block:"center"});const h=p.querySelector("h3");if(h)h.focus({preventScroll:true});}
+  function focusAfterGate(){const b=$('[data-act="a1-open"]:not([disabled])')||$('[data-act="rec-confirm"]:not([disabled])');if(b)b.focus({preventScroll:true});}
+  function wire(){
+    root.onclick=e=>{const t=e.target.closest("[data-act]");if(!t)return;const act=t.dataset.act;
+      if(act==="nav"){goTo(t.dataset.view);}
+      else if(act==="moremenu"){S.moreMenu=!S.moreMenu;render();}
+      else if(act==="open-risk"){const id=t.dataset.id;if(id.startsWith("M")){toast("缺失条款：建议签约前补充约定「"+LG_DATA.missing[parseInt(id.slice(3))-1]+"」。");}else{S.risk=id;S.view="card";closeA1();S.a1done=null;render();}}
+      else if(act==="open-letter"){S.view="letter";closeA1();S.a1done=null;render();}
+      else if(act==="toggle-letter"){const id=t.dataset.id;S.letter=S.letter.includes(id)?S.letter.filter(x=>x!==id):S.letter.concat(id);invalidateConfirmation("letter");render();}
+      else if(act==="a1-open"){if(!t.disabled)openA1(t.dataset.kind);}
+      else if(act==="a1-cancel"){closeA1();render();focusAfterGate();}
+      else if(act==="a1-confirm"){void doExport(S.a1);}
+      else if(act==="a1-reset"){S.a1done=null;render();}
+      else if(act==="ev"){const id=t.dataset.id,i=parseInt(t.dataset.i);const a=S.evidence[id]||[];S.evidence[id]=a.includes(i)?a.filter(x=>x!==i):a.concat(i);render();const el=$('[data-act="ev"][data-id="'+id+'"][data-i="'+i+'"]');if(el)el.focus({preventScroll:true});}
+      else if(act==="trace"){const el=$('[data-sec="'+t.dataset.target+'"]');if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),900);}}
+      else if(act==="handoff-ask"){
+        if(["withdrawn","self"].includes(S.handoff)){
+          S.handoff="waiting";S.handoffReason="租客主动要求人工复核";S.handoffUntil=Date.now()+48*3600*1000;
+        }
+        goTo("handoff");
+      }
+      else if(act==="handoff-revoke"&&handoffCanWithdraw()){S.handoff="withdrawn";toast("交接任务已撤回，案件进度未改变。");}
+      else if(act==="handoff-fail"&&S.handoff==="waiting"){S.handoff="failed";render();}
+      else if(act==="handoff-wait"&&["failed","escalated"].includes(S.handoff)){toast("已保留交接请求，你可以继续准备材料。");}
+      else if(act==="handoff-self"&&["failed","escalated"].includes(S.handoff)){S.handoff="self";render();}
+      else if(act==="handoff-accept"&&["waiting","escalated"].includes(S.handoff)){S.handoff="accepted";render();}
+      else if(act==="handoff-return"&&S.handoff==="accepted"){S.handoff="awaiting";render();}
+      else if(act==="reocr"){S.lowFixed=true;toast("重拍完成（演示）：置信度提升至 0.88。");}
+      else if(act==="attach-floor"){S.pendingEvidence={...EXT.floorEvidence};closeA1();render();}
+      else if(act==="cap"){S.pendingEvidence={key:t.dataset.k,source:"合成材料暂存"};closeA1();render();}
+      else if(act==="ev-verify"){if(gaps().length){toast("模拟校验阻断：仍有 "+gaps().length+" 个必拍缺口。");}else{S.evVerified=true;toast("合成清单校验通过。");}}
+      else if(act==="claim-add"){const n=$("[data-cn]").value.trim();const a=Number($("[data-ca]").value);if(!n||!Number.isFinite(a)||a<=0||Math.abs(a*100-Math.round(a*100))>0.00001){toast("请填写主张名称与金额。");}else{S.claims.push({name:n,amt:a,basis:"待对照",ev:"需补充",concl:"依据不足",note:"新录入，需补充依据与证据"});S.claimName="";S.claimAmt="";S.invalidReason="房东主张已更新";invalidateConfirmation("reconciliation");render();}}
+      else if(act==="rec-confirm"){openA1("rec");}
+      else if(act==="channel"){const channel=Number(t.dataset.i);if(channel!==S.channel){const hadPacket=packetIsCurrent();S.channel=channel;invalidateConfirmation("material");if(hadPacket){toast("通道已经变更，请按新通道重新组装和确认。");return;}}render();}
+      else if(act==="assemble"){assemblePacket();render();}
+      else if(act==="disp-check"&&packetIsCurrent()){const i=Number(t.dataset.i);S.dispChecks[i]=t.checked;closeA1();S.a1done=null;render();const el=$('[data-act="disp-check"][data-i="'+i+'"]');if(el)el.focus({preventScroll:true});}
+      else if(act==="retry"){S.more="loading";render();}
+      else if(act==="consult-sel"){S.consultSel=parseInt(t.dataset.i);render();}
+      else if(act==="consult-submit"){toast("回填已提交（A1，演示），租客侧待采纳。");}
+      else if(act==="consult-reject"){toast("越界退回（演示）：超出指派范围，已退回队列。");}
+      else if(act==="up-file"){const f=$("[data-file]");if(f)f.click();}
+      else if(act==="up-camera"){S.upName="拍照-"+new Date().toISOString().slice(0,10)+".jpg（演示）";render();}
+      else if(act==="up-paste"){S.upName="粘贴文本（演示）";render();}
+      else if(act==="up-start"){S.more="loading";render();}
+      else if(act==="demo-done"){S.more="";S.view="list";toast("审查完成（演示）：142 s · 规则库 v0.5。");}
+      else if(act==="demo-fix"){S.lowFixed=true;S.more="";toast("重拍完成（演示）：0.62 → 0.88。");}
+    };
+    root.onkeydown=e=>{if(e.key==="Escape"&&S.a1){closeA1();render();focusAfterGate();return;}if((e.key==="Enter"||e.key===" ")&&e.target.matches('[role="button"][data-act]')){e.preventDefault();e.target.click();}};
+    root.onchange=e=>{const t=e.target;
+      if(t.matches('[data-act="a1-check"]')){const i=parseInt(t.dataset.i);S.a1checks[i]=t.checked;render();const el=$('[data-act="a1-check"][data-i="'+i+'"]');if(el)el.focus({preventScroll:true});}
+      else if(t.matches("[data-file]")){S.upName=t.files&&t.files[0]?t.files[0].name:"合同.pdf";S.view="upload";render();}
+    };
+    $$('[data-act="demo"]').forEach(d=>d.onchange=()=>{const v=d.value;if(v==="handoff"){goTo("handoff");return;}S.more=v;if(v==="failed")S.view="failed";render();});
+    const m=$('[data-act="more"]');if(m)m.onchange=()=>{if(m.value)goTo(m.value);};
+    const cn=$("[data-cn]");if(cn)cn.oninput=()=>{S.claimName=cn.value;};
+    const ca=$("[data-ca]");if(ca)ca.oninput=()=>{S.claimAmt=ca.value;};
+    const cnote=$("[data-cnote]");if(cnote)cnote.oninput=()=>{S.consultNote=cnote.value;};
+  }
+  render();
+  setInterval(()=>{
+    const remaining=Math.floor((S.handoffUntil-Date.now())/1000);
+    if(remaining<=0&&["waiting","failed"].includes(S.handoff)){S.handoff="escalated";render();return;}
+    $$("[data-countdown]").forEach(el=>el.textContent=fmtLeft(Math.max(0,remaining)));
+  },1000);
+}
+/*MOUNT*/mountL(document.getElementById("lgL"));
+</script>
+</body>
+</html>

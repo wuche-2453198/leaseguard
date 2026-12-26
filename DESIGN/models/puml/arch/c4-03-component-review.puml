@@ -1,0 +1,55 @@
+@startuml c4-03-component-review
+' 图 C4-03 组件图（C4 L3）：合同审查编排管线
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 8
+skinparam ranksep 34
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam rectangleBorderColor #0A0A0A
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam databaseBorderColor #6B7280
+skinparam databaseBackgroundColor #F9FAFB
+left to right direction
+
+title 图 C4-03 组件图（C4 L3）：合同审查编排管线\n流程即代码 · 每步可测 · 预算可卡
+
+actor "租客" as T
+
+rectangle "编排 Worker（合同审查管线配置）" as PIPE {
+  rectangle "Case Orchestrator\n确定性状态机" as ORCH
+  rectangle "Step Registry\n8 步模板 + 有限分支" as STEPS
+  rectangle "Tool Registry\n8 工具 + Schema + 等级" as TOOLS
+  rectangle "GuardrailChain\n6 层守卫（横切）" as GUARD
+  rectangle "BudgetMeter\n≤8 步 / ≤60k / ≤¥0.60" as BUDGET
+  rectangle "ContextAssembler\ntoken 预算装配" as CTX
+  rectangle "CheckpointStore\n每步快照" as CKPT
+  rectangle "HandoffTriggerEvaluator\n四阈值判定" as HT
+  rectangle "FallbackRouter\n降级阶梯" as FALL
+}
+
+rectangle "本地 OCR" as OCR
+rectangle "规则引擎\n只读快照" as RULE
+rectangle "出域网关\n唯一外联" as EGRESS
+database "PostgreSQL / MinIO" as DB
+
+T --> ORCH
+ORCH --> GUARD
+GUARD --> STEPS
+STEPS --> TOOLS
+TOOLS --> OCR
+TOOLS --> RULE
+TOOLS --> EGRESS
+TOOLS --> DB
+TOOLS --> HT
+GUARD --> FALL
+ORCH --> BUDGET
+ORCH --> CTX
+ORCH --> CKPT
+
+
+@enduml

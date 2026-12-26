@@ -1,0 +1,152 @@
+@startuml
+' CLS-04 自治、交接与平台类图切片 · Part II Design Models
+' 约定：类名与属性英文；虚线下方为中文职责注释；不画 getter/setter
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty methods
+hide circle
+left to right direction
+skinparam nodesep 10
+skinparam ranksep 20
+skinparam classFontSize 11
+skinparam defaultFontSize 11
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #475569
+  ArrowColor #475569
+}
+
+class Account <<AR>> #EFF6FF {
+  + accountId : UserId
+  + state : AccountState
+  + mfaEnabled : boolean
+  --
+  账户与授权基线
+}
+class RoleAssignment <<Entity>> {
+  + role : Role
+  + caseAcl : CaseAcl
+  --
+  RBAC+案件级 ACL
+}
+class Consent <<Entity>> {
+  + type : ConsentType
+  + version : String
+  + contentFingerprint : Hash256
+  + destination : String
+  + subjectVersion : String
+  --
+  内容/去向变化后失效的确认记录
+}
+class AutonomyPolicy <<Entity>> {
+  + policyId : UUID
+  + version : String
+  --
+  自主等级策略集
+}
+class ActionCatalog <<Entity>> {
+  + actionCode : String
+  + switchable : boolean
+  + immutable : boolean
+  --
+  动作→等级目录
+}
+class AutonomyLevel <<EN>> #FFFBEB {
+  仅建议
+  确认后执行
+  授权内自动
+  永久禁用
+  --
+  永久禁用且无入口
+}
+class TaskRun <<Entity>> {
+  + runId : UUID
+  + goal : String
+  + stepCount : int
+  + ruleVersionId : RuleVersionId
+  + inputVersion : String
+  + reservedTokens : int
+  + state : RunState
+  --
+  ≤8 步/≤60k 的计量
+}
+class HandoverTask <<AR>> #EFF6FF {
+  + taskId : UUID
+  + trigger : HandoffTrigger
+  + state : HandoverTaskState
+  + slaDueAt : Instant
+  --
+  自动创建可撤回的交接
+}
+class CaseSnapshot <<VO>> #F5F3FF {
+  + snapshotId : UUID
+  + ruleVersionId : RuleVersionId
+  --
+  最小必要脱敏快照
+}
+class ReviewOpinion <<Entity>> {
+  + counselorId : UserId
+  + containsLegalConclusionFlag : boolean
+  + returnedReason : String
+  --
+  顾问结构化回填
+}
+class AdoptionDecision <<Entity>> {
+  + adopted : boolean
+  + reason : String
+  --
+  租客采纳/拒绝（确认后执行）
+}
+class AuditEvent <<Entity>> {
+  + eventId : UUID
+  + actionType : AuditActionType
+  + hashChainPrev : String
+  + retentionUntil : LocalDate
+  --
+  六类事件不可篡改
+}
+class OutboundDataRecord <<Entity>> {
+  + destination : String
+  + fieldList : String
+  --
+  出域字段与脱敏版本
+}
+class Notification <<Entity>> {
+  + channel : Channel
+  + templateId : String
+  + deliveryStatus : DeliveryStatus
+  --
+  通知与 ≤3 次重试
+}
+class DeletionRequest <<AR>> #EFF6FF {
+  + requestId : UUID
+  + state : DeletionState
+  + dueBy : LocalDate
+  --
+  15 工作日内完成删除
+}
+
+Account *-- "1..*" RoleAssignment
+Account *-- "0..*" Consent
+Account *-- "1" AutonomyPolicy
+AutonomyPolicy o-- "1..*" ActionCatalog
+ActionCatalog --> "1" AutonomyLevel
+TaskRun ..> HandoverTask : 超预算触发
+HandoverTask *-- "1" CaseSnapshot
+HandoverTask *-- "0..1" ReviewOpinion
+HandoverTask *-- "0..1" AdoptionDecision
+HandoverTask ..> AuditEvent
+HandoverTask ..> Notification
+Notification ..> AuditEvent
+OutboundDataRecord ..> AuditEvent
+DeletionRequest ..> AuditEvent
+Account ..> DeletionRequest
+
+@enduml
+note bottom of HandoverTask
+  INV-07：四阈值任一命中即自动创建（授权内自动）
+  并立即通知，创建前不得要求用户确认
+end note

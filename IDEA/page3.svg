@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123" viewBox="0 0 794 1123">
+<style>
+text{font-family:"Source Han Sans CN","Hiragino Sans GB",sans-serif;}
+.h2{font-size:16px;font-weight:bold;fill:#111827;}
+.meta{font-size:8.6px;fill:#6B7280;}
+.bh{font-size:11px;font-weight:bold;fill:#111827;}
+.b{font-size:9px;fill:#374151;}
+.dh{font-size:10.5px;font-weight:bold;fill:#111827;}
+.box{font-size:8px;fill:#1F2937;}
+.boxb{font-size:8px;font-weight:bold;fill:#1E40AF;}
+.lg{font-size:7.4px;fill:#6B7280;}
+.el{font-size:7px;fill:#6B7280;}
+.ft{font-size:7.8px;fill:#6B7280;}
+</style>
+<rect width="794" height="1123" fill="#FFFFFF"/>
+
+<text class="h2" x="40" y="64">技术架构与实施要点</text>
+<text class="meta" x="40" y="86">项目：租安 LeaseGuard ｜ 团队：请输入文本 ｜ 成员： 成员1 ·  成员2 ·  成员3</text>
+<line x1="40" y1="98" x2="754" y2="98" stroke="#D1D5DB"/>
+
+<text class="dh" x="40" y="126">技术架构</text>
+<line x1="40" y1="132" x2="754" y2="132" stroke="#E5E7EB"/>
+
+<rect x="32" y="140" width="586" height="352" fill="#FCFCFC" stroke="#9CA3AF" stroke-dasharray="5 4"/>
+<text class="lg" x="40" y="156">本地 / 私有部署边界：合同原件、身份证号、住址、存证包不出域</text>
+
+<rect x="48" y="176" width="118" height="40" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text class="box" x="107" y="193" text-anchor="middle">租客 Web / 小程序</text>
+<text class="box" x="107" y="206" text-anchor="middle">上传合同 · 看风险卡</text>
+<rect x="48" y="232" width="118" height="40" fill="#FFFFFF" stroke="#9CA3AF" stroke-dasharray="4 3"/>
+<text class="box" x="107" y="249" text-anchor="middle">房东 / 中介端</text>
+<text class="box" x="107" y="262" text-anchor="middle">（后续迭代）</text>
+
+<rect x="196" y="176" width="118" height="40" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text class="box" x="255" y="193" text-anchor="middle">API 网关（FastAPI）</text>
+<text class="box" x="255" y="206" text-anchor="middle">鉴权 · 限流 · 审计</text>
+<rect x="196" y="232" width="118" height="40" fill="#FFF7ED" stroke="#F59E0B"/>
+<text class="box" x="255" y="249" text-anchor="middle">本地脱敏</text>
+<text class="box" x="255" y="262" text-anchor="middle">遮盖证件号/住址/账号</text>
+
+<rect x="344" y="176" width="132" height="52" fill="#DBEAFE" stroke="#1D4ED8"/>
+<text class="boxb" x="410" y="196" text-anchor="middle">agent 编排器</text>
+<text class="box" x="410" y="210" text-anchor="middle">任务规划 · 工具调用 · 结果汇总</text>
+
+<rect x="344" y="252" width="132" height="44" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text class="box" x="410" y="270" text-anchor="middle">合同解析服务</text>
+<text class="box" x="410" y="283" text-anchor="middle">PaddleOCR + LLM 条款抽取</text>
+<rect x="344" y="306" width="132" height="44" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text class="box" x="410" y="324" text-anchor="middle">规则引擎</text>
+<text class="box" x="410" y="337" text-anchor="middle">条款库比对 · 风险分级</text>
+<rect x="344" y="360" width="132" height="44" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text class="box" x="410" y="378" text-anchor="middle">存证服务</text>
+<text class="box" x="410" y="391" text-anchor="middle">哈希 + 时间戳 · 缺口比对</text>
+<rect x="344" y="414" width="132" height="44" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text class="box" x="410" y="432" text-anchor="middle">核算与文书服务</text>
+<text class="box" x="410" y="445" text-anchor="middle">押金对照表 · 文书模板</text>
+
+<rect x="500" y="252" width="112" height="44" fill="#F3F4F6" stroke="#9CA3AF"/>
+<text class="box" x="556" y="270" text-anchor="middle">PostgreSQL</text>
+<text class="box" x="556" y="283" text-anchor="middle">租约 / 工单 / 用户</text>
+<rect x="500" y="306" width="112" height="44" fill="#F3F4F6" stroke="#9CA3AF"/>
+<text class="box" x="556" y="324" text-anchor="middle">对象存储</text>
+<text class="box" x="556" y="337" text-anchor="middle">存证包原件</text>
+<rect x="500" y="360" width="112" height="44" fill="#F3F4F6" stroke="#9CA3AF"/>
+<text class="box" x="556" y="378" text-anchor="middle">版本化规则库</text>
+<text class="box" x="556" y="391" text-anchor="middle">条例 + 地方细则</text>
+<rect x="500" y="414" width="112" height="44" fill="#F3F4F6" stroke="#9CA3AF"/>
+<text class="box" x="556" y="432" text-anchor="middle">标注回归集</text>
+<text class="box" x="556" y="445" text-anchor="middle">合成合同 + 判例</text>
+
+<rect x="640" y="176" width="114" height="44" fill="#FEF2F2" stroke="#DC2626"/>
+<text class="box" x="697" y="194" text-anchor="middle">LLM 供应商</text>
+<text class="box" x="697" y="207" text-anchor="middle">接口隔离 · 可替换</text>
+<rect x="640" y="252" width="114" height="44" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text class="box" x="697" y="270" text-anchor="middle">短信 / 邮件</text>
+<text class="box" x="697" y="283" text-anchor="middle">时效与补拍提醒</text>
+<rect x="640" y="320" width="114" height="56" fill="#ECFDF5" stroke="#059669"/>
+<text class="box" x="697" y="340" text-anchor="middle">人工通道</text>
+<text class="box" x="697" y="353" text-anchor="middle">12315 / 调解 / 律师</text>
+<text class="box" x="697" y="366" text-anchor="middle">（超阈值与诉讼交接）</text>
+
+<line x1="166" y1="196" x2="196" y2="196" stroke="#4B5563"/><polygon points="196,196 189,193 189,199" fill="#4B5563"/>
+<line x1="314" y1="196" x2="344" y2="196" stroke="#4B5563"/><polygon points="344,196 337,193 337,199" fill="#4B5563"/>
+<line x1="255" y1="216" x2="255" y2="232" stroke="#4B5563"/><polygon points="255,232 252,225 258,225" fill="#4B5563"/>
+<line x1="410" y1="228" x2="410" y2="252" stroke="#4B5563"/><polygon points="410,252 407,245 413,245" fill="#4B5563"/>
+<text class="el" x="416" y="244">tool calls</text>
+<line x1="476" y1="274" x2="500" y2="274" stroke="#4B5563"/><polygon points="500,274 493,271 493,277" fill="#4B5563"/>
+<line x1="476" y1="328" x2="500" y2="328" stroke="#4B5563"/><polygon points="500,328 493,325 493,331" fill="#4B5563"/>
+<line x1="476" y1="382" x2="500" y2="382" stroke="#4B5563"/><polygon points="500,382 493,379 493,385" fill="#4B5563"/>
+<line x1="476" y1="436" x2="500" y2="436" stroke="#4B5563"/><polygon points="500,436 493,433 493,439" fill="#4B5563"/>
+<line x1="476" y1="262" x2="488" y2="262" stroke="#DC2626" stroke-dasharray="4 3"/>
+<line x1="488" y1="262" x2="488" y2="198" stroke="#DC2626" stroke-dasharray="4 3"/>
+<line x1="488" y1="198" x2="640" y2="198" stroke="#DC2626" stroke-dasharray="4 3"/><polygon points="640,198 633,195 633,201" fill="#DC2626"/>
+<text class="el" x="496" y="192" fill="#DC2626">仅脱敏后文本出域</text>
+<line x1="476" y1="436" x2="626" y2="436" stroke="#4B5563"/>
+<line x1="626" y1="436" x2="626" y2="274" stroke="#4B5563"/>
+<line x1="626" y1="274" x2="640" y2="274" stroke="#4B5563"/><polygon points="640,274 633,271 633,277" fill="#4B5563"/>
+<line x1="476" y1="214" x2="634" y2="214" stroke="#059669"/>
+<line x1="634" y1="214" x2="634" y2="348" stroke="#059669"/>
+<line x1="634" y1="348" x2="640" y2="348" stroke="#059669"/><polygon points="640,348 633,345 633,351" fill="#059669"/>
+<text class="el" x="548" y="228" fill="#059669">超阈值 / 诉讼转人工</text>
+
+<text class="lg" x="40" y="478">实线 = 边界内同步调用；红色虚线 = 脱敏后出域调用；绿色 = 人工交接出口。部署：Docker 容器化，边界内服务可整体私有部署。</text>
+
+<text class="bh" x="40" y="530">关键业务规则</text>
+<line x1="40" y1="536" x2="392" y2="536" stroke="#E5E7EB"/>
+<text class="b" x="40" y="554">定金不得超过总租金 20%；订金、意向金未成交应退还。</text>
+<text class="b" x="40" y="569">押金扣除须有合同约定情形，返还期限应明确。</text>
+<text class="b" x="40" y="584">自然损耗由出租人承担；维修响应应有合理时限。</text>
+<text class="b" x="40" y="599">租金调整须双方协商一致，单方调价条款高风险。</text>
+<text class="b" x="40" y="614">口头承诺未写入合同不具约束力，但聊天记录可作证据。</text>
+<text class="b" x="40" y="629">虚假房源引流、看房收费不退，属条例明令禁止的行为。</text>
+
+<text class="bh" x="412" y="530">MVP 与后续迭代边界</text>
+<line x1="412" y1="536" x2="754" y2="536" stroke="#E5E7EB"/>
+<text class="b" x="412" y="554">MVP：审查、存证、核算、争议材料四段；单城市规则库；</text>
+<text class="b" x="412" y="569">合成合同集 + 公开判例做标注回归集。</text>
+<text class="b" x="412" y="584">后续：房源核验与在租阶段、多城市规则库、调解与诉讼</text>
+<text class="b" x="412" y="599">进度跟踪、房东侧合规自检入口。</text>
+<text class="b" x="412" y="614">不做：自营撮合、资金托管、法律结论出具。</text>
+
+<text class="bh" x="40" y="660">计划</text>
+<line x1="40" y1="666" x2="392" y2="666" stroke="#E5E7EB"/>
+<text class="b" x="40" y="684">方法：Scrum 双周迭代；工具：GitHub + 飞书文档 + 腾讯会议。</text>
+<text class="b" x="40" y="699">分工（建议，待组内确认）：成员1 PO + 规则引擎/后端；</text>
+<text class="b" x="40" y="714">成员2 agent 管线与 OCR；成员3 前端、存证与文书生成。</text>
+<text class="b" x="40" y="729">排期：W5 idea → W6 SRS → W7–8 审查 MVP 与准确率回归集 →</text>
+<text class="b" x="40" y="744">W9–10 中期设计 → W11–13 存证/核算/文书 → W14 联调测试</text>
+<text class="b" x="40" y="759">→ W15–16 终期 demo。</text>
+<text class="b" x="40" y="774">原则：最风险的功能先做（漏检率），先建回归集再堆功能。</text>
+
+<text class="bh" x="412" y="660">挑战</text>
+<line x1="412" y1="666" x2="754" y2="666" stroke="#E5E7EB"/>
+<text class="b" x="412" y="684">技术：合同版式多样致 OCR 误差；漏检比误报更危险，需标注</text>
+<text class="b" x="412" y="699">回归集度量；地方细则差异大，规则库分地域版本。</text>
+<text class="b" x="412" y="714">组织：3 人课业并行；规则库单人依赖 → 结对评审 + 文档化。</text>
+<text class="b" x="412" y="729">数据：真实合同难获取 → 公开判例 + 模板合成合同集，交叉标注。</text>
+<text class="b" x="412" y="744">合规：表述边界固定为“风险条 + 依据”，不做胜诉或赔付承诺。</text>
+
+<text class="bh" x="40" y="804">职业成长</text>
+<line x1="40" y1="810" x2="392" y2="810" stroke="#E5E7EB"/>
+<text class="b" x="40" y="828">成员1：把行政法规变成可执行、可测试的规则库，练领域建模。</text>
+<text class="b" x="40" y="843">成员2：为 agent 建评测集与回归流程，练 AI 工程化。</text>
+<text class="b" x="40" y="858">成员3：把法律文本转成普通人能用的界面，练可用性设计。</text>
+<text class="b" x="40" y="873">共同：走完 ideate → SRS → design → implementation 全流程。</text>
+
+<text class="bh" x="412" y="804">参考</text>
+<line x1="412" y1="810" x2="754" y2="810" stroke="#E5E7EB"/>
+<text class="b" x="412" y="828">《住房租赁条例》，国务院，2025-09-15 施行 —— 规则底座。</text>
+<text class="b" x="412" y="843">Kendall &amp; Kendall, Systems Analysis and Design —— 方法参照。</text>
+<text class="b" x="412" y="858">上观新闻转引黑猫投诉与贝壳研究院调研 —— 需求证据。</text>
+<text class="b" x="412" y="873">Anthropic 2026 Agentic Coding Trends Report —— agentic 开发方法。</text>
+
+<line x1="40" y1="960" x2="754" y2="960" stroke="#E5E7EB"/>
+<text class="ft" x="40" y="976">数据来源：租赁人口 2.6 亿（《2025/2026 中国城市长租市场发展蓝皮书》，转引自深圳“乐租租”报道）；投诉 12033 条、押金 1.6 万次、</text>
+<text class="ft" x="40" y="990">33.9% 解决率、虚假房源 +12%（上观新闻 2026-09-17 转引黑猫投诉与贝壳研究院）；25–34 岁租客占 54%（中指研究院 2024 年末问卷）。</text>
+<text class="ft" x="40" y="1004">市场定位图为自制示意，品牌标识为品牌色文字标；架构图为容器级示意，组件划分以 SRS 设计阶段为准。</text>
+<text class="ft" x="754" y="1004" text-anchor="end">3 / 3</text>
+</svg>

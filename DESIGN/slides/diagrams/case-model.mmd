@@ -1,0 +1,27 @@
+%%{init: {"theme":"base","themeVariables":{
+  "primaryColor":"#FFFFFF","primaryTextColor":"#171717","primaryBorderColor":"#0A0A0A",
+  "lineColor":"#0A0A0A","secondaryColor":"#FAFAFA","tertiaryColor":"#FFFFFF",
+  "fontFamily":"Inter, PingFang SC, Microsoft YaHei, sans-serif","fontSize":"16px",
+  "edgeLabelBackground":"#FFFFFF","clusterBkg":"#FAFAFA",
+  "actorBkg":"#FFFFFF","actorBorder":"#0A0A0A",
+  "noteBkgColor":"#FAFAFA","noteBorderColor":"#E5E5E5"
+}}}%%
+%% 领域模型：Case 为聚合根（4 张类图切片之“核心案件与存证链”的简化版）
+classDiagram
+    class Case {
+        +String caseId
+        +CaseStatus status
+        +String ruleVersionId
+    }
+    class Contract
+    class RiskCard
+    class EvidencePack
+    class DepositReconciliation
+    class DisputePacket
+    class HandoverTask
+    Case "1" --> "1" Contract : 合同
+    Case "1" --> "*" RiskCard : 风险卡
+    Case "1" --> "1" EvidencePack : 存证包
+    Case "1" --> "1" DepositReconciliation : 押金核算
+    Case "1" --> "1" DisputePacket : 争议材料
+    Case "1" --> "*" HandoverTask : 人工交接

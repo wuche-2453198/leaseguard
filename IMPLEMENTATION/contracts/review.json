@@ -1,0 +1,67 @@
+{
+  "base": {
+    "text": "第一条 每月租金 6,200 元。\n第二条 押金为 6,200 元。\n第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。",
+    "expected": {
+      "caseId": "沪租 2026-03-018",
+      "contractVersion": 1,
+      "depositFen": 620000,
+      "depositRef": "第二条 押金为 6,200 元。",
+      "clauseRef": "第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。",
+      "ruleVersion": "demo-2",
+      "risk": "hit",
+      "coverage": "complete"
+    }
+  },
+  "changed": {
+    "text": "第一条 每月租金 6,200 元。\n第二条 押金为 6,500 元。\n第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。",
+    "expected": {
+      "caseId": "测试副本-changed",
+      "contractVersion": 1,
+      "depositFen": 650000,
+      "depositRef": "第二条 押金为 6,500 元。",
+      "clauseRef": "第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。",
+      "ruleVersion": "demo-2",
+      "risk": "hit",
+      "coverage": "complete"
+    }
+  },
+  "missing": {
+    "text": "第一条 每月租金 6,200 元。\n第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。",
+    "expected": {
+      "caseId": "测试副本-missing",
+      "contractVersion": 1,
+      "depositFen": null,
+      "depositRef": null,
+      "clauseRef": "第三条 房屋及设施的自然损耗亦由乙方承担赔偿责任。",
+      "ruleVersion": "demo-2",
+      "risk": "hit",
+      "coverage": "partial"
+    }
+  },
+  "negative": {
+    "text": "第一条 每月租金 6,200 元。\n第二条 押金为 6,200 元。\n第三条 乙方无需赔偿房屋及设施的自然损耗。",
+    "expected": {
+      "caseId": "测试副本-negative",
+      "contractVersion": 1,
+      "depositFen": 620000,
+      "depositRef": "第二条 押金为 6,200 元。",
+      "clauseRef": "第三条 乙方无需赔偿房屋及设施的自然损耗。",
+      "ruleVersion": "demo-2",
+      "risk": "clear",
+      "coverage": "complete"
+    }
+  },
+  "uncertain": {
+    "text": "第一条 每月租金 6,200 元。\n第二条 押金为 6,200 元。\n第三条 房屋及设施的自然损耗由双方另行协商。",
+    "expected": {
+      "caseId": "测试副本-uncertain",
+      "contractVersion": 1,
+      "depositFen": 620000,
+      "depositRef": "第二条 押金为 6,200 元。",
+      "clauseRef": "第三条 房屋及设施的自然损耗由双方另行协商。",
+      "ruleVersion": "demo-2",
+      "risk": "review",
+      "coverage": "complete"
+    }
+  }
+}

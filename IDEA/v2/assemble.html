@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>租安 LeaseGuard — IDEA brief v2（4 页 A4）</title>
+<!--
+  租安 LeaseGuard · IDEA brief v2 · 2026-10-22
+  用途：把 IDEA/v2/ 下的 4 个 A4 矢量页（page1-4.svg，794×1123）按 A4 页面顺序嵌入，
+        用 Chrome headless 打印成 4 页 A4 PDF —— 备选路线，输出 backup/idea-brief-v2-chrome-fallback.pdf（仅留档，不提交）。
+        提交主版本 idea-brief-v2.pdf 由 rsvg-convert + pdfunite 生成（与 v1 同管线，
+        文本层可检索），重建命令见 README.md §4。
+  说明：每页容器固定 210mm×297mm、overflow:hidden，保证一页一屏；
+        SVG 以 <img> 外链嵌入，Chrome 打印时保持矢量文字（不栅格化）。
+        如遇字体或外链加载问题，可改为内联 SVG（见 README.md 的重建说明）。
+  打印："/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+        --headless=new --disable-gpu --no-sandbox \
+        --user-data-dir="$PWD/.tmp/chrome-idea" \
+        --print-to-pdf="$PWD/IDEA/v2/backup/idea-brief-v2-chrome-fallback.pdf" \
+        --no-pdf-header-footer --print-to-pdf-no-header \
+        "file://$PWD/IDEA/v2/assemble.html"
+-->
+<style>
+  @page { size: A4; margin: 0; }
+  html, body { margin: 0; padding: 0; background: #FFFFFF; }
+  .page {
+    width: 210mm;
+    height: 297mm;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .page:last-of-type { page-break-after: auto; break-after: auto; }
+  .page img { width: 100%; display: block; }
+</style>
+</head>
+<body>
+  <div class="page"><img src="page1.svg" alt="第 1 页：主视觉 —— 被标注的合同、agent 风险卡、租约生命周期与需求数字"></div>
+  <div class="page"><img src="page2.svg" alt="第 2 页：解决方案四段详细与市场定位图"></div>
+  <div class="page"><img src="page3.svg" alt="第 3 页：容器级架构图与实施要点"></div>
+  <div class="page"><img src="page4.svg" alt="第 4 页：AI 工具使用情况 AI Tools Usage（AI Tools Policy 六行披露）"></div>
+</body>
+</html>

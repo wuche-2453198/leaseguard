@@ -1,0 +1,75 @@
+@startuml dep-01-deployment
+' 图 DEP-01 部署图：开发与交付到单节点运行环境
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 10
+skinparam ranksep 30
+skinparam ArrowColor #6B7280
+skinparam actorBorderColor #1D4ED8
+skinparam actorBackgroundColor #EFF6FF
+skinparam nodeBorderColor #0A0A0A
+skinparam nodeBackgroundColor #FAFAFA
+skinparam artifactBorderColor #0A0A0A
+skinparam artifactBackgroundColor #FFFFFF
+skinparam databaseBorderColor #6B7280
+skinparam databaseBackgroundColor #F9FAFB
+skinparam cloudBorderColor #B45309
+skinparam cloudBackgroundColor #FFFBEB
+top to bottom direction
+
+title 单节点 Docker Compose（2C4G 起，推荐 u2a 档）
+
+actor "租客 / 顾问" as T
+node "云主机：单节点" as HOST {
+  node "Docker Compose" as COMPOSE {
+    artifact "caddy 反向代理\nTLS 1.3" as PROXY
+    artifact "web（SPA 构建产物）" as WEB
+    artifact "api（FastAPI）\n含 outbox 投递器" as API
+    artifact "worker（Celery 分段队列）" as WRK
+    artifact "ocr（独立进程，并发限 1）" as OCR
+    artifact "egress-gateway\n唯一外联" as EG
+    database "postgres 16\nWAL 归档 15 min" as PG
+    queue "redis 7" as REDIS
+    database "minio + 对象锁" as MINIO
+    artifact "backup\nWAL + 每小时对象增量" as BK
+  }
+}
+
+cloud "LLM供应商（外部域）\n境内/零留存须合同核验" as LLM
+node "团队控制的境内私有备份域\n与运行主机独立故障域" as BACKUP {
+ database "基础备份 + 连续WAL + 对象版本\n删除台账 / 清单 / 密钥恢复权限" as VAULT
+}
+rectangle "第三方时间戳\n正式接入预留" as TSA
+queue "短信 / 邮件网关" as SMS
+cloud "CI：pytest + 条款级回归 + 门禁" as CI
+
+T -right-> PROXY : HTTPS
+PROXY --> WEB
+PROXY --> API
+API --> PG : 业务事务 / 读取已提交 outbox
+API --> REDIS : 发布异步任务引用
+API --> MINIO
+REDIS --> WRK : 至少一次投递
+WRK --> OCR
+WRK --> PG
+WRK --> MINIO
+WRK --> EG
+EG --> LLM
+EG ..> TSA : 启用后仅发哈希
+EG --> SMS
+BK --> PG
+BK --> MINIO
+BK --> EG : 加密备份/清单
+EG --> BACKUP : 专用目的地策略
+CI ..> COMPOSE : 交付镜像
+
+legend bottom
+  出域网关统一连接外部服务，通知、LLM 和备份各用独立策略。
+  恢复目标为 RPO 1 h 与 RTO ≤4 h，须通过整机空环境恢复验证。
+  恢复时先核对共同水位和删除台账，备份费用纳入月预算。
+endlegend
+
+@enduml

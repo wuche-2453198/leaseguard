@@ -1,0 +1,44 @@
+@startuml
+!pragma layout smetana
+skinparam defaultFontName "PingFang SC"
+skinparam dpi 200
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam swimlaneBorderColor #6B7280
+skinparam ArrowColor #6B7280
+skinparam ActivityBorderColor #1D4ED8
+skinparam ActivityBackgroundColor #EFF6FF
+skinparam ActivityDiamondBackgroundColor #FFFBEB
+skinparam ActivityDiamondBorderColor #B45309
+|#EFF6FF|租客|
+start
+:发起案件任务（审查/存证/核算/材料）;
+|#F0FDF4|Agent 编排器|
+:解析意图并检查授权（UC-14）;
+:在白名单内调用工具（含重试与交接 ≤8 次，token ≤60k）;
+:置信度与风险阈值判断;
+if (命中人工交接阈值？) then
+  :命中四类阈值之一：争议金额 > ¥5,000、诉讼或仲裁、\n用户主动要求、高风险低置信;
+  :系统自动创建交接任务（A2）：\n打包脱敏案情摘要、风险卡与证据快照，\n并立即告知租客预计反馈时间;
+  |#FFF7ED|法律顾问|
+  :48 h 内接单目标；复核后回填意见（A1，UC-16）;
+  |#EFF6FF|租客|
+  :决定是否采纳复核意见（A1）;
+endif
+|#F0FDF4|Agent 编排器|
+:生成建议或草稿（A2），展示结果（A0）;
+|#EFF6FF|租客|
+if (需要导出或归档？) then (是)
+  :核对并确认当前内容（A1）;
+  |#F0FDF4|Agent 编排器|
+  :再次校验确认与权限后执行;
+  |#EFF6FF|租客|
+  :自行发送或提交材料;
+endif
+note right
+  human_handoff 由系统自动创建（A2）；
+  顾问复核与用户采纳为人工（A1）；
+  租客可在顾问接单前撤回并获告知。
+end note
+stop
+@enduml
