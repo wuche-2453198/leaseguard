@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError, type AuthPayload } from '../api'
 import { BrandMark, Button, Checkbox, Modal } from '../components/ui'
 
@@ -25,8 +25,18 @@ const policyText = {
   },
 } as const
 
-export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthPayload) => void }) {
-  const [tab, setTab] = useState<AuthTab>('login')
+export function AuthView({
+  onAuthenticated,
+  initialTab = 'login',
+  onTabChange,
+  onBackHome,
+}: {
+  onAuthenticated: (payload: AuthPayload) => void
+  initialTab?: AuthTab
+  onTabChange?: (tab: AuthTab) => void
+  onBackHome?: () => void
+}) {
+  const [tab, setTab] = useState<AuthTab>(initialTab)
   const [phone, setPhone] = useState('')
   const [account, setAccount] = useState('')
   const [password, setPassword] = useState('')
@@ -53,6 +63,10 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
     }
   }
 
+  useEffect(() => {
+    setTab(initialTab)
+  }, [initialTab])
+
   const switchTab = (next: AuthTab) => {
     setTab(next)
     setPassword('')
@@ -61,6 +75,7 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
     setShowConfirm(false)
     setRegisterTouched(false)
     setError('')
+    onTabChange?.(next)
   }
 
   const loginAccount = (event: FormEvent) => {
@@ -99,40 +114,49 @@ export function AuthView({ onAuthenticated }: { onAuthenticated: (payload: AuthP
   return (
     <div className="auth-page">
       <section className="auth-story">
-        <div className="auth-story-glow" aria-hidden="true" />
-        <button className="brand auth-brand">
-          <BrandMark size={44} />
-          <span><strong>租安</strong><small>LeaseGuard</small></span>
-        </button>
-        <div className="auth-story-copy">
-          <span className="eyebrow">住房租赁证据与押金核算</span>
-          <h1>
-            <span>一份案件，</span>
-            <span>四条<span className="no-break">可以</span>回查的线路。</span>
-          </h1>
-          <p>每一步确认、版本和证据来源都保存在同一案件里。</p>
+        <div className="auth-story-inner">
+          <div className="auth-story-glow" aria-hidden="true" />
+          <div className="auth-story-top">
+            <button className="brand auth-brand">
+              <BrandMark size={44} />
+              <span><strong>租安</strong><small>LeaseGuard</small></span>
+            </button>
+            {onBackHome && (
+              <button type="button" className="auth-back-home" onClick={onBackHome}>
+                ← 返回首页
+              </button>
+            )}
+          </div>
+          <div className="auth-story-copy">
+            <span className="eyebrow">住房租赁证据与押金核算</span>
+            <h1>
+              <span>一份案件，</span>
+              <span>四条<span className="no-break">可以</span>回查的线路。</span>
+            </h1>
+            <p>每一步确认、版本和证据来源都保存在同一案件里。</p>
+          </div>
+          <div className="auth-cover-sheet" aria-hidden="true">
+            <div className="cover-sheet-head">
+              <span>案件卷宗</span>
+              <small>CASE FILE · 2026</small>
+            </div>
+            <div className="cover-sheet-title">
+              <strong>租赁案件卷宗</strong>
+              <small>合同 · 存证 · 核算 · 争议材料</small>
+            </div>
+            <div className="cover-sheet-rows">
+              <div className="cover-row cover-red"><i>01</i><strong>合同审查</strong><span>逐条核对风险与修订建议</span></div>
+              <div className="cover-row cover-green"><i>02</i><strong>入住存证</strong><span>照片、区域与 SHA-256 哈希链</span></div>
+              <div className="cover-row cover-gold"><i>03</i><strong>押金核算</strong><span>逐项主张、依据与参考区间</span></div>
+              <div className="cover-row cover-blue"><i>04</i><strong>争议材料</strong><span>可核对、可导出的文书草稿</span></div>
+            </div>
+            <div className="cover-sheet-foot">
+              <span className="cover-seal">租安<br />存证</span>
+              <span>每一条结论，都能回到原文与证据。</span>
+            </div>
+          </div>
+          <span className="auth-story-watermark" aria-hidden="true">租安</span>
         </div>
-        <div className="auth-cover-sheet" aria-hidden="true">
-          <div className="cover-sheet-head">
-            <span>案件卷宗</span>
-            <small>CASE FILE · 2026</small>
-          </div>
-          <div className="cover-sheet-title">
-            <strong>租赁案件卷宗</strong>
-            <small>合同 · 存证 · 核算 · 争议材料</small>
-          </div>
-          <div className="cover-sheet-rows">
-            <div className="cover-row cover-red"><i>01</i><strong>合同审查</strong><span>逐条核对风险与修订建议</span></div>
-            <div className="cover-row cover-green"><i>02</i><strong>入住存证</strong><span>照片、区域与 SHA-256 哈希链</span></div>
-            <div className="cover-row cover-gold"><i>03</i><strong>押金核算</strong><span>逐项主张、依据与参考区间</span></div>
-            <div className="cover-row cover-blue"><i>04</i><strong>争议材料</strong><span>可核对、可导出的文书草稿</span></div>
-          </div>
-          <div className="cover-sheet-foot">
-            <span className="cover-seal">租安<br />存证</span>
-            <span>每一条结论，都能回到原文与证据。</span>
-          </div>
-        </div>
-        <span className="auth-story-watermark" aria-hidden="true">租安</span>
       </section>
 
       <main className="auth-panel">

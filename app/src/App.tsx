@@ -6,11 +6,13 @@ import type { AppRole, AppView } from './ui-types'
 import { AdminAccountsView } from './views/AdminAccountsView'
 import { AuthorityView } from './views/AuthorityView'
 import { AuthView } from './views/AuthView'
+import { CaseListView } from './views/CaseListView'
 import { ContractReviewView } from './views/ContractReviewView'
 import { DepositView } from './views/DepositView'
 import { DisputeView } from './views/DisputeView'
 import { EvidenceView } from './views/EvidenceView'
 import { HandoffView } from './views/HandoffView'
+import { HomeView, type WorkspaceTarget } from './views/HomeView'
 import { OverviewView } from './views/OverviewView'
 import { RulesView } from './views/RulesView'
 
@@ -39,20 +41,33 @@ const navItems: Record<
 const LAST_CASE_KEY = 'leaseguard.lastCaseId'
 const LAST_VIEW_KEY = 'leaseguard.lastView'
 
+type PublicRoute = 'home' | 'login' | 'register' | 'app'
+
+function readPublicRoute(pathname: string): PublicRoute {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/' || path === '/home') return 'home'
+  if (path === '/register') return 'register'
+  if (path === '/login' || path === '/auth') return 'login'
+  return 'app'
+}
+
 function validView(role: AppRole, value: string | null | undefined): AppView | null {
   if (!value) return null
   return navItems[role].some((item) => item.id === value) ? (value as AppView) : null
 }
 
-function readRoute(role: AppRole): { caseId: string | null; view: AppView | null } {
+function readRoute(role: AppRole): { caseId: string | null; view: AppView | null; caseList: boolean } {
   const parts = window.location.pathname.split('/').filter(Boolean).map((part) => decodeURIComponent(part))
+  if (parts[0] === 'cases' && !parts[1]) {
+    return { caseId: null, view: null, caseList: true }
+  }
   if (parts[0] === 'cases' && parts[1]) {
-    return { caseId: parts[1], view: validView(role, parts[2]) }
+    return { caseId: parts[1], view: validView(role, parts[2]), caseList: false }
   }
   if (parts[0] === role && parts[1]) {
-    return { caseId: null, view: validView(role, parts[1]) }
+    return { caseId: null, view: validView(role, parts[1]), caseList: false }
   }
-  return { caseId: null, view: null }
+  return { caseId: null, view: null, caseList: false }
 }
 
 function buildPath(role: AppRole, view: AppView, caseId: string | null): string {
@@ -91,6 +106,13 @@ function suggestCaseTitle(cases: ServerCase[]): string {
 
 export function App() {
   const [auth, setAuth] = useState<AuthPayload | null | undefined>(undefined)
+  const [route, setRoute] = useState<PublicRoute>(() => readPublicRoute(window.location.pathname))
+
+  useEffect(() => {
+    const onPop = () => setRoute(readPublicRoute(window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   useEffect(() => {
     void api
@@ -109,11 +131,43 @@ export function App() {
   const authenticated = (payload: AuthPayload) => {
     setCsrfToken(payload.csrf_token)
     setAuth(payload)
+    if (route === 'login' || route === 'register') setRoute('app')
+  }
+
+  const go = (path: string) => {
+    if (window.location.pathname !== path) window.history.pushState({}, '', path)
+    setRoute(readPublicRoute(path))
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+
+  const replaceRoute = (path: string) => {
+    if (window.location.pathname !== path) window.history.replaceState({}, '', path)
+    setRoute(readPublicRoute(path))
+  }
+
+  const handleLoggedOut = () => {
+    setAuth(null)
+    go('/')
+  }
+
+  const enterWorkspace = (target: WorkspaceTarget = 'default') => {
+    const role = auth?.user.role
+    if (target === 'cases' && (role === 'tenant' || role === 'counsel')) {
+      go('/cases')
+      return
+    }
+    if (target === 'authority' && (role === 'tenant' || role === 'admin')) {
+      go(`/${role}/authority`)
+      return
+    }
+    go('/workspace')
   }
 
   useEffect(() => {
-    if (auth === null) document.title = '登录 · 租安 LeaseGuard'
-  }, [auth])
+    if (route === 'home') return
+    if (route === 'register') document.title = '注册 · 租安 LeaseGuard'
+    else if (route === 'login' || !auth) document.title = '登录 · 租安 LeaseGuard'
+  }, [auth, route])
 
   if (auth === undefined) {
     return (
@@ -124,11 +178,28 @@ export function App() {
     )
   }
 
-  return auth ? (
-    <Workspace user={auth.user} onLoggedOut={() => setAuth(null)} />
-  ) : (
-    <AuthView onAuthenticated={authenticated} />
-  )
+  if (route === 'home') {
+    return (
+      <HomeView
+        authenticatedUser={auth ? auth.user : null}
+        onNavigateAuth={(tab) => go(tab === 'register' ? '/register' : '/login')}
+        onEnterWorkspace={enterWorkspace}
+      />
+    )
+  }
+
+  if (!auth) {
+    return (
+      <AuthView
+        onAuthenticated={authenticated}
+        initialTab={route === 'register' ? 'register' : 'login'}
+        onTabChange={(next) => replaceRoute(next === 'register' ? '/register' : '/login')}
+        onBackHome={() => go('/')}
+      />
+    )
+  }
+
+  return <Workspace user={auth.user} onLoggedOut={handleLoggedOut} />
 }
 
 function Workspace({
@@ -139,6 +210,8 @@ function Workspace({
   onLoggedOut: () => void
 }) {
   const initialRoute = readRoute(user.role)
+  const caseListRole = user.role === 'tenant' || user.role === 'counsel' ? user.role : null
+  const [caseListMode, setCaseListMode] = useState(caseListRole !== null && initialRoute.caseList)
   const [view, setView] = useState<AppView>(() => {
     if (initialRoute.view) return initialRoute.view
     if (user.role === 'tenant') {
@@ -215,22 +288,31 @@ function Workspace({
 
   useEffect(() => {
     if (!ready) return
+    if (caseListRole && caseListMode) {
+      if (window.location.pathname !== '/cases') window.history.replaceState({}, '', '/cases')
+      return
+    }
     const path = buildPath(role, view, role === 'tenant' || role === 'counsel' ? caseId : null)
     if (window.location.pathname !== path) window.history.replaceState({}, '', path)
     if (role === 'tenant') writeStored(LAST_VIEW_KEY, view)
-  }, [ready, role, view, caseId])
+  }, [ready, role, view, caseId, caseListMode, caseListRole])
 
   useEffect(() => {
+    if (caseListRole && caseListMode) {
+      document.title = '案件列表 · 租安 LeaseGuard'
+      return
+    }
     const current = items.find((item) => item.id === view) ?? items[0]
     document.title =
       role === 'tenant' || role === 'counsel'
         ? `${current?.label ?? '租安'} · ${caseTitle || '案件'} · 租安 LeaseGuard`
         : `${current?.label ?? '租安'} · 租安 LeaseGuard`
-  }, [role, view, caseTitle, items])
+  }, [role, view, caseTitle, items, caseListMode, caseListRole])
 
   useEffect(() => {
     const onPop = () => {
       const route = readRoute(role)
+      setCaseListMode(caseListRole !== null && route.caseList)
       setView(route.view ?? items[0].id)
       if (route.caseId) {
         const found = caseList.find((item) => item.id === route.caseId)
@@ -243,7 +325,7 @@ function Workspace({
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [role, items, caseList])
+  }, [role, items, caseList, caseListRole])
 
   const go = (nextView: AppView, nextCaseId: string | null) => {
     const path = buildPath(role, nextView, role === 'tenant' || role === 'counsel' ? nextCaseId : null)
@@ -251,6 +333,7 @@ function Workspace({
   }
 
   const navigate = (nextView: AppView) => {
+    setCaseListMode(false)
     setView(nextView)
     go(nextView, caseId)
     setMobileNavOpen(false)
@@ -258,6 +341,7 @@ function Workspace({
   }
 
   const selectCase = (item: ServerCase) => {
+    setCaseListMode(false)
     setCaseId(item.id)
     setCaseTitle(item.title)
     setBootError('')
@@ -265,6 +349,13 @@ function Workspace({
     writeStored(LAST_CASE_KEY, item.id)
     go(items[0].id, item.id)
     setMobileNavOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openCaseList = () => {
+    setCaseListMode(true)
+    setMobileNavOpen(false)
+    if (window.location.pathname !== '/cases') window.history.pushState({}, '', '/cases')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -302,6 +393,7 @@ function Workspace({
       })
       .then((created) => {
         setCaseList((rows) => [...rows, created])
+        setCaseListMode(false)
         setCaseId(created.id)
         setCaseTitle(created.title)
         setView(items[0].id)
@@ -374,10 +466,14 @@ function Workspace({
           const next = remaining[0] ?? null
           setCaseId(next?.id ?? null)
           setCaseTitle(next?.title ?? '')
-          setView(items[0].id)
           writeStored(LAST_CASE_KEY, next?.id ?? null)
-          go(items[0].id, next?.id ?? null)
-          window.scrollTo({ top: 0, behavior: 'smooth' })
+          if (caseListRole && caseListMode) {
+            // Keep the case list open; the deleted row disappears in place.
+          } else {
+            setView(items[0].id)
+            go(items[0].id, next?.id ?? null)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }
         }
       })
       .catch((reason) => {
@@ -399,6 +495,18 @@ function Workspace({
   }
 
   const renderView = () => {
+    if (caseListRole && caseListMode) {
+      return (
+        <CaseListView
+          cases={caseList}
+          currentCaseId={caseId}
+          role={caseListRole}
+          busy={caseBusy}
+          onCreate={openCreateCase}
+          onSelect={selectCase}
+        />
+      )
+    }
     if (role === 'tenant' && !caseId) {
       return (
         <div className="empty-state panel">
@@ -481,7 +589,18 @@ function Workspace({
         </div>
         {(role === 'tenant' || role === 'counsel') && (
           <div className="case-history">
-            <span className="nav-group-label">案件记录</span>
+            <div className="case-history-head">
+              <span className="nav-group-label">案件记录</span>
+              {caseListRole && (
+                <button
+                  type="button"
+                  className={`case-history-all ${caseListMode ? 'is-active' : ''}`}
+                  onClick={openCaseList}
+                >
+                  全部案件
+                </button>
+              )}
+            </div>
             {caseList.length === 0 ? (
               <p className="case-history-empty">还没有案件记录。</p>
             ) : (

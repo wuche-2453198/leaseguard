@@ -3,9 +3,50 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- HP-04：品牌为浅色纸张主题。Safari 27 的 Adaptive Dark Mode 需要 `light only`（只写 light 仍会被自动反色）；
+         CSS 侧在 styles.css 的 :root 与 home.css 同步声明 color-scheme: light only。 -->
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="only light" />
     <meta name="theme-color" content="#14213D" />
+    <title>租安 LeaseGuard · 面向个人住宅租客的证据与押金核算工作台</title>
+    <meta
+      name="description"
+      content="签约前看清合同风险，入住时按区域留存照片，退租时算清押金能退多少。租安 LeaseGuard 面向个人住宅租客，把合同审查、入住存证、押金核算与争议材料收进同一份案件卷宗，由你本人核对并导出。"
+    />
+    <!-- HP-08：搜索结果摘要与社交分享卡片。仓库暂无正式域名，canonical / og:url / og:image 统一使用占位域名 https://leaseguard.example/，上线时替换为正式域名。 -->
+    <link rel="canonical" href="https://leaseguard.example/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="租安 LeaseGuard" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content="租安 LeaseGuard · 面向个人住宅租客的证据与押金核算工作台" />
+    <meta
+      property="og:description"
+      content="签约前看清合同风险，入住时按区域留存照片，退租时算清押金能退多少。租安 LeaseGuard 面向个人住宅租客，把合同审查、入住存证、押金核算与争议材料收进同一份案件卷宗，由你本人核对并导出。"
+    />
+    <meta property="og:url" content="https://leaseguard.example/" />
+    <meta property="og:image" content="https://leaseguard.example/og-cover.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="租安 LeaseGuard 分享封面：米白纸底与安印标识，主标题“签约先看清条款，退租算清每一笔押金。”，下方列出合同审查、入住存证、押金核算、争议材料四条业务线路。"
+    />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="租安 LeaseGuard · 面向个人住宅租客的证据与押金核算工作台" />
+    <meta
+      name="twitter:description"
+      content="签约前看清合同风险，入住时按区域留存照片，退租时算清押金能退多少。租安 LeaseGuard 面向个人住宅租客，把合同审查、入住存证、押金核算与争议材料收进同一份案件卷宗，由你本人核对并导出。"
+    />
+    <meta name="twitter:image" content="https://leaseguard.example/og-cover.png" />
+    <meta
+      name="twitter:image:alt"
+      content="租安 LeaseGuard 分享封面：米白纸底与安印标识，主标题“签约先看清条款，退租算清每一笔押金。”，下方列出合同审查、入住存证、押金核算、争议材料四条业务线路。"
+    />
+
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <title>租安 LeaseGuard</title>
   </head>
   <body>
     <div id="root"></div>

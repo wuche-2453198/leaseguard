@@ -1,4 +1,6 @@
 :root {
+  /* `light only` also opts the workbench out of Safari 27 Adaptive Dark Mode. */
+  color-scheme: light only;
   font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   color: #17181a;
   background: #f6f4ef;
@@ -3886,7 +3888,7 @@ p {
     linear-gradient(145deg, #101b33, #172c50 62%, #213d73);
 }
 
-.auth-story::before {
+.auth-story-inner::before {
   content: "";
   position: absolute;
   right: -170px;
@@ -4242,6 +4244,32 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
 }
 
 .case-history .nav-group-label { padding: 0 6px 6px; }
+.case-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px 6px 6px;
+}
+.case-history-head .nav-group-label { padding: 0; }
+.case-history-all {
+  padding: 2px 8px;
+  color: #a9bcdd;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.case-history-all:hover { color: #fff; border-color: rgba(255, 255, 255, 0.34); }
+.case-history-all.is-active {
+  color: #1c2a45;
+  border-color: #f4c55c;
+  background: #f4c55c;
+  font-weight: 700;
+}
 .case-history-empty { margin: 0; padding: 0 6px 6px; color: #8395b8; font-size: 12px; }
 .case-history-list { display: flex; flex-direction: column; gap: 4px; max-height: 208px; overflow-y: auto; padding-right: 2px; }
 
@@ -5034,11 +5062,27 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   grid-template-columns: minmax(380px, 0.98fr) minmax(460px, 1.02fr);
 }
 .auth-story {
-  padding: 30px clamp(30px, 4.6vw, 72px);
+  display: block;
+  padding: 0;
+  overflow: visible;
   background:
     radial-gradient(circle at 16% 8%, rgba(99, 140, 230, 0.34), transparent 32%),
     radial-gradient(circle at 96% 96%, rgba(213, 150, 22, 0.2), transparent 32%),
     linear-gradient(150deg, #0d172c, #16294a 55%, #203b6c);
+}
+/* The inner panel stays pinned to the viewport while the taller form column
+   scrolls, so the story copy, cover sheet and seal never shift when the
+   register form grows (e.g. after ticking the consent checkbox). */
+.auth-story-inner {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  height: 100vh;
+  min-height: 700px;
+  flex-direction: column;
+  padding: 30px clamp(30px, 4.6vw, 72px);
+  overflow: hidden;
 }
 .auth-story-glow {
   position: absolute;
@@ -5221,6 +5265,13 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   .auth-page { grid-template-columns: 1fr; }
   .auth-story {
     min-height: auto;
+    padding: 0;
+  }
+  .auth-story-inner {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
     padding: 28px 24px 30px;
   }
   .auth-story-copy { margin: 34px 0 0; }

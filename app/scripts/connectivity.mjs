@@ -12,7 +12,7 @@ async function get(path) {
 let path = '/'
 try {
   const page = await get(path)
-  if (!(await page.text()).includes('<title>租安 LeaseGuard</title>')) {
+  if (!(await page.text()).includes('<title>租安 LeaseGuard')) {
     throw new Error('未找到租安首页')
   }
   console.log('首页可访问')
