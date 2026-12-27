@@ -12,6 +12,10 @@
 | [首页实测修复记录](../reports/homepage-2026-12-27-fixes/租安-LeaseGuard-宣传首页实测问题修复记录.md) | HP-01～HP-08 逐项修复、公开 99 项 + 路由 38 项验收 |
 | [导航/Hero/注册页记录](../reports/homepage-2026-12-27-motion-nav/租安-LeaseGuard-导航选中态、Hero动效与注册页修复记录.md) | 滚动选中态（连续跟手）、Hero 动效与交互、注册页 sticky；77 项验收 |
 | [三轮可用性记录](../reports/usability-2026-12-26/租安-LeaseGuard-实测问题报告.md) | 第一轮实测 → [第二轮复测](../reports/usability-2026-12-26-retest/租安-LeaseGuard-修复复测报告.md) → [第三轮视觉检查](../reports/usability-2026-12-27-round3/租安-LeaseGuard-第三轮视觉与布局检查报告.md) |
+| [云部署功能实测报告](../reports/cloud-deploy-2026-12-28/README.md) | 云服务器主链路实测、问题清单（CF-01～CF-05）与后续处置 |
+| [云服务器部署指南](deployment.md) | Docker Compose 部署、HTTP/HTTPS、管理员初始化、配置与运维；当前线上实例采用原生 systemd |
+| [部署记录](../DEPLOYMENT_REPORT.md) | 当前云服务器原生部署详情：目录、systemd、Nginx、低内存 OCR、DeepSeek 接入与排障 |
+| [产品展示截图](media/) | README「产品展示」区块使用的首页与工作台截图（合成数据；2026-12-28 线上版本） |
 | [STATUS.md](../STATUS.md) | 当前应用状态与最近验收摘要 |
 | [交付说明.md](../交付说明.md) | 当前交付物 + Part I–III 课程阶段交付索引 |
 | [技术手册](../SRS/design/technical-guide.md) | 技术选型、架构、接口与 Agent 编排 |
@@ -38,10 +42,11 @@
 2. **课程交付物**：`SRS/`、`DESIGN/`、`IDEA/` 下的 Markdown/图源是源文件；PDF/DOCX/ZIP 成品与源文件一起入库（`SRS/`、`DESIGN/deliverables/`、`IDEA/`）。
 3. **应用与迭代记录**：当前可运行应用在 `app/`；其运行说明归 `app/README.md`，实测/修复/验收证据归 `reports/`（总索引 [reports/README.md](../reports/README.md)）。
 4. **过程记录**：`docs/planning/`、`DESIGN/review/`、`SRS/review/`、`reports/` 保留方案、评审与构建/测试证据，不作为课程提交件本身。
+5. **部署文档**：`docs/deployment.md` 为通用部署指南（Docker Compose 与 HTTP/HTTPS 说明），`DEPLOYMENT_REPORT.md` 为当前线上实例的原生 systemd 部署与运维记录。
 
 ## 4. 维护约定
 
 - 新增或修改实测/修复记录时：在 `reports/<主题>-<日期>/` 下写 Markdown 主报告、README、截图与验收脚本，并同步更新 [reports/README.md](../reports/README.md)。
-- **Markdown 为唯一事实源**：早期内嵌截图的单文件 HTML 报告已归档到本机 `.local/archive/report-html-2026-12-27/`，不再入库；不要重复提交生成 HTML。
+- **Markdown 为唯一事实源**：早期内嵌截图的单文件 HTML 报告已归档到本机 `.local/archive/report-html-2026-12-27/`；云部署实测的单文件 HTML、22MB 测试 PDF 与含个人数据的 JSON 归档到 `.local/archive/cloud-deploy-2026-12-28/`，均不入库；不要重复提交生成 HTML。
 - 验收日志放 `reports/*/logs/*.log`（`.gitignore` 已放行入库）；脚本中间输出写入 `verify-output/`、`__pycache__/` 等不入库路径。
 - 更新命令、路由或页面结构时，同步检查 `README.md`、`app/README.md`、`STATUS.md` 与本索引，避免多处重复描述互相过期。

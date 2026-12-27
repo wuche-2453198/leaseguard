@@ -5,7 +5,11 @@
 ```
 .
 ├── README.md / STATUS.md / 交付说明.md   # 入口、阶段状态、提交说明
-├── docs/                                # 课程映射、文档地图、仓库地图、归档方案
+├── Dockerfile / Dockerfile.web / docker-compose.yml  # 云服务器容器部署
+├── deploy/                              # Nginx 配置与 API 启动入口脚本
+├── .env.example / DEPLOYMENT_REPORT.md  # 部署环境模板与当前服务器原生部署记录
+├── docs/                                # 课程映射、文档地图、部署指南、仓库地图、展示截图
+│   └── media/                           # README 产品展示截图（WebP）
 ├── course/                              # 课程材料（本地；仅 README 入库）
 │   ├── assignments/                     # Assignment 1 / 2 / 3 PDF 与译文
 │   └── lectures/                        # 6 份讲义 PDF
@@ -23,12 +27,13 @@
 │   ├── src/                             # 页面、组件、请求与样式（含首页 HomeView、案件列表 CaseListView）
 │   ├── backend/、agent/、contracts/     # 服务、编排、规则与接口契约
 │   ├── public/                          # 品牌 favicon、OG 分享封面与配图
-│   └── README.md                        # 安装、启动、账号、路由、连通性检查
+│   └── README.md                        # 安装、启动、账号、路由、测试与验收入口
 ├── reports/                             # 实测报告、修复记录、验收脚本、日志与截图（索引：reports/README.md）
 │   ├── usability-2026-12-26/            # 第一轮实测 + 修复
 │   ├── usability-2026-12-26-retest/     # 第二轮复测 + 修复
 │   ├── usability-2026-12-27-round3/     # 第三轮视觉与布局检查 + 修复
 │   ├── homepage-2026-12-27*/            # 首页接手、用户实测、修复、导航/Hero/注册页增强
+│   ├── cloud-deploy-2026-12-28/         # 云部署功能实测报告（主链路、CF-01～CF-05）
 │   └── logo-options-2026-12-27/         # 6 款 Logo 方案（选定 01 安印）
 ├── brand/                               # Logo 与品牌资产
 ├── tools/                               # 构建、渲染、检查、打包脚本
@@ -43,7 +48,9 @@
 | PDF/DOCX/ZIP 成品（`SRS/`、`DESIGN/deliverables/`、`IDEA/`） | `course/assignments/`、`course/lectures/` 的 PDF |
 | UI 的 HTML 与 PNG 样张、设计图 PNG（`DESIGN/models/png/`） | `tools/vendor/`（PlantUML jar，可重下） |
 | `app/` 源码、配置示例与 `app/README.md`（`.env*`、`.venv/`、`node_modules/`、`.data/` 除外） | `.tmp/`（Chrome profile、预览、日志）、`dist/`、本地测试输出 |
-| `reports/` 的 Markdown、截图/演示、验收脚本、`logs/*.log` | 早期生成的单文件 HTML 报告（与 Markdown + 截图重复） |
+| 根目录部署配置：`Dockerfile`、`Dockerfile.web`、`docker-compose.yml`、`deploy/`、`.dockerignore`、`.env.example` | 实际 `.env`（含密码与密钥）、`/etc/leaseguard/leaseguard.env` |
+| `reports/` 的 Markdown、截图/演示、验收脚本、`logs/*.log`、云部署实测报告及其截图 | 早期生成的单文件 HTML 报告；云部署实测的 HTML、22MB 测试 PDF、含个人数据的导出 JSON |
+| `docs/deployment.md`、`DEPLOYMENT_REPORT.md`、`docs/media/` 展示截图 | 本机备份 `/home/admin/leaseguard-backups/`（服务器端） |
 | `course/README.md`（仅此一个） | `.tmp/`（Chrome profile、预览、日志） |
 
 原则：**交付成品与源文件一起入库，构建中间物和版权材料留在本地**。这样克隆仓库即可拿到成品、复现构建，又不会把约 67 MB 讲义或构建缓存带进历史。
@@ -62,6 +69,7 @@
 | Part I 旧附录与评审 | `SRS/archive/previous/`（Markdown） |
 | 设计全量长文 | `DESIGN/src/detail/`（非提交） |
 | 实测报告的单文件 HTML（内嵌截图，与 Markdown + 截图重复） | `.local/archive/report-html-2026-12-27/`（本地归档，不入库） |
+| 云部署实测报告的单文件 HTML、22MB 合成测试 PDF 与含个人数据的导出 JSON | `.local/archive/cloud-deploy-2026-12-28/`（本地归档，不入库） |
 | 首页接手阶段记录（已被后续修复/交互记录取代） | `reports/homepage-2026-12-27/`（保留原位，索引标注“历史”） |
 
 已清理：`.tmp/` 的 Chrome profile 与旧预览、`.local/build/` 构建中间物、`__pycache__`、`.DS_Store`、旧日志，以及与 `.local/archive/` 重复的旧 SRS 二进制（v1.1 PDF/DOCX、方案与审核报告 PDF/DOCX）；2026-12-27 将 4 份生成的单文件 HTML 报告（约 20 MB）移出仓库、归档到 `.local/archive/report-html-2026-12-27/`。
@@ -80,6 +88,8 @@
 | 提交件 | `DESIGN/deliverables/`、`SRS/`（PDF/DOCX/ZIP 已入库） |
 | 构建/检查 | `tools/`，命令见 [`README.md`](../README.md) §如何构建 |
 | 当前应用运行/路由/验收 | [`app/README.md`](../app/README.md) · [`reports/README.md`](../reports/README.md) |
+| 云服务器部署与当前实例 | [`docs/deployment.md`](deployment.md) · [`DEPLOYMENT_REPORT.md`](../DEPLOYMENT_REPORT.md) · [云部署实测报告](../reports/cloud-deploy-2026-12-28/README.md) |
+| README 产品展示截图 | [`docs/media/`](media/) |
 | 首页实测、修复与交互记录 | [`reports/homepage-2026-12-27-user-test/`](../reports/homepage-2026-12-27-user-test/) → [`-fixes/`](../reports/homepage-2026-12-27-fixes/) → [`-motion-nav/`](../reports/homepage-2026-12-27-motion-nav/) |
 
 ## 5. 约定
