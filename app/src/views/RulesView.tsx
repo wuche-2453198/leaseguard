@@ -1,0 +1,171 @@
+import { useEffect, useState } from 'react'
+import { api, ApiError, type RuleVersion } from '../api'
+import { Badge, Button, InfoStrip, Notice, PageHeader } from '../components/ui'
+import { fullDate } from '../lib/files'
+import type { AppRole } from '../ui-types'
+
+const statusLabel: Record<string, string> = {
+  draft: '草稿',
+  validated: '结构校验通过',
+  regression_passed: '回归通过',
+  rejected: '回归未通过',
+  gray: '灰度中',
+  released: '已发布',
+  superseded: '历史版本',
+  rolled_back: '已回滚',
+}
+
+const tone = (status: string): 'ok' | 'medium' | 'high' | 'neutral' | 'info' => {
+  if (status === 'released' || status === 'regression_passed') return 'ok'
+  if (status === 'rejected' || status === 'rolled_back') return 'high'
+  if (status === 'gray' || status === 'validated') return 'medium'
+  if (status === 'draft') return 'info'
+  return 'neutral'
+}
+
+const today = (() => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+})()
+
+export function RulesView({ role }: { role: AppRole }) {
+  const [rules, setRules] = useState<RuleVersion[]>([])
+  const [activeId, setActiveId] = useState<string | null>(null)
+  const [yamlText, setYamlText] = useState('')
+  const [city, setCity] = useState('上海')
+  const [effectiveDate, setEffectiveDate] = useState(today)
+  const [changeNote, setChangeNote] = useState('')
+  const [legalBasis, setLegalBasis] = useState('')
+  const [regressionSet, setRegressionSet] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const load = async (preferred?: string) => {
+    try {
+      const rows = await api.listRuleVersions()
+      setRules(rows)
+      setActiveId((current) => preferred ?? current ?? rows[0]?.id ?? null)
+      setError('')
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '无法读取规则版本')
+    }
+  }
+
+  useEffect(() => {
+    void load()
+  }, [])
+
+  const active = rules.find((item) => item.id === activeId) ?? rules[0] ?? null
+
+  const run = async (action: () => Promise<RuleVersion>, message: string) => {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const updated = await action()
+      setRules((rows) => [updated, ...rows.filter((item) => item.id !== updated.id)].sort((a, b) => b.version.localeCompare(a.version)))
+      setActiveId(updated.id)
+      setNotice(message)
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '规则操作失败')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const create = async () => {
+    let parsed: Array<{ text: string; expected_rule_ids: string[] }>
+    try {
+      parsed = JSON.parse(regressionSet)
+      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('回归集必须是非空数组')
+    } catch (reason) {
+      setError(reason instanceof Error ? `回归集 JSON 无效：${reason.message}` : '回归集 JSON 无效')
+      return
+    }
+    setBusy(true)
+    try {
+      const created = await api.createRuleVersion({
+        yaml_text: yamlText,
+        city,
+        effective_date: effectiveDate,
+        change_note: changeNote,
+        legal_basis: legalBasis,
+        regression_set: parsed,
+      })
+      setRules((rows) => [created, ...rows])
+      setActiveId(created.id)
+      setNotice('规则草稿已保存，不影响线上版本。下一步执行结构校验。')
+    } catch (reason) {
+      setError(reason instanceof ApiError ? reason.message : '创建规则草稿失败')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const released = rules.find((item) => item.status === 'released')
+
+  return (
+    <div className="view-stack">
+      <PageHeader
+        title={role === 'operator' ? '规则运营' : '规则发布'}
+        description="创建、校验、回归、灰度并发布规则版本；发布和回滚都会留下操作记录。"
+      />
+      <Notice tone="error" message={error} onClose={() => setError('')} />
+      <Notice message={notice} onClose={() => setNotice('')} autoDismissMs={6000} />
+
+      <div className="rules-lower">
+        <section className="panel rule-list-panel">
+          <div className="panel-head"><h2>{rules.length} 个规则版本</h2><InfoStrip label="线上生效" value={released?.version ?? '无'} tone="blue" /></div>
+          <div className="staff-rows">
+            {rules.map((item) => (
+              <button key={item.id} className={`staff-row ${active?.id === item.id ? 'active' : ''}`} onClick={() => setActiveId(item.id)}>
+                <span className="staff-avatar">{item.version.slice(0, 2)}</span>
+                <div><strong>{item.version}</strong><small>{item.city} · {item.effective_date} · {item.change_note}</small></div>
+                <Badge tone={tone(item.status)}>{statusLabel[item.status] ?? item.status}</Badge>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {active && (
+          <section className="panel rule-detail-panel">
+            <div className="panel-head"><h2>{active.version}</h2><Badge tone={tone(active.status)}>{statusLabel[active.status] ?? active.status}</Badge></div>
+            <div className="meta-strip"><span>{active.city}</span><span>生效 {active.effective_date}</span><span>{active.activated_at ? `发布于 ${fullDate(active.activated_at)}` : '尚未发布'}</span></div>
+            <div className="button-row">
+              {role === 'operator' && active.status === 'draft' && <Button disabled={busy} onClick={() => void run(() => api.validateRuleVersion(active.id), 'YAML 结构校验通过。')}>校验结构</Button>}
+              {role === 'operator' && active.status === 'validated' && <Button disabled={busy} onClick={() => void run(() => api.runRuleRegression(active.id), '标注回归已完成。')}>运行回归</Button>}
+              {role === 'admin' && active.status === 'regression_passed' && <Button disabled={busy} onClick={() => void run(() => api.grayRuleVersion(active.id), '该版本已进入灰度。')}>启动灰度</Button>}
+              {role === 'admin' && active.status === 'gray' && <Button disabled={busy} onClick={() => void run(() => api.releaseRuleVersion(active.id), '该版本已正式发布。')}>确认全量发布</Button>}
+              {role === 'admin' && ['gray', 'released'].includes(active.status) && !['v0.1-demo', 'v0.2'].includes(active.version) && <Button variant="danger" disabled={busy} onClick={() => void run(() => api.rollbackRuleVersion(active.id), '该版本已回滚，上一有效版本恢复生效。')}>回滚版本</Button>}
+            </div>
+            {active.metrics && (
+              <div className="metric-cards">
+                <div><span>召回率</span><strong>{Math.round(active.metrics.recall * 100)}%</strong><small>目标不低于 90%</small></div>
+                <div><span>精确率</span><strong>{Math.round(active.metrics.precision * 100)}%</strong><small>目标不低于 85%</small></div>
+                <div><span>F1</span><strong>{active.metrics.f1.toFixed(2)}</strong><small>综合精确率和召回率</small></div>
+              </div>
+            )}
+            {active.regression_detail?.failures.length ? <div className="notice-banner notice-red"><div className="notice-symbol">!</div><div><strong>有 {active.regression_detail.failures.length} 条样例与预期不符</strong><p>{active.regression_detail.passed ? '整体指标已达标，请核对差异。' : '回归未通过，无法发布。'}</p></div></div> : null}
+            <pre className="document-paper">{active.yaml_text}</pre>
+          </section>
+        )}
+      </div>
+
+      {role === 'operator' && (
+        <section className="panel rule-editor-panel">
+          <div className="panel-head"><h2>新建规则版本</h2></div>
+          <div className="claim-form rule-meta-form">
+            <label>城市<input value={city} onChange={(event) => setCity(event.target.value)} /></label>
+            <label>生效日期<input type="date" value={effectiveDate} onChange={(event) => setEffectiveDate(event.target.value)} /></label>
+          </div>
+          <label className="field-label">变更说明<input value={changeNote} onChange={(event) => setChangeNote(event.target.value)} /></label>
+          <label className="field-label">法条依据与说明<textarea rows={2} value={legalBasis} onChange={(event) => setLegalBasis(event.target.value)} /></label>
+          <label className="field-label">规则 YAML<textarea rows={20} value={yamlText} onChange={(event) => setYamlText(event.target.value)} /></label>
+          <label className="field-label">标注样例（JSON 数组）<textarea placeholder="每项填写条文 text 和预期规则编号列表 expected_rule_ids，无需提示时列表留空。" rows={8} value={regressionSet} onChange={(event) => setRegressionSet(event.target.value)} /></label>
+          <Button disabled={busy || !yamlText.trim() || !changeNote.trim() || !legalBasis.trim() || !regressionSet.trim()} onClick={create}>保存规则草稿</Button>
+        </section>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,17 @@
+after login: http://127.0.0.1:5173/cases/713c846d-30ad-4035-a15a-5314a5b4540c/overview | 案件总览 · 第三轮空状态检查 · 租安 LeaseGuard
+home nav: 进入工作台（林试用）
+hero buttons: ['进入我的工作台', '查看案件列表']
+sovereignty button: 进入授权与数据
+case list url: http://127.0.0.1:5173/cases | title: 案件列表 · 租安 LeaseGuard
+case list h1: ['案件列表']
+case count label: 共 4 个案件
+enter buttons: 4
+list text preview: 案件列表 |  | 按更新时间查看你的租赁案件，进入后可继续合同审查、入住存证、押金核算与争议材料。 |  | ＋ 新建案件 | 卷 | 案件卷宗 |  | 共 4 个案件 |  | 当前案件： | 第三轮空状态检查 | 按更新时间由近到远 | 案卷 | 01 | 当前案件 | 第三轮空状态检查 | 更新于 12/27 01:20 | 进入案件 | 案卷 | 02 | 复测多笔押金 |  | 房屋地址： | 上海市测试路 100 弄 1 号 101 室 |  | 更新于 12/26 23:24 | 进入案件 | 案卷 | 03 | 示例案件 | 模型审查示例 | 更新于 12/26 22:05 | 进入案件 | 案卷 | 04 | 张江一居室 · 2026
+first case url: http://127.0.0.1:5173/cases/713c846d-30ad-4035-a15a-5314a5b4540c/overview | title: 案件总览 · 第三轮空状态检查 · 租安 LeaseGuard
+first case h1: ['案件总览']
+back to list: http://127.0.0.1:5173/cases | 案件列表 · 租安 LeaseGuard
+authority url: http://127.0.0.1:5173/cases/713c846d-30ad-4035-a15a-5314a5b4540c/authority | title: 授权与数据 · 第三轮空状态检查 · 租安 LeaseGuard
+authority h1: ['授权与数据']
+authority heading text: 授权与数据 |  | 查看哪些事情可以自动做、哪些必须由你确认，以及案件授权、操作记录和个人数据出口。 |  | 导出个人数据 | 仅建议 | 信息 |  | 展示风险、解释和参考金额，不改变业务状态。 |  | 查看内部编号 | 确认后执行 | 需确认 |  | 租客确认当前内容、对象与去向后
+pageerrors: []
+console errors: []

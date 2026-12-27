@@ -1,21 +1,24 @@
-# 项目阶段说明
+# 项目状态
 
-## Part III · 三人并行开发
+## 当前应用（2026-12-27）
 
-[前端、后端、Agent 编排](IMPLEMENTATION/DEVELOPMENT.md)已分别提供独立入口，见[隔离测试与联调结果](IMPLEMENTATION/evidence/three-layers.md)。当前 Agent 使用本地工具和规则，尚未接入真实模型。
+可运行应用位于 [`app/`](app/README.md)，技术栈为 React 19 + Vite / FastAPI + Worker + PostgreSQL。覆盖租客注册与登录、案件列表、案件总览、合同审查、入住存证、押金核算、争议材料、人工交接、授权与数据，以及营销首页与「01 安印」品牌视觉。
 
-已将第三次作业原文与中文译文放在本地 `course/assignments/`。当前完成[阶段评估](IMPLEMENTATION/README.md)和[三人分工方案](IMPLEMENTATION/DIVISION-OF-LABOR.md)，三项职责均待认领。[旧原型实测](IMPLEMENTATION/validation.md)确认不同输入共用预设风险清单、补证后另一页仍能下载旧材料。
+| 项目 | 当前状态 |
+|---|---|
+| 最近迭代 | 三轮可用性实测与修复；营销首页（HP-01～HP-08 修复）；导航滚动选中态（逐帧跟手 + 停稳吸附）；Hero 入场动效、案卷交互与押金去向条；注册页左栏 sticky 固定 |
+| 验证 | `npm run build`、`npm test` 通过；公开首页 **99**、路由/CTA **38**、交互与注册页 **77** 项自动断言全过；Safari 27.3.1 实机复核通过 |
+| 有效文档 | [首页实测修复记录](reports/homepage-2026-12-27-fixes/租安-LeaseGuard-宣传首页实测问题修复记录.md) · [导航/Hero/注册页记录](reports/homepage-2026-12-27-motion-nav/租安-LeaseGuard-导航选中态、Hero动效与注册页修复记录.md) · [全部报告索引](reports/README.md) |
+| 上线前待办 | `app/index.html` 的 `canonical` / `og:url` / `og:image` 使用占位域名 `https://leaseguard.example/`，上线时替换为正式域名 |
+| 常用入口 | [README](README.md) · [文档索引](docs/README.md) · [应用运行与路由](app/README.md) · [实测与验收索引](reports/README.md) · [交付说明](交付说明.md) |
 
-[新版原型](IMPLEMENTATION/DEVELOPMENT.md)已支持独立开发和全流程联调。合同文字审查、押金核算、合成旧照归档、跨页旧请求拦截和 TXT 下载已在本机验证，见[首轮结果和覆盖边界](IMPLEMENTATION/evidence/2026-12-19-foundation.md)。待完成独立样本评测、真实用户走查、成员复核和正式交付。
+> 当前迭代已纳入 PR #3（`fix/usability-round3` → `main`）。运行状态：仓库不保存本机服务进程、数据库或上传件；启动方式见 [app/README.md](app/README.md)。
 
-第 15 或 16 周全员汇报，场次以 Canvas 为准。场前提交幻灯片与演示视频，2027-01-01 19:00 前提交纳入问答反馈的[九项最终成果](docs/course-map.md#part-iii)。
+## 课程阶段（历史，仍可查阅）
 
-## 前两阶段
+三个课程阶段的交付物与过程文档保留原处，细节由各自 README 维护，本文件不再逐项重复：
 
-Part II Design 的 2026-11-19 修订稿回应 PRE 三项反馈，统一租房逻辑架构、退租核算时序和 LeaseLine 补证交互，成品位于 [`DESIGN/deliverables/`](DESIGN/deliverables/)。先看 [设计文档导航](docs/design-doc-map.md)，课堂展示另见 [展示入口](DESIGN/slides/README.md)。
-
-Part I SRS 于 2026-11-16 完成全文可读性修订：主 PDF 80 页，保留 11 章、16 个 UC、七组详规、四段活动图、22 个术语、七屏 LeaseLine 界面及 48 条 FR；授权理由仍在补充材料。详见 [修订记录](SRS/review/readability-revision-2026-11-16.md)。
-
-SRS 结构检查为 PASS 17 / WARN 1 / FAIL 0；WARN 是中文引言的计数口径。成员分工与 AI 使用按第 10、11 章记录；需求指标是验收目标，试点结果另按第 7 章验证计划记录。已提交的历史版本与本次修订件分开，当前未重新上传 Canvas。
-
-历史交付入口为 [SRS 说明](SRS/README.md) 与 [课程要求映射](docs/course-map.md)。修改前基线保存在 .local/archive/srs-before-concision-2026-11-13/；Part II CHG 的原始比较对象保持不变。
+- **Part I · SRS**：主文档 80 页、建模文件、源文件与评审 → [SRS/README.md](SRS/README.md)（阅读指南：[docs/design-doc-map.md](docs/design-doc-map.md)）。
+- **Part II · Design**：主设计文档、独立模型、源包、UI 原型与答辩 PPT → [DESIGN/README.md](DESIGN/README.md) · [DESIGN/deliverables/](DESIGN/deliverables/) · [DESIGN/slides/README.md](DESIGN/slides/README.md)。
+- **Part III · 课程原型**：前端/后端/Agent 编排的独立开发与联调记录 → [IMPLEMENTATION/README.md](IMPLEMENTATION/README.md) · [IMPLEMENTATION/DEVELOPMENT.md](IMPLEMENTATION/DEVELOPMENT.md)。
+- 课程要求与九项交付物映射：[docs/course-map.md](docs/course-map.md)；提交件索引：[交付说明.md](交付说明.md)。

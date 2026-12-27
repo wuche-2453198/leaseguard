@@ -19,6 +19,11 @@ venv/
 *.log
 *.pid
 
+# 报告里的验收日志与脚本输出：日志入库便于复核，重新跑脚本的中间截图不入库
+!reports/*/logs/
+!reports/*/logs/*.log
+reports/*/verify-output/
+
 # ---- 本地工作区与中间产物 ----
 # .local/ 放构建中间物、历史归档与个人草稿；交付成品在 SRS/、DESIGN/deliverables/ 入库
 .local/
@@ -59,3 +64,10 @@ IMPLEMENTATION/*.sqlite*
 
 IMPLEMENTATION/web/test-results/
 IMPLEMENTATION/web/playwright-report/
+
+# ---- 应用开发（app/）补充 ----
+/.local/
+/.tmp/
+/.playwright-cli/
+.vite/
+/app/backend/.data/

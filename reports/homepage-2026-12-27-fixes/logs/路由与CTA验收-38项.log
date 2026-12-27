@@ -1,0 +1,46 @@
+
+== 未登录 CTA ==
+  PASS  未登录 Hero 两按钮
+  PASS  『新建我的租赁案件』→ /register
+  PASS  注册页 title
+  PASS  注册页返回首页
+  PASS  『登录工作台』→ /login
+  PASS  边界区未登录 CTA → /register
+  PASS  收尾 CTA 未登录 → /register
+
+== 已登录 CTA 落点 ==
+  PASS  已登录导航按钮
+  PASS  已登录 Hero 两按钮不同动作
+  PASS  『进入我的工作台』落到案件总览
+  PASS  『进入我的工作台』title
+  PASS  『查看案件列表』落到 /cases
+  PASS  主/次 CTA 落点不同
+  PASS  案件列表 title
+  PASS  案件列表页有 h1『案件列表』
+  PASS  案件列表展示两个案件
+  PASS  案件列表展示地址与更新时间
+  PASS  案件列表有『进入案件』按钮
+  PASS  案件列表有新建案件入口
+  PASS  从列表进入案件 → 对应案件总览
+  PASS  进入案件后 title 正确
+  PASS  浏览器后退回到案件列表
+  PASS  后退后 title 为案件列表
+  PASS  选择第一个案件 → case-aaa
+  PASS  侧边栏『全部案件』进入列表
+  PASS  列表页点侧边导航回到案件线路
+  PASS  回到线路后标题正确
+  PASS  边界区按钮文案
+  PASS  『进入授权与数据』落到授权页
+  PASS  授权页 title
+  PASS  授权页 h1 为『授权与数据』
+  PASS  收尾 CTA 已登录两按钮
+  PASS  收尾『查看案件列表』→ /cases
+  PASS  页脚『查看案件列表』→ /cases
+
+== 空案件列表 ==
+  PASS  空列表 URL 保持 /cases
+  PASS  空列表展示空状态与新建入口
+  PASS  空列表可打开新建案件弹窗
+
+================ SUMMARY ================
+ALL ROUTING CHECKS PASSED
