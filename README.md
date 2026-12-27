@@ -16,21 +16,6 @@
   <img src="docs/media/promo-home-hero.webp" alt="租安 LeaseGuard 宣传首页：签约前看清条款，退租算清每一笔押金" width="100%" />
 </p>
 
-<p align="center">
-  <img src="docs/media/promo-home-routes.webp" alt="首页：四条核心线路与合同审查预览" width="78%" />
-  <img src="docs/media/promo-home-mobile.webp" alt="手机端首页" width="18%" />
-</p>
-
-**标志性页面**
-
-<p align="center">
-  <img src="docs/media/promo-overview.webp" alt="案件总览：四条业务线路与站内通知" width="49%" />
-  <img src="docs/media/promo-evidence-agent.webp" alt="Agent 物件补证与存证核对" width="49%" />
-  <br />
-  <img src="docs/media/promo-dispute-timeline.webp" alt="争议材料：事实时间线与确认侧栏" width="49%" />
-  <img src="docs/media/promo-evidence-pack.webp" alt="存证包交付回执" width="49%" />
-</p>
-
 **核心亮点**
 
 - **营销首页**：四条业务线路、示例推演、案卷悬停预览与滚动跟手导航，先讲清租客处境再进入工作台。
