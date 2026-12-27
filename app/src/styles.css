@@ -6108,3 +6108,56 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   .timeline-submit { justify-self: stretch; }
   .system-timeline > li { grid-template-columns: 1fr; gap: 2px; }
 }
+
+/* ===== Round 5: overview notifications — internal scroll, bottom aligned with line cards ===== */
+
+/* OverviewView measures `.line-grid` with ResizeObserver and exposes its
+   height as `--overview-lines-height`. The notification card takes that exact
+   height and scrolls its own list instead of stretching the overview row. */
+.overview-grid { align-items: start; }
+.overview-notifications {
+  display: flex;
+  flex-direction: column;
+  height: var(--overview-lines-height, auto);
+  max-height: var(--overview-lines-height, none);
+  min-height: 0;
+  overflow: hidden;
+}
+.overview-notifications > .panel-head { flex: none; }
+.notification-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 15px;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Safari draws its overlay scrollbar only while scrolling unless overflow is
+   `scroll`; only pay the reserved gutter when the measured list overflows. */
+.notification-list.is-scrollable { overflow-y: scroll; }
+.notification-list:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid rgba(36, 86, 196, 0.35);
+  outline-offset: 3px;
+}
+.notification-list::-webkit-scrollbar { width: 6px; }
+.notification-list::-webkit-scrollbar-track { background: transparent; }
+.notification-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(20, 33, 61, 0.26);
+}
+.notification-list::-webkit-scrollbar-thumb:hover { background: rgba(20, 33, 61, 0.42); }
+
+@media (max-width: 1180px) {
+  .overview-notifications {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .notification-list {
+    overflow-y: visible;
+    padding-right: 0;
+    overscroll-behavior: auto;
+  }
+  .notification-list.is-scrollable { overflow-y: visible; }
+}

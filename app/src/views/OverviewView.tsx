@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, ApiError, type ContractReview, type DisputeMaterial, type EvidenceResponse, type HandoffTask, type NotificationItem, type Reconciliation } from '../api'
 import { Badge, Button, Notice, PageHeader } from '../components/ui'
 import { money, shortDate } from '../lib/files'
@@ -31,6 +31,9 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
   const [notifications, setNotifications] = useState<NotificationItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const overviewGridRef = useRef<HTMLElement | null>(null)
+  const lineGridRef = useRef<HTMLDivElement | null>(null)
+  const notificationListRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     let active = true
@@ -61,6 +64,56 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
       active = false
     }
   }, [caseId])
+
+  const syncNotificationScrollable = () => {
+    const list = notificationListRef.current
+    if (!list) return
+    list.classList.toggle(
+      'is-scrollable',
+      window.innerWidth > 1180 && list.scrollHeight > list.clientHeight + 1,
+    )
+  }
+
+  // Keep the notification card exactly as tall as the left-hand line cards.
+  // The card then scrolls its own list instead of stretching the overview row.
+  useEffect(() => {
+    if (loading) return
+    const grid = overviewGridRef.current
+    const lines = lineGridRef.current
+    if (!grid || !lines) return
+    const syncHeight = () => {
+      const next = Math.ceil(lines.getBoundingClientRect().height)
+      if (next > 0) grid.style.setProperty('--overview-lines-height', `${next}px`)
+      syncNotificationScrollable()
+    }
+    let frame = requestAnimationFrame(syncHeight)
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(syncHeight)
+    }
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', schedule)
+      return () => {
+        cancelAnimationFrame(frame)
+        window.removeEventListener('resize', schedule)
+      }
+    }
+    const observer = new ResizeObserver(schedule)
+    observer.observe(lines)
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('resize', schedule)
+    }
+  }, [loading])
+
+  // Adding / dismissing a notification can change whether the list overflows.
+  useEffect(() => {
+    if (loading) return
+    const frame = requestAnimationFrame(syncNotificationScrollable)
+    return () => cancelAnimationFrame(frame)
+  }, [notifications, loading])
 
   if (loading) return <div className="content-loading">正在汇总案件进度…</div>
 
@@ -153,9 +206,9 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
         </section>
       )}
 
-      <section className="overview-grid">
+      <section className="overview-grid" ref={overviewGridRef}>
         <div className="overview-lines" aria-label="业务线路">
-          <div className="line-grid">
+          <div className="line-grid" ref={lineGridRef}>
             <button className="line-card line-red" onClick={() => onNavigate('review')}>
               <div className="line-card-top"><span className="line-number">01</span><Badge tone={review?.confirmed_at ? 'ok' : review ? 'medium' : 'neutral'}>{review?.confirmed_at ? '审查已确认' : review ? '审查待核对' : '尚未审查'}</Badge></div>
               <h3>合同审查</h3>
@@ -192,8 +245,8 @@ export function OverviewView({ caseId, onNavigate }: { caseId: string; onNavigat
             <div><span className="eyebrow">站内通知</span><h2>最近的处理结果 {unreadCount > 0 && <Badge tone="high">{unreadCount} 条未读</Badge>}</h2></div>
             {unreadCount > 0 && <Button variant="ghost" onClick={() => void markAllRead()}>全部标为已读</Button>}
           </div>
-          <div className="notification-list">
-            {visibleNotifications.slice(0, 8).map((item) => (
+          <div ref={notificationListRef} className="notification-list" role="region" aria-label="最近的处理结果列表" tabIndex={0}>
+            {visibleNotifications.map((item) => (
               <div className={`notification-row ${item.read_at ? 'is-read' : 'is-unread'}`} key={item.id}>
                 <div className="notification-copy">
                   <small>{shortDate(item.created_at)}{!item.read_at && <span className="unread-dot">未读</span>}</small>
