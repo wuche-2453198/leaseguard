@@ -68,6 +68,7 @@ Part III 第 15 或第 16 周课堂汇报，全员到场，12 分钟含问答。
 - Part II 主文档阅读指南：[`docs/design-doc-map.md`](docs/design-doc-map.md)
 - 课程材料（作业 PDF、6 份讲义；本地、不入库）：[`course/README.md`](course/README.md)
 - 提交件清单与复核结论：[`交付说明.md`](交付说明.md)
+- 课堂答辩材料（12 分钟版：流程、PPT 分页、逐页讲稿、PoC/决策/架构支撑、问答与演示清单）：[`deliverables/Defense-2026-12-28/`](deliverables/Defense-2026-12-28/README.md)
 - 实测、修复、验收脚本与截图索引：[`reports/README.md`](reports/README.md)
 - 应用运行、路由与验收：[`app/README.md`](app/README.md)
 - 云服务器部署指南：[`docs/deployment.md`](docs/deployment.md) · 当前服务器原生部署记录：[`DEPLOYMENT_REPORT.md`](DEPLOYMENT_REPORT.md)

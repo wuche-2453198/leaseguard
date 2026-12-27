@@ -13,6 +13,7 @@
 | [导航/Hero/注册页记录](../reports/homepage-2026-12-27-motion-nav/租安-LeaseGuard-导航选中态、Hero动效与注册页修复记录.md) | 滚动选中态（连续跟手）、Hero 动效与交互、注册页 sticky；77 项验收 |
 | [三轮可用性记录](../reports/usability-2026-12-26/租安-LeaseGuard-实测问题报告.md) | 第一轮实测 → [第二轮复测](../reports/usability-2026-12-26-retest/租安-LeaseGuard-修复复测报告.md) → [第三轮视觉检查](../reports/usability-2026-12-27-round3/租安-LeaseGuard-第三轮视觉与布局检查报告.md) |
 | [云部署功能实测报告](../reports/cloud-deploy-2026-12-28/README.md) | 云服务器主链路实测、问题清单（CF-01～CF-05）与后续处置 |
+| [课堂答辩材料（2026-12-28）](../deliverables/Defense-2026-12-28/README.md) | 12 分钟答辩流程、PPT 分页规划、逐页讲稿、内容支撑、问答准备与演示清单 |
 | [云服务器部署指南](deployment.md) | Docker Compose 部署、HTTP/HTTPS、管理员初始化、配置与运维；当前线上实例采用原生 systemd |
 | [部署记录](../DEPLOYMENT_REPORT.md) | 当前云服务器原生部署详情：目录、systemd、Nginx、低内存 OCR、DeepSeek 接入与排障 |
 | [产品展示截图](media/) | README「产品展示」区块使用的首页与工作台截图（合成数据；2026-12-28 线上版本） |

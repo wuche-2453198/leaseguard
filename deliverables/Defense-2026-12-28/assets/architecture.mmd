@@ -1,0 +1,11 @@
+flowchart LR
+  U["租客 / 顾问 / 运营 / 管理员"] -->|"HTTP 80（当前演示环境）"| N["Nginx 1.30.9<br/>静态站点 + /api 反向代理"]
+  N -->|"/ 静态资源"| W["/srv/leaseguard/web<br/>React 19 + TypeScript + Vite"]
+  N -->|"/api/*"| A["FastAPI + Pydantic<br/>uvicorn 127.0.0.1:8000<br/>systemd · leaseguard-api"]
+  A -->|"SQLAlchemy / Alembic"| P[("PostgreSQL 16.16<br/>127.0.0.1:5432")]
+  WK["Worker<br/>systemd · leaseguard-worker"] -->|"轮询 processing_jobs"| P
+  A -->|"原件 / 生成物"| F[("文件存储<br/>/var/lib/leaseguard/data<br/>SHA-256 内容寻址 + 哈希链")]
+  WK --> F
+  WK -->|"PDF 解析 / OCR / 归档"| O["pypdf · PyMuPDF · RapidOCR"]
+  A -->|"本地规则初筛 / 材料生成"| R["YAML 规则 v0.2 · ReportLab PDF"]
+  A -.->|"可选：用户逐段预览 + 授权后发送选中片段，服务端校验引用"| M["DeepSeek（当前） / 同济网关"]

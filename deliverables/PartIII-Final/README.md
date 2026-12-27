@@ -2,6 +2,8 @@
 
 本目录对应 `leaseguard-main` 的 `main` 分支提交 `4c214bb`，用于 System Analysis and Design Assignment 3 最终提交与课堂汇报。
 
+> **2026-12-28 更新**：最新课堂要求为 12 分钟（约 10 分钟讲解与演示 + 2 分钟问答）；对应的 PPT 分页规划、逐页讲稿、内容支撑、问答准备与演示清单已整理到 [`../Defense-2026-12-28/`](../Defense-2026-12-28/README.md)。本目录 `00–09` 为基线 `4c214bb` 的书面提交材料，其中“仅本机运行”“15 分钟排练”等表述已被后续云部署与最新要求更新，答辩以 `Defense-2026-12-28` 与最新 `DEPLOYMENT_REPORT.md` 为准。
+
 ## 内容
 
 - `00_Submission_Checklist.md`：9 项 artifacts 状态、汇报时间与 Canvas 提交核对

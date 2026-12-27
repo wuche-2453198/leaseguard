@@ -28,6 +28,7 @@
 │   ├── backend/、agent/、contracts/     # 服务、编排、规则与接口契约
 │   ├── public/                          # 品牌 favicon、OG 分享封面与配图
 │   └── README.md                        # 安装、启动、账号、路由、测试与验收入口
+├── deliverables/Defense-2026-12-28/     # 12 分钟课堂答辩材料（流程/PPT 分页/讲稿/内容支撑/问答/演示清单/截图）
 ├── reports/                             # 实测报告、修复记录、验收脚本、日志与截图（索引：reports/README.md）
 │   ├── usability-2026-12-26/            # 第一轮实测 + 修复
 │   ├── usability-2026-12-26-retest/     # 第二轮复测 + 修复
@@ -91,6 +92,7 @@
 | 云服务器部署与当前实例 | [`docs/deployment.md`](deployment.md) · [`DEPLOYMENT_REPORT.md`](../DEPLOYMENT_REPORT.md) · [云部署实测报告](../reports/cloud-deploy-2026-12-28/README.md) |
 | README 产品展示截图 | [`docs/media/`](media/) |
 | 首页实测、修复与交互记录 | [`reports/homepage-2026-12-27-user-test/`](../reports/homepage-2026-12-27-user-test/) → [`-fixes/`](../reports/homepage-2026-12-27-fixes/) → [`-motion-nav/`](../reports/homepage-2026-12-27-motion-nav/) |
+| 12 分钟课堂答辩材料（PPT 分页、讲稿、问答、演示清单） | [`deliverables/Defense-2026-12-28/`](../deliverables/Defense-2026-12-28/README.md) |
 
 ## 5. 约定
 
