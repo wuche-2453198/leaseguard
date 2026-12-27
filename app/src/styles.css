@@ -2928,20 +2928,6 @@ p {
   font-size: 12px;
 }
 
-.handoff-snapshot {
-  display: grid;
-  grid-template-columns: 0.8fr 1.5fr;
-  gap: 24px;
-  padding: 21px;
-}
-
-.handoff-snapshot h2 {
-  margin: 0;
-  color: var(--navy);
-  font-family: "Noto Serif SC", serif;
-  font-size: 19px;
-}
-
 .snapshot-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3741,8 +3727,7 @@ p {
   }
 
   .card-grid,
-  .opinion-grid,
-  .handoff-snapshot {
+  .opinion-grid {
     grid-template-columns: 1fr;
   }
 
@@ -4419,11 +4404,10 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   .auth-photos { display: none; }
 }
 
-/* 顾问/租客交接快照：长 JSON 不再把布局撑宽，避免右侧「填写复核意见」表单被挤出屏幕 */
+/* 顾问的审查与核算摘要：长 JSON 不再把布局撑宽，避免右侧「填写复核意见」表单被挤出屏幕 */
 .counsel-layout { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
 .counsel-layout > * { min-width: 0; }
-.counsel-snapshot .document-paper,
-.handoff-snapshot .document-paper {
+.counsel-snapshot .document-paper {
   max-width: 100%;
   max-height: 540px;
   overflow: auto;
@@ -4569,105 +4553,7 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
 .guidance-consent-note { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .guidance-form .button-row { margin-top: 2px; }
 
-/* 按物件与材料类型展示补证计划 */
-.evidence-agent {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.evidence-agent .panel-head { margin: 0; }
-.evidence-agent-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.evidence-agent-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-.evidence-agent-question {
-  display: grid;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  background: var(--soft-green);
-}
-.evidence-agent-question small { color: var(--muted); }
-.evidence-agent-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.85fr);
-  gap: 16px;
-  align-items: start;
-}
-.evidence-agent-list { display: grid; gap: 12px; min-width: 0; }
-.evidence-agent-item {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #fff;
-}
-.evidence-agent-item.is-active { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
-.evidence-agent-item-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.evidence-agent-item-head small { display: block; margin-top: 4px; color: var(--muted); }
-.evidence-agent-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-.evidence-agent-gaps,
-.evidence-agent-answers,
-.evidence-agent-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.evidence-agent-refs { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.evidence-agent-refs > li {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--soft-blue);
-}
-.evidence-agent-ref-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.evidence-agent-refs small { color: var(--muted); overflow-wrap: anywhere; }
-.evidence-agent-upload-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.evidence-agent-upload {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid var(--navy);
-  border-radius: 9px;
-  color: var(--navy);
-  font-size: 13px;
-  font-weight: 650;
-  cursor: pointer;
-}
-.evidence-agent-upload:focus-within { outline: 3px solid rgba(36, 86, 196, 0.35); outline-offset: 2px; }
-.evidence-agent-side { display: grid; gap: 14px; min-width: 0; }
-.evidence-agent-form { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: var(--paper); }
-.evidence-agent-form label { color: var(--muted); font-size: 13px; font-weight: 650; }
-.evidence-agent-form input,
-.evidence-agent-form textarea,
-.evidence-agent-form select {
-  width: 100%;
-  min-width: 0;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: #fff;
-  font-size: 14px;
-}
-.evidence-agent-form textarea { min-height: 84px; resize: vertical; }
-.evidence-agent-statements { color: var(--muted); font-size: 13px; }
-.evidence-agent-statements ul { margin: 8px 0 0; padding-left: 18px; }
-.evidence-agent-help { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
-
-@media (max-width: 980px) {
-  .evidence-agent-layout { grid-template-columns: 1fr; }
-}
-
 @media (max-width: 760px) {
-  .evidence-agent-item-head { flex-direction: column; }
-  .evidence-agent-tools { width: 100%; justify-content: space-between; }
   .assistant-dock-head { flex-direction: column; align-items: stretch; }
   .assistant-dock-actions .button { flex: 1; }
 }
@@ -5746,4 +5632,532 @@ button.staff-row.active { background: #f5f3ed; box-shadow: inset 3px 0 0 var(--b
   text-align: center;
   white-space: normal;
   line-height: 1.4;
+}
+
+/* ===== Round 4: dispute material hierarchy, timeline layout, handoff cleanup ===== */
+
+/* Dispute: preview + timeline share the main column; the confirmation card sits
+   in its own sticky side column. This keeps sticky positioning inside one
+   column, so Safari cannot drag the confirmation card over the timeline. */
+.dispute-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 20px;
+  align-items: start;
+}
+.dispute-main {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.dispute-main > * { min-width: 0; }
+.dispute-layout > .material-confirm {
+  grid-column: auto;
+  grid-row: auto;
+  min-width: 0;
+  padding: 24px 22px;
+}
+.material-preview,
+.timeline-panel {
+  min-width: 0;
+  padding: 24px;
+}
+
+@media (min-width: 1201px) {
+  .dispute-layout > .material-confirm {
+    position: sticky;
+    top: 84px;
+    align-self: start;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 1200px) {
+  .dispute-layout { grid-template-columns: 1fr; }
+  .dispute-layout > .material-confirm {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+/* Material preview: numbered editorial sections inside the document panel */
+.material-section {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(20, 33, 61, 0.1);
+}
+.material-section-head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 14px;
+}
+.material-section-no {
+  display: inline-grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  margin-top: 1px;
+  color: var(--blue);
+  border: 1px solid #cdd9ff;
+  border-radius: 50%;
+  background: var(--soft-blue);
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.material-section-copy {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.material-section-copy h4 {
+  margin: 0;
+  color: var(--navy);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+.material-section-copy p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.material-section-meta {
+  flex: none;
+  align-self: center;
+  padding: 4px 10px;
+  color: #4d5a77;
+  border: 1px solid #d4dcee;
+  border-radius: 999px;
+  background: #f6f8fd;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.material-section-meta.is-dirty {
+  color: #86530c;
+  border-color: #f0dca9;
+  background: var(--soft-gold);
+}
+
+.material-section .submission-list {
+  margin-top: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffdf9;
+}
+.material-section .submission-list > div {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px dashed var(--line);
+}
+.material-section .submission-list > div:last-child { border-bottom: 0; }
+.material-section .check-circle {
+  min-width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.material-section .submission-row p strong {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+.material-section .submission-row p small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.material-section .submission-row .badge {
+  align-self: start;
+  margin-top: 2px;
+}
+.material-section-alert { margin-top: 12px; }
+
+.material-fields {
+  gap: 14px 16px;
+  margin: 2px 0 16px;
+}
+.material-fields .field-label {
+  gap: 7px;
+  margin-top: 0;
+  color: #4b4b46;
+  font-size: 13px;
+}
+.material-fields .field-label input,
+.material-fields .field-label textarea {
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13.5px;
+}
+.material-fields .field-label input:focus,
+.material-fields .field-label textarea:focus {
+  border-color: var(--blue);
+  outline: 3px solid rgba(36, 86, 196, 0.16);
+  background: #fff;
+}
+.material-section-actions { margin-top: 2px; }
+.material-evidence-refs {
+  margin: 24px 0 0;
+  border-radius: 12px;
+  background: #fbf9f4;
+}
+
+/* Material confirmation side card */
+.material-confirm > .eyebrow {
+  margin-bottom: 7px;
+  color: var(--blue);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.material-confirm h2 {
+  margin-bottom: 12px;
+  font-size: 21px;
+}
+.material-confirm .confirm-check {
+  margin: 7px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.material-confirm .confirm-actions {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+}
+.material-confirm .confirm-actions .button {
+  width: 100%;
+  margin-top: 0;
+}
+.material-confirm > .modal-paragraph {
+  margin-top: 12px;
+  line-height: 1.65;
+}
+
+/* Timeline panel */
+.timeline-panel .panel-head {
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.timeline-panel .panel-head .eyebrow {
+  margin-bottom: 5px;
+  color: var(--blue);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.timeline-panel .panel-head h2 { font-size: 22px; }
+.timeline-panel .panel-head p { margin: 6px 0 0; }
+.timeline-group-title {
+  margin: 0;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.fact-timeline {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fact-timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 6px 14px;
+  padding: 0 0 18px 24px;
+}
+.fact-timeline-item::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  left: 5px;
+  width: 11px;
+  height: 11px;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 1.5px var(--blue);
+}
+.fact-timeline-item::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  bottom: 0;
+  left: 10px;
+  width: 2px;
+  background: #d9deea;
+}
+.fact-timeline-item:last-child {
+  padding-bottom: 4px;
+}
+.fact-timeline-item:last-child::after { display: none; }
+.fact-timeline-date {
+  padding-top: 2px;
+  color: var(--blue);
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.fact-timeline-body { min-width: 0; }
+.fact-timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.fact-timeline-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  color: #1f3f89;
+  border-radius: 999px;
+  background: var(--soft-blue);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.fact-timeline-remove {
+  padding: 2px 6px;
+  color: var(--muted);
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+.fact-timeline-remove:hover:not(:disabled) {
+  color: #9e211a;
+  background: var(--soft-red);
+}
+.fact-timeline-remove:disabled { opacity: 0.45; cursor: not-allowed; }
+.fact-timeline-event {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.fact-timeline-body small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.timeline-empty {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: #fbfaf7;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.timeline-system {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+.timeline-system summary {
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.system-timeline {
+  display: grid;
+  gap: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf9;
+  list-style: none;
+}
+.system-timeline > li {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border-bottom: 1px dashed var(--line);
+}
+.system-timeline > li:last-child { border-bottom: 0; }
+.system-timeline > li > span {
+  padding-top: 1px;
+  color: var(--muted);
+  font-family: "DIN Alternate", "Avenir Next", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.system-timeline strong {
+  display: block;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.system-timeline small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.system-timeline > li.empty-note {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.timeline-form {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfaf6;
+}
+.timeline-form-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+}
+.timeline-form-head h3 {
+  margin: 0;
+  color: var(--navy);
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 16px;
+}
+.timeline-form-head p { margin: 0; }
+.timeline-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: end;
+}
+.timeline-form-row .field-label {
+  gap: 7px;
+  margin-top: 0;
+  color: #4b4b46;
+  font-size: 13px;
+}
+.timeline-form-row .field-label input,
+.timeline-form-row .field-label select {
+  border-radius: 10px;
+  background: #fff;
+}
+.timeline-desc { grid-column: 1 / -1; }
+.timeline-submit {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-width: 112px;
+}
+
+@media (max-width: 620px) {
+  .material-preview,
+  .timeline-panel { padding: 18px 16px; }
+  .dispute-layout > .material-confirm { padding: 20px 16px; }
+  .material-section-copy h4 { font-size: 18px; }
+  .material-section .submission-list > div {
+    grid-template-columns: 32px minmax(0, 1fr);
+    align-items: start;
+  }
+  .material-section .submission-row .badge {
+    grid-column: 2;
+    margin-top: 0;
+  }
+  .fact-timeline-item {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .fact-timeline-date { padding-top: 0; }
+  .timeline-form { padding: 14px; }
+  .timeline-form-row { grid-template-columns: 1fr; }
+  .timeline-desc,
+  .timeline-submit { grid-column: auto; }
+  .timeline-submit { justify-self: stretch; }
+  .system-timeline > li { grid-template-columns: 1fr; gap: 2px; }
+}
+
+/* ===== Round 5: overview notifications — internal scroll, bottom aligned with line cards ===== */
+
+/* OverviewView measures `.line-grid` with ResizeObserver and exposes its
+   height as `--overview-lines-height`. The notification card takes that exact
+   height and scrolls its own list instead of stretching the overview row. */
+.overview-grid { align-items: start; }
+.overview-notifications {
+  display: flex;
+  flex-direction: column;
+  height: var(--overview-lines-height, auto);
+  max-height: var(--overview-lines-height, none);
+  min-height: 0;
+  overflow: hidden;
+}
+.overview-notifications > .panel-head { flex: none; }
+.notification-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 15px;
+  padding-right: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Safari draws its overlay scrollbar only while scrolling unless overflow is
+   `scroll`; only pay the reserved gutter when the measured list overflows. */
+.notification-list.is-scrollable { overflow-y: scroll; }
+.notification-list:focus-visible {
+  border-radius: 8px;
+  outline: 3px solid rgba(36, 86, 196, 0.35);
+  outline-offset: 3px;
+}
+.notification-list::-webkit-scrollbar { width: 6px; }
+.notification-list::-webkit-scrollbar-track { background: transparent; }
+.notification-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(20, 33, 61, 0.26);
+}
+.notification-list::-webkit-scrollbar-thumb:hover { background: rgba(20, 33, 61, 0.42); }
+
+@media (max-width: 1180px) {
+  .overview-notifications {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+  .notification-list {
+    overflow-y: visible;
+    padding-right: 0;
+    overscroll-behavior: auto;
+  }
+  .notification-list.is-scrollable { overflow-y: visible; }
 }

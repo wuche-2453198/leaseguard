@@ -1,0 +1,85 @@
+name: leaseguard
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: leaseguard
+      POSTGRES_USER: leaseguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请复制 .env.example 为 .env 并设置 POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leaseguard -d leaseguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://leaseguard:${POSTGRES_PASSWORD}@db:5432/leaseguard
+      APP_SECRET: ${APP_SECRET:?请复制 .env.example 为 .env 并设置 APP_SECRET}
+      APP_ORIGIN: ${APP_ORIGIN:?请复制 .env.example 为 .env 并设置 APP_ORIGIN}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      STORAGE_ROOT: /data
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "backend.cli", "worker"]
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://leaseguard:${POSTGRES_PASSWORD}@db:5432/leaseguard
+      APP_SECRET: ${APP_SECRET:?请复制 .env.example 为 .env 并设置 APP_SECRET}
+      APP_ORIGIN: ${APP_ORIGIN:?请复制 .env.example 为 .env 并设置 APP_ORIGIN}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      STORAGE_ROOT: /data
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  appdata:

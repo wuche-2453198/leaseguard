@@ -209,7 +209,7 @@ export function HandoffView({
 
   return (
     <div className="view-stack">
-      <PageHeader title="人工交接" description="把问题写清并保存当时的审查与核算快照，由接单顾问给出复核意见；是否采纳由你决定。" />
+      <PageHeader title="人工交接" description="把问题写清并保存当时的审查与核算情况，由接单顾问给出复核意见；是否采纳由你决定。" />
 
       <Notice tone="error" message={error} onClose={() => setError('')} />
       <Notice message={notice} onClose={() => setNotice('')} autoDismissMs={6000} />
@@ -231,7 +231,7 @@ export function HandoffView({
           <img className="empty-photo" src="/media/advisor-handover.jpg" alt="交接钥匙的装饰示意图" />
           <Badge tone="neutral">暂无交接任务</Badge>
           <strong>{role === 'counsel' ? '当前案件没有待处理的交接任务' : '当前案件还没有人工复核任务'}</strong>
-          <p>{role === 'counsel' ? '请先在左侧「案件记录」切换到租客授权的案件；任务只显示在当前案件下。' : '在上方填写想复核的问题后提交，系统会保存当时的审查与核算快照。'}</p>
+          <p>{role === 'counsel' ? '请先在左侧「案件记录」切换到租客授权的案件；任务只显示在当前案件下。' : '在上方填写想复核的问题后提交，系统会保存当时的审查与核算情况。'}</p>
         </section>
       ) : (
         <>
@@ -282,7 +282,7 @@ export function HandoffView({
               {role === 'counsel' && active.status === 'pending' && (
                 <section className="counsel-ticket panel">
                   <div className="counsel-ticket-head"><h2>{triggerLabel(active.trigger)}</h2><Badge tone="medium">等待接单</Badge></div>
-                  <div className="counsel-actions"><Button disabled={busy} onClick={() => void perform(() => api.acceptHandoff(active.id), '已接单，可以查看快照并填写意见。')}>接单并查看快照</Button><span>接单只获得当前任务所需材料，不会继承其他案件权限。</span></div>
+                  <div className="counsel-actions"><Button disabled={busy} onClick={() => void perform(() => api.acceptHandoff(active.id), '已接单，可以查看摘要并填写意见。')}>接单并查看摘要</Button><span>接单只获得当前任务所需材料，不会继承其他案件权限。</span></div>
                 </section>
               )}
 
@@ -319,13 +319,6 @@ export function HandoffView({
                 </section>
               )}
 
-              {role === 'tenant' && (
-                <details className="panel handoff-snapshot">
-                  <summary>查看任务快照与技术详情</summary>
-                  <p className="modal-paragraph small">任务编号：{active.id} · 触发代码：{active.trigger} · 状态代码：{active.status}</p>
-                  <pre className="document-paper">{JSON.stringify(active.snapshot, null, 2)}</pre>
-                </details>
-              )}
             </>
           )}
         </>

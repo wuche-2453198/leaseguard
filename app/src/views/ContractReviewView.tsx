@@ -8,6 +8,7 @@ import { SemanticPanel } from './SemanticPanel'
 import { ReviewAssistant } from './ReviewAssistant'
 import { ReviewGuidancePanel } from './ReviewGuidancePanel'
 import { fullDate, money, openDownload } from '../lib/files'
+import { randomUuid } from '../lib/ids'
 import type { AppView } from '../ui-types'
 
 const riskLabels = { high: '高风险', medium: '中风险', low: '低风险' } as const
@@ -170,7 +171,7 @@ export function ContractReviewView({
       const created = await api.createCase(`模型审查示例 · 演示 ${stamp}`, { schemaVersion: 2, demo: true })
       const file = new File([demoText], '合成租约.txt', { type: 'text/plain' })
       const stored = await api.uploadFile(created.id, 'contract', file)
-      await api.startContractReview(created.id, stored.id, crypto.randomUUID())
+      await api.startContractReview(created.id, stored.id, randomUuid())
       onDemoCreated(created)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '创建示例失败，请稍后重试。')
@@ -187,7 +188,7 @@ export function ContractReviewView({
     setError('')
     setNotice('')
     try {
-      const started = await api.startContractReview(caseId, active.file_id, crypto.randomUUID())
+      const started = await api.startContractReview(caseId, active.file_id, randomUuid())
       setReviews((rows) => [started.review, ...rows.filter((item) => item.id !== started.review.id)])
       setActiveId(started.review.id)
       setJob(started.job)
@@ -235,7 +236,7 @@ export function ContractReviewView({
     setNotice('')
     try {
       const stored = await api.uploadFile(caseId, 'contract', file)
-      const started = await api.startContractReview(caseId, stored.id, crypto.randomUUID())
+      const started = await api.startContractReview(caseId, stored.id, randomUuid())
       setReviews((rows) => [started.review, ...rows.filter((item) => item.id !== started.review.id)])
       setActiveId(started.review.id)
       setJob(started.job)
@@ -388,7 +389,7 @@ export function ContractReviewView({
 
   const guidanceRequestId = (key: string) => {
     if (guidanceRequestRef.current?.key !== key) {
-      guidanceRequestRef.current = { key, requestId: crypto.randomUUID() }
+      guidanceRequestRef.current = { key, requestId: randomUuid() }
     }
     return guidanceRequestRef.current.requestId
   }

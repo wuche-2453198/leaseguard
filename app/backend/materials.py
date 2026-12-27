@@ -375,9 +375,17 @@ def build_content(
         lines.append("暂无已归档证据。")
     lines.append("")
     lines.append("四、附件清单")
-    attachment_label = {"ready": "已附", "missing": "待补充", "self_prepare": "需自行准备"}
+    attachment_label = {
+        "ready": "已在租安内备妥",
+        "missing": "待补充",
+        "self_prepare": "需自行准备",
+    }
     for row in requirements:
         lines.append(f"- {row['name']}：{attachment_label.get(row['status'], '待补充')}")
+    lines.append(
+        "说明：本 PDF 仅含文书内容，不含合同、核算表与存证包等附件原件；"
+        "上述附件请另行下载或准备后，随本材料一并提交。"
+    )
     if fact_timeline:
         lines.append("")
         lines.append("五、事实时间线")

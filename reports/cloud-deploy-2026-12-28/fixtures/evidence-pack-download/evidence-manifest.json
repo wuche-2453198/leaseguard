@@ -1,0 +1,50 @@
+{
+  "case_id": "b2bd766c-ca88-4bd3-964f-d558363a9086",
+  "items": [
+    {
+      "evidence_id": "04f28c1c-97c1-4a83-9ec3-d94af2636b9b",
+      "checklist_key": "entry",
+      "file_name": "evidence-entry.jpg",
+      "sha256": "5739a60fb38408917849738440b613cc9268f2c2e9937ddad76fd7a226cd3b96",
+      "captured_at": "2026-12-28T02:19:47.744000+08:00",
+      "timestamp_kind": "simulated",
+      "chain_hash": "083311a1aa7c8293e84c6890186f32df57e0fe886870abe6a1b0880fbe3738c6"
+    },
+    {
+      "evidence_id": "c8a09902-fa09-4827-b923-17027bddb21a",
+      "checklist_key": "living",
+      "file_name": "evidence-living.jpg",
+      "sha256": "0ca48fb40b7159c892fa8dd85ee24881e913989c233f8f5a5ac10bcacf31e8d6",
+      "captured_at": "2026-12-28T02:20:51.159000+08:00",
+      "timestamp_kind": "simulated",
+      "chain_hash": "2d490020c54075fec39f9d6d00c7d69dd776e95616565e828ff152856e2aca3c"
+    },
+    {
+      "evidence_id": "4cfa183f-2d69-4c38-b928-32859ef94e0b",
+      "checklist_key": "bedroom",
+      "file_name": "evidence-bedroom.jpg",
+      "sha256": "f121425def2d5af62aacbf470378721ad23b42df5efdc0a63ecfd8f9d4c21be0",
+      "captured_at": "2026-12-28T02:21:00.333000+08:00",
+      "timestamp_kind": "simulated",
+      "chain_hash": "5e4e87ee6694772fbe2c5b61e52486315e1085ee22fc515fb503048fdf1b2456"
+    },
+    {
+      "evidence_id": "c957954d-e2a8-4828-b414-468caa7024bd",
+      "checklist_key": "kitchen",
+      "file_name": "evidence-kitchen.jpg",
+      "sha256": "9419b2d54efae8292513697c33067bb99f19948ddf1678516bbc9136713a7eda",
+      "captured_at": "2026-12-28T02:21:09.507000+08:00",
+      "timestamp_kind": "simulated",
+      "chain_hash": "86f2624cd2ea2da61871001510fd3b4056bb28862f873bf37c603d14a5fd0985"
+    },
+    {
+      "evidence_id": "5ab7b6fa-4f6b-4c17-ad17-2a3da7ec53b9",
+      "checklist_key": "bathroom",
+      "file_name": "evidence-bathroom.jpg",
+      "sha256": "df3e613bc9aad276663cf602528252d8ed994a18b7297b8e041bd0bbfd2a76b6",
+      "captured_at": "2026-12-28T02:21:18.738000+08:00",
+      "timestamp_kind": "simulated",
+      "chain_hash": "a1266928c66916d1dee169e666f211c8a4f9ae129962d351c2e6ac01b03ffdf0"
+    }
+  ]
+}

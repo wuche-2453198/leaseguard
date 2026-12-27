@@ -6,6 +6,7 @@ import re
 from contracts.review import Model
 from contracts.semantic import Conflict, FollowUp, Reading, SemanticView, Snippet, Turn
 
+from . import provider
 from .priority import Metrics, infer
 from .tools import AMOUNT, MONTHLY, decimal_amount
 
@@ -213,7 +214,7 @@ def step(view: SemanticView, answer: str | None, metrics: Metrics) -> SemanticVi
     except ValueError:
         v.status, v.reason, v.source = "fallback", metrics.outcome, "local"
         return v
-    v.source = "tongji"
+    v.source = provider.target().name
     v.status = "done" if ask == "none" else "asking"
     if ask != "none":
         v.question = FollowUp(id=ask, text=QUESTIONS[ask])
