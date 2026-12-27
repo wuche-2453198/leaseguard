@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, ApiError, type DisputeMaterial, type Reconciliation, type ServerFile } from '../api'
 import { Badge, Button, ConfirmCheck, DownloadLink, Notice, PageHeader } from '../components/ui'
-import { money, openDownload, shortDate } from '../lib/files'
+import { openDownload, shortDate } from '../lib/files'
 import type { AppView } from '../ui-types'
 
 const channelInfo = {
@@ -94,6 +94,8 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
       note: '请重新组装当前通道，以获取最新的材料状态。',
     }))
   const missing = statuses.filter((item) => item.status === 'missing')
+  const readyCount = statuses.filter((item) => item.status === 'ready').length
+  const selfPrepareCount = statuses.filter((item) => item.status === 'self_prepare').length
   const manualEvents = current?.content.manual_events ?? []
 
   useEffect(() => {
@@ -268,99 +270,185 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
       </section>
 
       <div className="dispute-layout">
-        <section className="panel material-preview">
-          <div className="panel-head">
-            <div><span className="eyebrow">当前文书</span><h2>文书正文预览</h2></div>
-            <Badge tone={current?.status === 'confirmed' ? 'ok' : current?.status === 'invalidated' ? 'high' : current ? 'medium' : 'neutral'}>
-              {current?.status === 'confirmed' ? '已确认' : current ? '草稿' : '尚未组装'}
-            </Badge>
-          </div>
-          {current ? (
-            <>
-              <div className="document-paper">
-                <p className="document-kicker">提交对象 · {info.name}</p>
-                <h3>{current.content.title}</h3>
-                <pre className="draft-paper">{current.content.draft}</pre>
-                <p className="document-watermark">草稿 · 核算 v{reconciliation?.revision ?? '未绑定'} · 材料 {current.id.slice(0, 8)}</p>
-              </div>
-              {current.content.appendix && (
-                <details className="appendix-paper">
-                  <summary>查看核对说明与系统记录（仅供自查，不进入正文）</summary>
-                  <pre>{current.content.appendix}</pre>
-                </details>
-              )}
-              <div className="button-row document-actions">
-                <Button variant="secondary" disabled={busy} onClick={() => void copyDraft()}>{copied ? '已复制正文' : '复制正文'}</Button>
-                <span className="modal-paragraph small">正文约 {wordCount} 字。导出的正文版 PDF 只包含上面的文书正文。</span>
-              </div>
-
-              <h4>所需材料</h4>
-              <div className="submission-list">
-                {statuses.map((row) => (
-                  <div key={row.name} className={`submission-row submission-${row.status}`}>
-                    <span className={`check-circle ${row.status}`}>{row.status === 'ready' ? '✓' : row.status === 'missing' ? '!' : '…'}</span>
-                    <p><strong>{row.name}</strong><small>{row.note}</small></p>
-                    <Badge tone={requirementTone[row.status]}>{requirementLabel[row.status]}</Badge>
-                  </div>
-                ))}
-              </div>
-              {missing.length > 0 && (
-                <div className="form-error" role="alert">
-                  材料尚缺：{missing.map((item) => item.name).join('、')}。请先补齐后再确认材料；“需自行准备”的项目不在本系统上传，请随申请自行提交。
-                </div>
-              )}
-              <p className="modal-paragraph small">“需自行准备”的项请自行附上。</p>
-
-              <h4>补充信息（将写入文书正文）</h4>
-              <div className="material-fields">
-                {fieldLabels.map(([key, label]) => (
-                  <label key={key} className="field-label">
-                    {label}
-                    <input
-                      value={form[key] ?? ''}
-                      maxLength={200}
-                      onChange={(event) => {
-                        setForm((rows) => ({ ...rows, [key]: event.target.value }))
-                        setFormDirty(true)
-                        setNotice('')
-                      }}
-                    />
-                  </label>
-                ))}
-                <label className="field-label material-field-wide">
-                  请求事项
-                  <textarea rows={5} value={form.requests ?? ''} onChange={(event) => { setForm((rows) => ({ ...rows, requests: event.target.value })); setFormDirty(true); setNotice('') }} />
-                </label>
-                <label className="field-label material-field-wide">
-                  补充事实与理由（选填）
-                  <textarea rows={4} value={form.facts ?? ''} placeholder="例如：退租当日已与房东共同验收，房东承诺 X 日内退还押金。" onChange={(event) => { setForm((rows) => ({ ...rows, facts: event.target.value })); setFormDirty(true); setNotice('') }} />
-                </label>
-              </div>
-              <div className="button-row">
-                <Button disabled={busy || !formDirty} onClick={() => void saveFields()}>{busy ? '正在保存…' : '保存补充信息并更新正文'}</Button>
-                {formDirty && <span className="modal-paragraph small">有未保存的修改。</span>}
-              </div>
-
-              {!!current.content.evidence_manifest?.length && (
-                <details className="packet-refs"><summary>核对证据来源和摘要</summary>
-                  {current.content.evidence_manifest.map((row) => {
-                    const titles = reconciliation?.result.claims.filter((claim) => claim.evidence_item_id === row.id).map((claim) => claim.title)
-                    return <p key={row.id}>{row.name} · {row.reason === 'checked' ? '物件已核对' : '区域清单已归档'} ·
-                      {titles?.length ? ' 关联主张 ' + titles.join('、') : ' 未用于扣款核算'} · SHA-256 <code>{row.sha256}</code>
-                    </p>
-                  })}
-                </details>
-              )}
-            </>
-          ) : (
-            <div className="empty-state">
-              <img className="empty-photo" src="/media/materials-review.jpg" alt="整理核对文件的装饰示意图" />
-              <strong>还没有 {info.name} 草稿</strong>
-              <p>使用当前已确认核算生成材料，之后仍可以重新组装。</p>
-              <Button disabled={!reconciliation || busy} onClick={assemble}>按此通道组装材料</Button>
+        <div className="dispute-main">
+          <section className="panel material-preview">
+            <div className="panel-head">
+              <div><span className="eyebrow">当前文书</span><h2>文书正文预览</h2></div>
+              <Badge tone={current?.status === 'confirmed' ? 'ok' : current?.status === 'invalidated' ? 'high' : current ? 'medium' : 'neutral'}>
+                {current?.status === 'confirmed' ? '已确认' : current ? '草稿' : '尚未组装'}
+              </Badge>
             </div>
+            {current ? (
+              <>
+                <div className="document-paper">
+                  <p className="document-kicker">提交对象 · {info.name}</p>
+                  <h3>{current.content.title}</h3>
+                  <pre className="draft-paper">{current.content.draft}</pre>
+                  <p className="document-watermark">草稿 · 核算 v{reconciliation?.revision ?? '未绑定'} · 材料 {current.id.slice(0, 8)}</p>
+                </div>
+                {current.content.appendix && (
+                  <details className="appendix-paper">
+                    <summary>查看核对说明与系统记录（仅供自查，不进入正文）</summary>
+                    <pre>{current.content.appendix}</pre>
+                  </details>
+                )}
+                <div className="button-row document-actions">
+                  <Button variant="secondary" disabled={busy} onClick={() => void copyDraft()}>{copied ? '已复制正文' : '复制正文'}</Button>
+                  <span className="modal-paragraph small">正文约 {wordCount} 字。导出的正文版 PDF 只包含上面的文书正文。</span>
+                </div>
+
+                <section className="material-section" aria-labelledby="material-required-title">
+                  <header className="material-section-head">
+                    <span className="material-section-no" aria-hidden="true">01</span>
+                    <div className="material-section-copy">
+                      <h4 id="material-required-title">所需材料</h4>
+                      <p>确认前请核对提交材料；“需自行准备”的项目请随申请另行附上。</p>
+                    </div>
+                    <span className="material-section-meta">
+                      {readyCount} 项已具备{selfPrepareCount > 0 ? ` · ${selfPrepareCount} 项需自行准备` : ''}
+                    </span>
+                  </header>
+                  <div className="submission-list">
+                    {statuses.map((row) => (
+                      <div key={row.name} className={`submission-row submission-${row.status}`}>
+                        <span className={`check-circle ${row.status}`}>{row.status === 'ready' ? '✓' : row.status === 'missing' ? '!' : '…'}</span>
+                        <p><strong>{row.name}</strong><small>{row.note}</small></p>
+                        <Badge tone={requirementTone[row.status]}>{requirementLabel[row.status]}</Badge>
+                      </div>
+                    ))}
+                  </div>
+                  {missing.length > 0 && (
+                    <div className="form-error material-section-alert" role="alert">
+                      材料尚缺：{missing.map((item) => item.name).join('、')}。请先补齐后再确认材料；标为“需自行准备”的项目请随申请自行附上。
+                    </div>
+                  )}
+                </section>
+
+                <section className="material-section" aria-labelledby="material-supplement-title">
+                  <header className="material-section-head">
+                    <span className="material-section-no" aria-hidden="true">02</span>
+                    <div className="material-section-copy">
+                      <h4 id="material-supplement-title">补充信息（将写入文书正文）</h4>
+                      <p>保存后正文会同步更新；如需补充租赁事实，请继续在下方「事实时间线」补录。</p>
+                    </div>
+                    {formDirty && <span className="material-section-meta is-dirty" aria-live="polite">有未保存的修改</span>}
+                  </header>
+                  <div className="material-fields">
+                    {fieldLabels.map(([key, label]) => (
+                      <label key={key} className="field-label">
+                        {label}
+                        <input
+                          value={form[key] ?? ''}
+                          maxLength={200}
+                          onChange={(event) => {
+                            setForm((rows) => ({ ...rows, [key]: event.target.value }))
+                            setFormDirty(true)
+                            setNotice('')
+                          }}
+                        />
+                      </label>
+                    ))}
+                    <label className="field-label material-field-wide">
+                      请求事项
+                      <textarea rows={5} value={form.requests ?? ''} onChange={(event) => { setForm((rows) => ({ ...rows, requests: event.target.value })); setFormDirty(true); setNotice('') }} />
+                    </label>
+                    <label className="field-label material-field-wide">
+                      补充事实与理由（选填）
+                      <textarea rows={4} value={form.facts ?? ''} placeholder="例如：退租当日已与房东共同验收，房东承诺 X 日内退还押金。" onChange={(event) => { setForm((rows) => ({ ...rows, facts: event.target.value })); setFormDirty(true); setNotice('') }} />
+                    </label>
+                  </div>
+                  <div className="button-row material-section-actions">
+                    <Button disabled={busy || !formDirty} onClick={() => void saveFields()}>{busy ? '正在保存…' : '保存补充信息并更新正文'}</Button>
+                  </div>
+                </section>
+
+                {!!current.content.evidence_manifest?.length && (
+                  <details className="packet-refs material-evidence-refs">
+                    <summary>核对证据来源和摘要</summary>
+                    {current.content.evidence_manifest.map((row) => {
+                      const titles = reconciliation?.result.claims.filter((claim) => claim.evidence_item_id === row.id).map((claim) => claim.title)
+                      return <p key={row.id}>{row.name} · {row.reason === 'checked' ? '物件已核对' : '区域清单已归档'} ·
+                        {titles?.length ? ' 关联主张 ' + titles.join('、') : ' 未用于扣款核算'} · SHA-256 <code>{row.sha256}</code>
+                      </p>
+                    })}
+                  </details>
+                )}
+              </>
+            ) : (
+              <div className="empty-state">
+                <img className="empty-photo" src="/media/materials-review.jpg" alt="整理核对文件的装饰示意图" />
+                <strong>还没有 {info.name} 草稿</strong>
+                <p>使用当前已确认核算生成材料，之后仍可以重新组装。</p>
+                <Button disabled={!reconciliation || busy} onClick={assemble}>按此通道组装材料</Button>
+              </div>
+            )}
+          </section>
+
+          {current && (
+            <section className="panel timeline-panel">
+              <div className="panel-head">
+                <div>
+                  <span className="eyebrow">租赁事实</span>
+                  <h2>事实时间线</h2>
+                  <p className="modal-paragraph small">只有下方补录的租赁事实会写进正文；系统操作记录仅供自查。</p>
+                </div>
+                <Badge tone="neutral">{factTimeline.length} 条事实</Badge>
+              </div>
+              <h3 className="timeline-group-title">案件事实（写入正文）</h3>
+              {factTimeline.length ? (
+                <ol className="fact-timeline">
+                  {factTimeline.map((item, index) => {
+                    const manualIndex = manualEvents.findIndex((event) => event.date === item.date && event.description === item.event)
+                    return (
+                      <li key={`${item.at}-${index}`} className="fact-timeline-item">
+                        <span className="fact-timeline-date">{item.date ?? shortDate(item.at)}</span>
+                        <div className="fact-timeline-body">
+                          <div className="fact-timeline-head">
+                            <span className="fact-timeline-type">{eventLabels[item.type ?? 'other'] ?? '其他'}</span>
+                            {manualIndex >= 0 && (
+                              <button type="button" className="fact-timeline-remove" disabled={busy} onClick={() => void removeEvent(manualIndex)}>删除</button>
+                            )}
+                          </div>
+                          <p className="fact-timeline-event">{item.event}</p>
+                          <small>手工补录</small>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ol>
+              ) : (
+                <p className="empty-note timeline-empty">还没有案件事实。请在下方补录签约、付款、催告、报修或退租交接等关键事件。</p>
+              )}
+              <details className="timeline-system">
+                <summary>系统记录（仅供自查，不进入正文） · {systemTimeline.length} 条</summary>
+                <ul className="system-timeline">
+                  {systemTimeline.map((item, index) => (
+                    <li key={`${item.at}-${index}`}>
+                      <span>{item.date ?? shortDate(item.at)}</span>
+                      <div>
+                        <strong>{eventLabels[item.type ?? 'other'] ?? '其他'} · {item.event}</strong>
+                        <small>自动记录</small>
+                      </div>
+                    </li>
+                  ))}
+                  {systemTimeline.length === 0 && <li className="empty-note">暂无系统记录。</li>}
+                </ul>
+              </details>
+              <div className="timeline-form">
+                <div className="timeline-form-head">
+                  <h3>补录关键事件</h3>
+                  <p className="modal-paragraph small">补充签约、付款、催告、报修或退租交接等事实，保存后会写入正文，并可在此删除。</p>
+                </div>
+                <div className="timeline-form-row">
+                  <label className="field-label">日期<input type="date" value={eventDate} onChange={(event) => { setEventDate(event.target.value); setNotice('') }} /></label>
+                  <label className="field-label">类型<select value={eventType} onChange={(event) => { setEventType(event.target.value); setNotice('') }}>{eventTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                  <label className="field-label timeline-desc">说明<input value={eventDesc} maxLength={200} placeholder="例如：2026-12-01 与房东微信沟通，房东拒绝退还押金" onChange={(event) => { setEventDesc(event.target.value); setNotice('') }} /></label>
+                  <Button className="timeline-submit" disabled={busy || eventDesc.trim().length < 2} onClick={() => void addEvent()}>添加事件</Button>
+                </div>
+              </div>
+            </section>
           )}
-        </section>
+        </div>
 
         <section className="material-confirm panel">
           <span className="eyebrow">确认当前材料</span>
@@ -377,55 +465,6 @@ export function DisputeView({ caseId, onNavigate }: { caseId: string; onNavigate
           {exported && <DownloadLink file={exported} label={`再次下载 ${exported.original_name}`} />}
           <p className="modal-paragraph small">材料变化或核算重新确认后，旧材料会自动失效。修改补充信息或时间线后需要重新确认。</p>
         </section>
-
-        {current && (
-          <section className="panel timeline-panel">
-            <div className="panel-head">
-              <div><h2>事实时间线</h2><p className="modal-paragraph small">只有下方补录的租赁事实会写进正文；系统操作记录仅供自查。</p></div>
-              <Badge tone="neutral">{factTimeline.length} 条事实</Badge>
-            </div>
-            <h3 className="timeline-group-title">案件事实（写入正文）</h3>
-            {factTimeline.length ? (
-              <div className="timeline timeline-facts">
-                {factTimeline.map((item, index) => {
-                  const manualIndex = manualEvents.findIndex((event) => event.date === item.date && event.description === item.event)
-                  return (
-                    <div key={`${item.at}-${index}`} className="timeline-manual">
-                      <span>{item.date ?? shortDate(item.at)}</span>
-                      <strong>{eventLabels[item.type ?? 'other'] ?? '其他'} · {item.event}</strong>
-                      <p>手工补录</p>
-                      {manualIndex >= 0 && <button type="button" className="text-link" disabled={busy} onClick={() => void removeEvent(manualIndex)}>删除</button>}
-                    </div>
-                  )
-                })}
-              </div>
-            ) : (
-              <p className="empty-note">还没有案件事实。请在下方补录签约、付款、催告、报修或退租交接等关键事件。</p>
-            )}
-            <details className="timeline-system">
-              <summary>系统记录（仅供自查，不进入正文） · {systemTimeline.length} 条</summary>
-              <div className="timeline timeline-compact">
-                {systemTimeline.map((item, index) => (
-                  <div key={`${item.at}-${index}`}>
-                    <span>{item.date ?? shortDate(item.at)}</span>
-                    <strong>{eventLabels[item.type ?? 'other'] ?? '其他'} · {item.event}</strong>
-                    <p>自动记录</p>
-                  </div>
-                ))}
-                {systemTimeline.length === 0 && <p className="empty-note">暂无系统记录。</p>}
-              </div>
-            </details>
-            <div className="timeline-form">
-              <h3>补录关键事件</h3>
-              <div className="timeline-form-row">
-                <label className="field-label">日期<input type="date" value={eventDate} onChange={(event) => { setEventDate(event.target.value); setNotice('') }} /></label>
-                <label className="field-label">类型<select value={eventType} onChange={(event) => { setEventType(event.target.value); setNotice('') }}>{eventTypes.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-                <label className="field-label timeline-desc">说明<input value={eventDesc} maxLength={200} placeholder="例如：2026-12-01 与房东微信沟通，房东拒绝退还押金" onChange={(event) => { setEventDesc(event.target.value); setNotice('') }} /></label>
-                <Button disabled={busy || eventDesc.trim().length < 2} onClick={() => void addEvent()}>添加事件</Button>
-              </div>
-            </div>
-          </section>
-        )}
       </div>
     </div>
   )

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api, ApiError, type EvidenceResponse, type ServerFile } from '../api'
-import { Badge, Button, Checkbox, DownloadLink, Modal, Notice, PageHeader } from '../components/ui'
-import { formatBytes, fullDate, openDownload, shortDate } from '../lib/files'
+import { Badge, Button, Checkbox, Modal, Notice, PageHeader } from '../components/ui'
+import { EvidencePackReady } from '../components/EvidencePackReady'
+import { fullDate, shortDate } from '../lib/files'
 import { EvidenceAgentPanel } from './EvidenceAgentPanel'
 
 function inlinePreviewUrl(url: string) {
@@ -156,7 +157,6 @@ export function EvidenceView({ caseId }: { caseId: string }) {
       const result = await api.exportEvidence(caseId)
       const expiresAt = Date.now() + (result.files[0]?.expires_in || 600) * 1000
       setExports(result.files.map((file) => ({ ...file, expires_at: expiresAt })))
-      setNotice('存证包已生成：含原件的 ZIP、清单 PDF、JSON 与 SHA-256 清单。')
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : '导出失败')
     } finally {
@@ -204,21 +204,11 @@ export function EvidenceView({ caseId }: { caseId: string }) {
       <Notice tone="error" message={error} onClose={() => setError('')} />
       <Notice message={notice} onClose={() => setNotice('')} autoDismissMs={6000} />
       {exports.length > 0 && (
-        <div className="notice-banner notice-blue">
-          <div className="notice-symbol">✓</div>
-          <div>
-            <strong>存证包文件已就绪（含原件 ZIP）</strong>
-            <p>
-              {exports.map((file) => (
-                <DownloadLink
-                  key={file.id}
-                  file={file}
-                  label={`${file.original_name}（${formatBytes(file.size_bytes)}）`}
-                />
-              ))}
-            </p>
-          </div>
-        </div>
+        <EvidencePackReady
+          files={exports}
+          onRegenerate={() => void exportPack()}
+          regenerating={busyKey === 'export'}
+        />
       )}
 
       <section className="evidence-summary">
