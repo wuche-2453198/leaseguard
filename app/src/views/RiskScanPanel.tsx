@@ -13,6 +13,12 @@ const reasons: Record<string, string> = {
   invalid: '本次模型答复未通过格式、引文或复核校验。',
 }
 
+const providerLabels: Record<RiskScan['provider'], string> = {
+  none: '当前配置的模型服务',
+  tongji: '同济大学模型服务',
+  deepseek: 'DeepSeek 开放平台',
+}
+
 export function RiskScanPanel({ scan, disabled, dirty, working, locked, added, onScan }: {
   scan: RiskScan | null | undefined
   disabled: boolean
@@ -41,6 +47,11 @@ export function RiskScanPanel({ scan, disabled, dirty, working, locked, added, o
 
   const state = working ? 'running' : scan?.status === 'done' ? 'done' : locked ? 'locked' : scan?.status ?? 'blocked'
   const canScan = scan?.previewDigest && !locked && !working && (scan.status === 'ready' || scan.retry)
+  const recipient = providerLabels[scan?.provider ?? 'none']
+  const endpoint = scan?.baseUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '')
+  const providerDetail = scan?.provider === 'none'
+    ? recipient
+    : `${recipient}（${endpoint || '服务端配置'}${scan?.model ? `，模型 ${scan.model}` : ''}）`
   const skipped = [
     scan?.excludedSentences ? `本地过滤 ${scan.excludedSentences} 句。` : '',
     scan?.skipped ? `${scan.skipped} 段未发送，请人工核对。` : '',
@@ -93,7 +104,7 @@ export function RiskScanPanel({ scan, disabled, dirty, working, locked, added, o
           {hints.map(h => <div key={h.id}>片段 {h.ref} · {h.title}</div>)}
         </div>}
       </div>
-      <p className="disclosure">接收方为同济大学模型服务（agi.tongji.edu.cn）。本次风险审查最多请求两次，发送所选文本，复核时附模型初稿和上列规则提示。原文件、账号及案件号不发送。外部服务的数据留存情况未核实，已发出的内容无法撤回。</p>
+      <p className="disclosure">接收方为{providerDetail}。本次风险审查最多请求两次，发送所选文本，复核时附模型初稿和上列规则提示。原文件、账号及案件号不发送。外部服务的数据留存情况未核实，已发出的内容无法撤回。</p>
       <div className="scan-consent">
         <ConfirmCheck checked={consent} disabled={disabled || dirty || !selected.length} onChange={setConsent}>
           我有权处理所选条文，已检查脱敏结果，同意仅为本次审查发送。

@@ -2,7 +2,9 @@
 
 以下路径和命令以 `app/` 为起点。准备 Node.js 22.12 或更高版本、Python 3.12 和 PostgreSQL 16。前端依赖由 [package-lock.json](package-lock.json) 锁定，后端依赖见 [requirements.txt](backend/requirements.txt)。
 
-## macOS 或 Linux
+> **部署到云服务器**：见 [云服务器部署指南](../docs/deployment.md)（Docker Compose，另附当前服务器原生部署记录 [DEPLOYMENT_REPORT.md](../DEPLOYMENT_REPORT.md)）。本文件主要说明本地开发运行；云服务器上不要用 Vite 开发服务器对外提供服务。
+
+## 本地运行（macOS 或 Linux）
 
 首次安装依赖。
 
@@ -34,7 +36,7 @@ backend/.venv/bin/python -m backend.cli worker
 npm run dev
 ```
 
-## Windows
+## 本地运行（Windows）
 
 将 PostgreSQL 16 便携版放在 `%LOCALAPPDATA%\LeaseGuard\pgsql-16`。路径含中文时，可改放到 `C:\LeaseGuard\pgsql-16`，在各终端设置 `$env:LEASE_GUARD_HOME = 'C:\LeaseGuard'`。
 
@@ -50,16 +52,27 @@ npm run start:all
 
 数据库脚本还提供 `db:start`、`db:migrate` 和 `db:backup`。备份命令只导出开发库，上传件和生成物需另行备份。文件默认在 `backend/.data/`，可用 `STORAGE_ROOT` 指定其他目录。API 和 Worker 必须使用同一套数据库和文件。
 
-## 连通性检查
+## 检查服务是否正常
 
-打开 [租安首页](http://127.0.0.1:5173/)。在另一个终端执行 `npm test`。这个命令只发两个 GET 请求，每个请求最多等待 5 秒。
+本地三个进程启动后：
+
+```sh
+curl -fsS http://127.0.0.1:8000/api/health
+# {"status":"ok","database":"postgresql"}
+
+curl -fsS http://127.0.0.1:5173/ | head -5
+```
+
+`/api/health` 会执行一次数据库查询后返回 `status=ok`。该检查不写入业务数据，也不验证 Worker、业务规则或模型。若首页正常但合同处理一直等待，请检查 Worker 日志。构建命令为 `npm run build`，输出在 `dist/`；生产环境建议由 Nginx 托管 `dist/` 并反向代理 `/api`。运行时接口见 [FastAPI 文档](http://127.0.0.1:8000/docs)。
+
+也可以打开 [租安首页](http://127.0.0.1:5173/)，在另一个终端进入 `app/` 执行 `npm test`（只发两个 GET 请求，每个最多等待 5 秒，不写业务数据）：
 
 | 请求 | 通过条件 | 失败时先查 |
 |---|---|---|
 | `/` | 返回成功，HTML 标题包含“租安 LeaseGuard · 面向个人住宅租客的证据与押金核算工作台” | 5173 端口是否由本项目的 Vite 占用 |
 | `/api/health` | Vite 转发到 8000，FastAPI 执行 `SELECT 1`，返回 `status=ok` 和 `database=postgresql` | API 是否启动、代理目标及数据库连接是否正确 |
 
-检查不会写入业务数据，也不验证页面交互、Worker、业务规则或模型。若首页正常但合同处理一直等待，请检查 Worker 日志。构建命令为 `npm run build`，输出在 `dist/`。运行时接口见 [FastAPI 文档](http://127.0.0.1:8000/docs)。
+该检查不验证页面交互、Worker、业务规则或模型。应用实测、修复与验收脚本见 [reports/README.md](../reports/README.md)。
 
 ## 页面与路由
 
@@ -74,21 +87,20 @@ npm run start:all
 
 路由由 `src/App.tsx` 统一处理：`/` 首页、`/login`、`/register`、`/cases` 与案件工作台；未登录访问工作台会先进入登录页，登录后回到原目标。
 
-## 自动验收与文档
+## 环境变量
 
-- 首页实测、修复、交互记录与可复跑脚本统一索引：[../reports/README.md](../reports/README.md)。
-- 当前有效的首页验收脚本（需 Vite 5173 运行，使用 Playwright mock 登录，不写数据库）：
+后端通过环境变量或 `backend/.env.local` 读取配置（环境变量优先）：
 
-```sh
-# 在仓库根目录执行
-python reports/homepage-2026-12-27-fixes/verify_homepage_public.py
-python reports/homepage-2026-12-27-fixes/verify_homepage_routing.py
-python reports/homepage-2026-12-27-motion-nav/verify_homepage_interactions.py
-```
-
-- 最近一次结果：公开首页 99 项、路由/CTA 38 项、交互与注册页 77 项全部通过；`npm run build` 与 `npm test` 通过。
-- `index.html` 的分享元信息（description / Open Graph / canonical）已补齐；其中 `canonical` / `og:url` / `og:image` 暂用占位域名 `https://leaseguard.example/`，上线前替换为正式域名。
-- 首页已适配 Safari 27 的 Adaptive Dark Mode（`color-scheme: light only`），不要在未验证的情况下改回 `light`。
+| 变量 | 说明 |
+|---|---|
+| `DATABASE_URL` | 必填。如 `postgresql+psycopg://用户:密码@主机:5432/库名` |
+| `APP_SECRET` | 必填。会话与令牌密钥，生产环境请用 `openssl rand -hex 32` 生成 |
+| `APP_ORIGIN` | 浏览器访问站点的地址（不带结尾斜杠），同时用于 CORS 与会话安全策略 |
+| `ENVIRONMENT` | 默认 `development`。`production` 时会话 Cookie 带 `Secure`，必须通过 HTTPS 访问 |
+| `STORAGE_ROOT` | 上传原件与生成物的目录，默认 `backend/.data`；API 与 Worker 必须指向同一目录 |
+| `SESSION_COOKIE` | 可选，默认 `leaseguard_session` |
+| `LG_PROVIDER` | 可选模型提供方：`deepseek`（默认）或 `tongji` |
+| `LG_BASE_URL` / `LG_MODEL` / `LG_API_KEY` | 可选模型接入配置；见[模型配置](contracts/SEMANTIC.md) |
 
 ## 账号与模型
 
@@ -98,6 +110,19 @@ python reports/homepage-2026-12-27-motion-nav/verify_homepage_interactions.py
 python -m backend.cli bootstrap-admin --username admin.one --display-name 管理员
 ```
 
-管理员可发放或停用工作人员账号。运维人员可用 `python -m backend.cli reset-password --username 用户名` 重置工作人员密码。重置会撤销该账号的全部会话。
+管理员可发放或停用工作人员账号。运维人员可用 `python -m backend.cli reset-password --username 用户名` 重置工作人员密码。重置会撤销该账号的全部会话。在 Docker 部署中，这两个命令用 `docker compose exec api ...` 执行，见 [云服务器部署指南](../docs/deployment.md#初始化管理员)。
 
 本地识别、规则初筛和押金核对无需模型密钥。启用可选模型时，按[模型配置](contracts/SEMANTIC.md)设置 API 进程环境或 `app/.env`。[风险审查](contracts/RISKS.md)会在用户预览并授权后发送选中的条文。专项追问和下一步建议另行授权，仅用于合成材料。请勿把密钥放进 `VITE_` 变量。
+
+## 安全与上线注意
+
+- 生产环境使用 HTTPS，并设置 `ENVIRONMENT=production`、`APP_ORIGIN=https://你的域名`。
+- 不要对外暴露 8000（API）或 5432（数据库）端口；只开放 80/443 给反向代理或负载均衡。
+- `index.html` 里的 `canonical` / `og:url` / `og:image` 目前使用占位域名 `https://leaseguard.example/`，有正式域名后请替换。
+- 示例数据均为合成数据；不要把真实租约、身份材料、密钥或本地数据库提交进仓库。
+
+## 自动验收与迭代记录
+
+- 三轮可用性实测与修复、首页实测与修复、导航/Hero/注册页交互、总览通知布局与云部署实测的统一索引：[reports/README.md](../reports/README.md)。
+- 2026-12-28 云部署与线上实测：[云部署实测报告](../reports/README.md)（报告状态见 reports 索引）与 [DEPLOYMENT_REPORT.md](../DEPLOYMENT_REPORT.md)。
+- 最近一次应用验证：`npm run build`、`npm test` 通过；首页 99 项、路由/CTA 38 项、交互与注册页 77 项自动断言通过；线上管理员与租客关键页面实机复核无报错。

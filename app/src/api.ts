@@ -1,3 +1,5 @@
+import { randomUuid } from './lib/ids'
+
 export type UserRole = 'tenant' | 'counsel' | 'operator' | 'admin'
 
 export interface AuthUser {
@@ -160,7 +162,7 @@ export const api = {
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/risks`, {
       method: 'POST',
       body: JSON.stringify({
-        action: 'review_risks', modelConsent: true, requestId: crypto.randomUUID(),
+        action: 'review_risks', modelConsent: true, requestId: randomUuid(),
         previewDigest: plan.riskScan.previewDigest, passageIds,
         runId: plan.runId, inputRev: plan.inputRev, expectedProgressRev: plan.progressRev,
       }),
@@ -169,7 +171,7 @@ export const api = {
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/semantic`, {
       method: 'POST',
       body: JSON.stringify({
-        ...command, requestId: crypto.randomUUID(), runId: plan.runId,
+        ...command, requestId: randomUuid(), runId: plan.runId,
         inputRev: plan.inputRev, expectedProgressRev: plan.progressRev,
       }),
     }),
@@ -177,7 +179,7 @@ export const api = {
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/actions`, {
       method: 'POST',
       body: JSON.stringify({
-        action: 'resolve_deposit', requestId: crypto.randomUUID(), runId: plan.runId,
+        action: 'resolve_deposit', requestId: randomUuid(), runId: plan.runId,
         inputRev: plan.inputRev, expectedProgressRev: plan.progressRev, todoId, optionId,
       }),
     }),
@@ -191,7 +193,7 @@ export const api = {
     plan: ReviewPlan,
     goal: string,
     syntheticConsent: boolean,
-    requestId: string = crypto.randomUUID(),
+    requestId: string = randomUuid(),
   ) =>
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/guidance`, {
       method: 'POST',
@@ -205,7 +207,7 @@ export const api = {
     plan: ReviewPlan,
     questionId: string,
     answer: GuidanceAnswer,
-    requestId: string = crypto.randomUUID(),
+    requestId: string = randomUuid(),
   ) =>
     request<ContractReview>(`/api/v1/contract-reviews/${reviewId}/agent/guidance`, {
       method: 'POST',
@@ -520,7 +522,7 @@ export interface SemanticView {
   conflicts: Array<{ first: number; second: number; topic: Topic }>
   history: Array<{ question: Question; answer: SemanticAnswer }>
   question: Question | null
-  source: 'none' | 'tongji' | 'local'
+  source: 'none' | 'tongji' | 'deepseek' | 'local'
   calls: number
 }
 
@@ -549,6 +551,9 @@ export interface RiskScan {
   status: 'running' | 'ready' | 'blocked' | 'done' | 'fallback'
   reason: string
   retry: boolean
+  provider: 'none' | 'tongji' | 'deepseek'
+  baseUrl: string
+  model: string
   previewDigest: string
   excludedSentences: number
   auxiliary: RiskFinding[]

@@ -48,6 +48,9 @@ class RiskScan(Model):
     status: Literal["ready", "blocked", "running", "done", "fallback"]
     reason: str = ""
     retry: bool = False
+    provider: Literal["none", "tongji", "deepseek"] = "none"
+    baseUrl: str = ""
+    model: str = ""
     previewDigest: str = ""
     passages: list[Passage] = Field(default_factory=list)
     hints: list[Hint] = Field(default_factory=list)

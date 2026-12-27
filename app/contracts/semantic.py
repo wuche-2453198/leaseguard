@@ -51,7 +51,7 @@ class SemanticView(Model):
     conflicts: list[Conflict] = Field(default_factory=list)
     question: FollowUp | None = None
     history: list[Turn] = Field(default_factory=list)
-    source: Literal["none", "tongji", "local"] = "none"
+    source: Literal["none", "tongji", "deepseek", "local"] = "none"
     calls: int = 0
 
 

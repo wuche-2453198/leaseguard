@@ -6,6 +6,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from agent.tools import AMOUNT, MONTHLY, decimal_amount
+from .config import settings
 
 ARTICLE_RE = re.compile(r"第[一二三四五六七八九十百零〇0-9]+条[^\n]{0,60}")
 # PostgreSQL text/JSONB cannot store NUL. Broken PDF text layers also leak other
@@ -50,9 +51,22 @@ _OCR = None
 def _ocr_engine():
     global _OCR
     if _OCR is None:
+        import cv2
         from rapidocr_onnxruntime import RapidOCR
 
-        _OCR = RapidOCR()
+        cv2.setNumThreads(settings.ocr_threads)
+        # Keep OCR within the worker's memory budget. RapidOCR's defaults run
+        # detection at the full input resolution unless the detector is set to
+        # cap the long edge; a 2 MP scan could otherwise exhaust a small host.
+        _OCR = RapidOCR(
+            max_side_len=settings.ocr_max_side_len,
+            det_limit_type="max",
+            det_limit_side_len=settings.ocr_det_limit_side_len,
+            intra_op_num_threads=settings.ocr_threads,
+            inter_op_num_threads=1,
+            cls_batch_num=1,
+            rec_batch_num=1,
+        )
     return _OCR
 
 
@@ -189,7 +203,12 @@ def extract_fields(pages: list[dict[str, Any]]) -> dict[str, Any]:
     )
     if term:
         fields["lease_term"] = {"value": term.group(0), "raw": term.group(0)}
-    return_at = re.search(r"(?:[0-9一二三四五六七八九十]+(?:个工作日|日|天)内)[^。\n]{0,30}?返还[^。\n]{0,20}", flat)
+    # Text layers can keep spaces around the unit ("7 个工作日内", "七 个工作日 内").
+    return_at = re.search(
+        r"(?:[0-9一二三四五六七八九十]+\s*(?:个\s*工作日|日|天)\s*内)"
+        r"[^。\n]{0,30}?返还[^。\n]{0,20}",
+        flat,
+    )
     if return_at:
         fields["deposit_return_time"] = {"value": return_at.group(0), "raw": return_at.group(0)}
     if re.search(r"维修|修缮|修复", flat):
