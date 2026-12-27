@@ -203,7 +203,12 @@ def extract_fields(pages: list[dict[str, Any]]) -> dict[str, Any]:
     )
     if term:
         fields["lease_term"] = {"value": term.group(0), "raw": term.group(0)}
-    return_at = re.search(r"(?:[0-9一二三四五六七八九十]+(?:个工作日|日|天)内)[^。\n]{0,30}?返还[^。\n]{0,20}", flat)
+    # Text layers can keep spaces around the unit ("7 个工作日内", "七 个工作日 内").
+    return_at = re.search(
+        r"(?:[0-9一二三四五六七八九十]+\s*(?:个\s*工作日|日|天)\s*内)"
+        r"[^。\n]{0,30}?返还[^。\n]{0,20}",
+        flat,
+    )
     if return_at:
         fields["deposit_return_time"] = {"value": return_at.group(0), "raw": return_at.group(0)}
     if re.search(r"维修|修缮|修复", flat):
