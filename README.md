@@ -84,16 +84,17 @@ Part III 第 15 或第 16 周课堂汇报，全员到场，12 分钟含问答。
 ├── IDEA/                                   # Idea 阶段材料（v1/v2 源文件与 PDF）
 ├── app/                                    # 可运行应用：React 19 + Vite / FastAPI / Worker / PostgreSQL
 ├── reports/                                # 实测报告、修复记录、验收脚本、截图与演示（索引见 reports/README.md）
+├── deliverables/PartIII-Final/             # Part III 九项交付物、合并 PDF 与答辩 PPT
 ├── tools/                                  # 构建/渲染/检查/打包脚本
 ├── brand/                                  # 品牌资产
 └── .local/                                 # 本地交付件、提交包与归档（不入库）
 ```
 
-> **入库范围**：Markdown、图源、脚本，以及 `SRS/`、`DESIGN/deliverables/`、`IDEA/` 下的 PDF/DOCX/ZIP 成品都随仓库；`app/` 源码与 `reports/` 的报告/截图/验收日志/脚本也随仓库。只在本地的是 `.local/`（构建中间物、历史归档与生成的单文件 HTML 报告）、`course/` 下的课程 PDF、`tools/vendor/`（PlantUML jar，可重新下载）和 `.tmp/`。
+> **入库范围**：Markdown、图源、脚本，以及 `SRS/`、`DESIGN/deliverables/`、`deliverables/PartIII-Final/`、`IDEA/` 下的 PDF/DOCX/ZIP 成品都随仓库；`app/` 源码与 `reports/` 的报告/截图/验收日志/脚本也随仓库。只在本地的是 `.local/`（构建中间物、历史归档与生成的单文件 HTML 报告）、`course/` 下的课程 PDF、`tools/vendor/`（PlantUML jar，可重新下载）和 `.tmp/`。
 
 ## 署名与数据说明
 
-- Part II 记录为黄茁宇（架构与 UI 设计、统稿）、彭浩（Agent 编排、架构与验证）、苏黄罡（租客任务与可用性、参考资料），各占 1/3。Part III 的[三项职责](IMPLEMENTATION/DIVISION-OF-LABOR.md)已明确，彭浩负责前端，苏黄罡负责后端，Agent 编排已认领，贡献以本阶段实际成果为准。学号不记录。
+- Part II 记录为黄茁宇（架构与 UI 设计、统稿）、彭浩（Agent 编排、架构与验证）、苏黄罡（租客任务与可用性、参考资料），各占 1/3。Part III 的[三项职责](IMPLEMENTATION/DIVISION-OF-LABOR.md)已明确，具体分工如下。黄茁宇负责Agent、合同审查、条款抽取与规则判定，评估风险识别效果、误报漏报、规则对照实验。苏黄罡负责系统架构、后端、证据存储、押金核算与版本管理，评估数据持久化、补证重算、重复请求。彭浩负责争议材料生成、确认与导出、前端交互，评估旧版本拦截、跨页面一致性、可用性。学号不记录。
 - 示例合同、金额、照片与账号均为合成数据，不含真实租客个人信息；产品输出是信息整理与风险提示，不构成法律意见。
 - 课程作业材料（Assignment PDF、讲义）版权归课程组，只在本地保留，不随仓库分发。
 
