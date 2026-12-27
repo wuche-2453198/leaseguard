@@ -1,0 +1,17 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.svg text eol=lf
+*.pdf binary
+*.zip binary
+*.mp4 binary
+*.mov binary
+
+deploy/*.sh text eol=lf
+Dockerfile text eol=lf
+Dockerfile.web text eol=lf
+docker-compose.yml text eol=lf
