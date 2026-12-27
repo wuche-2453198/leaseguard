@@ -19,13 +19,14 @@ import {
   topicOrder,
   uploadableKinds,
 } from '../lib/evidence'
+import { randomUuid } from '../lib/ids'
 
 function message(reason: unknown, fallback: string) {
   return reason instanceof ApiError ? reason.message : reason instanceof Error ? reason.message : fallback
 }
 
 function requestId() {
-  return crypto.randomUUID()
+  return randomUuid()
 }
 
 export function EvidenceAgentPanel({ caseId, onFilesChanged }: { caseId: string; onFilesChanged: () => void }) {

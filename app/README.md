@@ -90,6 +90,8 @@ curl -fsS http://127.0.0.1:5173/ | head -5
 | `ENVIRONMENT` | 默认 `development`。`production` 时会话 Cookie 带 `Secure`，必须通过 HTTPS 访问 |
 | `STORAGE_ROOT` | 上传原件与生成物的目录，默认 `backend/.data`；API 与 Worker 必须指向同一目录 |
 | `SESSION_COOKIE` | 可选，默认 `leaseguard_session` |
+| `LG_PROVIDER` | 可选模型提供方：`deepseek`（默认）或 `tongji` |
+| `LG_BASE_URL` / `LG_MODEL` / `LG_API_KEY` | 可选模型接入配置；见[模型配置](contracts/SEMANTIC.md) |
 
 ## 账号与模型
 

@@ -4,15 +4,27 @@
 
 ## 模型配置
 
-在 API 进程环境或本机 `app/.env` 设置以下三个变量。进程环境优先。请勿将密钥放进浏览器、`VITE_` 变量或 Git。模型地址和名称由服务端限定。
+在 API 进程环境或本机 `app/.env` 设置以下变量。进程环境优先。请勿将密钥放进浏览器、`VITE_` 变量或 Git。模型地址和名称由服务端按 provider 白名单限定。
+
+DeepSeek 开放平台（默认，推荐普通对话模型）：
 
 ```dotenv
+LG_PROVIDER=deepseek
+LG_BASE_URL=https://api.deepseek.com
+LG_MODEL=deepseek-flash
+LG_API_KEY=
+```
+
+兼容保留的同济网关：
+
+```dotenv
+LG_PROVIDER=tongji
 LG_BASE_URL=https://agi.tongji.edu.cn/v1
 LG_MODEL=DeepSeek-V4.1-Flash
 LG_API_KEY=
 ```
 
-网关使用当前项目的 [provider.py](../agent/provider.py)。直连仅影响同济模型请求，禁用重定向，不改系统代理。不需要下载本地模型。未配置密钥时仍可使用本地合同核对。一次复核失败后当前运行保留失败状态，不自动重试。
+网关使用当前项目的 [provider.py](../agent/provider.py)。DeepSeek 仅允许官方 HTTPS 主机 `api.deepseek.com`（可带 `/v1`），走 OpenAI-compatible Chat Completions 和 Bearer 鉴权；`LG_MODEL` 可使用开放平台账号支持的安全模型 ID，默认 `deepseek-flash`。请求显式发送 `reasoning_effort: "none"`，避免 Flash 默认思考模式耗尽严格 JSON 任务的输出预算。同济地址和模型仍须与上方模板完全一致。两者均禁用重定向、直连目标，不改系统代理。不需要下载本地模型。未配置密钥时仍可使用本地合同核对。一次复核失败后当前运行保留失败状态，不自动重试。
 
 ## 适用范围
 

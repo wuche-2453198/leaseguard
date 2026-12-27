@@ -125,7 +125,7 @@ docker compose exec api python -m backend.cli reset-password --username 用户�
 | `APP_ORIGIN` | 是 | 浏览器访问站点的完整地址（不带结尾 `/`），用于 CORS 与会话安全策略 |
 | `ENVIRONMENT` | 否 | 默认 `production`；纯 HTTP 演示用 `development` |
 | `HTTP_PORT` | 否 | Web 端口映射，默认 `80`；反代场景可设 `127.0.0.1:8080` |
-| `LG_BASE_URL` / `LG_MODEL` / `LG_API_KEY` | 否 | 可选模型能力配置，见 [SEMANTIC.md](app/contracts/SEMANTIC.md) |
+| `LG_PROVIDER` / `LG_BASE_URL` / `LG_MODEL` / `LG_API_KEY` | 否 | 可选模型能力配置，支持 `deepseek` 与 `tongji`，见 [SEMANTIC.md](app/contracts/SEMANTIC.md) |
 
 `.env` 同时通过 `env_file` 注入 `api` 与 `worker`；其余变量可参考 [app/README.md](app/README.md#环境变量)。不要把 `.env` 提交进仓库。
 

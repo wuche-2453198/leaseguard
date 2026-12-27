@@ -6,6 +6,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from agent.tools import AMOUNT, MONTHLY, decimal_amount
+from .config import settings
 
 ARTICLE_RE = re.compile(r"第[一二三四五六七八九十百零〇0-9]+条[^\n]{0,60}")
 # PostgreSQL text/JSONB cannot store NUL. Broken PDF text layers also leak other
@@ -50,9 +51,22 @@ _OCR = None
 def _ocr_engine():
     global _OCR
     if _OCR is None:
+        import cv2
         from rapidocr_onnxruntime import RapidOCR
 
-        _OCR = RapidOCR()
+        cv2.setNumThreads(settings.ocr_threads)
+        # Keep OCR within the worker's memory budget. RapidOCR's defaults run
+        # detection at the full input resolution unless the detector is set to
+        # cap the long edge; a 2 MP scan could otherwise exhaust a small host.
+        _OCR = RapidOCR(
+            max_side_len=settings.ocr_max_side_len,
+            det_limit_type="max",
+            det_limit_side_len=settings.ocr_det_limit_side_len,
+            intra_op_num_threads=settings.ocr_threads,
+            inter_op_num_threads=1,
+            cls_batch_num=1,
+            rec_batch_num=1,
+        )
     return _OCR
 
 
