@@ -1,7 +1,7 @@
 # 租安 LeaseGuard 第三轮检查报告 · 文件说明
 
-- **阅读入口**：[租安-LeaseGuard-第三轮视觉与布局检查报告.html](./租安-LeaseGuard-第三轮视觉与布局检查报告.html)（单文件 HTML，关键截图已内嵌）
-- **Markdown 源文件**：[租安-LeaseGuard-第三轮视觉与布局检查报告.md](./租安-LeaseGuard-第三轮视觉与布局检查报告.md)
+- **阅读入口（仓库内）**：[租安-LeaseGuard-第三轮视觉与布局检查报告.md](./租安-LeaseGuard-第三轮视觉与布局检查报告.md)
+- **HTML 单文件版**：与 Markdown + 截图重复，已归档到本机 `.local/archive/report-html-2026-12-27/`，不再入库；需要时可按下方脚本重新生成
 - **截图**：`screenshots/`（60 张，含 Safari 实拍 webp 与 Playwright 视口截图 png）
 
 ## 本轮检查重点与结论

@@ -1,7 +1,7 @@
 # 租安 LeaseGuard 实测问题报告 · 文件说明
 
-- **阅读入口**：[租安-LeaseGuard-实测问题报告.html](./租安-LeaseGuard-实测问题报告.html)（自带样式、关键截图已内嵌，可直接双击打开）
-- **Markdown 源文件**：[租安-LeaseGuard-实测问题报告.md](./租安-LeaseGuard-实测问题报告.md)
+- **阅读入口（仓库内）**：[租安-LeaseGuard-实测问题报告.md](./租安-LeaseGuard-实测问题报告.md)
+- **HTML 单文件版**：与 Markdown + 截图重复，已归档到本机 `.local/archive/report-html-2026-12-27/`，不再入库；需要时可按下方脚本重新生成
 - **原始截图**：`screenshots/`（51 张，编号 01–50，含 03c / 03d / 09b）
 - **测试素材**：`fixtures/inputs/`（合成合同文本、2 份 PDF、多押金合同、6 张占位照片）
 - **导出产物**：`fixtures/exports/`（修订函 PDF、存证包 PDF、12315 材料 PDF、个人数据 JSON）

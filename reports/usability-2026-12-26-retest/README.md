@@ -1,7 +1,7 @@
 # 租安 LeaseGuard 修复复测报告（第二轮）· 文件说明
 
-- **阅读入口**：[租安-LeaseGuard-修复复测报告.html](./租安-LeaseGuard-修复复测报告.html)（单文件 HTML，关键截图已内嵌）
-- **Markdown 源文件**：[租安-LeaseGuard-修复复测报告.md](./租安-LeaseGuard-修复复测报告.md)
+- **阅读入口（仓库内）**：[租安-LeaseGuard-修复复测报告.md](./租安-LeaseGuard-修复复测报告.md)
+- **HTML 单文件版**：与 Markdown + 截图重复，已归档到本机 `.local/archive/report-html-2026-12-27/`，不再入库；需要时可按下方脚本重新生成
 - **原始截图**：`screenshots/`（42 张，编号 01–41，含 12b）
 - **导出产物**：`fixtures/`
   - `张江一居室_·_2026_退租_修订函_2026-12-26.pdf`
