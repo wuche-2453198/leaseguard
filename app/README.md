@@ -56,10 +56,39 @@ npm run start:all
 
 | 请求 | 通过条件 | 失败时先查 |
 |---|---|---|
-| `/` | 返回成功，HTML 标题为“租安 LeaseGuard” | 5173 端口是否由本项目的 Vite 占用 |
+| `/` | 返回成功，HTML 标题包含“租安 LeaseGuard · 面向个人住宅租客的证据与押金核算工作台” | 5173 端口是否由本项目的 Vite 占用 |
 | `/api/health` | Vite 转发到 8000，FastAPI 执行 `SELECT 1`，返回 `status=ok` 和 `database=postgresql` | API 是否启动、代理目标及数据库连接是否正确 |
 
 检查不会写入业务数据，也不验证页面交互、Worker、业务规则或模型。若首页正常但合同处理一直等待，请检查 Worker 日志。构建命令为 `npm run build`，输出在 `dist/`。运行时接口见 [FastAPI 文档](http://127.0.0.1:8000/docs)。
+
+## 页面与路由
+
+| 路径 | 页面 | 说明 |
+|---|---|---|
+| `/`、`/home` | 营销首页 | 滚动高亮导航、Hero 交互（案卷倾斜/悬停预览/押金去向条）、四条线路预览、示例推演、隐私与数据、FAQ；未登录 CTA 去 `/login`、`/register`，已登录 CTA 进工作台或 `/cases` |
+| `/login`、`/register` | 登录 / 注册 | 左侧品牌封面固定在视口（`position: sticky`），右侧表单独立滚动；支持“返回首页” |
+| `/cases` | 案件列表 | 当前案件、示例标记、地址、更新时间与“进入案件”；租客/顾问可用；侧边栏“全部案件”可达 |
+| `/cases/:caseId/:view` | 案件工作台 | `overview`、`review`、`evidence`、`deposit`、`dispute`、`handoff`、`authority` |
+| `/workspace` | 工作台入口 | 加载案件后落到当前案件路由；首页“进入我的工作台”指向这里 |
+| `/:role/:view` | 角色视图 | `tenant` / `counsel` / `operator` / `admin`，如 `/tenant/authority`、`/admin/authority` |
+
+路由由 `src/App.tsx` 统一处理：`/` 首页、`/login`、`/register`、`/cases` 与案件工作台；未登录访问工作台会先进入登录页，登录后回到原目标。
+
+## 自动验收与文档
+
+- 首页实测、修复、交互记录与可复跑脚本统一索引：[../reports/README.md](../reports/README.md)。
+- 当前有效的首页验收脚本（需 Vite 5173 运行，使用 Playwright mock 登录，不写数据库）：
+
+```sh
+# 在仓库根目录执行
+python reports/homepage-2026-12-27-fixes/verify_homepage_public.py
+python reports/homepage-2026-12-27-fixes/verify_homepage_routing.py
+python reports/homepage-2026-12-27-motion-nav/verify_homepage_interactions.py
+```
+
+- 最近一次结果：公开首页 99 项、路由/CTA 38 项、交互与注册页 77 项全部通过；`npm run build` 与 `npm test` 通过。
+- `index.html` 的分享元信息（description / Open Graph / canonical）已补齐；其中 `canonical` / `og:url` / `og:image` 暂用占位域名 `https://leaseguard.example/`，上线前替换为正式域名。
+- 首页已适配 Safari 27 的 Adaptive Dark Mode（`color-scheme: light only`），不要在未验证的情况下改回 `light`。
 
 ## 账号与模型
 
