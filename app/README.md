@@ -2,7 +2,7 @@
 
 以下路径和命令以 `app/` 为起点。准备 Node.js 22.12 或更高版本、Python 3.12 和 PostgreSQL 16。前端依赖由 [package-lock.json](package-lock.json) 锁定，后端依赖见 [requirements.txt](backend/requirements.txt)。
 
-> **部署到云服务器**：见 [云服务器部署指南](../docs/deployment.md)（Docker Compose，另附当前服务器原生部署记录 [DEPLOYMENT_REPORT.md](../DEPLOYMENT_REPORT.md)）。本文件主要说明本地开发运行；云服务器上不要用 Vite 开发服务器对外提供服务。
+> **部署到云服务器**：见 [云服务器部署指南](../docs/deployment.md)（Docker Compose，另附当前服务器原生部署记录 [部署记录](../docs/deployment-report.md)）。本文件主要说明本地开发运行；云服务器上不要用 Vite 开发服务器对外提供服务。
 
 ## 本地运行（macOS 或 Linux）
 
@@ -72,7 +72,7 @@ curl -fsS http://127.0.0.1:5173/ | head -5
 | `/` | 返回成功，HTML 标题包含“租安 LeaseGuard · 面向个人住宅租客的证据与押金核算工作台” | 5173 端口是否由本项目的 Vite 占用 |
 | `/api/health` | Vite 转发到 8000，FastAPI 执行 `SELECT 1`，返回 `status=ok` 和 `database=postgresql` | API 是否启动、代理目标及数据库连接是否正确 |
 
-该检查不验证页面交互、Worker、业务规则或模型。应用实测、修复与验收脚本见 [reports/README.md](../reports/README.md)。
+该检查不验证页面交互、Worker、业务规则或模型。最终验收结论见 [verification.md](../docs/verification.md)。
 
 ## 页面与路由
 
@@ -123,6 +123,6 @@ python -m backend.cli bootstrap-admin --username admin.one --display-name 管理
 
 ## 自动验收与迭代记录
 
-- 三轮可用性实测与修复、首页实测与修复、导航/Hero/注册页交互、总览通知布局与云部署实测的统一索引：[reports/README.md](../reports/README.md)。
-- 2026-12-28 云部署与线上实测：[云部署实测报告](../reports/README.md)（报告状态见 reports 索引）与 [DEPLOYMENT_REPORT.md](../DEPLOYMENT_REPORT.md)。
+- 最终构建、交互、主链路与云部署验收摘要：[verification.md](../docs/verification.md)。
+- 2026-12-28 云部署与线上实测：[部署记录](../docs/deployment-report.md)。
 - 最近一次应用验证：`npm run build`、`npm test` 通过；首页 99 项、路由/CTA 38 项、交互与注册页 77 项自动断言通过；线上管理员与租客关键页面实机复核无报错。

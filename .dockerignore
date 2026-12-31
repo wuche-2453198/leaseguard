@@ -17,19 +17,7 @@ app/dist
 app/.vite
 app/backend/.data
 
-# 课程材料、设计源文件与实测截图不参与产品镜像构建
-SRS
-DESIGN
-IDEA
-IMPLEMENTATION
-reports
-deliverables
+# 最终文档和展示材料不进入产品镜像
 docs
-tools
-brand
-vibe_images
-course
-.github
-DEPLOYMENT_REPORT.md
 README.md
-STATUS.md
+.github

@@ -1,6 +1,4 @@
-# 仓库范围与忽略规则
-
-# ---- 系统 / 编辑器 ----
+# 系统与编辑器
 .DS_Store
 Thumbs.db
 *.swp
@@ -8,66 +6,34 @@ Thumbs.db
 .idea/
 .vscode/
 
-# ---- Python ----
+# Python
 __pycache__/
 *.py[cod]
 .venv/
 venv/
+.pytest_cache/
+.ruff_cache/
 
-# ---- 本地构建与临时文件 ----
-.tmp/
-*.log
-*.pid
-
-# 报告里的验收日志与脚本输出：日志入库便于复核，重新跑脚本的中间截图不入库
-!reports/*/logs/
-!reports/*/logs/*.log
-reports/*/verify-output/
-
-# ---- 本地工作区与中间产物 ----
-# .local/ 放构建中间物、历史归档与个人草稿；交付成品在 SRS/、DESIGN/deliverables/ 入库
+# 本地构建、归档与临时输出
 .local/
+.tmp/
+.tmp-*/
 dist/
 build/
-
-# ---- 外部工具工作区（PPT/图片生成等本地过程产物） ----
+output/
 projects/
+*.log
+*.pid
+~$*
 
-# ---- 外部大文件 / 可下载依赖 ----
-# PlantUML jar 约 22MB，执行 tools/README.md 中的命令可重新下载
-tools/vendor/
-# Chrome 备选产物（主版本已归档）
-IDEA/v2/backup/
-# 课程材料（大文件、版权归课程组，仅本地保留；只入库 course/README.md）
-course/*
-!course/README.md
-
-# 渲染临时目录（Chrome profile 等）
-.tmp-*/
-DESIGN/ui-redesign/samples/.tmp-*/
-
-# 本地浏览器验证产物
+# 浏览器验证产物
 .playwright-cli/
 output/playwright/
 
-# Part III 本地依赖、运行数据与编辑缓存
+# 依赖、环境变量与运行数据
 node_modules/
-.pytest_cache/
-.ruff_cache/
+.vite/
 .env
 .env.*
 !.env.example
-~$*
-IMPLEMENTATION/.data/
-IMPLEMENTATION/*.db*
-IMPLEMENTATION/*.sqlite*
-
-IMPLEMENTATION/web/test-results/
-IMPLEMENTATION/web/playwright-report/
-
-# ---- 应用开发（app/）补充 ----
-/.local/
-/.tmp/
-/.playwright-cli/
-.vite/
 /app/backend/.data/

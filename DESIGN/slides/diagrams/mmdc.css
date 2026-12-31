@@ -1,3 +1,0 @@
-svg * { filter: none !important; }
-.node rect, .node polygon, .node circle, .node ellipse, .node path { stroke-width: 1.5px; }
-.edgePath path, .flowchart-link { stroke-width: 1.5px; }

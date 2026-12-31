@@ -1,7 +1,7 @@
 # 云服务器部署指南
 
 本指南对应 `main` 分支：应用在 [`app/`](../app/README.md)，部署配置在仓库根目录（[`Dockerfile`](../Dockerfile)、[`Dockerfile.web`](../Dockerfile.web)、[`docker-compose.yml`](../docker-compose.yml)、[`deploy/`](../deploy/)）。  
-当前线上测试实例采用**原生 systemd**部署（阿里云 Alibaba Cloud Linux，无 Docker）；完整部署记录、目录、运维命令与排障见 [`DEPLOYMENT_REPORT.md`](../DEPLOYMENT_REPORT.md)。本文件给出仓库自带的 Docker Compose 方案以及通用的配置、HTTPS 与运维说明。
+当前线上测试实例采用**原生 systemd**部署（阿里云 Alibaba Cloud Linux，无 Docker）；完整部署记录、目录、运维命令与排障见 [`deployment-report.md`](deployment-report.md)。本文件给出仓库自带的 Docker Compose 方案以及通用的配置、HTTPS 与运维说明。
 
 ## 当前线上实例（测试）
 
@@ -9,7 +9,7 @@
 - 形态：Nginx + FastAPI（127.0.0.1:8000）+ Worker + PostgreSQL 16，原生 systemd 托管；源码 `/opt/leaseguard/src`，前端 `/srv/leaseguard/web`
 - 模型：已接入 DeepSeek 开放平台（`deepseek-flash`）；本地规则与 OCR 不依赖模型密钥
 - 备份目录（部署时创建）：`/home/admin/leaseguard-backups/`，例如 `20261228-round4/`、`20261228-round5/` 下的源码、前端和数据库备份
-- 相关记录：[`DEPLOYMENT_REPORT.md`](../DEPLOYMENT_REPORT.md)（初次部署、低内存 OCR、DeepSeek 接入与安全设置）· [`reports/README.md`](../reports/README.md)（云部署实测与历次验收）
+- 相关记录：[`deployment-report.md`](deployment-report.md)（初次部署、低内存 OCR、DeepSeek 接入与安全设置）· [`verification.md`](verification.md)（云部署实测与最终验收）
 
 > 正式上线前仍需：域名 + HTTPS、将 `ENVIRONMENT` 切为 `production`、配置自动备份与监控；当前 HTTP 演示模式不适合承载真实合同或个人信息。
 
@@ -91,7 +91,7 @@ printf '%s\n' '请替换为强密码(至少12位)' | docker compose exec -T api 
 docker compose exec api python -m backend.cli reset-password --username 用户名
 ```
 
-管理员登录后可在「账号发放」创建顾问、运营人员或其他管理员账号。原生部署时，把上述 `docker compose exec api` 换成进入 `/opt/leaseguard/src/app` 后使用 `/opt/leaseguard/venv/bin/python -m backend.cli ...`（详见 [`DEPLOYMENT_REPORT.md`](../DEPLOYMENT_REPORT.md)）。
+管理员登录后可在「账号发放」创建顾问、运营人员或其他管理员账号。原生部署时，把上述 `docker compose exec api` 换成进入 `/opt/leaseguard/src/app` 后使用 `/opt/leaseguard/venv/bin/python -m backend.cli ...`（详见 [`deployment-report.md`](deployment-report.md)）。
 
 ## HTTPS 方案
 
@@ -152,7 +152,7 @@ docker compose down -v
 
 数据卷：`leaseguard_pgdata`（PostgreSQL）与 `leaseguard_appdata`（上传原件、存证与生成材料）。`docker compose down` 不会删除它们；`down -v` 会永久删除。
 
-原生 systemd 部署的常用命令（`sudo systemctl restart leaseguard-api leaseguard-worker`、查看日志、备份、排查等）见 [`DEPLOYMENT_REPORT.md`](../DEPLOYMENT_REPORT.md) 第 11 节。
+原生 systemd 部署的常用命令（`sudo systemctl restart leaseguard-api leaseguard-worker`、查看日志、备份、排查等）见 [`deployment-report.md`](deployment-report.md) 第 11 节。
 
 ## 不用 Docker 直接在服务器运行
 
@@ -175,7 +175,7 @@ backend/.venv/bin/python -m pip install -r backend/requirements.txt
 
 ## 常见问题
 
-- **`docker compose up --build` 拉取镜像超时**：云服务器无法直连 Docker Hub 时，可在 `/etc/docker/daemon.json` 配置镜像加速器并重启 Docker，或改用「不用 Docker 直接在服务器运行」/ [`DEPLOYMENT_REPORT.md`](../DEPLOYMENT_REPORT.md) 的原生部署方式。
+- **`docker compose up --build` 拉取镜像超时**：云服务器无法直连 Docker Hub 时，可在 `/etc/docker/daemon.json` 配置镜像加速器并重启 Docker，或改用「不用 Docker 直接在服务器运行」/ [`deployment-report.md`](deployment-report.md) 的原生部署方式。
 - **能打开首页，但登录后仍显示未登录**：检查 `.env` 的 `ENVIRONMENT` 与 `APP_ORIGIN` 是否和访问协议一致。HTTPS 正式部署用 `production` + `https://域名`；纯 HTTP 的 IP 演示用 `development` + `http://服务器IP`。修改 `.env` 后执行 `docker compose up -d` 让容器重建生效。
 - **80 端口被占用**：在 `.env` 改 `HTTP_PORT`（例如 `8080`），并把 `APP_ORIGIN` 同步改为带端口的访问地址。
 - **合同处理一直等待**：查看 `docker compose logs -f worker`；确认 `api` 与 `worker` 都挂载了同一个 `appdata` 卷且数据库正常。
